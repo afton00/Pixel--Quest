@@ -1,0 +1,5 @@
+# Segurança e privacidade
+
+O servidor de desenvolvimento conecta apenas via loopback. O cliente envia vetores e ações, e o servidor determina posição, recarga, alcance e estados compartilhados. O protótipo usa identificadores temporários do transporte e dispensa contas, chat, nomes digitados, telemetria e coleta de dados pessoais.
+
+Antes de interoperar pela internet, são necessários protocolo de autenticação, proteção de sessão, validação e limites sob carga, registro de eventos e estratégia de reconexão. Antes de disponibilizar recursos sociais para estudantes, o projeto prevê moderação, denúncia, bloqueio, minimização de dados e revisão especializada aplicável à LGPD.

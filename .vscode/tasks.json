@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Nexoria: importar Godot",
+      "type": "process",
+      "command": "godot",
+      "args": ["--headless", "--path", "${workspaceFolder}", "--editor", "--import", "--quit"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Nexoria: jogar no Godot",
+      "type": "process",
+      "command": "godot",
+      "args": ["--path", "${workspaceFolder}"],
+      "dependsOn": "Nexoria: importar Godot",
+      "problemMatcher": []
+    },
+    {
+      "label": "Nexoria: testar gameplay",
+      "type": "process",
+      "command": "godot",
+      "args": ["--headless", "--path", "${workspaceFolder}", "--script", "tests/gameplay.gd"],
+      "dependsOn": "Nexoria: importar Godot",
+      "problemMatcher": []
+    },
+    {
+      "label": "Nexoria: jogar como cliente local",
+      "type": "process",
+      "command": "godot",
+      "args": ["--path", "${workspaceFolder}", "--", "--join"],
+      "dependsOn": "Nexoria: importar Godot",
+      "problemMatcher": [],
+      "runOptions": { "instanceLimit": 2 }
+    },
+    {
+      "label": "Nexoria: iniciar servidor local",
+      "type": "process",
+      "command": "godot",
+      "args": ["--headless", "--path", "${workspaceFolder}", "--", "--server"],
+      "dependsOn": "Nexoria: importar Godot",
+      "problemMatcher": []
+    }
+  ]
+}

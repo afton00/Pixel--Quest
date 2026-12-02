@@ -1,0 +1,115 @@
+# Skills disponíveis
+
+Catálogo cloud consultado em 2 de dezembro de 2026, com 104 entradas. Os nomes abaixo são os publicados pelo catálogo da sessão. O workspace inicial não apresentava arquivos SKILL.md locais nas áreas de projeto examinadas.
+
+Nesta etapa foram consultadas as orientações de Superpowers para descoberta, brainstorming, planejamento, desenvolvimento orientado a testes, depuração sistemática e verificação, além de Cloud Runtime. Usar outras Skills conforme a tarefa: Figma para design editável, se solicitado, e fal para produção de mídia, se pertinente. As necessidades específicas de Godot estão registradas em AGENTS.md e na arquitetura. Especializar em uma Skill própria quando houver um procedimento recorrente validado.
+
+<details>
+<summary>Catálogo cloud completo</summary>
+
+- product-design:audit
+- product-design:ideate
+- product-design:image-to-code
+- product-design:index
+- product-design:url-to-code
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-batch-edit-photos
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-before-and-after-image-edit
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-cleanup-audio
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-create-mockups
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-create-social-variations
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-design-from-template
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-design-to-pdf
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-edit-quick-cut
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-expand-image
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-firefly-boards
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-fonts
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-match-style
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-product-photo-cutout
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-remove-replace-objects
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-retouch-portraits
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-standardize-headshots
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-stock-search-and-license
+- app-69312da8e4dc81919370cb86fd172b6c:adobe-summarize-media
+- app-69f0dc45f6048191876c14c1016fe778:create-video
+- app-69f0dc45f6048191876c14c1016fe778:edit-project
+- app-69f0dc45f6048191876c14c1016fe778:export-timeline
+- app-69f0dc45f6048191876c14c1016fe778:export-transcript
+- app-69f0dc45f6048191876c14c1016fe778:publish-project
+- app-6a05e3b201788191be12b590b43e6ce3:runway
+- fal:character-design
+- fal:cinematography
+- fal:commercial
+- fal:fal-gamedev
+- fal:fal-media
+- fal:fal-models-catalog
+- fal:fal-prompting
+- fal:fal-recipes
+- fal:fal-regenerate-3d
+- fal:fal-workflow
+- fal:fan-cam
+- fal:marketing
+- fal:model-routing
+- fal:storytelling
+- fal:ugc
+- pages:maintain-space
+- pages:manage-schedules
+- pages:organize-space
+- pages:write-page
+- sites:sites
+- sites:sites-remix
+- plugin-management:plugin-management
+- work-pets:create-pet
+- work-pets:pets
+- work-pets:update-pet
+- cloud-environment:cloud-desktop
+- cloud-environment:cloud-environment-runtime
+- visualize:visualize
+- figma:figma-3d-transforms
+- figma:figma-code-connect
+- figma:figma-code-workflows
+- figma:figma-create-new-file
+- figma:figma-design-to-code
+- figma:figma-generate-design
+- figma:figma-generate-diagram
+- figma:figma-generate-library
+- figma:figma-generative-plugins
+- figma:figma-implement-motion
+- figma:figma-shaders
+- figma:figma-spec
+- figma:figma-swiftui
+- figma:figma-use
+- figma:figma-use-figjam
+- figma:figma-use-motion
+- figma:figma-use-slides
+- figma:figma-weave-workflows
+- canva:canva-agent-guide
+- canva:canva-autofill
+- canva:canva-brand-check
+- canva:canva-bulk-create
+- canva:canva-cli
+- canva:canva-create-flyer
+- canva:canva-design-feedback
+- canva:canva-edit-design
+- canva:canva-implement-feedback
+- canva:canva-instagram-post
+- canva:canva-product-ad
+- canva:canva-resize-for-social-media
+- canva:canva-social-media-campaign
+- canva:canva-thumbnail-maker
+- superpowers:brainstorming
+- superpowers:diagnosing-superpowers
+- superpowers:dispatching-parallel-agents
+- superpowers:executing-plans
+- superpowers:finishing-a-development-branch
+- superpowers:receiving-code-review
+- superpowers:requesting-code-review
+- superpowers:subagent-driven-development
+- superpowers:systematic-debugging
+- superpowers:test-driven-development
+- superpowers:using-git-worktrees
+- superpowers:using-superpowers
+- superpowers:verification-before-completion
+- superpowers:writing-plans
+- superpowers:writing-skills
+
+</details>
