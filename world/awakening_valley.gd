@@ -1,5 +1,6 @@
 extends Node3D
 
+const Vigil = preload("res://quests/bell_vigil.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const RIVER_SHADER = preload("res://shaders/river.gdshader")
 const Geo = preload("res://world/geometry.gd")
@@ -22,6 +23,8 @@ const TREE_SPOTS: Array[Vector2] = [
 ]
 
 var guide_model: Node3D
+var vigil_lamps: Array[MeshInstance3D] = []
+var vigil_nodes: Array[Node3D] = []
 var guide_clock: float = 0.0
 var greet_time: float = 0.0
 var gate: Node3D
@@ -57,6 +60,7 @@ func build(draw: bool) -> void:
 	add_lighting()
 	add_terrain()
 	add_arch()
+	add_bell_pads()
 	add_cottage()
 	add_irrigation()
 	add_arena()
@@ -453,3 +457,33 @@ func batch_static_geometry() -> void:
 		for instance: MeshInstance3D in pieces:
 			remove_child(instance)
 			instance.queue_free()
+
+func add_bell_pads() -> void:
+	for i in range(Vigil.PADS.size()):
+		var at := Vigil.PADS[i]
+		var stand := Node3D.new()
+		stand.position = at
+		add_child(stand)
+		vigil_nodes.append(stand)
+		g.cylinder(stand, Vector3(0, .061, 0), .84, .11, Color("#3d3447"), 8)
+		g.cylinder(stand, Vector3(0, .112, 0), .72, .041, Color("#ae8766"), 8)
+		g.cylinder(stand, Vector3(0, .145, 0), .54, .042, Color("#706080"), 8)
+		var plinth := Vector3(0, 0, -.92)
+		for side in [-1.0, 1.0]:
+			g.box(stand, plinth + Vector3(.27 * side, .55, 0), Vector3(.12, 1.05, .16), Color("#4a4655"))
+		g.box(stand, plinth + Vector3(0, 1.04, 0), Vector3(.67, .14, .21), Color("#6d5a67"))
+		var lamp := g.rock(stand, plinth + Vector3(0, .79, 0), Vector3(.39, .37, .38), Color("#9c7557"))
+		vigil_lamps.append(lamp)
+		Geo.marker(stand, plinth + Vector3(0, 1.43, 0), ["SINO OESTE", "SINO LESTE"][i], GOLD)
+	show_vigil(0, 0)
+	set_bells_visible(false)
+
+func set_bells_visible(show: bool) -> void:
+	for pad in vigil_nodes:
+		pad.visible = show
+
+func show_vigil(mask: int, amount: float) -> void:
+	for index in range(vigil_lamps.size()):
+		var active := (mask & (1 << index)) != 0
+		var pigment := Color("#62d6b5") if amount >= 1.0 else Color("#ce99ed")
+		vigil_lamps[index].material_override = Kit.material(pigment if active else Color("#a47853"), .7 if active else .1)

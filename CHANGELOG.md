@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.3.0 · A Vigília dos Dois Sinos
+
+- Missão cooperativa com duas placas simultâneas, diário e 40 XP por participante.
+- Progresso persistente separado por modo e servidor, com recuperação das duas missões, do talento e do equipamento.
+- Protagonista em Skeleton3D e Sentinela com patrulha, perseguição e ataque limitado pela linha de visão.
+- WSS/TLS opcional para sessões privadas, snapshots compactos, teste de oito clientes e benchmark gráfico.
+
 ## 0.2.0 · Pátio da Vigília
 
 - Menu com criação, seleção e entrada no servidor ENet.

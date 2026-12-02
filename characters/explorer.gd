@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const Rig = preload("res://characters/explorer_rig.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Profiles = preload("res://characters/profiles.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -16,6 +17,7 @@ var kit: int = 0
 var experience: int = 0
 var quest_stage: int = 0
 var trail_step: bool = false
+var bells_completed: bool = false
 var energy: float = 100.0
 var mana: float = 80.0
 var magic_cooldown: float = 0.0
@@ -40,11 +42,7 @@ var motion: float = 0.0
 var replica_position := Vector3.ZERO
 var replica_heading := Vector3.FORWARD
 var visuals: Node3D
-var left_leg: Node3D
-var right_leg: Node3D
-var sword_arm: Node3D
-var left_arm: Node3D
-var cape: Node3D
+var skeleton: Rig
 var stride: float = 0.0
 var label: Label3D
 var ring: MeshInstance3D
@@ -102,26 +100,12 @@ func _process(delta: float) -> void:
 	visuals.rotation.y = lerp_angle(visuals.rotation.y, atan2(-heading.x, -heading.z), 1.0 - exp(-19.0 * delta))
 	smoothed_motion = lerpf(smoothed_motion, motion, 1.0 - exp(-13.0 * delta))
 	idle_time += delta
-	stride += delta * 11.8 * smoothed_motion
-	var step := sin(stride) * 0.54 * smoothed_motion
-	var pose := String(actions.current_animation)
-	var strike := pose_weight if pose in ["golpe", "selo"] else 0.0
-	var dodge := pose_weight if pose == "esquiva" else 0.0
-	var hurt := pose_weight if pose == "dano" else 0.0
-	var talk := pose_weight if pose == "gesto" else 0.0
+	stride += delta * SPEED * smoothed_motion
+	var pose := actions.current_animation
 	guard_weight = lerpf(guard_weight, 1.0 if guarding else 0.0, 1.0 - exp(-16.0 * delta))
-	left_leg.rotation.x = step + dodge * 0.59
-	right_leg.rotation.x = -step - dodge * 0.49
-	left_arm.rotation.x = -step * 0.66 - guard_weight * 1.05 - talk * 0.85
-	left_arm.rotation.y = guard_weight * 0.53
-	cape.rotation.x = -0.12 - smoothed_motion * 0.33 - dodge * 0.25 + sin(idle_time * 4.2) * 0.045
-	visuals.rotation.x = dodge * -0.32 + hurt * 0.21
-	visuals.position.y = absf(step) * 0.055 - dodge * 0.13 + sin(idle_time * 3.1) * 0.016
-	sword_arm.rotation.x = step * 0.56 - strike * 1.45 + dodge * 0.43
-	sword_arm.rotation.y = strike * 1.96
-	sword_arm.rotation.z = -strike * 0.75
+	skeleton.locomotion(stride, smoothed_motion, idle_time, pose, pose_weight, guard_weight)
 	if ring != null:
-		ring.scale.x = 1.0 + strike * 0.18 + guard_weight * 0.13
+		ring.scale.x = 1.0 + pose_weight * 0.10 + guard_weight * 0.13
 		ring.scale.z = ring.scale.x
 
 func pose_attack() -> void:
@@ -157,36 +141,24 @@ func set_tag(title: String, own: bool) -> void:
 		ring.scale.y = 0.18
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-func joint(at: Vector3) -> Node3D:
-	var part := Node3D.new()
-	part.position = at
-	visuals.add_child(part)
-	return part
-
 func build_model() -> void:
 	visuals = Node3D.new()
 	visuals.rotation.y = atan2(-heading.x, -heading.z)
 	add_child(visuals)
-	torso_mesh = Kit.part(visuals, &"Torso", accent())
-	Kit.part(visuals, &"Head")
-	left_leg = joint(Vector3(-0.17, 0.57, 0))
-	right_leg = joint(Vector3(0.17, 0.57, 0))
-	Kit.part(left_leg, &"Boot")
-	Kit.part(right_leg, &"Boot")
-	left_arm = joint(Vector3(-0.415, 1.19, -0.005))
-	sword_arm = joint(Vector3(0.415, 1.19, -0.005))
-	Kit.part(left_arm, &"LeftArm")
-	Kit.part(sword_arm, &"RightArm")
-	cape = joint(Vector3(0, 1.25, 0.26))
-	cape_mesh = Kit.part(cape, &"Cape", accent())
+	skeleton = Rig.new()
+	skeleton.name = "Rig"
+	visuals.add_child(skeleton)
+	skeleton.build(accent())
+	torso_mesh = skeleton.torso
+	cape_mesh = skeleton.cloak
 	weapon_socket = Node3D.new()
-	weapon_socket.position = Vector3(0.065, -0.39, -0.12)
-	weapon_socket.rotation = Vector3(-0.81, 0.05, -0.37)
-	sword_arm.add_child(weapon_socket)
+	weapon_socket.position = Vector3(.065, 0, -.015)
+	weapon_socket.rotation = Vector3(-.81, .05, -.37)
+	skeleton.sword_hand.add_child(weapon_socket)
 	shield_socket = Node3D.new()
-	shield_socket.position = Vector3(-0.11, -0.23, -0.25)
-	shield_socket.rotation = Vector3(0.10, -0.21, -0.14)
-	left_arm.add_child(shield_socket)
+	shield_socket.position = Vector3(-.11, .157, -.145)
+	shield_socket.rotation = Vector3(.10, -.21, -.14)
+	skeleton.shield_hand.add_child(shield_socket)
 	mount_equipment()
 	actions = AnimationPlayer.new()
 	add_child(actions)

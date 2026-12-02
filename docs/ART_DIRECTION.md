@@ -13,3 +13,7 @@ A paleta inicial usa oliva e pedra clara no chão, verde-ardósia em volume e ac
 ## Pátio da Vigília
 
 Paleta de carvão azul, couro ferrugem, bronze, musgo e violeta. As malhas do Blender têm chanfros de uma face, placas sobrepostas, armas encaixadas e materiais de cor. Uma amostragem pixelizada no shader cria variação local nas superfícies. A luz tem faixas tonais e as malhas importantes recebem contorno. O pátio tem vegetação baixa variada, luz de lanterna e tons mais escuros no piso. [Comparação e capturas](FASE_2.md)
+
+## Vigília dos Dois Sinos
+
+A trajetória do passo passa por apoio, balanço e contato. A perna usa dois ossos e tornozelo independente. Equipamentos seguem os ossos da mão no rig das peças rígidas. A silhueta da Sentinela muda ao caminhar e o círculo de aviso permanece no chão. [Captura](capturas/fase-3/patio.png)

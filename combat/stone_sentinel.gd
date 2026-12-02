@@ -1,4 +1,4 @@
-extends Node3D
+extends CharacterBody3D
 
 const Geo = preload("res://world/geometry.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
@@ -8,6 +8,18 @@ const REST: int = 0
 const WARN: int = 1
 const RECOVER: int = 2
 const DORMANT: int = 3
+const DETECTION: float = 3.95
+const LEASH: float = 5.0
+const ROUTE: Array[Vector3] = [Vector3(.7, 0, -.64), Vector3(1.2, 0, .72), Vector3(-.23, 0, .54), Vector3.ZERO]
+
+var home: Vector3
+var destination: Vector3
+var travel: Vector3
+var heading := Vector3.BACK
+var replica_at: Vector3
+var is_replica: bool = false
+var route_index: int = 0
+var behavior: StringName = &"patrol"
 
 var health: int = MAX_HEALTH
 var phase: int = REST
@@ -20,6 +32,17 @@ var warning: MeshInstance3D
 var tag: Label3D
 
 func build(draw: bool) -> void:
+	home = position
+	replica_at = position
+	collision_layer = 0
+	collision_mask = 1
+	var body := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = .35
+	capsule.height = 1.1
+	body.shape = capsule
+	body.position.y = .55
+	add_child(body)
 	if not draw:
 		return
 	display = Node3D.new()
@@ -55,28 +78,78 @@ func build(draw: bool) -> void:
 
 func tick(delta: float, players: Array) -> void:
 	timer -= delta
+	travel = Vector3.ZERO
 	match phase:
 		REST:
-			for actor: CharacterBody3D in players:
-				if actor.health > 0 and global_position.distance_to(actor.global_position) <= RADIUS + 0.34:
-					phase = WARN
-					timer = 0.92
-					break
+			var target := closest(players)
+			if target != null:
+				behavior = &"chase"
+				destination = target.position
+				if flat_distance(position, destination) < RADIUS + .10:
+					var line := PhysicsRayQueryParameters3D.create(
+						position + Vector3.UP * .7, target.position + Vector3.UP * .7, 1)
+					if get_world_3d().direct_space_state.intersect_ray(line).is_empty():
+						phase = WARN
+						timer = 0.92
+				if phase == REST:
+					move_toward_destination(2.4)
+			else:
+				behavior = &"patrol"
+				if not leash_contains(position):
+					destination = home
+				else:
+					destination = home + ROUTE[route_index]
+					if flat_distance(position, destination) < .12:
+						route_index = (route_index + 1) % ROUTE.size()
+				move_toward_destination(1.05)
 		WARN:
+			behavior = &"windup"
 			if timer <= 0.0:
 				for actor: CharacterBody3D in players:
-					if global_position.distance_to(actor.global_position) <= RADIUS:
-						actor.take_damage(26)
+					if flat_distance(position, actor.position) <= RADIUS:
+						var line := PhysicsRayQueryParameters3D.create(
+							position + Vector3.UP * .7, actor.position + Vector3.UP * .7, 1)
+						if get_world_3d().direct_space_state.intersect_ray(line).is_empty():
+							actor.take_damage(26)
 				phase = RECOVER
 				timer = 1.65
 		RECOVER:
+			behavior = &"recover"
 			if timer <= 0.0:
 				phase = REST
 		DORMANT:
+			behavior = &"dormant"
 			if timer <= 0.0:
+				position = home
 				health = MAX_HEALTH
 				phase = REST
 	refresh()
+
+static func flat_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+
+func leash_contains(at: Vector3) -> bool:
+	return flat_distance(home, at) <= LEASH
+
+func closest(players: Array) -> CharacterBody3D:
+	var winner: CharacterBody3D
+	var best := DETECTION
+	for actor: CharacterBody3D in players:
+		var distance := flat_distance(position, actor.position)
+		if actor.health > 0 and distance < best and leash_contains(actor.position):
+			best = distance
+			winner = actor
+	return winner
+
+func move_toward_destination(speed: float) -> void:
+	var vector := destination - position
+	vector.y = 0
+	if vector.length_squared() < .004:
+		return
+	heading = vector.normalized()
+	velocity = heading * speed
+	move_and_slide()
+	travel = get_real_velocity()
 
 func hurt(amount: int) -> bool:
 	if health <= 0:
@@ -88,9 +161,13 @@ func hurt(amount: int) -> bool:
 	refresh()
 	return true
 
-func synchronize(new_health: int, new_phase: int) -> void:
+func synchronize(new_health: int, new_phase: int, at: Vector3, motion: Vector3) -> void:
 	health = new_health
 	phase = new_phase
+	replica_at = at
+	travel = motion
+	if motion.length_squared() > 0.08:
+		heading = motion.normalized()
 	refresh()
 
 func refresh() -> void:
@@ -108,7 +185,10 @@ func refresh() -> void:
 func _process(delta: float) -> void:
 	if display == null:
 		return
+	if is_replica:
+		position = position.lerp(replica_at, 1.0 - exp(-20.0 * delta))
 	visual_age += delta
+	display.rotation.y = lerp_angle(display.rotation.y, atan2(-heading.x, -heading.z), 1.0 - exp(-10.0 * delta))
 	if phase == WARN:
 		var charge := clampf(visual_age / .92, 0, 1)
 		display.scale = Vector3(1.0 + .16 * charge, 1.0 - .20 * charge, 1.0 + .16 * charge)
@@ -118,5 +198,7 @@ func _process(delta: float) -> void:
 		display.scale = Vector3(1.0 - .12 * spring, 1.0 + .28 * spring, 1.0 - .12 * spring)
 		display.rotation.x = -.27 * spring
 	else:
-		display.scale = Vector3(1, 1 + sin(visual_age * 2.40) * .038, 1)
-		display.rotation.x = 0.0
+		var stride := clampf(travel.length() / 2.4, 0, 1)
+		display.scale = Vector3(1, 1 + sin(visual_age * 12.0) * (.025 + stride * .075), 1)
+		display.rotation.x = -.16 * stride
+		display.rotation.z = sin(visual_age * 12.0) * stride * .08

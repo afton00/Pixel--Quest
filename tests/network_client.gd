@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Vigil = preload("res://quests/bell_vigil.gd")
 const CameraRig = preload("res://client/follow_camera.gd")
 var game: Node
 var checks: int = 0
@@ -7,6 +8,8 @@ var failures: Array[String] = []
 var lead: bool = false
 const LEAD_ALIAS := "Runa de Âmbar"
 const SECOND_ALIAS := "Vento Turvo"
+const GUIDE_BYPASS := Vector3(-1.14, 0, -1.26)
+const GUIDE_EXIT := Vector3(-0.82, 0, 1.28)
 const DIRECTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
 func _initialize() -> void:
@@ -41,25 +44,47 @@ func go_to(actor: Node3D, target: Vector3, tolerance: float) -> bool:
 		await physics_frame
 	for action in DIRECTIONS:
 		Input.action_release(action)
-	return actor.global_position.distance_to(target) <= tolerance
+	var reached := actor.global_position.distance_to(target) <= tolerance
+	if not reached:
+		printerr("Trajeto interrompido em %s. Destino %s." % [actor.global_position, target])
+	return reached
 
 func run() -> void:
 	lead = "--lead" in OS.get_cmdline_user_args()
 	var own_alias := LEAD_ALIAS if lead else SECOND_ALIAS
 	var file_path := "user://nexoria_network_lead.cfg" if lead else "user://nexoria_network_partner.cfg"
-	if FileAccess.file_exists(file_path):
-		DirAccess.remove_absolute(file_path)
+	var reconnect := "--reconnect" in OS.get_cmdline_user_args()
 	var entry: PackedScene = load("res://client/entry.tscn")
 	var menu: Node = entry.instantiate()
 	menu.profile_path = file_path
 	set_meta("nexoria_returning", true)
 	root.add_child(menu)
 	current_scene = menu
-	check(menu.create_profile(own_alias, 1 if lead else 0), "menu cria personagem antes de conectar")
+	if reconnect:
+		check(menu.select_profile(0), "personagem original ainda está no menu")
+	else:
+		check(menu.create_profile(own_alias, 1 if lead else 0), "menu cria personagem antes de conectar")
 	menu.enter_world(true)
 	await scene_changed
-	DirAccess.remove_absolute(file_path)
 	game = current_scene
+	if "--expect-rejected" in OS.get_cmdline_user_args():
+		var denied := await wait_for(func() -> bool: return game.hud.session_status == "Este personagem já está conectado.")
+		check(denied and game.session.own_player() == null, "mesma chave em duas sessões é recusada")
+		report()
+		return
+	if reconnect:
+		var restored := await wait_for(func() -> bool: return game.session.own_player() != null and game.session.own_player().experience == (110 if lead else 40))
+		check(restored, "progresso reaparece após reiniciar o servidor")
+		if restored:
+			var actor: CharacterBody3D = game.session.own_player()
+			check(actor.bells_completed and game.session.archive_open, "estado cooperativo recuperado e trilha disponível")
+			if lead:
+				check(game.quest_stage == 3 and game.irrigation.completed and actor.kit == 0 and actor.trail_step, "recupera kit trocado, talento, missão e aprendizagem")
+		if "--hold-session" in OS.get_cmdline_user_args() and restored:
+			print("Perfil restaurado e mantido para teste de duplicata")
+			await create_timer(3.2).timeout
+		report()
+		return
 	var two_players := await wait_for(func() -> bool: return game.session.players.size() == 2)
 	check(two_players, "dois jogadores reais aparecem neste cliente")
 	if not two_players:
@@ -73,8 +98,9 @@ func run() -> void:
 	var own: CharacterBody3D = game.session.players[own_id]
 	var other: CharacterBody3D = game.session.players[other_id]
 	var other_alias := SECOND_ALIAS if lead else LEAD_ALIAS
-	var other_registered := await wait_for(func() -> bool: return other.alias == other_alias)
-	check(own.alias == own_alias and other_registered and other.kit == (0 if lead else 1), "servidor replica apelido e kit escolhidos no menu")
+	var replicas_ready := await wait_for(func() -> bool:
+		return own.alias == own_alias and other.alias == other_alias and other.kit == (0 if lead else 1))
+	check(replicas_ready, "servidor replica apelido e kit escolhidos no menu")
 	var initial: Vector3 = own.global_position if lead else other.global_position
 	if lead:
 		var guided := await go_to(own, game.world.GUIDE, 1.45)
@@ -83,6 +109,8 @@ func run() -> void:
 		var accepted := await wait_for(func() -> bool: return game.quest_stage == 1)
 		check(accepted, "servidor valida aceite da missão")
 		game.chat(1)
+		await go_to(own, GUIDE_EXIT, 0.46)
+		await go_to(own, GUIDE_BYPASS, 0.54)
 		var reached := await go_to(own, game.world.VALVE, 1.48)
 		check(reached and own.global_position.distance_to(initial) > 3.0, "servidor executa o movimento até a comporta")
 		if reached:
@@ -99,12 +127,24 @@ func run() -> void:
 			check(game.irrigation.completed and not game.world.gate.visible and game.quest_stage == 2,
 				"reparo entrega objetivo individual e replica liberação da trilha")
 			game.hud.close_overlay()
+			await go_to(own, GUIDE_BYPASS, 0.54)
 			var returned := await go_to(own, game.world.GUIDE, 1.42)
 			check(returned and game.talk_to_guide(), "operador volta a Iara depois do reparo")
 			game.hud.dialogue_action.pressed.emit()
 			var rewarded := await wait_for(func() -> bool: return game.quest_stage == 3 and own.experience == 70)
 			check(rewarded, "servidor valida entrega e sincroniza 70 XP")
-		await create_timer(0.45).timeout
+		await go_to(own, GUIDE_EXIT, 0.46)
+		await go_to(own, GUIDE_BYPASS, 0.54)
+		var west := await go_to(own, Vigil.PADS[0], 0.40)
+		check(west, "primeiro explorador alcança a placa oeste")
+		var alone := await wait_for(func() -> bool: return game.session.vigil_mask == 1)
+		check(alone and not own.bells_completed, "uma placa sozinha não completa a missão")
+		var duet := await wait_for(func() -> bool: return own.bells_completed and own.experience == 110, 22.0)
+		check(duet, "placas simultâneas completam e premiam o operador")
+		game.session.learn_trail()
+		game.session.equip(0)
+		await create_timer(0.32).timeout
+		check(own.kit == 0 and own.trail_step, "ajustes de progresso são aplicados no servidor")
 		get_multiplayer().multiplayer_peer.close()
 	else:
 		game.session.request_valve(0, 1)
@@ -117,6 +157,21 @@ func run() -> void:
 		check(line_received, "mensagem predefinida chega ao outro jogador")
 		var gate_open := await wait_for(func() -> bool: return not game.world.gate.visible, 13.0)
 		check(gate_open and not game.irrigation.completed and own.experience == 0, "trilha é compartilhada e aprendizado permanece individual")
+		var waiting := await wait_for(func() -> bool: return game.session.vigil_mask == 1, 12.0)
+		await create_timer(Vigil.HOLD_SECONDS + .2).timeout
+		check(waiting and game.session.vigil_mask == 1 and game.session.vigil_progress == 0 and own.experience == 0,
+			"três segundos com só a primeira placa não dão recompensa")
+		var east := await go_to(own, Vigil.PADS[1], 0.40)
+		check(east, "segundo explorador alcança a placa leste")
+		var started := await wait_for(func() -> bool: return game.session.vigil_progress > .13)
+		Input.action_press("move_down")
+		await create_timer(.46).timeout
+		Input.action_release("move_down")
+		var reset := await wait_for(func() -> bool: return game.session.vigil_progress == 0 and game.session.vigil_mask == 1)
+		check(started and reset and not own.bells_completed, "sair de uma placa reinicia a contagem")
+		await go_to(own, Vigil.PADS[1], 0.40)
+		var shared := await wait_for(func() -> bool: return own.bells_completed and own.experience == 40, 10.0)
+		check(shared, "segunda placa mantida até o fim premia o parceiro")
 		var removed := await wait_for(func() -> bool: return not game.session.players.has(other_id))
 		check(removed and game.session.players.has(own_id), "desconexão remove apenas o jogador que saiu")
 	report()
@@ -124,5 +179,5 @@ func run() -> void:
 func report() -> void:
 	for failure in failures:
 		printerr("FAIL: ", failure)
-	print("ENet %s: %d/%d verificações passaram" % ["operador" if lead else "observador", checks - failures.size(), checks])
+	print("Rede %s: %d/%d verificações passaram" % ["operador" if lead else "observador", checks - failures.size(), checks])
 	quit(0 if failures.is_empty() else 1)

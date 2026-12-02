@@ -15,16 +15,34 @@ var hud: HUD
 var irrigation: Irrigation
 var quest_stage: int = 0
 var departing: bool = false
+var save_dir_override: String = ""
 
 func _ready() -> void:
 	var from_menu := get_tree().has_meta("nexoria_profile")
 	var mode := Session.Mode.CLIENT if get_tree().get_meta("nexoria_join", false) else Session.Mode.SOLO
 	var port := Session.DEFAULT_PORT
+	var remote_url := ""
+	var tls_certificate := ""
+	var tls_key := ""
+	var tls_ca := ""
+	var bind_address := "127.0.0.1"
 	for argument: String in OS.get_cmdline_user_args():
 		if argument == "--server" and not from_menu:
 			mode = Session.Mode.SERVER
 		elif argument == "--join" and not from_menu:
 			mode = Session.Mode.CLIENT
+		elif argument.begins_with("--save-dir="):
+			save_dir_override = argument.trim_prefix("--save-dir=")
+		elif argument.begins_with("--remote="):
+			remote_url = argument.trim_prefix("--remote=")
+		elif argument.begins_with("--tls-cert="):
+			tls_certificate = argument.trim_prefix("--tls-cert=")
+		elif argument.begins_with("--tls-key="):
+			tls_key = argument.trim_prefix("--tls-key=")
+		elif argument.begins_with("--tls-ca="):
+			tls_ca = argument.trim_prefix("--tls-ca=")
+		elif argument.begins_with("--bind="):
+			bind_address = argument.trim_prefix("--bind=")
 		elif argument.begins_with("--port="):
 			var value := argument.get_slice("=", 1)
 			if not value.is_valid_int() or value.to_int() < 1024 or value.to_int() > 65535:
@@ -40,6 +58,12 @@ func _ready() -> void:
 
 	session = Session.new()
 	session.name = "Session"
+	session.save_dir_override = save_dir_override
+	session.remote_url = remote_url
+	session.tls_certificate = tls_certificate
+	session.tls_key = tls_key
+	session.tls_ca = tls_ca
+	session.bind_address = bind_address
 	if get_tree().has_meta("nexoria_profile"):
 		session.profile = get_tree().get_meta("nexoria_profile")
 		get_tree().remove_meta("nexoria_profile")
@@ -55,6 +79,7 @@ func _ready() -> void:
 		add_child(hud)
 		irrigation = Irrigation.new()
 		irrigation.name = "Irrigacao"
+		session.solo_lesson = irrigation
 		add_child(irrigation)
 		irrigation.changed.connect(update_irrigation)
 		session.irrigation_progress.connect(irrigation.receive_state)
@@ -68,6 +93,8 @@ func _ready() -> void:
 		session.attack_fx.connect(show_strike)
 		session.combat_pose.connect(show_pose_effect)
 		session.quest_changed.connect(update_quest)
+		session.vigil_changed.connect(world.show_vigil)
+		session.saved_status.connect(hud.show_toast)
 		session.phrase_received.connect(hud.add_phrase)
 		hud.quest_requested.connect(advance_quest)
 		hud.overlay_requested.connect(toggle_overlay)
@@ -133,6 +160,8 @@ func _physics_process(_delta: float) -> void:
 	session.move_local(CameraRig.map_direction(direction),
 		not modal and Input.is_action_pressed("guard"), not modal and Input.is_action_pressed("sprint"))
 	hud.show_actor(actor, camera)
+	hud.show_vigil(session.mode == Session.Mode.CLIENT, session.archive_open, actor.bells_completed,
+		session.vigil_mask, session.vigil_progress)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
 	elif actor.global_position.distance_to(Valley.VALVE) <= Valley.INTERACTION_DISTANCE:
@@ -193,6 +222,10 @@ func test_irrigation() -> void:
 		session.request_valve(-1, 0)
 
 func update_irrigation() -> void:
+	if session.mode == Session.Mode.SOLO:
+		var current := session.own_player()
+		if current != null:
+			session.mark_progress(current)
 	if irrigation.completed and session.mode == Session.Mode.SOLO:
 		session.open_archive()
 		var actor := session.own_player()
@@ -206,6 +239,7 @@ func update_irrigation() -> void:
 func update_world_irrigation() -> void:
 	var flow := irrigation.flow if irrigation != null else Vector2i.ZERO
 	world.update_irrigation(flow, session.archive_open)
+	world.set_bells_visible(session.mode == Session.Mode.CLIENT and session.archive_open)
 
 func on_player_change(body: CharacterBody3D) -> void:
 	if body == null:

@@ -23,6 +23,7 @@ var join: Button
 var utils := Look.new()
 var elapsed: float = 0
 var departing: bool = false
+var profile_file_ok: bool = true
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -32,11 +33,16 @@ func _ready() -> void:
 	elif "--server" in args or "--join" in args:
 		get_tree().change_scene_to_file.call_deferred("res://client/main.tscn")
 		return
-	store.load_profiles(profile_path)
+	var loaded := store.load_profiles(profile_path)
 	build_menu()
 	update_roster()
 	if not store.entries.is_empty():
 		select_profile(0)
+	if loaded != OK:
+		feedback.text = "Não foi possível abrir ou atualizar o arquivo de personagens."
+		solo.disabled = true
+		join.disabled = true
+		profile_file_ok = false
 
 func _exit_tree() -> void:
 	utils.free()
@@ -114,7 +120,11 @@ func build_menu() -> void:
 	launch.add_theme_constant_override("separation", 8)
 	panel.add_child(launch)
 	solo = utils.button("Explorar o Vale")
-	join = utils.button("Entrar no servidor local")
+	var connect_text := "Entrar no servidor local"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--remote="):
+			connect_text = "Entrar na sessão privada"
+	join = utils.button(connect_text)
 	solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	solo.pressed.connect(enter_world.bind(false))
@@ -201,7 +211,7 @@ func update_roster() -> void:
 		feedback.text = "Crie um personagem para entrar no Vale."
 
 func select_profile(index: int) -> bool:
-	if index < 0 or index >= store.entries.size():
+	if not profile_file_ok or index < 0 or index >= store.entries.size():
 		return false
 	selection = index
 	roster.select(index)
@@ -214,6 +224,8 @@ func select_profile(index: int) -> bool:
 	return true
 
 func create_profile(alias: String, kit: int) -> bool:
+	if not profile_file_ok:
+		return false
 	if not store.create(alias.strip_edges(), kit):
 		feedback.text = "Use 2 a 18 letras ou números e um apelido novo. Há seis vagas."
 		return false
@@ -223,7 +235,7 @@ func create_profile(alias: String, kit: int) -> bool:
 	return true
 
 func enter_world(online: bool) -> void:
-	if selection < 0 or departing:
+	if not profile_file_ok or selection < 0 or departing:
 		return
 	departing = true
 	get_tree().set_meta("nexoria_profile", store.entries[selection].duplicate())

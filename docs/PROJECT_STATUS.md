@@ -1,24 +1,18 @@
-# Estado do projeto · 0.2.0
+# Estado do projeto · 0.3.0
 
 ## Validado
 
-- Menu com criação, seleção e arquivo local de personagens. Dois clientes conectaram pelo menu e receberam os apelidos e kits escolhidos.
-- Iara oferece a missão de irrigação. O servidor valida o aceite, o reparo e a entrega. O diário acompanha os objetivos. A recompensa é individual e a trilha é compartilhada.
-- **25/25 verificações de regressão**, **25/25 verificações da Fase 2** e **20/20 verificações com dois clientes ENet**. O teste local inclui a defesa contra o golpe da Sentinela, o gasto de mana, o talento e a troca das malhas de equipamento.
-- Câmera e HUD verificadas no executável do Godot. [Quadros e comparação visual](FASE_2.md)
+- Personagens criados ou selecionados pelo menu, missão individual de Iara, diário, combate e equipamento intercambiável.
+- A Vigília dos Dois Sinos exige dois personagens em placas distintas durante três segundos. O teste de rede confirma contagem interrompida ao sair da placa e recompensa individual dos participantes.
+- Progresso, calibração das vazões, XP, kit e talento recuperados ao reabrir uma partida ou reiniciar o servidor. Personagens da versão 0.2 foram migrados mantendo seu apelido e kit.
+- Skeleton3D do protagonista, pernas com poses articuladas e Sentinela móvel, com simulação de patrulha, perseguição e ataque no servidor.
+- Regressões locais, integração ENet e TLS, oito clientes simulados e execução gráfica documentados. [Resultados da Fase 3](FASE_3.md)
 
-## Implementado
+## Em evolução
 
-- Protagonista modular, Iara e Sentinela em GLB original. Materiais pixelados, contorno de malha, água animada e animações articuladas.
-- Nova câmera ortográfica, pátio melhorado, banda inferior com atributos, minimapa, retratos, diário, habilidades, equipamento, talento e mensagens rápidas.
-- Ataque básico, defesa, corrida, esquiva e selo. O alvo de treino e a Sentinela coexistem. O aviso no chão precede o dano da criatura.
-- Irrigação em duas calibrações, aceite e registro no Arquivo com feedback pedagógico.
+- A conexão remota privada por WSS valida certificados e foi testada em loopback. Implantação e ensaios pela internet ainda estão pendentes. As chaves locais identificam perfis. Contas com recuperação de acesso ficam para uma etapa seguinte.
+- O modo solo e cada servidor mantêm registros independentes. Migração de progresso entre servidores e sincronização de conta entre dispositivos ficam para uma etapa seguinte.
+- A avaliação gráfica ocorreu em Mesa llvmpipe. Uma GPU física compatível é necessária para medir a fluidez em hardware.
+- Mais NPCs, classes, inventário de itens, primeira masmorra e expansão do mundo seguem no roadmap.
 
-## Parcial e futuro
-
-- O servidor aceita conexões em loopback. Os testes cobrem dois clientes. Contas, hospedagem pública e testes de carga estão em fases futuras.
-- O menu guarda apelidos e kits iniciais. Missão, XP, talento e troca de kit em jogo duram uma sessão. Uma bolsa geral de itens e a persistência de progresso ainda são futuras.
-- A IA da única criatura é estacionária. Ficam planejados vizinhos e diálogos adicionais, IA de patrulha, equipamentos mais variados, animação esquelética, masmorra e missões que exijam cooperação.
-- A plataforma verificada foi Linux em Godot. Desempenho em GPU física e demais plataformas permanece sem medição.
-
-[Relatório da Fase 2](FASE_2.md) · [Arquitetura](ARCHITECTURE.md) · [Ferramentas](TOOLS_INVENTORY.md) · [Roadmap](ROADMAP.md)
+[Estado visual da Fase 2](FASE_2.md) · [Arquitetura](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)

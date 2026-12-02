@@ -20,3 +20,9 @@ O servidor recebe intenções e fornece estado. A simulação de movimento usa `
 `characters/profiles.gd` valida dados locais e de rede. `characters/voxel_kit.gd` importa e compartilha as malhas. Equipamentos entram em encaixes dos braços e os movimentos usam juntas e curvas. O shader de contorno é um passe de malha invertida.
 
 `quests/valley_quest.gd` decreta as transições permitidas para a missão. A sessão aplica a regra com a posição do ator, as calibrações validadas e a XP em memória. A HUD exibe estados da sessão. A cena usa MultiMesh para ladrilhos e agrupa pequenas malhas estáticas por material e setor.
+
+## Fase 3
+
+`characters/explorer_rig.gd` monta as peças rígidas do GLB sobre ossos. O ciclo calcula alvo do tornozelo e resolve duas articulações, mantendo a simulação física do explorador separada. `combat/stone_sentinel.gd` implementa a IA no corpo físico e a interpolação da réplica.
+
+`quests/bell_vigil.gd` recebe posições autoritativas e devolve dois participantes após três segundos consecutivos de ocupação. `persistence/progress_store.gd` grava e lê o estado por personagem. Dados do solo e dados autoritativos do servidor usam diretórios distintos. Dados transitórios, como HP e posição, continuam na sessão.

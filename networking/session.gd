@@ -9,6 +9,13 @@ signal archive_opened
 signal quest_changed(stage: int)
 signal combat_pose(peer_id: int, action: StringName)
 signal phrase_received(alias: String, line: String)
+signal vigil_changed(mask: int, progress: float)
+signal saved_status(message: String)
+
+const ProgressStore = preload("res://persistence/progress_store.gd")
+const Vigil = preload("res://quests/bell_vigil.gd")
+const SOLO_SAVE := "user://progresso_local"
+const SERVER_SAVE := "user://progresso_servidor"
 
 const Explorer = preload("res://characters/explorer.gd")
 const Sentinel = preload("res://combat/stone_sentinel.gd")
@@ -28,6 +35,21 @@ const ATTACK_RANGE: float = 2.05
 enum Mode { SOLO, SERVER, CLIENT }
 
 var mode: Mode = Mode.SOLO
+var save_dir_override: String = ""
+var remote_url: String = ""
+var registration_scope: String = ""
+var tls_certificate: String = ""
+var tls_key: String = ""
+var tls_ca: String = ""
+var bind_address: String = "127.0.0.1"
+var storage: ProgressStore
+var solo_lesson: Irrigation
+var slots: Dictionary[int, String] = {}
+var dirty: Dictionary[int, bool] = {}
+var next_save: float = 0.0
+var vigil := Vigil.new()
+var vigil_mask: int = 0
+var vigil_progress: float = 0.0
 var players: Dictionary[int, Explorer] = {}
 var inputs: Dictionary[int, Vector2] = {}
 var input_times: Dictionary[int, int] = {}
@@ -35,6 +57,7 @@ var dummy: Dummy
 var sentinel: Sentinel
 var profile: Dictionary = {"alias": Profiles.FALLBACK, "kit": 0}
 var registered: Dictionary[int, bool] = {}
+var aliases: Dictionary[int, String] = {}
 var phrase_at: Dictionary[int, int] = {}
 var guards: Dictionary[int, bool] = {}
 var running: Dictionary[int, bool] = {}
@@ -51,6 +74,9 @@ var to_snapshot: float = 0.0
 
 func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	mode = requested_mode
+	if mode != Mode.CLIENT:
+		var folder := SOLO_SAVE if mode == Mode.SOLO else SERVER_SAVE
+		storage = ProgressStore.new(save_dir_override if not save_dir_override.is_empty() else folder)
 	draw = render_models and mode != Mode.SERVER
 	dummy = Dummy.new()
 	dummy.position = Valley.DUMMY
@@ -58,11 +84,17 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	dummy.setup(draw)
 	sentinel = Sentinel.new()
 	sentinel.position = Valley.SENTINEL
+	sentinel.is_replica = mode == Mode.CLIENT
 	add_child(sentinel)
 	sentinel.build(draw)
 	match mode:
 		Mode.SOLO:
-			spawn(1, spawn_position(0))
+			var actor := spawn(1, spawn_position(0))
+			if solo_lesson != null:
+				lessons[1] = solo_lesson
+			attach_progress(1, String(profile.get("credential", "")), actor)
+			if actor.quest_stage != Quest.OFFERED:
+				quest_changed.emit(actor.quest_stage)
 			status_changed.emit("EXPLORAÇÃO LOCAL")
 			return OK
 		Mode.SERVER:
@@ -72,36 +104,74 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	return ERR_INVALID_PARAMETER
 
 func start_server(port: int) -> Error:
-	var peer := ENetMultiplayerPeer.new()
-	peer.set_bind_ip("127.0.0.1")
-	var result := peer.create_server(port, LIMIT)
+	var peer: MultiplayerPeer
+	var result: Error
+	if not tls_certificate.is_empty() or not tls_key.is_empty():
+		if tls_certificate.is_empty() or tls_key.is_empty() or not bind_address.is_valid_ip_address():
+			return ERR_INVALID_PARAMETER
+		var certificate := X509Certificate.new()
+		var secret := CryptoKey.new()
+		if certificate.load(tls_certificate) != OK or secret.load(tls_key) != OK:
+			return ERR_CANT_OPEN
+		var websocket := WebSocketMultiplayerPeer.new()
+		result = websocket.create_server(port, bind_address, TLSOptions.server(secret, certificate))
+		peer = websocket
+	else:
+		if bind_address != "127.0.0.1":
+			return ERR_INVALID_PARAMETER
+		var enet := ENetMultiplayerPeer.new()
+		enet.set_bind_ip(bind_address)
+		result = enet.create_server(port, LIMIT)
+		peer = enet
 	if result != OK:
 		return result
 	multiplayer.peer_connected.connect(joined)
 	multiplayer.peer_disconnected.connect(left)
 	multiplayer.multiplayer_peer = peer
-	print("Nexoria: servidor ENet ouvindo em 127.0.0.1:%d" % port)
+	print("Nexoria: servidor %s ouvindo em %s:%d" % ["WSS" if peer is WebSocketMultiplayerPeer else "ENet", bind_address, port])
 	return OK
 
 func start_client(port: int) -> Error:
-	var peer := ENetMultiplayerPeer.new()
-	var result := peer.create_client("127.0.0.1", port)
+	var peer: MultiplayerPeer
+	var result: Error
+	if remote_url.is_empty():
+		registration_scope = "enet:127.0.0.1:%d" % port
+		var enet := ENetMultiplayerPeer.new()
+		result = enet.create_client("127.0.0.1", port)
+		peer = enet
+	else:
+		if not remote_url.begins_with("wss://") or not Profiles.valid_credential(String(profile.get("credential", ""))):
+			return ERR_INVALID_PARAMETER
+		var ca: X509Certificate
+		if not tls_ca.is_empty():
+			ca = X509Certificate.new()
+			if ca.load(tls_ca) != OK:
+				return ERR_CANT_OPEN
+		registration_scope = remote_url.trim_suffix("/")
+		var websocket := WebSocketMultiplayerPeer.new()
+		result = websocket.create_client(remote_url, TLSOptions.client(ca))
+		peer = websocket
 	if result != OK:
 		return result
 	multiplayer.connected_to_server.connect(on_connected)
 	multiplayer.connection_failed.connect(on_connection_failed)
 	multiplayer.server_disconnected.connect(on_connection_lost)
 	multiplayer.multiplayer_peer = peer
-	status_changed.emit("CONECTANDO À SESSÃO LOCAL…")
+	status_changed.emit("CONECTANDO À SESSÃO…")
 	return OK
 
 func on_connected() -> void:
 	connected = true
-	status_changed.emit("SESSÃO MULTIPLAYER LOCAL")
-	register_explorer.rpc_id(1, String(profile.alias), int(profile.kit))
+	status_changed.emit("SESSÃO MULTIPLAYER LOCAL" if remote_url.is_empty() else "SESSÃO PRIVADA TLS")
+	var credential := String(profile.get("credential", ""))
+	var scoped_key := ""
+	if Profiles.valid_credential(credential):
+		scoped_key = Crypto.new().hmac_digest(HashingContext.HASH_SHA256, credential.hex_decode(),
+			("nexoria-sessao:" + registration_scope).to_utf8_buffer()).hex_encode()
+	register_explorer.rpc_id(1, String(profile.alias), int(profile.kit), scoped_key)
 
 func on_connection_failed() -> void:
-	disconnected("O SERVIDOR LOCAL NÃO RESPONDEU")
+	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
 
 func on_connection_lost() -> void:
 	disconnected("CONEXÃO COM O SERVIDOR ENCERRADA")
@@ -116,12 +186,19 @@ func disconnected(message: String) -> void:
 	player_count_changed.emit(0)
 
 func joined(id: int) -> void:
+	if players.size() >= LIMIT:
+		multiplayer.multiplayer_peer.disconnect_peer(id)
+		return
 	spawn(id, spawn_position(players.size()))
 	lessons[id] = Irrigation.new()
 	add_child(lessons[id])
 	print("Nexoria: cliente %d conectado" % id)
+	await get_tree().create_timer(8.0).timeout
+	if players.has(id) and not registered.has(id):
+		multiplayer.multiplayer_peer.disconnect_peer(id)
 
 func left(id: int) -> void:
+	flush_character(id)
 	despawn(id)
 	print("Nexoria: cliente %d desconectado" % id)
 
@@ -158,10 +235,13 @@ func despawn(id: int) -> void:
 	if actor == null:
 		return
 	players.erase(id)
+	slots.erase(id)
+	dirty.erase(id)
 	inputs.erase(id)
 	guards.erase(id)
 	running.erase(id)
 	registered.erase(id)
+	aliases.erase(id)
 	phrase_at.erase(id)
 	input_times.erase(id)
 	valve_action_times.erase(id)
@@ -257,6 +337,7 @@ func apply_quest(actor: Explorer, action: int, repaired: bool) -> int:
 		actor.quest_stage = stage
 		if stage == Quest.DONE:
 			actor.experience += Quest.EXPERIENCE
+		mark_progress(actor)
 		if mode == Mode.SOLO:
 			quest_changed.emit(stage)
 	return stage
@@ -264,39 +345,120 @@ func apply_quest(actor: Explorer, action: int, repaired: bool) -> int:
 func inform_repair(actor: Explorer) -> void:
 	if actor.quest_stage == Quest.ACCEPTED:
 		actor.quest_stage = Quest.RETURN
+		mark_progress(actor)
 		if mode == Mode.SOLO:
 			quest_changed.emit(Quest.RETURN)
 
 @rpc("any_peer", "call_remote", "reliable", 2)
 func receive_quest(action: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if mode == Mode.SERVER and players.has(id):
+	if mode == Mode.SERVER and registered.has(id):
 		apply_quest(players[id], action, lessons[id].completed)
 
 @rpc("any_peer", "call_remote", "reliable", 2)
-func register_explorer(alias: String, kit: int) -> void:
+func register_explorer(alias: String, kit: int, credential: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if mode != Mode.SERVER or not players.has(id) or registered.has(id):
 		return
+	var requires_key := multiplayer.multiplayer_peer is WebSocketMultiplayerPeer
+	var valid_key := Profiles.valid_credential(credential)
+	if not Profiles.valid_name(alias) or not Profiles.valid_kit(kit) or ((requires_key or not credential.is_empty()) and not valid_key):
+		reject_profile(id, "O perfil não pôde ser validado.")
+		return
+	if not credential.is_empty() and slots.values().has(credential.sha256_text()):
+		reject_profile(id, "Este personagem já está conectado.")
+		return
 	registered[id] = true
-	if Profiles.valid_name(alias) and Profiles.valid_kit(kit):
-		players[id].alias = alias
-		players[id].imprint(kit)
+	var actor := players[id]
+	actor.alias = alias
+	actor.imprint(kit)
+	attach_progress(id, credential, actor)
+	for known: int in registered:
+		receive_alias.rpc_id(id, known, players[known].alias)
+		if known != id:
+			receive_alias.rpc_id(known, id, actor.alias)
+	send_lesson(id)
+
+func reject_profile(id: int, message: String) -> void:
+	profile_rejected.rpc_id(id, message)
+	await get_tree().create_timer(0.3).timeout
+	if mode == Mode.SERVER and multiplayer.multiplayer_peer != null and players.has(id):
+		multiplayer.multiplayer_peer.disconnect_peer(id)
+
+@rpc("authority", "call_remote", "reliable", 2)
+func profile_rejected(message: String) -> void:
+	if mode == Mode.CLIENT:
+		multiplayer.multiplayer_peer.close()
+		disconnected(message)
+
+func attach_progress(id: int, credential: String, actor: Explorer) -> void:
+	if not Profiles.valid_credential(credential):
+		return
+	var slot := credential.sha256_text()
+	slots[id] = slot
+	var data := storage.load_progress(slot)
+	if data.is_empty():
+		return
+	actor.imprint(data.kit)
+	actor.quest_stage = data.quest
+	actor.trail_step = data.talent
+	actor.bells_completed = data.bells
+	actor.experience = (Quest.EXPERIENCE if actor.quest_stage == Quest.DONE else 0) + (Vigil.EXPERIENCE if actor.bells_completed else 0)
+	if lessons.has(id):
+		var lesson := lessons[id]
+		lesson.receive_state(data.irrigation_stage, data.flow, data.repaired,
+			"Calibração restaurada." if data.repaired else "")
+		if lesson.completed or actor.bells_completed:
+			open_archive()
+
+func mark_progress(actor: Explorer) -> void:
+	for id: int in players:
+		if players[id] == actor:
+			if slots.has(id):
+				dirty[id] = true
+			return
+
+func flush_character(id: int) -> void:
+	if storage == null or not dirty.has(id) or not slots.has(id) or not lessons.has(id):
+		return
+	var actor := players[id]
+	var state := lessons[id]
+	var data := {"kit": actor.kit, "quest": actor.quest_stage, "talent": actor.trail_step,
+		"bells": actor.bells_completed, "irrigation_stage": state.stage, "flow": state.flow, "repaired": state.completed}
+	if storage.save_progress(slots[id], data) == OK:
+		dirty.erase(id)
+	else:
+		saved_status.emit("Não foi possível salvar o progresso.")
+
+func flush_progress() -> void:
+	for id: int in dirty.keys():
+		flush_character(id)
+
+func send_lesson(id: int) -> void:
+	var lesson := lessons[id]
+	apply_lesson.rpc_id(id, lesson.stage, lesson.flow, lesson.completed, lesson.feedback)
+
+func _exit_tree() -> void:
+	flush_progress()
 
 func equip(kit: int) -> void:
 	var actor := own_player()
 	if actor == null:
 		return
 	if mode == Mode.SOLO:
-		actor.imprint(kit)
+		change_kit(actor, kit)
 	elif connected:
 		receive_equip.rpc_id(1, kit)
 
 @rpc("any_peer", "call_remote", "reliable", 2)
 func receive_equip(kit: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if mode == Mode.SERVER and players.has(id):
-		players[id].imprint(kit)
+	if mode == Mode.SERVER and registered.has(id):
+		change_kit(players[id], kit)
+
+func change_kit(actor: Explorer, kit: int) -> void:
+	if actor.kit != kit and actor.imprint(kit):
+		mark_progress(actor)
 
 func learn_trail() -> void:
 	if mode == Mode.SOLO:
@@ -305,8 +467,9 @@ func learn_trail() -> void:
 		receive_talent.rpc_id(1)
 
 func apply_talent(id: int) -> void:
-	if players.has(id) and players[id].quest_stage == Quest.DONE:
+	if players.has(id) and players[id].quest_stage == Quest.DONE and not players[id].trail_step:
 		players[id].trail_step = true
+		mark_progress(players[id])
 
 @rpc("any_peer", "call_remote", "reliable", 2)
 func receive_talent() -> void:
@@ -321,7 +484,7 @@ func quick_phrase(index: int) -> void:
 func receive_phrase(index: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	var now := Time.get_ticks_msec()
-	if mode != Mode.SERVER or not players.has(id) or index < 0 or index >= PHRASES.size():
+	if mode != Mode.SERVER or not registered.has(id) or index < 0 or index >= PHRASES.size():
 		return
 	if now - phrase_at.get(id, -1800) < 1800:
 		return
@@ -348,7 +511,7 @@ func receive_valve(channel: int, step: int) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	var actor: Explorer = players.get(id)
-	if actor == null or actor.global_position.distance_to(Valley.VALVE) > Valley.INTERACTION_DISTANCE:
+	if not registered.has(id) or actor == null or actor.global_position.distance_to(Valley.VALVE) > Valley.INTERACTION_DISTANCE:
 		return
 	var is_test := channel == -1 and step == 0
 	if not is_test and (channel < 0 or channel > 1 or absi(step) != 1):
@@ -358,14 +521,13 @@ func receive_valve(channel: int, step: int) -> void:
 		return
 	valve_action_times[id] = now
 	var lesson: Irrigation = lessons[id]
-	if is_test:
-		lesson.try_flow()
-	else:
-		lesson.adjust(channel, step)
+	var changed := lesson.try_flow() if is_test else lesson.adjust(channel, step)
+	if changed:
+		mark_progress(actor)
 	if lesson.completed:
 		inform_repair(actor)
 		open_archive()
-	apply_lesson.rpc_id(id, lesson.stage, lesson.flow, lesson.completed, lesson.feedback)
+	send_lesson(id)
 
 @rpc("authority", "call_remote", "reliable", 2)
 func apply_lesson(stage: int, flow: Vector2i, completed: bool, feedback: String) -> void:
@@ -398,6 +560,10 @@ func _physics_process(delta: float) -> void:
 	if mode == Mode.CLIENT:
 		update_client(delta)
 		return
+	next_save += delta
+	if next_save >= 2.0:
+		next_save = 0.0
+		flush_progress()
 	var now := Time.get_ticks_msec()
 	for id: int in players:
 		var direction: Vector2 = inputs.get(id, Vector2.ZERO)
@@ -412,11 +578,33 @@ func _physics_process(delta: float) -> void:
 		actor.simulate(direction if has_input else Vector2.ZERO, delta)
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
+	if mode == Mode.SERVER and archive_open:
+		update_vigil(delta)
 	if mode == Mode.SERVER and not players.is_empty():
 		to_snapshot += delta
 		if to_snapshot >= 0.065:
 			to_snapshot = 0.0
 			broadcast_snapshot()
+
+func update_vigil(delta: float) -> void:
+	var participants: Dictionary = {}
+	for id: int in registered:
+		participants[id] = players[id]
+	var completed := vigil.update(participants, delta)
+	for id in completed:
+		var actor := players[id]
+		if not actor.bells_completed:
+			actor.bells_completed = true
+			actor.experience += Vigil.EXPERIENCE
+			mark_progress(actor)
+	var mask := (1 if vigil.first != 0 else 0) | (2 if vigil.second != 0 else 0)
+	set_vigil_state(mask, vigil.held / Vigil.HOLD_SECONDS)
+
+func set_vigil_state(mask: int, amount: float) -> void:
+	if vigil_mask != mask or not is_equal_approx(vigil_progress, amount):
+		vigil_mask = mask
+		vigil_progress = amount
+		vigil_changed.emit(mask, amount)
 
 func update_client(delta: float) -> void:
 	if not connected:
@@ -434,24 +622,46 @@ func update_client(delta: float) -> void:
 
 func broadcast_snapshot() -> void:
 	var snapshot: Dictionary = {}
-	for id: int in players:
-		var actor: Explorer = players[id]
-		snapshot[id] = [actor.position, actor.heading, actor.motion, actor.dash_cooldown, actor.attack_cooldown,
-			actor.alias, actor.kit, actor.quest_stage, actor.experience, actor.health,
-			actor.mana, actor.energy, actor.magic_cooldown, actor.guarding, actor.trail_step]
-	apply_snapshot.rpc(snapshot, dummy.health, archive_open, sentinel.health, sentinel.phase)
+	for id: int in registered:
+		var actor := players[id]
+		var flags := int(actor.guarding) | (int(actor.trail_step) << 1) | (int(actor.bells_completed) << 2)
+		snapshot[id] = PackedFloat32Array([
+			actor.position.x, actor.position.y, actor.position.z, actor.heading.x, actor.heading.z,
+			actor.motion, actor.dash_cooldown, actor.attack_cooldown, actor.magic_cooldown,
+			actor.health, actor.mana, actor.energy, actor.kit, actor.quest_stage, actor.experience, flags,
+		])
+	var transport := multiplayer.multiplayer_peer
+	for id: int in registered:
+		# ENet can start closing before MultiplayerAPI delivers the disconnect signal.
+		if transport is ENetMultiplayerPeer:
+			var connection: ENetPacketPeer = transport.get_peer(id)
+			if connection == null or connection.get_state() != ENetPacketPeer.STATE_CONNECTED:
+				continue
+		apply_snapshot.rpc_id(id, snapshot, dummy.health, archive_open, sentinel.health, sentinel.phase,
+			sentinel.position, sentinel.travel, vigil_mask, vigil_progress)
+
+@rpc("authority", "call_remote", "reliable", 2)
+func receive_alias(id: int, alias: String) -> void:
+	if mode != Mode.CLIENT:
+		return
+	aliases[id] = alias
+	if players.has(id):
+		var actor := players[id]
+		actor.alias = alias
+		actor.set_tag(alias, actor == own_player())
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
 func receive_direction(direction: Vector2, guard: bool, run: bool) -> void:
-	if mode == Mode.SERVER:
-		set_input(multiplayer.get_remote_sender_id(), direction, guard, run)
+	var id := multiplayer.get_remote_sender_id()
+	if mode == Mode.SERVER and registered.has(id):
+		set_input(id, direction, guard, run)
 
 @rpc("any_peer", "call_remote", "reliable", 2)
 func receive_action(action: int) -> void:
 	if mode != Mode.SERVER:
 		return
 	var id := multiplayer.get_remote_sender_id()
-	if not players.has(id):
+	if not registered.has(id):
 		return
 	match action:
 		0: attack(id)
@@ -459,41 +669,47 @@ func receive_action(action: int) -> void:
 		2: cast_seal(id)
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
-func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool, sentinel_hp: int, sentinel_phase: int) -> void:
+func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool, sentinel_hp: int, sentinel_phase: int, sentinel_at: Vector3, sentinel_direction: Vector3, pad_mask: int, pad_progress: float) -> void:
 	if mode != Mode.CLIENT:
 		return
 	for id: int in players.keys():
 		if not snapshot.has(id):
 			despawn(id)
 	for id: int in snapshot:
-		var state: Array = snapshot[id]
+		var state: PackedFloat32Array = snapshot[id]
+		var position_at := Vector3(state[0], state[1], state[2])
 		var actor: Explorer = players.get(id)
 		if actor == null:
-			actor = spawn(id, state[0])
-		actor.replica_position = state[0]
-		actor.replica_heading = state[1]
-		actor.motion = state[2]
-		actor.dash_cooldown = state[3]
-		actor.attack_cooldown = state[4]
-		if actor.alias != state[5]:
-			actor.alias = state[5]
-			actor.set_tag(actor.alias, actor == own_player())
-		actor.imprint(state[6])
-		actor.experience = state[8]
-		if actor.health > state[9]:
+			actor = spawn(id, position_at)
+			if aliases.has(id):
+				actor.alias = aliases[id]
+				actor.set_tag(actor.alias, actor == own_player())
+		actor.replica_position = position_at
+		actor.replica_heading = Vector3(state[3], 0, state[4])
+		actor.motion = state[5]
+		actor.dash_cooldown = state[6]
+		actor.attack_cooldown = state[7]
+		actor.magic_cooldown = state[8]
+		var next_health := int(state[9])
+		if actor.health > next_health:
 			actor.play_pose(&"dano")
-		actor.health = state[9]
+		actor.health = next_health
 		actor.mana = state[10]
 		actor.energy = state[11]
-		actor.magic_cooldown = state[12]
-		actor.guarding = state[13]
-		actor.trail_step = state[14]
-		if actor.quest_stage != state[7]:
-			actor.quest_stage = state[7]
+		actor.imprint(int(state[12]))
+		actor.experience = int(state[14])
+		var flags := int(state[15])
+		actor.guarding = (flags & 1) != 0
+		actor.trail_step = (flags & 2) != 0
+		actor.bells_completed = (flags & 4) != 0
+		var next_stage := int(state[13])
+		if actor.quest_stage != next_stage:
+			actor.quest_stage = next_stage
 			if actor == own_player():
 				quest_changed.emit(actor.quest_stage)
 	dummy.assign_health(dummy_health)
-	sentinel.synchronize(sentinel_hp, sentinel_phase)
+	sentinel.synchronize(sentinel_hp, sentinel_phase, sentinel_at, sentinel_direction)
+	set_vigil_state(pad_mask, pad_progress)
 	if shared_repair:
 		open_archive()
 

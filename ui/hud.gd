@@ -9,6 +9,7 @@ signal equip_requested(kit: int)
 signal phrase_requested(index: int)
 signal talent_requested
 
+const Vigil = preload("res://quests/bell_vigil.gd")
 const Quest = preload("res://quests/valley_quest.gd")
 const MapView = preload("res://ui/valley_map.gd")
 const PROFILE = preload("res://assets/interface/explorador.svg")
@@ -51,6 +52,8 @@ var chat_text: Array[String] = []
 var quick_bar: HBoxContainer
 var actor_locus: Control
 var objective: Label
+var vigil_text: Label
+var vigil_objective: Label
 var prompt: Label
 var toast: Label
 var toast_left: float = 0
@@ -112,6 +115,11 @@ func make_objective(root: Control) -> void:
 	objective = title("Encontre a comporta junto às hortas e restaure a irrigação.", 16, MUTED)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(objective)
+	vigil_objective = wrapped("", 13)
+	vigil_objective.add_theme_color_override("font_color", GOLD)
+	stack.add_child(vigil_objective)
+	vigil_objective.hide()
+
 
 func make_controls(root: Control) -> void:
 	actor_locus = Control.new()
@@ -334,7 +342,7 @@ func set_player_count(count: int) -> void:
 
 func update_status() -> void:
 	status_label.text = session_status
-	if session_status == "SESSÃO MULTIPLAYER LOCAL":
+	if session_status in ["SESSÃO MULTIPLAYER LOCAL", "SESSÃO PRIVADA TLS"]:
 		status_label.text += "  ·  %d/%d" % [player_count, 8]
 
 func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
@@ -389,6 +397,8 @@ func make_overlays() -> void:
 	stack.add_child(title(Quest.TITLE, 20, GOLD))
 	journal_text = wrapped("", 17)
 	stack.add_child(journal_text)
+	vigil_text = wrapped("", 15)
+	stack.add_child(vigil_text)
 	gear_panel = overlay("Equipamento")
 	stack = gear_panel.get_node("Conteudo")
 	gear_text = wrapped("", 16)
@@ -521,3 +531,17 @@ func style(color: Color, line: Color, opacity: float, padding: float) -> StyleBo
 	box.content_margin_top = padding
 	box.content_margin_bottom = padding
 	return box
+
+func show_vigil(online: bool, unlocked: bool, done: bool, mask: int, amount: float) -> void:
+	vigil_objective.visible = online and unlocked and not done
+	if done:
+		vigil_text.text = "A Vigília dos Dois Sinos · Concluída · +40 XP"
+	elif not online:
+		vigil_text.text = "A Vigília dos Dois Sinos · Disponível em sessão com dois jogadores."
+	elif not unlocked:
+		vigil_text.text = "A Vigília dos Dois Sinos · Abre quando a irrigação for restaurada."
+	else:
+		var pads := int((mask & 1) != 0) + int((mask & 2) != 0)
+		var prompt_text := "%d/2 placas · %.1f/3 s" % [pads, amount * Vigil.HOLD_SECONDS]
+		vigil_objective.text = "Dois Sinos · " + prompt_text
+		vigil_text.text = "A Vigília dos Dois Sinos\nOeste e Leste precisam soar juntos. Fique em uma placa e peça ao outro explorador para manter a outra por três segundos.\n" + prompt_text
