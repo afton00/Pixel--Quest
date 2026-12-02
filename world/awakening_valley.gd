@@ -1,8 +1,12 @@
 extends Node3D
 
+const Kit = preload("res://characters/voxel_kit.gd")
+const RIVER_SHADER = preload("res://shaders/river.gdshader")
 const Geo = preload("res://world/geometry.gd")
 const INTERACTION_DISTANCE: float = 2.15
 const VALVE := Vector3(-3.5, 0, -3.7)
+const GUIDE := Vector3(-2.75, 0, 0.30)
+const SENTINEL := Vector3(4.4, 0, -3.65)
 const DUMMY := Vector3(5.4, 0, -0.8)
 const GATE := Vector3(0, 0, -9.1)
 const SPAWN := Vector3(0, 0.06, 2.4)
@@ -17,6 +21,9 @@ const TREE_SPOTS: Array[Vector2] = [
 	Vector2(-6.2, 6.9), Vector2(12.1, -10.8), Vector2(-12.8, 5.5), Vector2(-13.2, -4), Vector2(6.8, 8.5),
 ]
 
+var guide_model: Node3D
+var guide_clock: float = 0.0
+var greet_time: float = 0.0
 var gate: Node3D
 var gate_body: StaticBody3D
 var channels: Array[Node3D] = []
@@ -30,7 +37,11 @@ func build(draw: bool) -> void:
 	for edge: float in [-1.0, 1.0]:
 		Geo.obstacle(self, Vector3(16.3 * edge, 1.2, 0), Vector3(1, 2.6, 28))
 		Geo.obstacle(self, Vector3(0, 1.2, 13.6 * edge), Vector3(34, 2.6, 1))
-	Geo.obstacle(self, Vector3(-10.1, 0.5, 0), Vector3(3.2, 1.5, 28))
+	Geo.obstacle(self, Vector3(-10.1, 0.5, -5.45), Vector3(3.2, 1.5, 17.1))
+	Geo.obstacle(self, Vector3(-10.1, 0.5, 9.4), Vector3(3.2, 1.5, 9.2))
+	for rail_z in [3.02, 4.92]:
+		Geo.obstacle(self, Vector3(-10.1, 0.25, rail_z), Vector3(3.7, 0.5, 0.14))
+	Geo.obstacle(self, GUIDE + Vector3(0, 0.51, 0), Vector3(0.48, 1.02, 0.34))
 	Geo.obstacle(self, Vector3(-5.6, 1.3, -7.85), Vector3(3.3, 2.6, 2.5))
 	Geo.obstacle(self, Vector3(10.2, 1.2, -8.8), Vector3(7.6, 2.4, 3.6))
 	Geo.obstacle(self, Vector3(0, 0.42, -11.45), Vector3(0.9, 0.84, 0.74))
@@ -50,25 +61,29 @@ func build(draw: bool) -> void:
 	add_irrigation()
 	add_arena()
 	add_landmarks()
+	add_guide()
+	add_bridge()
+	add_market()
+	batch_static_geometry()
 
 func add_lighting() -> void:
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#35565b")
+	env.background_color = Color("#292639")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#e4f1da")
-	env.ambient_light_energy = 0.48
+	env.ambient_light_color = Color("#a1a5d1")
+	env.ambient_light_energy = 0.47
 	env.fog_enabled = true
-	env.fog_light_color = Color("#83a99a")
-	env.fog_density = 0.013
+	env.fog_light_color = Color("#48445e")
+	env.fog_density = 0.008
 	env.fog_sky_affect = 0.0
 	world_env.environment = env
 	add_child(world_env)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-49, -32, 0)
-	sun.light_color = Color("#ffe2ad")
-	sun.light_energy = 0.77
+	sun.light_color = Color("#f6cb9c")
+	sun.light_energy = 0.74
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 43
 	add_child(sun)
@@ -77,6 +92,9 @@ func add_terrain() -> void:
 	var grass := g.box(self, Vector3(0, -0.41, 0), Vector3(54, 0.80, 49), Color("#788967"))
 	grass.material_override = pixel_ground()
 	var river := g.box(self, Vector3(-10.3, 0.014, 0), Vector3(3.3, 0.045, 49), Color("#387c7e"))
+	var river_material := ShaderMaterial.new()
+	river_material.shader = RIVER_SHADER
+	river.material_override = river_material
 	river.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for index in range(58):
 		var ripple := g.box(self, Vector3(rng.randf_range(-11.65, -9.0), 0.054, rng.randf_range(-23, 23)),
@@ -85,9 +103,11 @@ func add_terrain() -> void:
 	for index in range(34):
 		g.rock(self, Vector3(-8.55 + rng.randf_range(-0.15, 0.15), 0.10, -13.5 + index * 0.8),
 			Vector3(0.8, rng.randf_range(0.15, 0.45), rng.randf_range(0.5, 0.95)), Color("#61776a"))
-	# Build stone paving with a reusable tile mesh. Tints vary at tile scale.
 	var tile := BoxMesh.new()
 	tile.size = Vector3(0.66, 0.038, 0.64)
+	var tile_colors: Array[Color] = [Color("#656a75"), Color("#6f7179"), Color("#6a6471"), Color("#756e66"),
+		Color("#5d6871"), Color("#75757c")]
+	var tile_groups: Array[Array] = [[], [], [], [], [], []]
 	for row in range(-17, 19):
 		for col in range(-15, 16):
 			var x := col * 0.70 + 0.15 * (row % 2)
@@ -99,10 +119,22 @@ func add_terrain() -> void:
 			if not plaza and absf(x) > 1.27 and rng.randf() < 0.19:
 				continue
 			var tint := rng.randi_range(0, 5)
-			var colors := [Color("#aeab86"), Color("#a1a280"), Color("#929379"), Color("#bbb38f"),
-				Color("#8e967c"), Color("#b4a583")]
-			var paver := g.put(self, Vector3(x, 0.024, z), tile, colors[tint])
-			paver.rotation.y = rng.randf_range(-0.065, 0.065)
+			var rotation := rng.randf_range(-0.065, 0.065)
+			tile_groups[tint].append(Transform3D(Basis(Vector3.UP, rotation), Vector3(x, 0.024, z)))
+			if rng.randf() < 0.085:
+				g.box(self, Vector3(x + 0.20, 0.046, z - 0.10), Vector3(.13, .01, .035), Color("#453e51"))
+	for tint in range(tile_groups.size()):
+		var tiles := MultiMesh.new()
+		tiles.transform_format = MultiMesh.TRANSFORM_3D
+		tiles.mesh = tile
+		tiles.instance_count = tile_groups[tint].size()
+		for index in range(tiles.instance_count):
+			tiles.set_instance_transform(index, tile_groups[tint][index])
+		var paving := MultiMeshInstance3D.new()
+		paving.material_override = Kit.material(tile_colors[tint], 0.0, 21.0, 0.13)
+		paving.multimesh = tiles
+		paving.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(paving)
 	for step in range(28):
 		g.rock(self, Vector3(-16 + step * 1.21, rng.randf_range(0.55, 1.65), -12.55),
 			Vector3(rng.randf_range(1.4, 2.8), rng.randf_range(1.7, 4.2), rng.randf_range(1.5, 3.7)),
@@ -116,7 +148,7 @@ func add_terrain() -> void:
 		var z := rng.randf_range(-11.9, 12.0)
 		if absf(x) < 1.7 or absf(z - 1.85) < 1.38 or (z < -2.2 and z > -6.3 and x < -1.5 and x > -6.8):
 			continue
-		var clump := g.put(self, Vector3(x, 0.105, z), tuft, Color("#61784c"))
+		var clump := g.put(self, Vector3(x, 0.105, z), tuft, Color("#4a6752"))
 		clump.rotation.z = rng.randf_range(-0.45, 0.45)
 		clump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if step % 7 == 0:
@@ -124,16 +156,18 @@ func add_terrain() -> void:
 
 func pixel_ground() -> StandardMaterial3D:
 	var texture_image := Image.create_empty(32, 32, false, Image.FORMAT_RGB8)
-	var flecks: Array[Color] = [Color("#788967"), Color("#7c8e67"), Color("#718261"), Color("#83936c"), Color("#82936e")]
+	var flecks: Array[Color] = [Color("#45594d"), Color("#536651"), Color("#475c53"), Color("#6e7459"), Color("#626b53")]
 	for y in range(32):
 		for x in range(32):
-			texture_image.set_pixel(x, y, flecks[rng.randi_range(0, flecks.size() - 1)])
+			var patch := int((sin(x * 0.34 + y * 0.22) + cos(y * 0.42)) * 1.1 + 2.0)
+			var variation := 1 if rng.randf() < 0.19 else 0
+			texture_image.set_pixel(x, y, flecks[clampi(patch + variation, 0, flecks.size() - 1)])
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = ImageTexture.create_from_image(texture_image)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3(0.22, 0.22, 0.22)
+	m.uv1_scale = Vector3(0.36, 0.36, 0.36)
 	m.roughness = 1.0
 	return m
 
@@ -145,10 +179,16 @@ func add_tree(center: Vector3, height: float) -> void:
 	add_child(tree)
 	g.box(tree, Vector3(0, 0.87, 0), Vector3(0.33, 1.74, 0.37), Color("#5d5140"))
 	g.box(tree, Vector3(0.11, 0.54, 0.14), Vector3(0.13, 1.08, 0.16), Color("#7d6549"))
-	g.rock(tree, Vector3(0, 1.91, 0), Vector3(2.1, 1.1, 1.9), Color("#435f4b"))
-	g.rock(tree, Vector3(0.35, 2.37, -0.13), Vector3(1.75, 1.15, 1.6), Color("#677d58"))
-	g.rock(tree, Vector3(-0.27, 2.74, 0.07), Vector3(1.55, 1.0, 1.5), Color("#849563"))
-	g.box(tree, Vector3(-0.40, 2.01, 0.65), Vector3(0.34, 0.19, 0.2), Color("#748952"))
+	g.rock(tree, Vector3(0, 1.91, 0), Vector3(2.1, 1.1, 1.9), Color("#344e50"))
+	g.rock(tree, Vector3(0.35, 2.37, -0.13), Vector3(1.75, 1.15, 1.6), Color("#4a5f53"))
+	g.rock(tree, Vector3(-0.27, 2.74, 0.07), Vector3(1.55, 1.0, 1.5), Color("#6b7854"))
+	for branch in range(4):
+		var branch_at := Vector3(cos(branch * PI / 2.0) * .69, 1.96 + sin(branch * 1.9) * .29, sin(branch * PI / 2.0) * .68)
+		var leaf := g.rock(tree, branch_at, Vector3(.88, .62, .74), Color("#4e6556").lightened(branch * .048))
+		leaf.rotation.y = branch * .29
+		leaf.material_override = Kit.material(Color("#526b55").lightened(branch * .057), 0.0, 30.0)
+	var bark := g.box(tree, Vector3(-.08, .84, -.19), Vector3(.052, 1.38, .033), Color("#372e37"))
+	bark.rotation.z = 0.10
 
 func add_arch() -> void:
 	var slate := Color("#637974")
@@ -242,7 +282,7 @@ func update_irrigation(flow: Vector2i, completed: bool) -> void:
 			gate.hide()
 
 func add_arena() -> void:
-	var sand := Color("#bc9a70")
+	var sand := Color("#927463")
 	var border := Color("#7a7760")
 	g.cylinder(self, Vector3(DUMMY.x, 0.020, DUMMY.z + 0.35), 2.44, 0.046, border, 12)
 	g.cylinder(self, Vector3(DUMMY.x, 0.046, DUMMY.z + 0.35), 2.29, 0.046, sand, 12)
@@ -272,3 +312,144 @@ func add_landmarks() -> void:
 	for index in range(10):
 		var pos := Vector3(8.4 + index * 0.44, 0.14, -6.2 - rng.randf())
 		g.rock(self, pos, Vector3(0.89, rng.randf_range(0.35, 0.85), 0.8), stone)
+
+func add_guide() -> void:
+	guide_model = Node3D.new()
+	guide_model.position = GUIDE
+	guide_model.rotation.y = 2.74
+	add_child(guide_model)
+	Kit.part(guide_model, &"Iara")
+	Geo.marker(self, GUIDE + Vector3(0, 2.02, 0), "◆  IARA VIDAL", GOLD)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color("#ffa875")
+	lamp.light_energy = 0.80
+	lamp.omni_range = 2.65
+	lamp.position = Vector3(-.4, .66, -.15)
+	guide_model.add_child(lamp)
+
+func greet() -> void:
+	greet_time = .58
+
+func _process(delta: float) -> void:
+	if guide_model == null:
+		return
+	guide_clock += delta
+	greet_time = maxf(0, greet_time - delta)
+	guide_model.rotation.z = sin(guide_clock * 1.6) * .026 + sin(greet_time / .58 * PI) * -.11
+
+func add_bridge() -> void:
+	var stain := Color("#654941")
+	for plank in range(12):
+		var x := -12.0 + plank * .31
+		var wood := g.box(self, Vector3(x, .05, 3.97), Vector3(.299, .11, 1.86), stain.lightened((plank % 4) * .048))
+		wood.material_override = Kit.material(stain.lightened((plank % 4) * .048), 0.0, 36.0)
+	for z in [3.02, 4.92]:
+		for x in [-11.88, -10.15, -8.51]:
+			g.box(self, Vector3(x, .44, z), Vector3(.14, .86, .17), Color("#755649"))
+			g.box(self, Vector3(x, .82, z), Vector3(.17, .08, .19), Color("#aa7c5d"))
+		g.box(self, Vector3(-10.18, .65, z), Vector3(3.68, .10, .12), Color("#493e47"))
+
+func add_market() -> void:
+	var bark := Color("#76544c")
+	var canvas := Color("#824b58")
+	var cloth := Color("#ba8b6d")
+	var at := Vector3(-4.42, 0.0, .48)
+	g.box(self, at + Vector3(0, .58, 0), Vector3(.94, .13, 1.36), bark)
+	for z in [-.60, .60]:
+		for x in [-.39, .39]:
+			g.box(self, at + Vector3(x, .94, z), Vector3(.10, 1.9, .10), bark)
+	for row in range(7):
+		var roof := g.box(self, at + Vector3(.08, 1.92, -.72 + row * .24), Vector3(1.42, .067, .235), canvas if row % 2 == 0 else cloth)
+		roof.rotation.z = -.14
+		g.box(self, at + Vector3(.76, 1.81, -.72 + row * .24), Vector3(.07, .22, .224), canvas if row % 2 == 0 else cloth)
+	for jar in range(4):
+		var at_jar := at + Vector3(-.24 + (jar % 2) * .41, .74, -.41 + .68 * int(jar >= 2))
+		g.cylinder(self, at_jar, .129, .22, Color("#9b7162").lightened(.04 * jar))
+		g.cylinder(self, at_jar + Vector3(0, .12, 0), .085, .075, Color("#bf9578"))
+	for at_crate: Vector3 in [Vector3(-3.86, .23, -.66), Vector3(-5.14, .28, 1.28)]:
+		g.box(self, at_crate, Vector3(.42, .43, .44), bark)
+		for edge in [-.14, .14]:
+			g.box(self, at_crate + Vector3(edge, 0, .226), Vector3(.064, .44, .046), Color("#c08868"))
+	add_habitat()
+	add_fireflies()
+
+func add_habitat() -> void:
+	var flora_spots: Array[Vector3] = [Vector3(-3.8, 0, -.3), Vector3(-4.9, 0, -.61),
+		Vector3(-6.35, 0, .20), Vector3(-6.15, 0, -1.8), Vector3(-2.62, 0, 3.4),
+		Vector3(-2.45, 0, 4.5), Vector3(2.88, 0, -2.55), Vector3(3.35, 0, -4.21),
+		Vector3(-7.46, 0, 2.45), Vector3(-5.85, 0, -5.1), Vector3(-6.24, 0, -4.3),
+		Vector3(3.42, 0, 2.96), Vector3(5.5, 0, 4.1)]
+	for at in flora_spots:
+		var terrain := g.rock(self, at + Vector3(0, .035, 0), Vector3(.88, .06, .91), Color("#465850"))
+		terrain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for blade in range(5):
+			var angle := float(blade) * TAU / 5.0 + at.z
+			var offset := Vector3(cos(angle), 0, sin(angle)) * (.08 + .075 * blade)
+			var herb := g.box(self, at + offset + Vector3(0, .15, 0), Vector3(.095, .30 - .025 * blade, .064),
+				Color("#70865e").darkened(blade * .06))
+			herb.rotation = Vector3(-sin(angle) * .38, angle, cos(angle) * .38)
+			herb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if blade % 2 == 0:
+				var blossom := g.box(herb, Vector3(0, .115, 0), Vector3(.104, .048, .087),
+					Color("#cf8a7f") if at.x > -4 else Color("#d6af72"))
+				blossom.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var front := Vector3(-5.6, 0, -6.56)
+	for side in [-1.0, 1.0]:
+		g.box(self, front + Vector3(-.84 + side * .35, 1.17, .039), Vector3(.12, .57, .081), Color("#55464a"))
+	g.box(self, front + Vector3(-.85, .87, .098), Vector3(.76, .09, .27), Color("#674553"))
+	for x in [-1.20, -.97, -.73, -.51]:
+		g.rock(self, front + Vector3(x, 1.04, .13), Vector3(.20, .17, .22), Color("#74896b"))
+
+func add_fireflies() -> void:
+	var emitter := GPUParticles3D.new()
+	emitter.amount = 18
+	emitter.lifetime = 3.4
+	emitter.preprocess = 3.2
+	emitter.position = GUIDE + Vector3(-.75, .62, -.56)
+	var process := ParticleProcessMaterial.new()
+	process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	process.emission_box_extents = Vector3(1.45, .12, 1.04)
+	process.gravity = Vector3(0, .16, 0)
+	process.initial_velocity_min = .09
+	process.initial_velocity_max = .27
+	process.scale_min = .48
+	process.scale_max = 1.45
+	emitter.process_material = process
+	var spark := BoxMesh.new()
+	spark.size = Vector3(.037, .037, .037)
+	var pigment := StandardMaterial3D.new()
+	pigment.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pigment.albedo_color = Color("#e8c48b")
+	spark.material = pigment
+	emitter.draw_pass_1 = spark
+	add_child(emitter)
+
+func batch_static_geometry() -> void:
+	var bins: Dictionary = {}
+	for child in get_children():
+		var instance := child as MeshInstance3D
+		if instance == null or instance.get_child_count() != 0 or not instance.material_override is StandardMaterial3D:
+			continue
+		if instance.material_override.albedo_texture != null:
+			continue
+		var chunk := Vector2i(floori(instance.position.x / 9.0), floori(instance.position.z / 9.0))
+		var group := [chunk, instance.material_override, instance.cast_shadow]
+		if not bins.has(group):
+			bins[group] = []
+		bins[group].append(instance)
+	for group: Array in bins:
+		var pieces: Array = bins[group]
+		if pieces.size() < 3:
+			continue
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for instance: MeshInstance3D in pieces:
+			surface.append_from(instance.mesh, 0, instance.transform)
+		var batch := MeshInstance3D.new()
+		batch.mesh = surface.commit()
+		batch.material_override = group[1]
+		batch.cast_shadow = group[2]
+		add_child(batch)
+		for instance: MeshInstance3D in pieces:
+			remove_child(instance)
+			instance.queue_free()

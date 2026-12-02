@@ -1,52 +1,55 @@
 # Nexoria Online
 
-**O Universo do Conhecimento** é um RPG de ação educacional 3D em desenvolvimento. No primeiro protótipo, você explora o Vale do Despertar, treina espada e restaura a irrigação das hortas para liberar a trilha do Arquivo.
+**O Universo do Conhecimento** é um RPG de ação educacional 3D em desenvolvimento. Crie um explorador, escolha seu equipamento e conheça Iara Vidal no Vale do Despertar. A missão **Água para o Arquivo** ensina como distribuir a mesma vazão por canteiro em hortas de tamanhos diferentes.
 
-[Captura do Vale](docs/capturas/vale-do-despertar.png) · [Captura do regulador](docs/capturas/regulador-de-irrigacao.png)
+[Menu](docs/capturas/fase-2/menu.png) · [Vale e HUD](docs/capturas/fase-2/vale.png) · [Diálogo com Iara](docs/capturas/fase-2/iara.png) · [Relatório da Fase 2](docs/FASE_2.md)
 
 ## Jogar no Godot
 
-1. Abra o Godot 4.7.2, escolha **Importar** e selecione `project.godot`.
-2. Abra o projeto e pressione **F6** em `client/main.tscn` ou **F5** de qualquer cena.
-3. Siga até o regulador marcado como **COMPORTA**, perto das hortas. Pressione **E** e use os botões +/− para ajustar a vazão.
+1. No Godot 4.7.2, importe `project.godot` e pressione **F5**.
+2. Crie um personagem com um apelido de fantasia e escolha um kit. Selecione um personagem salvo e clique em **Explorar o Vale**.
+3. Procure **Iara Vidal** junto à banca do pátio e pressione **E**. Aceite a missão e consulte o diário para encontrar a próxima ação.
 
 | Controle | Ação |
 | --- | --- |
 | WASD ou setas | Mover no plano da câmera |
-| Clique esquerdo ou J | Golpe de espada na direção do último movimento |
-| Espaço | Esquiva |
-| E | Interagir junto à comporta |
+| Shift | Correr |
+| Clique esquerdo ou J | Atacar na direção do último movimento |
+| Clique direito ou K | Segurar a defesa |
+| Espaço | Esquivar com gasto de energia |
+| F | Conjurar um selo em área com gasto de mana |
+| E | Falar com Iara ou operar a comporta |
+| L · I · T · C | Diário · equipamento · talentos · mensagens rápidas |
 | Roda do mouse, + ou − | Zoom |
-| Esc | Fechar o regulador |
+| Esc | Fechar a janela aberta |
 
-## Servidor e dois clientes
+O menu salva apelidos e kits iniciais nesta instalação. A missão, a XP e trocas de equipamento feitas durante a partida duram até o fim daquela sessão.
 
-Com Godot no PATH e este diretório como pasta atual, importe os recursos uma vez.
+## Jogar com dois clientes na mesma máquina
+
+Importe os recursos e inicie o servidor na raiz do projeto.
 
 ```sh
 godot --headless --path . --editor --import --quit
-```
-
-Abra três terminais. Use o primeiro comando no servidor e execute o segundo comando uma vez nos outros dois terminais.
-
-```sh
 godot --headless --path . -- --server
-godot --path . -- --join
 ```
 
-Os clientes entram em 127.0.0.1:7450. Para outra porta, informe `--port=7451` após o separador `--` nos três processos. A sessão reinicia com um novo processo do servidor.
+Abra duas instâncias gráficas com `godot --path .`. Em cada uma, escolha um personagem e clique em **Entrar no servidor local**. Use nomes diferentes para distinguir os exploradores.
+
+O servidor usa UDP em `127.0.0.1:7450`. Para usar outra porta, acrescente `--port=7451` depois de `--` ao servidor e inicie os clientes com `godot --path . -- --port=7451`. O argumento `--join` continua disponível para entrar direto pelo terminal com um explorador padrão.
 
 ## VS Code
 
-Abra a pasta `NEXORIA-ONLINE` e instale ou inclua o comando `godot` no PATH do terminal. Use **Terminal → Executar tarefa → Nexoria: jogar no Godot**. Para multiplayer, escolha **Nexoria: iniciar servidor local** e execute duas vezes **Nexoria: jogar como cliente local**. Os mesmos comandos funcionam no terminal integrado.
+Abra a pasta `NEXORIA-ONLINE` com `godot` no PATH. No menu **Terminal → Executar tarefa**, use **Nexoria: jogar no Godot** ou **Nexoria: iniciar servidor local**, seguido duas vezes por **Nexoria: abrir menu do cliente local**.
 
 ## Testes
 
-Após importar os recursos, execute estes comandos na raiz do projeto. O segundo usa Bash, ripgrep e UDP loopback.
+Rode primeiro o comando de importação acima. O teste de rede usa Bash, ripgrep e UDP loopback.
 
 ```sh
 godot --headless --path . --script tests/gameplay.gd
+godot --headless --path . --script tests/phase_two.gd
 bash tests/run_network.sh
 ```
 
-[Estado de implementação e verificações](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+[Estado de implementação](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)

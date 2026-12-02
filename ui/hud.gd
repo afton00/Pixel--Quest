@@ -3,15 +3,53 @@ extends CanvasLayer
 signal adjust_requested(channel: int, quantity: int)
 signal test_requested
 signal close_requested
+signal quest_requested(action: int)
+signal overlay_requested(key: StringName)
+signal equip_requested(kit: int)
+signal phrase_requested(index: int)
+signal talent_requested
 
-const GOLD := Color("#efd096")
+const Quest = preload("res://quests/valley_quest.gd")
+const MapView = preload("res://ui/valley_map.gd")
+const PROFILE = preload("res://assets/interface/explorador.svg")
+const GUIDE = preload("res://assets/interface/iara.svg")
+const SWORD = preload("res://assets/interface/sword.svg")
+const SHIELD = preload("res://assets/interface/shield.svg")
+const DASH = preload("res://assets/interface/dash.svg")
+const MAGIC = preload("res://assets/interface/magic.svg")
+
+const GOLD := Color("#e8be88")
 const IVORY := Color("#fbebc9")
 const MINT := Color("#94e3c6")
-const MUTED := Color("#c2ccbf")
-const INK := Color("#152725")
-const LINE := Color("#47625a")
+const MUTED := Color("#c1b3bd")
+const INK := Color("#1b1b28")
+const LINE := Color("#82694f")
 
 var status_label: Label
+var map_view: MapView
+var portrait_name: Label
+var mana_bar: ProgressBar
+var energy_bar: ProgressBar
+var xp_bar: ProgressBar
+var xp_label: Label
+var magic_label: Label
+var guard_label: Label
+var dialogue_panel: PanelContainer
+var dialogue_action: Button
+var dialogue_text: Label
+var dialogue_choice: int = 0
+var journal_panel: PanelContainer
+var journal_text: Label
+var gear_panel: PanelContainer
+var gear_text: Label
+var talent_panel: PanelContainer
+var talent_button: Button
+var talent_text: Label
+var chat_panel: PanelContainer
+var chat_history: Label
+var chat_text: Array[String] = []
+var quick_bar: HBoxContainer
+var actor_locus: Control
 var objective: Label
 var prompt: Label
 var toast: Label
@@ -40,27 +78,21 @@ func _ready() -> void:
 	make_objective(root)
 	make_controls(root)
 	make_valve(root)
+	make_overlays()
+	show_quest(Quest.OFFERED)
 
 func make_region(root: Control) -> void:
 	var block := PanelContainer.new()
 	block.position = Vector2(24, 24)
-	block.custom_minimum_size.x = 261
-	block.add_theme_stylebox_override("panel", style(INK, LINE, 0.94, 13))
+	block.custom_minimum_size.x = 179
+	block.add_theme_stylebox_override("panel", style(INK, LINE, 0.96, 9))
 	root.add_child(block)
 	var stack := VBoxContainer.new()
 	block.add_child(stack)
-	var signature := HBoxContainer.new()
-	signature.add_theme_constant_override("separation", 8)
-	stack.add_child(signature)
-	var logo := TextureRect.new()
-	logo.texture = preload("res://icon.svg")
-	logo.custom_minimum_size = Vector2(31, 31)
-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	signature.add_child(logo)
-	signature.add_child(title("N E X O R I A", 18, GOLD))
-	stack.add_child(title("Vale do Despertar", 26, IVORY))
-	status_label = title("", 13, MUTED)
+	stack.add_child(title("VALE DO DESPERTAR", 13, GOLD))
+	map_view = MapView.new()
+	stack.add_child(map_view)
+	status_label = title("", 11, MUTED)
 	stack.add_child(status_label)
 
 func make_objective(root: Control) -> void:
@@ -68,85 +100,139 @@ func make_objective(root: Control) -> void:
 	root.add_child(block)
 	block.anchor_left = 1
 	block.anchor_right = 1
-	block.offset_left = -367
+	block.offset_left = -329
 	block.offset_right = -24
 	block.offset_top = 24
 	block.add_theme_stylebox_override("panel", style(INK, LINE, 0.94, 15))
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 7)
 	block.add_child(stack)
-	stack.add_child(title("◆   MISSÃO DO VALE", 13, GOLD))
-	stack.add_child(title("Água para o Arquivo", 22, IVORY))
+	stack.add_child(title("◆   DIÁRIO DE MISSÕES    [ L ]", 12, GOLD))
+	stack.add_child(title("Água para o Arquivo", 21, IVORY))
 	objective = title("Encontre a comporta junto às hortas e restaure a irrigação.", 16, MUTED)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(objective)
 
 func make_controls(root: Control) -> void:
+	actor_locus = Control.new()
+	actor_locus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(actor_locus)
+	actor_locus.draw.connect(draw_actor_locus)
 	var bottom := VBoxContainer.new()
 	root.add_child(bottom)
 	bottom.anchor_left = 0.5
 	bottom.anchor_right = 0.5
 	bottom.anchor_top = 1
 	bottom.anchor_bottom = 1
-	bottom.offset_left = -278
-	bottom.offset_right = 278
+	bottom.offset_left = -356
+	bottom.offset_right = 356
 	bottom.offset_top = -18
 	bottom.offset_bottom = -18
 	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bottom.add_theme_constant_override("separation", 8)
+	bottom.add_theme_constant_override("separation", 5)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	toast = title("", 16, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	toast = world_label("")
 	bottom.add_child(toast)
-	prompt = title("", 17, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	prompt = world_label("")
 	bottom.add_child(prompt)
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", style(INK, LINE, 0.97, 10))
+	strip.add_theme_stylebox_override("panel", style(INK, LINE, 0.98, 8))
 	bottom.add_child(strip)
 	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 12)
+	line.add_theme_constant_override("separation", 7)
 	strip.add_child(line)
-	var avatar := TextureRect.new()
-	avatar.texture = preload("res://icon.svg")
-	avatar.custom_minimum_size = Vector2(49, 49)
-	avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	line.add_child(avatar)
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", style(Color("#30283c"), Color("#c29366"), 1.0, 3))
+	line.add_child(frame)
+	frame.add_child(texture(PROFILE, 68))
 	var vitals := VBoxContainer.new()
 	vitals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vitals.add_theme_constant_override("separation", 2)
 	line.add_child(vitals)
-	vitals.add_child(title("EXPLORADOR", 13, GOLD))
-	health = ProgressBar.new()
-	health.custom_minimum_size.y = 9
-	health.max_value = 100
-	health.show_percentage = false
-	health.add_theme_stylebox_override("background", style(Color("#402f2d"), Color("#402f2d"), 1.0, 0))
-	health.add_theme_stylebox_override("fill", style(Color("#d67b67"), Color("#d67b67"), 1.0, 0))
-	vitals.add_child(health)
-	health_label = title("100 / 100 PV", 12, MUTED)
-	vitals.add_child(health_label)
-	attack_label = input_tile(line, "LMB / J", "Ataque")
-	dash_label = input_tile(line, "ESPAÇO", "Esquiva")
-	var controls := title("WASD / setas  mover       •       E  interagir       •       rolagem  zoom", 14, IVORY,
-		HORIZONTAL_ALIGNMENT_CENTER)
-	controls.add_theme_color_override("font_outline_color", Color("#172927"))
-	controls.add_theme_constant_override("outline_size", 5)
-	bottom.add_child(controls)
+	portrait_name = title("EXPLORADOR", 15, GOLD)
+	vitals.add_child(portrait_name)
+	health = meter(vitals, "PV", 100, Color("#ad5c63"))
+	health_label = title("", 12, MUTED)
+	vitals.get_child(1).add_child(health_label)
+	mana_bar = meter(vitals, "PM", 80, Color("#8082c6"))
+	energy_bar = meter(vitals, "EN", 100, Color("#be965a"))
+	xp_bar = meter(vitals, "XP", 100, Color("#78a38b"))
+	xp_label = title("", 11, MUTED)
+	vitals.get_child(4).add_child(xp_label)
+	attack_label = input_tile(line, SWORD, "J", "Ataque")
+	guard_label = input_tile(line, SHIELD, "RMB / K", "Defesa")
+	dash_label = input_tile(line, DASH, "ESPAÇO", "Esquiva")
+	magic_label = input_tile(line, MAGIC, "F", "Selo")
 
-func input_tile(parent: Control, key: String, name_text: String) -> Label:
+	quick_bar = HBoxContainer.new()
+	quick_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	quick_bar.add_theme_constant_override("separation", 6)
+	bottom.add_child(quick_bar)
+	quick_tool("Diário [L]", &"journal")
+	quick_tool("Equipamento [I]", &"gear")
+	quick_tool("Talentos [T]", &"talent")
+	quick_tool("Chat [C]", &"chat")
+	quick_tool("Menu", &"menu")
+	bottom.add_child(world_label("WASD / setas  mover     ·     E  interagir     ·     rolagem  zoom", 13))
+
+func world_label(text: String, size: int = 16) -> Label:
+	var label := title(text, size, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	label.add_theme_color_override("font_outline_color", Color("#141321"))
+	label.add_theme_constant_override("outline_size", 6)
+	return label
+
+func quick_tool(text: String, key: StringName) -> void:
+	var action := button(text)
+	action.add_theme_font_size_override("font_size", 13)
+	action.focus_mode = Control.FOCUS_NONE
+	action.pressed.connect(func() -> void: overlay_requested.emit(key))
+	quick_bar.add_child(action)
+
+func texture(asset: Texture2D, side: int) -> TextureRect:
+	var image := TextureRect.new()
+	image.texture = asset
+	image.custom_minimum_size = Vector2(side, side)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return image
+
+func meter(parent: VBoxContainer, key: String, max_value: float, color: Color) -> ProgressBar:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	parent.add_child(row)
+	var legend := title(key, 11, MUTED)
+	legend.custom_minimum_size.x = 17
+	row.add_child(legend)
+	var fill := ProgressBar.new()
+	fill.max_value = max_value
+	fill.show_percentage = false
+	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fill.custom_minimum_size.y = 8
+	fill.add_theme_stylebox_override("background", style(Color("#302c3b"), Color("#43394c"), 1.0, 0))
+	fill.add_theme_stylebox_override("fill", style(color, color.lightened(0.2), 1.0, 0))
+	row.add_child(fill)
+	return fill
+
+func input_tile(parent: Control, icon: Texture2D, key: String, name_text: String) -> Label:
 	var plate := PanelContainer.new()
-	plate.custom_minimum_size.x = 102
-	plate.add_theme_stylebox_override("panel", style(Color("#233c36"), LINE, 1.0, 7))
+	plate.custom_minimum_size.x = 71
+	plate.add_theme_stylebox_override("panel", style(Color("#292435"), LINE, 1.0, 4))
 	parent.add_child(plate)
 	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 1)
 	plate.add_child(stack)
-	stack.add_child(title(key, 12, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
-	var action := title(name_text, 15, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	stack.add_child(title(key, 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	stack.add_child(texture(icon, 34))
+	var action := title(name_text, 13, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
 	stack.add_child(action)
 	return action
 
 func make_valve(root: Control) -> void:
 	shade = ColorRect.new()
-	shade.color = Color(0.035, 0.08, 0.08, 0.72)
+	shade.color = Color(0.030, 0.024, 0.054, 0.74)
 	root.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	valve_panel = PanelContainer.new()
@@ -190,7 +276,7 @@ func make_valve(root: Control) -> void:
 func add_horticulture(row: Control, garden_name: String, beds: int, channel: int) -> void:
 	var background := PanelContainer.new()
 	background.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	background.add_theme_stylebox_override("panel", style(Color("#203a34"), LINE, 1.0, 11))
+	background.add_theme_stylebox_override("panel", style(Color("#2d293b"), LINE, 1.0, 11))
 	row.add_child(background)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 5)
@@ -225,9 +311,11 @@ func show_irrigation(model: Node) -> void:
 		adjust_buttons[index][1].disabled = model.completed or remaining == 0
 	run_button.disabled = model.completed
 	valve_feedback.text = model.feedback
-	objective.text = "Irrigação restaurada. Siga pelo arco de pedra até o arquivo." if model.completed else "Ajuste a vazão para que todos os canteiros recebam a mesma água."
+
 
 func set_valve_open(open: bool) -> void:
+	if open:
+		close_overlay()
 	shade.visible = open
 	valve_panel.visible = open
 	prompt.visible = not open
@@ -249,11 +337,147 @@ func update_status() -> void:
 	if session_status == "SESSÃO MULTIPLAYER LOCAL":
 		status_label.text += "  ·  %d/%d" % [player_count, 8]
 
-func show_actor(current: int, dash_cd: float, attack_cd: float) -> void:
-	health.value = current
-	health_label.text = "%d / 100 PV" % current
-	dash_label.text = "Esquiva" if dash_cd <= 0.02 else "%.1fs" % dash_cd
-	attack_label.text = "Ataque" if attack_cd <= 0.02 else "%.1fs" % attack_cd
+func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
+	portrait_name.text = "%s  ·  NÍV. %d" % [actor.alias, 1 + floori(actor.experience / 100.0)]
+	health.value = actor.health
+	health_label.text = "%d/100" % actor.health
+	mana_bar.value = actor.mana
+	energy_bar.value = actor.energy
+	xp_bar.value = actor.experience % 100
+	xp_label.text = "%d/100" % (actor.experience % 100)
+	dash_label.text = "Esquiva" if actor.dash_cooldown <= 0.02 else "%.1fs" % actor.dash_cooldown
+	attack_label.text = "Ataque" if actor.attack_cooldown <= 0.02 else "%.1fs" % actor.attack_cooldown
+	magic_label.text = "Selo" if actor.magic_cooldown <= 0.02 else "%.1fs" % actor.magic_cooldown
+	guard_label.text = "Bloqueando" if actor.guarding else "Defesa"
+	map_view.walker = actor.global_position
+	map_view.queue_redraw()
+	actor_locus.position = camera.unproject_position(actor.global_position + Vector3(0, .15, 0))
+	actor_locus.queue_redraw()
+	if gear_panel.visible:
+		gear_text.text = "Equipado: %s" % ("Batedor do Musgo" if actor.kit == 1 else "Vigia da Cinza")
+	if talent_panel.visible:
+		talent_button.disabled = actor.quest_stage != Quest.DONE or actor.trail_step
+		talent_text.text = "Passo de Trilha reduz o custo da esquiva de 25 para 19 EN."
+		if actor.trail_step:
+			talent_text.text += "\nTalento ativo."
+		elif actor.quest_stage != Quest.DONE:
+			talent_text.text += "\nConclua Água para o Arquivo para liberar este talento."
+
+func draw_actor_locus() -> void:
+	var health_ratio := float(health.value) / 100.0
+	var mana_ratio := float(mana_bar.value) / 80.0
+	for band: int in range(2):
+		var start := 0.20 if band == 0 else 1.74
+		var span := 1.08
+		actor_locus.draw_arc(Vector2.ZERO, 34, start, start + span, 18, Color("#201c2a"), 5.0, true)
+		var ratio := mana_ratio if band == 0 else health_ratio
+		actor_locus.draw_arc(Vector2.ZERO, 34, start, start + span * ratio, 18,
+			Color("#a49be1") if band == 0 else Color("#d48084"), 2.5, true)
+
+func make_overlays() -> void:
+	dialogue_panel = overlay("Iara Vidal", GUIDE)
+	var stack := dialogue_panel.get_node("Conteudo") as VBoxContainer
+	dialogue_text = wrapped("", 17)
+	stack.add_child(dialogue_text)
+	dialogue_action = button("Aceitar missão")
+	stack.add_child(dialogue_action)
+	dialogue_action.pressed.connect(func() -> void:
+		quest_requested.emit(dialogue_choice)
+		close_overlay())
+	journal_panel = overlay("Diário de missões")
+	stack = journal_panel.get_node("Conteudo")
+	stack.add_child(title(Quest.TITLE, 20, GOLD))
+	journal_text = wrapped("", 17)
+	stack.add_child(journal_text)
+	gear_panel = overlay("Equipamento")
+	stack = gear_panel.get_node("Conteudo")
+	gear_text = wrapped("", 16)
+	stack.add_child(gear_text)
+	for index in range(2):
+		var kit_button := button(["Vigia da Cinza · Espada e escudo", "Batedor do Musgo · Malho e broquel"][index])
+		kit_button.pressed.connect(func() -> void: equip_requested.emit(index))
+		stack.add_child(kit_button)
+	talent_panel = overlay("Talentos")
+	stack = talent_panel.get_node("Conteudo")
+	talent_text = wrapped("", 17)
+	stack.add_child(talent_text)
+	talent_button = button("Aprender Passo de Trilha")
+	talent_button.pressed.connect(func() -> void: talent_requested.emit())
+	stack.add_child(talent_button)
+	chat_panel = overlay("Chat da sessão")
+	stack = chat_panel.get_node("Conteudo")
+	chat_history = wrapped("Mensagens rápidas entre exploradores na sessão local.", 15)
+	stack.add_child(chat_history)
+	for index in range(4):
+		var phrase := button(["Olá!", "Vamos à comporta.", "Boa partida!", "Preciso de ajuda no pátio."][index])
+		phrase.pressed.connect(func() -> void: phrase_requested.emit(index))
+		stack.add_child(phrase)
+
+func overlay(header: String, icon: Texture2D = null) -> PanelContainer:
+	var panel := PanelContainer.new()
+	shade.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -285
+	panel.offset_right = 285
+	panel.offset_top = -132
+	panel.add_theme_stylebox_override("panel", style(INK, GOLD, 1.0, 19))
+	var stack := VBoxContainer.new()
+	stack.name = "Conteudo"
+	stack.add_theme_constant_override("separation", 11)
+	panel.add_child(stack)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	stack.add_child(row)
+	if icon != null:
+		row.add_child(texture(icon, 54))
+	var name_label := title(header, 26, IVORY)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name_label)
+	var close := button("Fechar · Esc")
+	close.pressed.connect(close_overlay)
+	row.add_child(close)
+	panel.hide()
+	return panel
+
+func wrapped(text: String, font_size: int) -> Label:
+	var copy := title(text, font_size, IVORY)
+	copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return copy
+
+func close_overlay() -> void:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel]:
+		if panel != null:
+			panel.hide()
+	shade.hide()
+	prompt.show()
+	get_viewport().gui_release_focus()
+
+func open_overlay(panel: PanelContainer) -> void:
+	close_overlay()
+	shade.show()
+	panel.show()
+	prompt.hide()
+
+func show_quest(stage: int) -> void:
+	var steps := ["Missão disponível", "Em andamento", "Pronta para entregar", "Concluída"]
+	objective.text = Quest.OBJECTIVES[stage]
+	journal_text.text = "%s\n\n%s" % [steps[stage], Quest.OBJECTIVES[stage]]
+
+func open_dialogue(stage: int) -> void:
+	open_overlay(dialogue_panel)
+	dialogue_text.text = Quest.SPEECH[stage]
+	dialogue_choice = 1 if stage == Quest.RETURN else 0
+	dialogue_action.visible = stage == Quest.OFFERED or stage == Quest.RETURN
+	dialogue_action.text = "Registrar reparo" if stage == Quest.RETURN else "Aceitar missão"
+	if dialogue_action.visible:
+		dialogue_action.grab_focus()
+
+func add_phrase(alias: String, line: String) -> void:
+	chat_text.append("%s · %s" % [alias, line])
+	if chat_text.size() > 5:
+		chat_text.pop_front()
+	chat_history.text = "\n".join(chat_text)
+	show_toast(chat_text.back())
 
 func show_toast(message: String) -> void:
 	toast.text = message
@@ -280,10 +504,10 @@ func button(content: String) -> Button:
 	control.add_theme_font_size_override("font_size", 16)
 	control.add_theme_color_override("font_color", IVORY)
 	control.add_theme_color_override("font_hover_color", Color.WHITE)
-	control.add_theme_stylebox_override("normal", style(Color("#315249"), LINE, 1.0, 6))
-	control.add_theme_stylebox_override("hover", style(Color("#3c6859"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("pressed", style(Color("#254139"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("disabled", style(Color("#213730"), LINE, 0.85, 6))
+	control.add_theme_stylebox_override("normal", style(Color("#45384f"), LINE, 1.0, 6))
+	control.add_theme_stylebox_override("hover", style(Color("#5c4560"), MINT, 1.0, 6))
+	control.add_theme_stylebox_override("pressed", style(Color("#362a39"), MINT, 1.0, 6))
+	control.add_theme_stylebox_override("disabled", style(Color("#2b2733"), LINE, 0.85, 6))
 	return control
 
 func style(color: Color, line: Color, opacity: float, padding: float) -> StyleBoxFlat:
@@ -291,7 +515,7 @@ func style(color: Color, line: Color, opacity: float, padding: float) -> StyleBo
 	box.bg_color = Color(color, opacity)
 	box.border_color = line
 	box.set_border_width_all(1)
-	box.set_corner_radius_all(7 if padding > 0 else 2)
+	box.set_corner_radius_all(3 if padding > 0 else 1)
 	box.content_margin_left = padding
 	box.content_margin_right = padding
 	box.content_margin_top = padding

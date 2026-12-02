@@ -12,3 +12,11 @@
 | Apresentação | Interface do jogador, instruções, alvo e controles do regulador. |
 
 O servidor recebe intenções e fornece estado. A simulação de movimento usa `CharacterBody3D`; réplicas de cliente interpolam os estados recebidos. O material e a planta do Vale são produzidos localmente em todos os clientes. As entidades têm identidade de sessão por peer. Postgres entra quando o projeto tiver modelo persistente de contas e personagens.
+
+## Entrada e fluxo na Fase 2
+
+`client/entry.tscn` apresenta personagens locais e encaminha a seleção para `client/main.tscn`. A cena de gameplay preserva o nó de sessão e o caminho utilizado pelo protocolo ENet. Em modo dedicado, a entrada encaminha diretamente à simulação.
+
+`characters/profiles.gd` valida dados locais e de rede. `characters/voxel_kit.gd` importa e compartilha as malhas. Equipamentos entram em encaixes dos braços e os movimentos usam juntas e curvas. O shader de contorno é um passe de malha invertida.
+
+`quests/valley_quest.gd` decreta as transições permitidas para a missão. A sessão aplica a regra com a posição do ator, as calibrações validadas e a XP em memória. A HUD exibe estados da sessão. A cena usa MultiMesh para ladrilhos e agrupa pequenas malhas estáticas por material e setor.

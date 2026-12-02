@@ -1,5 +1,7 @@
 extends Node3D
 
+const Quest = preload("res://quests/valley_quest.gd")
+const Geo = preload("res://world/geometry.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Session = preload("res://networking/session.gd")
 const CameraRig = preload("res://client/follow_camera.gd")
@@ -11,14 +13,17 @@ var session: Session
 var camera: CameraRig
 var hud: HUD
 var irrigation: Irrigation
+var quest_stage: int = 0
+var departing: bool = false
 
 func _ready() -> void:
-	var mode := Session.Mode.SOLO
+	var from_menu := get_tree().has_meta("nexoria_profile")
+	var mode := Session.Mode.CLIENT if get_tree().get_meta("nexoria_join", false) else Session.Mode.SOLO
 	var port := Session.DEFAULT_PORT
 	for argument: String in OS.get_cmdline_user_args():
-		if argument == "--server":
+		if argument == "--server" and not from_menu:
 			mode = Session.Mode.SERVER
-		elif argument == "--join":
+		elif argument == "--join" and not from_menu:
 			mode = Session.Mode.CLIENT
 		elif argument.begins_with("--port="):
 			var value := argument.get_slice("=", 1)
@@ -35,6 +40,11 @@ func _ready() -> void:
 
 	session = Session.new()
 	session.name = "Session"
+	if get_tree().has_meta("nexoria_profile"):
+		session.profile = get_tree().get_meta("nexoria_profile")
+		get_tree().remove_meta("nexoria_profile")
+	if get_tree().has_meta("nexoria_join"):
+		get_tree().remove_meta("nexoria_join")
 	add_child(session)
 	session.archive_opened.connect(update_world_irrigation)
 	if not dedicated:
@@ -56,6 +66,14 @@ func _ready() -> void:
 		session.own_player_changed.connect(camera.track)
 		session.own_player_changed.connect(on_player_change)
 		session.attack_fx.connect(show_strike)
+		session.combat_pose.connect(show_pose_effect)
+		session.quest_changed.connect(update_quest)
+		session.phrase_received.connect(hud.add_phrase)
+		hud.quest_requested.connect(advance_quest)
+		hud.overlay_requested.connect(toggle_overlay)
+		hud.equip_requested.connect(session.equip)
+		hud.phrase_requested.connect(chat)
+		hud.talent_requested.connect(session.learn_trail)
 	else:
 		set_physics_process(false)
 		set_process_unhandled_input(false)
@@ -75,6 +93,17 @@ func configure_input() -> void:
 	bind_keys("interact", [KEY_E])
 	bind_keys("dash", [KEY_SPACE])
 	bind_keys("attack", [KEY_J])
+	bind_keys("guard", [KEY_K])
+	bind_keys("sprint", [KEY_SHIFT])
+	bind_keys("magic", [KEY_F])
+	bind_keys("journal", [KEY_L])
+	bind_keys("gear", [KEY_I])
+	bind_keys("talent", [KEY_T])
+	bind_keys("chat", [KEY_C])
+	if InputMap.action_get_events("guard").size() == 1:
+		var input := InputEventMouseButton.new()
+		input.button_index = MOUSE_BUTTON_RIGHT
+		InputMap.action_add_event("guard", input)
 	bind_keys("zoom_in", [KEY_EQUAL, KEY_KP_ADD])
 	bind_keys("zoom_out", [KEY_MINUS, KEY_KP_SUBTRACT])
 	if InputMap.action_get_events("attack").size() == 1:
@@ -97,32 +126,42 @@ func _physics_process(_delta: float) -> void:
 	var actor := session.own_player()
 	if actor == null:
 		return
-	var valve_open := hud.valve_panel.visible
+	var modal := hud.shade.visible
 	var direction := Vector2.ZERO
-	if not valve_open:
+	if not modal:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	session.move_local(CameraRig.map_direction(direction))
-	hud.show_actor(actor.health, actor.dash_cooldown, actor.attack_cooldown)
-	if actor.global_position.distance_to(Valley.VALVE) <= Valley.INTERACTION_DISTANCE:
+	session.move_local(CameraRig.map_direction(direction),
+		not modal and Input.is_action_pressed("guard"), not modal and Input.is_action_pressed("sprint"))
+	hud.show_actor(actor, camera)
+	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
+		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
+	elif actor.global_position.distance_to(Valley.VALVE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Ajustar comporta"
 	elif session.archive_open and actor.global_position.z < -9.4 and absf(actor.global_position.x) < 2.0:
-		hud.prompt.text = "Arquivo do Vale  ·  Irrigação restaurada"
+		hud.prompt.text = "Arquivo do Vale"
 	else:
 		hud.prompt.text = ""
 
 func _unhandled_input(event: InputEvent) -> void:
 	if hud == null:
 		return
-	if hud.valve_panel.visible:
+	for key: StringName in [&"journal", &"gear", &"talent", &"chat"]:
+		if event.is_action_pressed(key):
+			toggle_overlay(key)
+			return
+	if hud.shade.visible:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
-			close_valve()
+			hud.close_overlay()
 		return
 	if event.is_action_pressed("interact"):
-		interact()
+		if not talk_to_guide():
+			interact()
 	elif event.is_action_pressed("dash"):
 		session.request_dash()
 	elif event.is_action_pressed("attack"):
 		session.request_attack()
+	elif event.is_action_pressed("magic"):
+		session.request_magic()
 	elif event.is_action_pressed("zoom_in"):
 		camera.zoom(-1.4)
 	elif event.is_action_pressed("zoom_out"):
@@ -156,6 +195,9 @@ func test_irrigation() -> void:
 func update_irrigation() -> void:
 	if irrigation.completed and session.mode == Session.Mode.SOLO:
 		session.open_archive()
+		var actor := session.own_player()
+		if actor != null:
+			session.inform_repair(actor)
 	update_world_irrigation()
 	hud.show_irrigation(irrigation)
 	if irrigation.completed:
@@ -167,7 +209,8 @@ func update_world_irrigation() -> void:
 
 func on_player_change(body: CharacterBody3D) -> void:
 	if body == null:
-		close_valve()
+		hud.close_overlay()
+		hud.prompt.text = ""
 
 func close_valve() -> void:
 	hud.set_valve_open(false)
@@ -176,3 +219,79 @@ func show_strike(id: int, hit: bool) -> void:
 	var actor := session.own_player()
 	if actor != null and session.players.get(id) == actor and hit:
 		hud.show_toast("ACERTO  ·  20 DE DANO")
+
+func talk_to_guide() -> bool:
+	var actor := session.own_player()
+	if actor == null or actor.global_position.distance_to(Valley.GUIDE) > Valley.INTERACTION_DISTANCE:
+		return false
+	actor.play_pose(&"gesto")
+	world.greet()
+	hud.open_dialogue(quest_stage)
+	return true
+
+func advance_quest(action: int) -> void:
+	session.quest_action(action, irrigation.completed)
+
+func update_quest(stage: int) -> void:
+	quest_stage = stage
+	hud.show_quest(stage)
+	if stage == Quest.DONE:
+		hud.show_toast("MISSÃO CONCLUÍDA · +70 XP")
+	elif stage == Quest.ACCEPTED:
+		hud.show_toast("MISSÃO ACEITA · ÁGUA PARA O ARQUIVO")
+
+func toggle_journal() -> void:
+	toggle_overlay(&"journal")
+
+func toggle_overlay(key: StringName) -> void:
+	if key == &"menu":
+		if departing:
+			return
+		departing = true
+		if session.mode == Session.Mode.CLIENT and session.connected:
+			multiplayer.multiplayer_peer.close()
+			multiplayer.multiplayer_peer = null
+		get_tree().set_meta("nexoria_returning", true)
+		get_tree().change_scene_to_file("res://client/entry.tscn")
+		return
+	var panel: PanelContainer
+	match key:
+		&"journal": panel = hud.journal_panel
+		&"gear": panel = hud.gear_panel
+		&"talent": panel = hud.talent_panel
+		&"chat": panel = hud.chat_panel
+	if panel != null:
+		if panel.visible:
+			hud.close_overlay()
+		else:
+			hud.open_overlay(panel)
+
+func chat(index: int) -> void:
+	var actor := session.own_player()
+	if actor != null:
+		if session.mode == Session.Mode.SOLO:
+			hud.add_phrase(actor.alias, Session.PHRASES[index])
+		else:
+			session.quick_phrase(index)
+
+func show_pose_effect(id: int, action: StringName) -> void:
+	if action != &"selo" or DisplayServer.get_name() == "headless":
+		return
+	var actor: Node3D = session.players.get(id)
+	if actor == null:
+		return
+	var effect := Node3D.new()
+	effect.position = actor.position + Vector3(0, 0.12, 0)
+	add_child(effect)
+	var shape := TorusMesh.new()
+	shape.inner_radius = 0.46
+	shape.outer_radius = 0.50
+	var ring := Geo.new().put(effect, Vector3.ZERO, shape, Color("#ba8bff"))
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var luminous := StandardMaterial3D.new()
+	luminous.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	luminous.albedo_color = Color("#c9a0ff")
+	ring.material_override = luminous
+	var duration := create_tween()
+	duration.tween_property(effect, "scale", Vector3(6, 1, 6), 0.38)
+	duration.tween_callback(effect.queue_free)

@@ -7,3 +7,10 @@
 - Busca web para material público do PixShard e a BNCC. Context7 para resolver Godot e consultar câmera, física, interpolação e RPCs.
 - Git para versionamento do novo projeto. Godot 4.7.2 para importar, executar scripts, rodar o servidor e verificar a cena.
 - Renderização gráfica local em Xorg dummy e Mesa para registro visual quando disponível. A verificação da conexão usa UDP loopback.
+
+## Fase 2 · revisão da instalação
+
+- Godot 4.7.2 e Blender 4.3.2 confirmados. Blender gerou `vale_kit.glb`, com malhas originais e materiais para aplicação dos shaders no Godot. Blockbench e VS Code ficaram sem executável no PATH.
+- Interfaces MCP foram redescobertas nesta sessão. O inventário expôs 625 operações MCP. O catálogo Cloud retornou 104 Skills. Plugin Management confirmou a presença de fal, Figma, Product Design, Superpowers e Context7. Figma e fal ficaram disponíveis para iterações posteriores, sem conexão de conta testada. Foi consultado o índice de Product Design para decidir o fluxo de referência.
+- Busca web revisitou o site oficial do PixShard. Context7 forneceu documentação da função de iluminação no Godot. GPT Image Generator produziu a folha conceitual para protagonista, Iara e materiais. Superpowers orientou o fluxo de validação e o diagnóstico de compilação.
+- Godot, shell local e Xorg dummy com Mesa llvmpipe executaram e capturaram a versão. O acesso de rede para o teste ENet foi concedido ao processo de teste no loopback.

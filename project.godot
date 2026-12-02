@@ -2,9 +2,9 @@ config_version=5
 
 [application]
 config/name="Nexoria Online"
-config/version="0.1.0"
+config/version="0.2.0"
 config/description="O Universo do Conhecimento"
-run/main_scene="res://client/main.tscn"
+run/main_scene="res://client/entry.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -19,4 +19,4 @@ window/stretch/mode="canvas_items"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
-anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_3d=0

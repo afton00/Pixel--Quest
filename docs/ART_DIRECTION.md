@@ -9,3 +9,7 @@ A paleta inicial usa oliva e pedra clara no chão, verde-ardósia em volume e ac
 - Contraste escuro no encontro de volumes, superfícies de aço/tecido e acentos claros nos pontos de uso. O protótipo usa placas e juntas escuras integradas à malha. Um contorno dedicado ainda será avaliado.
 - Equipamento deve ler em silhueta. O personagem inicial tem juntas em GDScript para caminhada, ataque e balanço da capa. Um rig GLB é uma evolução prevista.
 - Para GLB, usar escala em metros e exportar animações com nomes consistentes, origem aos pés e materiais agrupados. Validar a importação de `idle`, `walk`, `attack` e `dodge` antes de conectar um novo modelo ao personagem.
+
+## Pátio da Vigília
+
+Paleta de carvão azul, couro ferrugem, bronze, musgo e violeta. As malhas do Blender têm chanfros de uma face, placas sobrepostas, armas encaixadas e materiais de cor. Uma amostragem pixelizada no shader cria variação local nas superfícies. A luz tem faixas tonais e as malhas importantes recebem contorno. O pátio tem vegetação baixa variada, luz de lanterna e tons mais escuros no piso. [Comparação e capturas](FASE_2.md)

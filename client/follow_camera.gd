@@ -1,7 +1,7 @@
 extends Camera3D
 
-const OFFSET := Vector3(11.0, 16.0, 15.0)
-const START_SIZE: float = 15.6
+const OFFSET := Vector3(7.0, 11.0, 9.55)
+const START_SIZE: float = 9.8
 var zoom_target: float = START_SIZE
 var followed: Node3D
 
@@ -14,7 +14,7 @@ func _ready() -> void:
 	focus(Vector3.ZERO, 1.0)
 
 func focus(point: Vector3, mix: float) -> void:
-	var framing := point + Vector3(0.4, 0.55, -2.05)
+	var framing := point + Vector3(-0.10, 0.84, -0.66)
 	position = position.lerp(framing + OFFSET, mix)
 	look_at(position - OFFSET)
 
@@ -29,7 +29,7 @@ func _process(delta: float) -> void:
 	size = lerpf(size, zoom_target, 1.0 - exp(-12.0 * delta))
 
 func zoom(step: float) -> void:
-	zoom_target = clampf(zoom_target + step, 10.0, 22.0)
+	zoom_target = clampf(zoom_target + step, 5.3, 16.0)
 
 static func map_direction(input: Vector2) -> Vector2:
 	var down := Vector2(OFFSET.x, OFFSET.z).normalized()

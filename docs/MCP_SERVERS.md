@@ -1,11 +1,11 @@
 # Interfaces MCP expostas nesta sessão
 
-Snapshot de 2 de dezembro de 2026. A relação a seguir contém identificadores publicamente expostos ao executor. A presença de um identificador indica descoberta de ferramenta. Operações de conta e permissões de escrita dependem de verificação própria no serviço.
+Snapshot atualizado na Fase 2, em 2 de dezembro de 2026. A presença de um identificador indica descoberta da operação. Permissões de conta e de escrita dependem de verificação no serviço.
 
-Consultas de leitura confirmadas nesta execução: Cloud Environment, Plugin Management, Context7 e busca web. A ferramenta de desktop é oferecida pela interface unificada. As ferramentas de imagem, shell e Skills também têm interfaces próprias.
+Consultas de leitura confirmadas na fase atual incluem Cloud Environment, Plugin Management, Context7 e busca web. O GPT Image Generator e o shell também foram usados e têm interfaces próprias.
 
 <details>
-<summary>Inventário de operações descobertas (621)</summary>
+<summary>Inventário de operações descobertas (625)</summary>
 
 ```text
 mcp__codex_apps__adobe_adobe_mandatory_init
@@ -290,6 +290,7 @@ mcp__codex_apps__figma_open_figma_mcp_app_in_thread
 mcp__codex_apps__figma_search_design_system
 mcp__codex_apps__figma_send_code_connect_mappings
 mcp__codex_apps__figma_send_code_to_figma
+mcp__codex_apps__figma_send_feedback
 mcp__codex_apps__figma_update_generative_plugin
 mcp__codex_apps__figma_update_shader
 mcp__codex_apps__figma_upload_assets
@@ -477,6 +478,7 @@ mcp__codex_apps__heygen_get_lipsync
 mcp__codex_apps__heygen_get_lipsync_batch
 mcp__codex_apps__heygen_get_look_remix
 mcp__codex_apps__heygen_get_model_video
+mcp__codex_apps__heygen_get_publish_fields
 mcp__codex_apps__heygen_get_social_connection
 mcp__codex_apps__heygen_get_social_post
 mcp__codex_apps__heygen_get_template
@@ -515,6 +517,7 @@ mcp__codex_apps__heygen_open_asset_library
 mcp__codex_apps__heygen_open_avatar_creator
 mcp__codex_apps__heygen_prepare_avatar_video
 mcp__codex_apps__heygen_publish_video_to_social
+mcp__codex_apps__heygen_publish_video_to_social_platforms
 mcp__codex_apps__heygen_reference_to_video
 mcp__codex_apps__heygen_sandbox_exec
 mcp__codex_apps__heygen_search_audio_sounds
@@ -551,6 +554,7 @@ mcp__codex_apps__plugin_management_search_plugins
 mcp__codex_apps__plugin_management_suggest_plugins
 mcp__codex_apps__plugin_management_uninstall_app
 mcp__codex_apps__plugin_management_update_app_permissions
+mcp__codex_apps__runway_add_audio_to_video
 mcp__codex_apps__runway_answer_agent_run
 mcp__codex_apps__runway_cancel_agent_run
 mcp__codex_apps__runway_complete_upload

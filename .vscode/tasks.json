@@ -25,10 +25,10 @@
       "problemMatcher": []
     },
     {
-      "label": "Nexoria: jogar como cliente local",
+      "label": "Nexoria: abrir menu do cliente local",
       "type": "process",
       "command": "godot",
-      "args": ["--path", "${workspaceFolder}", "--", "--join"],
+      "args": ["--path", "${workspaceFolder}"],
       "dependsOn": "Nexoria: importar Godot",
       "problemMatcher": [],
       "runOptions": { "instanceLimit": 2 }
