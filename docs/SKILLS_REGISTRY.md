@@ -1,8 +1,8 @@
 # Skills disponíveis
 
-Catálogo cloud consultado em 2 de dezembro de 2026, com 104 entradas. Os nomes abaixo são os publicados pelo catálogo da sessão. O workspace inicial não apresentava arquivos SKILL.md locais nas áreas de projeto examinadas.
+Catálogo Cloud redescoberto na Fase 05 em 2 de dezembro de 2026, com 104 entradas. Os nomes abaixo correspondem às Skills expostas na sessão.
 
-Nesta etapa foram consultadas as orientações de Superpowers para descoberta, brainstorming, planejamento, desenvolvimento orientado a testes, depuração sistemática e verificação, além de Cloud Runtime. Usar outras Skills conforme a tarefa: Figma para design editável, se solicitado, e fal para produção de mídia, se pertinente. As necessidades específicas de Godot estão registradas em AGENTS.md e na arquitetura. Especializar em uma Skill própria quando houver um procedimento recorrente validado.
+Nesta fase foram consultadas instruções de Superpowers para descoberta, desenho incremental, planejamento, isolamento do checkout, testes, diagnóstico e verificação, além das Skills de Cloud Runtime e Plugin Management. O projeto usa as instruções locais de `AGENTS.md` para manter responsabilidades, arte e testes de integração.
 
 <details>
 <summary>Catálogo cloud completo</summary>

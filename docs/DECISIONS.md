@@ -3,7 +3,7 @@
 - **Godot Compatibility.** Ambiente e protótipo usam o mesmo renderizador. Avaliar exportações quando os templates e plataformas estiverem disponíveis.
 - **Geometria original em GDScript.** O cenário e o personagem já sustentam testes jogáveis. Recursos artísticos em GLB podem substituir os elementos visuais sem mudar a simulação.
 - **Um ponto de entrada com três modos.** A cena inicia em exploração local. Os argumentos explicitam servidor e cliente. Isso permite validar o jogo e a integração sem dependências externas.
-- **Servidor ENet no loopback.** Autoridade de movimento, combate e mundo com dois clientes antes de projetar serviço público. Transporte web e reconexão são decisões futuras.
+- **Servidor ENet no loopback.** Autoridade de movimento, combate e mundo com dois clientes antes de projetar serviço público. WSS e reconexão foram acrescentados na Fase 3.
 - **Irrigação com duas etapas.** Aplicar a proporção em dois orçamentos e tornar a primeira missão repetível após um erro.
 
 ## Pátio da Vigília
@@ -24,3 +24,11 @@
 - **Texturas projetadas por face dominante.** A mesma biblioteca compartilha máscaras originais entre malhas. A projeção está em espaço local nas peças móveis e em espaço de mundo nos cenários combinados.
 - **Visibilidade por região.** Vale e Cisterna são separados graficamente. Luz, colisão e estado de encontro ficam acessíveis durante a troca.
 - **Golpes e efeitos em camadas separadas.** Área, tempo e dano seguem o servidor. O catálogo de efeitos cria apenas apresentação nos clientes, com limite de instâncias e liberação automática.
+
+
+## Fase 05
+
+- **Fronteira de RPC estável.** O nó e o formato 0.5.0 preservam a interoperabilidade. Transporte, identidade, jogadores, combate, missões e gravação executam em módulos compostos.
+- **Resources para conteúdo.** Identificadores persistentes permitem evoluir o catálogo sem depender do índice de uma lista em disco. Os três índices de itens e os dois de kits ainda fazem parte da interface legada.
+- **Evidência pedagógica independente.** A irrigação avalia duas situações. XP narrativo continua associado à conclusão da missão.
+- **Persistência atrás de um contrato.** Os arquivos atuais migram ao gravar, com um formato JSON portátil para a implantação futura de um adaptador PostgreSQL.

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/ability.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "basic_attack"
+title = "Golpe"
+cooldown = 0.42
+damage = 20
+reach = 2.05

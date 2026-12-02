@@ -1,11 +1,9 @@
-# Interfaces MCP expostas nesta sessão
+# Interfaces e ferramentas disponíveis na Fase 05
 
-Snapshot atualizado na Fase 2, em 2 de dezembro de 2026. A presença de um identificador indica descoberta da operação. Permissões de conta e de escrita dependem de verificação no serviço.
-
-Consultas de leitura confirmadas na fase atual incluem Cloud Environment, Plugin Management, Context7 e busca web. O GPT Image Generator e o shell também foram usados e têm interfaces próprias.
+Snapshot do ambiente em 2 de dezembro de 2026. A lista registra o que o executor expôs para descoberta, independentemente das permissões de conta. O catálogo de plugins pode apresentar integrações adicionais.
 
 <details>
-<summary>Inventário de operações descobertas (625)</summary>
+<summary>625 operações MCP por descoberta dinâmica e duas operações diretas de interface</summary>
 
 ```text
 mcp__codex_apps__adobe_adobe_mandatory_init
@@ -633,6 +631,43 @@ mcp__codex_apps__sites_save_version_and_deploy_private
 mcp__codex_apps__sites_update_environment_variables
 mcp__codex_apps__sites_update_site_access
 mcp__codex_apps__sites_update_site_metadata
+mcp__cua_repl.js
+mcp__cua_repl.js_reset
 ```
 
 </details>
+
+<details>
+<summary>Ferramentas do executor e da sessão</summary>
+
+```text
+apply_patch
+clock__curr_time
+download_file
+exec_command
+image_gen__imagegen
+list_mcp_resource_templates
+list_mcp_resources
+read_mcp_resource
+request_plugin_install
+skills__list
+skills__read
+view_image
+wait_for_environment
+write_stdin
+functions.exec
+functions.wait
+functions.request_user_input
+functions.request_user_input_async
+functions.send_message_to_user_async
+collaboration.spawn_agent
+collaboration.followup_task
+collaboration.send_message
+collaboration.interrupt_agent
+collaboration.list_agents
+collaboration.wait_agent
+```
+
+</details>
+
+[Inventário de plugins e ferramentas](TOOLS_INVENTORY.md) · [Skills](SKILLS_REGISTRY.md)

@@ -6,7 +6,7 @@ const Profiles = preload("res://characters/profiles.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Explorer = preload("res://characters/explorer.gd")
 const Geo = preload("res://world/geometry.gd")
-const Look = preload("res://ui/hud.gd")
+const Look = preload("res://ui/components/hud_theme.gd")
 const BACKDROP = preload("res://shaders/entry_backdrop.gdshader")
 
 var profile_path: String = Profiles.DEFAULT_PATH
@@ -22,7 +22,6 @@ var selected_title: Label
 var selected_kit: Label
 var solo: Button
 var join: Button
-var utils := Look.new()
 var elapsed: float = 0
 var departing: bool = false
 var profile_file_ok: bool = true
@@ -57,9 +56,6 @@ func _ready() -> void:
 		join.disabled = true
 		profile_file_ok = false
 
-func _exit_tree() -> void:
-	utils.free()
-
 func build_menu() -> void:
 	var backdrop := ColorRect.new()
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -92,52 +88,52 @@ func build_menu() -> void:
 	box.anchor_right = 0.405
 	box.anchor_top = 0.075
 	box.anchor_bottom = 0.925
-	box.add_theme_stylebox_override("panel", utils.style(Look.INK, Look.LINE, 0.98, 20))
+	box.add_theme_stylebox_override("panel", Look.style(Look.INK, Look.LINE, 0.98, 20))
 	var panel := VBoxContainer.new()
 	panel.add_theme_constant_override("separation", 10)
 	box.add_child(panel)
 
-	panel.add_child(utils.title("N E X O R I A   O N L I N E", 15, Look.GOLD))
-	panel.add_child(utils.title("Entrada do Vale", 39, Look.IVORY))
-	panel.add_child(utils.title("Escolha seu personagem", 17, Look.MUTED))
+	panel.add_child(Look.title("N E X O R I A   O N L I N E", 15, Look.GOLD))
+	panel.add_child(Look.title("Entrada do Vale", 39, Look.IVORY))
+	panel.add_child(Look.title("Escolha seu personagem", 17, Look.MUTED))
 	roster = ItemList.new()
 	roster.custom_minimum_size.y = 130
 	roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	roster.add_theme_font_size_override("font_size", 17)
 	roster.add_theme_color_override("font_color", Look.IVORY)
-	roster.add_theme_stylebox_override("panel", utils.style(Color("#10131e"), Look.LINE, 1.0, 8))
+	roster.add_theme_stylebox_override("panel", Look.style(Color("#10131e"), Look.LINE, 1.0, 8))
 	panel.add_child(roster)
 	roster.item_selected.connect(select_profile)
 
-	panel.add_child(utils.title("Criar personagem", 20, Look.IVORY))
+	panel.add_child(Look.title("Criar personagem", 20, Look.IVORY))
 	alias_input = LineEdit.new()
 	alias_input.placeholder_text = "Apelido de fantasia"
 	alias_input.max_length = 18
-	alias_input.add_theme_stylebox_override("normal", utils.style(Color("#252233"), Look.LINE, 1.0, 9))
+	alias_input.add_theme_stylebox_override("normal", Look.style(Color("#252233"), Look.LINE, 1.0, 9))
 	panel.add_child(alias_input)
 	kit_picker = OptionButton.new()
 	kit_picker.add_item(Kit.PROFILE_NAMES[0])
 	kit_picker.add_item(Kit.PROFILE_NAMES[1])
-	kit_picker.add_theme_stylebox_override("normal", utils.style(Color("#252233"), Look.LINE, 1.0, 8))
+	kit_picker.add_theme_stylebox_override("normal", Look.style(Color("#252233"), Look.LINE, 1.0, 8))
 	panel.add_child(kit_picker)
 	kit_picker.item_selected.connect(preview_creation_kit)
-	var create := utils.button("Criar personagem")
+	var create := Look.button("Criar personagem")
 	create.pressed.connect(func() -> void: create_profile(alias_input.text, kit_picker.selected))
 	alias_input.text_submitted.connect(func(_text: String) -> void: create.pressed.emit())
 	panel.add_child(create)
-	feedback = utils.title("", 13, Look.MUTED)
+	feedback = Look.title("", 13, Look.MUTED)
 	feedback.custom_minimum_size.y = 27
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(feedback)
 	var launch := HBoxContainer.new()
 	launch.add_theme_constant_override("separation", 8)
 	panel.add_child(launch)
-	solo = utils.button("Explorar o Vale")
+	solo = Look.button("Explorar o Vale")
 	var connect_text := "Entrar no servidor local"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--remote="):
 			connect_text = "Entrar na sessão privada"
-	join = utils.button(connect_text)
+	join = Look.button(connect_text)
 	solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	solo.pressed.connect(enter_world.bind(false))
@@ -154,8 +150,8 @@ func build_menu() -> void:
 	caption.anchor_top = 1.0
 	caption.anchor_bottom = 1.0
 	caption.offset_top = -127
-	selected_title = utils.title("Explorador", 32, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
-	selected_kit = utils.title(Kit.PROFILE_NAMES[0], 16, Look.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+	selected_title = Look.title("Explorador", 32, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	selected_kit = Look.title(Kit.PROFILE_NAMES[0], 16, Look.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	caption.add_child(selected_title)
 	caption.add_child(selected_kit)
 
@@ -267,11 +263,11 @@ func build_recovery(panel: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	panel.add_child(row)
-	export_button = utils.button("Salvar cópia do personagem")
+	export_button = Look.button("Salvar cópia do personagem")
 	export_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	export_button.pressed.connect(select_recovery_file.bind(true))
 	row.add_child(export_button)
-	var restore := utils.button("Recuperar personagem")
+	var restore := Look.button("Recuperar personagem")
 	restore.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	restore.pressed.connect(select_recovery_file.bind(false))
 	row.add_child(restore)
@@ -289,7 +285,7 @@ func build_recovery(panel: VBoxContainer) -> void:
 	var content := VBoxContainer.new()
 	content.custom_minimum_size.x = 485
 	code_request.add_child(content)
-	content.add_child(utils.title("Cole o código gerado ao salvar a cópia.", 16, Look.IVORY))
+	content.add_child(Look.title("Cole o código gerado ao salvar a cópia.", 16, Look.IVORY))
 	recovery_code = LineEdit.new()
 	recovery_code.secret = true
 	recovery_code.max_length = 72
@@ -356,7 +352,7 @@ func restore_profile() -> void:
 	feedback.text = "Personagem recuperado."
 
 func build_join_prompt(panel: VBoxContainer) -> void:
-	remote_button = utils.button("Conectar por endereço")
+	remote_button = Look.button("Conectar por endereço")
 	remote_button.pressed.connect(func() -> void:
 		if selection >= 0 and profile_file_ok:
 			address_prompt.popup_centered(Vector2i(545, 150))
@@ -368,7 +364,7 @@ func build_join_prompt(panel: VBoxContainer) -> void:
 	add_child(address_prompt)
 	var row := VBoxContainer.new()
 	address_prompt.add_child(row)
-	row.add_child(utils.title("Endereço seguro do servidor", 15, Look.IVORY))
+	row.add_child(Look.title("Endereço seguro do servidor", 15, Look.IVORY))
 	remote_address = LineEdit.new()
 	remote_address.placeholder_text = "wss://jogo.exemplo:7450"
 	remote_address.max_length = 240

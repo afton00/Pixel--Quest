@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "valley_chart"
+title = "Carta do Vale"
+description = "Marca a entrada da Cisterna no mapa."
+category = "quest"
+rarity = "common"
+stack_limit = 1

@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 godot_command="${GODOT:-godot}"
 test_port="${NEXORIA_TEST_PORT:-17450}"
 transport="${NEXORIA_TRANSPORT:-enet}"
+server_project="${NEXORIA_TEST_SERVER_PROJECT:-.}"
+client_project="${NEXORIA_TEST_CLIENT_PROJECT:-.}"
 log_dir="$(mktemp -d)"
 pids=()
 cleanup() {
@@ -30,7 +32,7 @@ elif [[ "$transport" != enet ]]; then
 fi
 
 start_server() {
-  "$godot_command" --headless --path . -- --server "${server_args[@]}" >"$1" 2>&1 &
+  "$godot_command" --headless --path "$server_project" -- --server "${server_args[@]}" >"$1" 2>&1 &
   server_pid="$!"
   pids+=("$server_pid")
   for ((attempt=0; attempt<60; attempt++)); do
@@ -49,7 +51,7 @@ start_server() {
 run_client() {
   local log="$1"
   shift
-  "$godot_command" --headless --path . --script tests/network_client.gd -- --join "${client_args[@]}" "$@" >"$log" 2>&1 &
+  "$godot_command" --headless --path "$client_project" --script tests/network_client.gd -- --join "${client_args[@]}" "$@" >"$log" 2>&1 &
   client_pid="$!"
   pids+=("$client_pid")
 }

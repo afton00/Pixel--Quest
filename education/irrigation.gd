@@ -2,12 +2,18 @@ extends Node
 
 signal changed
 
+const LearningRecord = preload("res://education/learning_record.gd")
+const OBJECTIVE = preload("res://education/objectives/direct_proportion.tres")
 const DEMAND := Vector2i(1, 2)
 
 var stage: int = 0
 var flow := Vector2i.ZERO
 var completed: bool = false
 var feedback: String = ""
+var learning := LearningRecord.new()
+
+func _init() -> void:
+	learning.register(OBJECTIVE)
 
 func budget() -> int:
 	return 12 if stage == 0 else 18
@@ -26,6 +32,8 @@ func adjust(channel: int, change: int) -> bool:
 func try_flow() -> bool:
 	if completed:
 		return false
+	var task := "flow_12" if stage == 0 else "flow_18"
+	var passed := false
 	var total := flow.x + flow.y
 	if total < budget():
 		feedback = "Ainda restam %d L/min no reservatório. Use toda a vazão disponível antes de testar." % (budget() - total)
@@ -35,15 +43,22 @@ func try_flow() -> bool:
 		stage = 1
 		flow = Vector2i.ZERO
 		feedback = "Funcionou! Agora chegam 18 L/min. Mantenha a mesma proporção com a nova vazão."
-		changed.emit()
-		return true
+		passed = true
 	else:
 		completed = true
 		feedback = "Irrigação restaurada. Cada canteiro recebe 6 L/min. A trilha do arquivo está aberta!"
-		changed.emit()
-		return true
+		passed = true
+	learning.attempt(OBJECTIVE.id, task, passed, feedback)
 	changed.emit()
-	return false
+	return passed
+
+func restore_learning(raw: Variant, completed_stage: int, repaired: bool) -> void:
+	learning.restore(raw)
+	# 0.5.0 gravava calibrações concluídas, sem guardar o histórico das tentativas.
+	if completed_stage > 0:
+		learning.recognize(OBJECTIVE.id, "flow_12")
+	if repaired:
+		learning.recognize(OBJECTIVE.id, "flow_18")
 
 func receive_state(stage_index: int, channel_flow: Vector2i, repaired: bool, explanation: String) -> void:
 	stage = stage_index

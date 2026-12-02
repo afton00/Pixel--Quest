@@ -1,5 +1,14 @@
 # Histórico
 
+## Fase 05 · Em desenvolvimento sobre 0.5.0
+
+- Separa transporte, identidade, jogadores, combate, missões e persistência da fachada de RPC.
+- Introduz catálogos de itens, classes, habilidades, talentos, especializações, missões e regiões.
+- Registra tentativas, feedback e domínio da irrigação por personagem.
+- Adiciona cenas reutilizáveis para a bolsa e a irrigação e extrai o tema existente.
+- Versiona o progresso em arquivo e prepara o documento portátil e o esquema inicial para PostgreSQL.
+- Acrescenta regressões para protocolo, recursos, aprendizagem e compatibilidade dos arquivos.
+
 ## 0.5.0 · Pixel Art 3D
 
 - Biblioteca de 24 máscaras originais de materiais, malhas renovadas em Blender, NPCs distintos e silhueta própria para o Guardião das Marés.

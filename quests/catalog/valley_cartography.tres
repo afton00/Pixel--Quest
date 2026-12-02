@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://quests/mission_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "valley_cartography"
+title = "Mapa do Vale"
+category = "narrative"
+objectives = PackedStringArray("Fale com Miro junto à trilha norte.", "Registre a ponte oeste.", "Registre a colina leste.", "Registre o marco norte.", "Volte a Miro.", "Leve a carta à Cisterna pelo Arquivo.")
+reward_xp = 25
+transitions = Array[Dictionary]([{"from": 0, "event": "miro", "to": 1}, {"from": 1, "event": "mark_0", "to": 2}, {"from": 2, "event": "mark_1", "to": 3}, {"from": 3, "event": "mark_2", "to": 4}, {"from": 4, "event": "miro", "to": 5}])

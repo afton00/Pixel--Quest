@@ -7,7 +7,7 @@
 ## Jogar no Godot
 
 1. No Godot 4.7.2, importe `project.godot` e pressione **F5**.
-2. Crie um personagem com um apelido de fantasia e escolha um kit. Selecione um personagem salvo e clique em **Explorar o Vale**.
+2. Crie um personagem com um apelido de fantasia e escolha um kit inicial, que também define a classe inicial. Selecione um personagem salvo e clique em **Explorar o Vale**.
 3. Procure **Iara Vidal** junto à banca do pátio e pressione **E**. Aceite a missão e consulte o diário para encontrar a próxima ação.
 
 | Controle | Ação |
@@ -24,7 +24,7 @@
 | Roda do mouse, + ou − | Zoom |
 | Esc | Fechar a janela aberta |
 
-O menu salva os personagens nesta instalação. Missões, calibração da irrigação, XP, talento, bolsa e equipamento ativo reaparecem quando você volta com o mesmo personagem ao mesmo modo ou servidor. Os registros solo e do servidor são separados. Reutilize o mesmo endereço e porta para recuperar a gravação da sessão privada.
+O menu salva os personagens nesta instalação. Missões, calibração e histórico da irrigação, XP, talento, bolsa e equipamento ativo reaparecem quando você volta com o mesmo personagem ao mesmo modo ou servidor. Os registros solo e do servidor são separados. Reutilize o mesmo endereço e porta para recuperar a gravação da sessão privada.
 
 Na sessão com dois jogadores, restaurem a irrigação para liberar **A Vigília dos Dois Sinos**. Cada explorador fica em uma placa junto à trilha do Arquivo. Quando os dois mantêm as placas por três segundos, ambos ganham 40 XP pela primeira conclusão.
 
@@ -74,16 +74,17 @@ godot --headless --path . --script tests/phase_two.gd
 godot --headless --path . --script tests/phase_three.gd
 godot --headless --path . --script tests/phase_four.gd
 godot --headless --path . --script tests/pixel_art.gd
+godot --headless --path . --script tests/phase_five.gd
 bash tests/run_network.sh
 NEXORIA_TRANSPORT=wss bash tests/run_network.sh
 bash tests/run_load.sh
 bash tests/run_cistern.sh
 ```
 
-Os testes WSS usam OpenSSL para gerar certificados temporários. O teste da Cisterna aceita `NEXORIA_TEST_HOST` para trocar o loopback por um endereço da máquina. Para medir fluidez em uma máquina com GPU física, rode o benchmark em uma janela.
+Os testes WSS usam OpenSSL para gerar certificados temporários. Para verificar interoperabilidade, importe os recursos de cada checkout e use `NEXORIA_TEST_SERVER_PROJECT` ou `NEXORIA_TEST_CLIENT_PROJECT` com o caminho absoluto da outra versão em `tests/run_network.sh`. O teste da Cisterna aceita `NEXORIA_TEST_HOST` para trocar o loopback por um endereço da máquina. Para medir fluidez em uma máquina com GPU física, rode o benchmark em uma janela.
 
 ```sh
 godot --path . --resolution 1280x800 --script tools/benchmark.gd -- --cistern --profile=1 --require-hardware
 ```
 
-[Fase 4](docs/FASE_4.md) · [Fase 3](docs/FASE_3.md) · [Estado de implementação](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+[Fase 05](docs/FASE_5.md) · [Persistência](docs/PERSISTENCE.md) · [Fase 4](docs/FASE_4.md) · [Fase 3](docs/FASE_3.md) · [Estado de implementação](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)

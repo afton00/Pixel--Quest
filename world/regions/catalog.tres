@@ -1,0 +1,52 @@
+[gd_resource type="Resource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://world/region_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://world/region_definition.gd" id="2"]
+[ext_resource type="Script" path="res://world/region_portal.gd" id="3"]
+
+[sub_resource type="Resource" id="Valley"]
+script = ExtResource("2")
+id = "awakening_valley"
+title = "Vale do Despertar"
+node_name = "Vale"
+geometry_path = "res://world/awakening_valley.gd"
+spawn = Vector3(0, 0.06, 2.4)
+
+[sub_resource type="Resource" id="Cistern"]
+script = ExtResource("2")
+id = "tide_cistern"
+title = "Cisterna das Marés"
+node_name = "Campanha"
+geometry_path = "res://world/cistern.gd"
+spawn = Vector3(46, 0.06, 9)
+min_xz = Vector2(35, -inf)
+priority = 10
+
+[sub_resource type="Resource" id="EnterCistern"]
+script = ExtResource("3")
+id = "enter_cistern"
+travel_code = 0
+prompt = "Entrar na Cisterna"
+blocked_prompt = "O Arquivo · Consulte Miro para obter a carta"
+source_region = "awakening_valley"
+destination_region = "tide_cistern"
+entrance = Vector3(0, 0, -10.42)
+arrival = Vector3(46, 0.06, 9)
+requirements = PackedStringArray("archive_open", "valley_chart")
+
+[sub_resource type="Resource" id="LeaveCistern"]
+script = ExtResource("3")
+id = "leave_cistern"
+travel_code = 1
+prompt = "Voltar ao Vale"
+prompt_radius = 1.2
+source_region = "tide_cistern"
+destination_region = "awakening_valley"
+entrance = Vector3(46, 0, 10.60)
+arrival = Vector3(0, 0, -9.37)
+
+[resource]
+script = ExtResource("1")
+fallback_id = "awakening_valley"
+definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern")])
+portals = Array[ExtResource("3")]([SubResource("EnterCistern"), SubResource("LeaveCistern")])

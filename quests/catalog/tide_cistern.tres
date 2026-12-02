@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://quests/mission_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "tide_cistern"
+title = "Cisterna das Marés"
+category = "cooperative"
+objectives = PackedStringArray("Explore a Cisterna e abra o tesouro.", "Cisterna das Marés · Concluída")
+reward_xp = 80
+transitions = Array[Dictionary]([{"from": 0, "event": "claim", "to": 1, "requires": PackedStringArray("encounter_complete", "contributed")}])

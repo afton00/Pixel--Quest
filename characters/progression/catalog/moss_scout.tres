@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://characters/progression/ability.gd" id="2"]
+[ext_resource type="Script" path="res://characters/progression/talent.gd" id="3"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/basic_attack.tres" id="4"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/dash.tres" id="5"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/area_seal.tres" id="6"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/trail_step.tres" id="7"]
+
+[resource]
+script = ExtResource("1")
+id = "moss_scout"
+title = "Batedor do Musgo"
+attributes = Dictionary[String, float]({"max_health": 100.0, "max_mana": 80.0, "max_energy": 100.0, "speed": 5.4, "mana_regen": 7.0, "energy_regen": 24.0, "dash_speed": 11.5, "dash_duration": 0.18})
+abilities = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+talents = Array[ExtResource("3")]([ExtResource("7")])

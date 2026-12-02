@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://quests/mission_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bell_vigil"
+title = "A Vigília dos Dois Sinos"
+category = "cooperative"
+objectives = PackedStringArray("Irrigação restaurada.", "Mantenha as duas placas pressionadas por três segundos.", "Vigília concluída.")
+reward_xp = 40
+transitions = Array[Dictionary]([{"from": 0, "event": "hold_both", "to": 2, "min_participants": 2, "requires": PackedStringArray("archive_open")}])

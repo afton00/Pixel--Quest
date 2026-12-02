@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://quests/mission_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://quests/mission_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://quests/catalog/archive_water.tres" id="3"]
+[ext_resource type="Resource" path="res://quests/catalog/bell_vigil.tres" id="4"]
+[ext_resource type="Resource" path="res://quests/catalog/valley_cartography.tres" id="5"]
+[ext_resource type="Resource" path="res://quests/catalog/tide_cistern.tres" id="6"]
+
+[resource]
+script = ExtResource("1")
+definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])

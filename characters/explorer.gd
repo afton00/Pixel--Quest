@@ -1,5 +1,7 @@
 extends CharacterBody3D
 
+const Build = preload("res://characters/progression/character_build.gd")
+const Journal = preload("res://quests/mission_journal.gd")
 const Bag = preload("res://items/bag.gd")
 const Rig = preload("res://characters/explorer_rig.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
@@ -8,20 +10,33 @@ const Geo = preload("res://world/geometry.gd")
 const SPEED: float = 5.4
 const DASH_SPEED: float = 11.5
 const DASH_LENGTH: float = 0.18
-const DASH_COOLDOWN: float = 0.9
-const ATTACK_COOLDOWN: float = 0.42
 
 var heading := Vector3.FORWARD
 var health: int = 100
 var alias: String = Profiles.FALLBACK
 var kit: int = 0
 var experience: int = 0
-var quest_stage: int = 0
-var trail_step: bool = false
-var bells_completed: bool = false
+var missions := Journal.new()
+var quest_stage: int:
+	get:
+		return missions.stage("archive_water")
+	set(value):
+		missions.set_stage("archive_water", value)
+var progression := Build.new()
+var trail_step: bool:
+	get:
+		return progression.has_talent("trail_step")
+	set(value):
+		progression.sync_talent("trail_step", value)
+var bells_completed: bool:
+	get:
+		return missions.stage("bell_vigil") == 2
+	set(value):
+		missions.set_stage("bell_vigil", 2 if value else 0)
 var bag := Bag.new()
 var energy: float = 100.0
 var mana: float = 80.0
+var replica_vitals := Vector3.ZERO
 var magic_cooldown: float = 0.0
 var guarding: bool = false
 var sprinting: bool = false
@@ -49,7 +64,28 @@ var stride: float = 0.0
 var label: Label3D
 var ring: MeshInstance3D
 
+func restore_bag(state: Dictionary) -> void:
+	bag.restore(state)
+	# Legacy snapshots and files expose expedition stages through the bag.
+	missions.set_stage(Bag.CARTOGRAPHY.id, bag.map_stage)
+	missions.set_stage(Bag.CISTERN_MISSION.id, int(bag.cleared))
+
+func max_health() -> int:
+	return maxi(1, roundi(replica_vitals.x if replica_vitals.x > 0.0 else progression.attribute("max_health", 100.0)))
+
+func max_mana() -> float:
+	return replica_vitals.y if replica_vitals.y > 0.0 else maxf(1.0, progression.attribute("max_mana", 80.0))
+
+func max_energy() -> float:
+	return replica_vitals.z if replica_vitals.z > 0.0 else maxf(1.0, progression.attribute("max_energy", 100.0))
+
+func reset_vitals() -> void:
+	health = max_health()
+	mana = max_mana()
+	energy = max_energy()
+
 func setup(draw: bool) -> void:
+	reset_vitals()
 	collision_layer = 2
 	collision_mask = 1
 	var capsule := CapsuleShape3D.new()
@@ -65,13 +101,13 @@ func setup(draw: bool) -> void:
 func simulate(input: Vector2, delta: float) -> void:
 	dash_cooldown = maxf(0, dash_cooldown - delta)
 	magic_cooldown = maxf(0, magic_cooldown - delta)
-	mana = minf(80.0, mana + 7.0 * delta)
-	energy = minf(100.0, energy + 24.0 * delta)
+	mana = minf(max_mana(), mana + progression.attribute("mana_regen", 7.0) * delta)
+	energy = minf(max_energy(), energy + progression.attribute("energy_regen", 24.0) * delta)
 	attack_cooldown = maxf(0, attack_cooldown - delta)
 	var direction := Vector3(input.x, 0, input.y)
 	if direction.length_squared() > 0.01 and dash_left <= 0:
 		heading = direction.normalized()
-	var speed := SPEED
+	var speed := progression.attribute("speed", SPEED)
 	if guarding:
 		speed *= 0.48
 	elif sprinting:
@@ -79,7 +115,7 @@ func simulate(input: Vector2, delta: float) -> void:
 	if dash_left > 0:
 		dash_left -= delta
 		direction = dash_direction
-		speed = DASH_SPEED
+		speed = progression.attribute("dash_speed", DASH_SPEED)
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 24.0 * delta
@@ -87,13 +123,16 @@ func simulate(input: Vector2, delta: float) -> void:
 	motion = clampf(Vector2(get_real_velocity().x, get_real_velocity().z).length() / SPEED, 0.0, 1.30)
 
 func dash() -> bool:
-	var cost := 19.0 if trail_step else 25.0
+	var skill := progression.ability("dash")
+	if skill == null:
+		return false
+	var cost := maxf(0.0, progression.attribute("dash_cost", skill.cost))
 	if dash_cooldown > 0.0 or energy < cost:
 		return false
 	energy -= cost
 	dash_direction = heading
-	dash_left = DASH_LENGTH
-	dash_cooldown = DASH_COOLDOWN
+	dash_left = progression.attribute("dash_duration", DASH_LENGTH)
+	dash_cooldown = skill.cooldown
 	return true
 
 func _process(delta: float) -> void:

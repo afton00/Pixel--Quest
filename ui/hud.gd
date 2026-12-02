@@ -12,26 +12,22 @@ signal visual_requested(profile: int, dots: bool)
 signal exp_requested(action: int, target: int)
 
 const Expedition = preload("res://quests/expedition.gd")
-const Bag = preload("res://items/bag.gd")
-const Coast = preload("res://world/cistern.gd")
+const Look = preload("res://ui/components/hud_theme.gd")
+const ValvePanel = preload("res://ui/components/irrigation_panel.gd")
+const ValveScene = preload("res://ui/components/irrigation_panel.tscn")
+const BagContents = preload("res://ui/components/inventory_contents.gd")
+const BagScene = preload("res://ui/components/inventory_contents.tscn")
 
 const Vigil = preload("res://quests/bell_vigil.gd")
 const Quest = preload("res://quests/valley_quest.gd")
 const MapView = preload("res://ui/valley_map.gd")
 const PROFILE = preload("res://assets/interface/explorador.svg")
 const GUIDE = preload("res://assets/interface/iara.svg")
-const FRAME = preload("res://assets/textures/interface/bronze_frame.png")
 const SWORD = preload("res://assets/textures/interface/blade.png")
 const SHIELD = preload("res://assets/textures/interface/guard.png")
 const DASH = preload("res://assets/textures/interface/dash.png")
 const MAGIC = preload("res://assets/textures/interface/seal.png")
 
-const GOLD := Color("#e8be88")
-const IVORY := Color("#fbebc9")
-const MINT := Color("#94e3c6")
-const MUTED := Color("#c1b3bd")
-const INK := Color("#1b1b28")
-const LINE := Color("#82694f")
 
 var status_label: Label
 var visual_panel: PanelContainer
@@ -40,13 +36,12 @@ var video_dither: CheckBox
 var effect_status: Label
 var region_title: Label
 var bag_panel: PanelContainer
+var bag_contents: BagContents
 var field_panel: PanelContainer
 var field_text: Label
 var field_action: Button
 var expedition_text: Label
 var expedition_objective: Label
-var item_details: Array[Label] = []
-var item_buttons: Array[Button] = []
 var infobox := ""
 var map_view: MapView
 var portrait_name: Label
@@ -85,14 +80,11 @@ var dash_label: Label
 var attack_label: Label
 var player_count: int = 0
 var session_status: String = ""
-var valve_panel: PanelContainer
+var valve_panel: ValvePanel
 var shade: ColorRect
-var flow_labels: Array[Label] = []
-var per_bed_labels: Array[Label] = []
-var adjust_buttons: Array[Array] = []
-var valve_feedback: Label
-var reservoir_label: Label
-var run_button: Button
+var adjust_buttons: Array[Array]:
+	get:
+		return valve_panel.adjust_buttons
 
 func _ready() -> void:
 	layer = 2
@@ -112,15 +104,15 @@ func make_region(root: Control) -> void:
 	var block := PanelContainer.new()
 	block.position = Vector2(24, 24)
 	block.custom_minimum_size.x = 179
-	block.add_theme_stylebox_override("panel", pixel_frame(12.0))
+	block.add_theme_stylebox_override("panel", Look.pixel_frame(12.0))
 	root.add_child(block)
 	var stack := VBoxContainer.new()
 	block.add_child(stack)
-	region_title = title("VALE DO DESPERTAR", 13, GOLD)
+	region_title = Look.title("VALE DO DESPERTAR", 13, Look.GOLD)
 	stack.add_child(region_title)
 	map_view = MapView.new()
 	stack.add_child(map_view)
-	status_label = title("", 11, MUTED)
+	status_label = Look.title("", 11, Look.MUTED)
 	stack.add_child(status_label)
 
 func make_objective(root: Control) -> void:
@@ -131,22 +123,22 @@ func make_objective(root: Control) -> void:
 	block.offset_left = -329
 	block.offset_right = -24
 	block.offset_top = 24
-	block.add_theme_stylebox_override("panel", pixel_frame(15.0))
+	block.add_theme_stylebox_override("panel", Look.pixel_frame(15.0))
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 7)
 	block.add_child(stack)
-	stack.add_child(title("◆   DIÁRIO DE MISSÕES    [ L ]", 12, GOLD))
-	objective_title = title("Água para o Arquivo", 21, IVORY)
+	stack.add_child(Look.title("◆   DIÁRIO DE MISSÕES    [ L ]", 12, Look.GOLD))
+	objective_title = Look.title("Água para o Arquivo", 21, Look.IVORY)
 	stack.add_child(objective_title)
-	objective = title("Encontre a comporta junto às hortas e restaure a irrigação.", 16, MUTED)
+	objective = Look.title("Encontre a comporta junto às hortas e restaure a irrigação.", 16, Look.MUTED)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(objective)
 	vigil_objective = wrapped("", 13)
-	vigil_objective.add_theme_color_override("font_color", GOLD)
+	vigil_objective.add_theme_color_override("font_color", Look.GOLD)
 	stack.add_child(vigil_objective)
 	vigil_objective.hide()
 	expedition_objective = wrapped("", 13)
-	expedition_objective.add_theme_color_override("font_color", MINT)
+	expedition_objective.add_theme_color_override("font_color", Look.MINT)
 	stack.add_child(expedition_objective)
 
 
@@ -173,30 +165,30 @@ func make_controls(root: Control) -> void:
 	prompt = world_label("")
 	bottom.add_child(prompt)
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", pixel_frame(10.0))
+	strip.add_theme_stylebox_override("panel", Look.pixel_frame(10.0))
 	bottom.add_child(strip)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 7)
 	strip.add_child(line)
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", style(Color("#30283c"), Color("#c29366"), 1.0, 3))
+	frame.add_theme_stylebox_override("panel", Look.style(Color("#30283c"), Color("#c29366"), 1.0, 3))
 	line.add_child(frame)
 	frame.add_child(texture(PROFILE, 68))
 	var vitals := VBoxContainer.new()
 	vitals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vitals.add_theme_constant_override("separation", 2)
 	line.add_child(vitals)
-	portrait_name = title("EXPLORADOR", 15, GOLD)
+	portrait_name = Look.title("EXPLORADOR", 15, Look.GOLD)
 	vitals.add_child(portrait_name)
 	health = meter(vitals, "PV", 100, Color("#ad5c63"))
-	health_label = title("", 12, MUTED)
+	health_label = Look.title("", 12, Look.MUTED)
 	vitals.get_child(1).add_child(health_label)
 	mana_bar = meter(vitals, "PM", 80, Color("#8082c6"))
 	energy_bar = meter(vitals, "EN", 100, Color("#be965a"))
 	xp_bar = meter(vitals, "XP", 100, Color("#78a38b"))
-	xp_label = title("", 11, MUTED)
+	xp_label = Look.title("", 11, Look.MUTED)
 	vitals.get_child(4).add_child(xp_label)
-	effect_status = title("", 11, MINT)
+	effect_status = Look.title("", 11, Look.MINT)
 	vitals.add_child(effect_status)
 	attack_label = input_tile(line, SWORD, "J", "Ataque")
 	guard_label = input_tile(line, SHIELD, "RMB / K", "Defesa")
@@ -217,13 +209,13 @@ func make_controls(root: Control) -> void:
 	bottom.add_child(world_label("WASD / setas  mover     ·     E  interagir     ·     rolagem  zoom", 13))
 
 func world_label(text: String, size: int = 16) -> Label:
-	var label := title(text, size, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	var label := Look.title(text, size, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
 	label.add_theme_color_override("font_outline_color", Color("#141321"))
 	label.add_theme_constant_override("outline_size", 6)
 	return label
 
 func quick_tool(text: String, key: StringName) -> void:
-	var action := button(text)
+	var action := Look.button(text)
 	action.add_theme_font_size_override("font_size", 13)
 	action.focus_mode = Control.FOCUS_NONE
 	action.pressed.connect(func() -> void: overlay_requested.emit(key))
@@ -243,7 +235,7 @@ func meter(parent: VBoxContainer, key: String, max_value: float, color: Color) -
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	parent.add_child(row)
-	var legend := title(key, 11, MUTED)
+	var legend := Look.title(key, 11, Look.MUTED)
 	legend.custom_minimum_size.x = 17
 	row.add_child(legend)
 	var fill := ProgressBar.new()
@@ -252,22 +244,22 @@ func meter(parent: VBoxContainer, key: String, max_value: float, color: Color) -
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fill.custom_minimum_size.y = 8
-	fill.add_theme_stylebox_override("background", style(Color("#302c3b"), Color("#43394c"), 1.0, 0))
-	fill.add_theme_stylebox_override("fill", style(color, color.lightened(0.2), 1.0, 0))
+	fill.add_theme_stylebox_override("background", Look.style(Color("#302c3b"), Color("#43394c"), 1.0, 0))
+	fill.add_theme_stylebox_override("fill", Look.style(color, color.lightened(0.2), 1.0, 0))
 	row.add_child(fill)
 	return fill
 
 func input_tile(parent: Control, icon: Texture2D, key: String, name_text: String) -> Label:
 	var plate := PanelContainer.new()
 	plate.custom_minimum_size.x = 71
-	plate.add_theme_stylebox_override("panel", style(Color("#292435"), LINE, 1.0, 4))
+	plate.add_theme_stylebox_override("panel", Look.style(Color("#292435"), Look.LINE, 1.0, 4))
 	parent.add_child(plate)
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 1)
 	plate.add_child(stack)
-	stack.add_child(title(key, 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	stack.add_child(Look.title(key, 11, Look.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 	stack.add_child(texture(icon, 34))
-	var action := title(name_text, 13, IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	var action := Look.title(name_text, 13, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
 	stack.add_child(action)
 	return action
 
@@ -276,83 +268,15 @@ func make_valve(root: Control) -> void:
 	shade.color = Color(0.030, 0.024, 0.054, 0.74)
 	root.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	valve_panel = PanelContainer.new()
+	valve_panel = ValveScene.instantiate() as ValvePanel
 	shade.add_child(valve_panel)
-	valve_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	valve_panel.offset_left = -305
-	valve_panel.offset_right = 305
-	valve_panel.offset_top = -220
-	valve_panel.add_theme_stylebox_override("panel", style(INK, GOLD, 1.0, 22))
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 10)
-	valve_panel.add_child(stack)
-	var top := HBoxContainer.new()
-	stack.add_child(top)
-	var header := title("Regulador de irrigação", 29, IVORY)
-	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(header)
-	var close := button("Fechar  ·  Esc")
-	top.add_child(close)
-	close.pressed.connect(func() -> void: close_requested.emit())
-	var description := title("Distribua toda a água do reservatório. Cada canteiro precisa receber a mesma vazão.", 16, MUTED)
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stack.add_child(description)
-	reservoir_label = title("", 17, GOLD)
-	stack.add_child(reservoir_label)
-	var rows := HBoxContainer.new()
-	rows.add_theme_constant_override("separation", 10)
-	stack.add_child(rows)
-	add_horticulture(rows, "Horta do Rio", 1, 0)
-	add_horticulture(rows, "Horta da Trilha", 2, 1)
-	valve_feedback = title("", 16, MINT)
-	valve_feedback.custom_minimum_size.y = 56
-	valve_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stack.add_child(valve_feedback)
-	run_button = button("Testar irrigação")
-	run_button.custom_minimum_size.y = 43
-	stack.add_child(run_button)
-	run_button.pressed.connect(func() -> void: test_requested.emit())
+	valve_panel.close_requested.connect(close_requested.emit)
+	valve_panel.adjust_requested.connect(adjust_requested.emit)
+	valve_panel.test_requested.connect(test_requested.emit)
 	set_valve_open(false)
 
-func add_horticulture(row: Control, garden_name: String, beds: int, channel: int) -> void:
-	var background := PanelContainer.new()
-	background.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	background.add_theme_stylebox_override("panel", style(Color("#2d293b"), LINE, 1.0, 11))
-	row.add_child(background)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 5)
-	background.add_child(stack)
-	stack.add_child(title(garden_name, 19, IVORY))
-	stack.add_child(title("%d canteiro%s" % [beds, "s" if beds != 1 else ""], 14, MUTED))
-	var controls := HBoxContainer.new()
-	stack.add_child(controls)
-	var reduce := button("−")
-	var increase := button("+")
-	controls.add_child(reduce)
-	var flow := title("", 17, MINT, HORIZONTAL_ALIGNMENT_CENTER)
-	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	controls.add_child(flow)
-	controls.add_child(increase)
-	flow_labels.append(flow)
-	reduce.pressed.connect(func() -> void: adjust_requested.emit(channel, -1))
-	increase.pressed.connect(func() -> void: adjust_requested.emit(channel, 1))
-	adjust_buttons.append([reduce, increase])
-	var per_bed := title("", 13, MUTED)
-	stack.add_child(per_bed)
-	per_bed_labels.append(per_bed)
-
 func show_irrigation(model: Node) -> void:
-	var flow: Vector2i = model.flow
-	var remaining: int = model.budget() - flow.x - flow.y
-	reservoir_label.text = "Etapa %d de 2  ·  Disponível: %d de %d L/min" % [model.stage + 1, remaining, model.budget()]
-	for index in range(flow_labels.size()):
-		flow_labels[index].text = "%d L/min" % flow[index]
-		per_bed_labels[index].text = ("%.1f L/min por canteiro" % (float(flow[index]) / float(index + 1))).replace(".", ",")
-		adjust_buttons[index][0].disabled = model.completed or flow[index] == 0
-		adjust_buttons[index][1].disabled = model.completed or remaining == 0
-	run_button.disabled = model.completed
-	valve_feedback.text = model.feedback
-
+	valve_panel.show_irrigation(model)
 
 func set_valve_open(open: bool) -> void:
 	if open:
@@ -361,7 +285,7 @@ func set_valve_open(open: bool) -> void:
 	valve_panel.visible = open
 	prompt.visible = not open
 	if open:
-		run_button.grab_focus()
+		valve_panel.run_button.grab_focus()
 	else:
 		get_viewport().gui_release_focus()
 
@@ -380,8 +304,11 @@ func update_status() -> void:
 
 func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 	portrait_name.text = "%s  ·  NÍV. %d" % [actor.alias, 1 + floori(actor.experience / 100.0)]
+	health.max_value = actor.max_health()
+	mana_bar.max_value = actor.max_mana()
+	energy_bar.max_value = actor.max_energy()
 	health.value = actor.health
-	health_label.text = "%d/100" % actor.health
+	health_label.text = "%d/%d" % [actor.health, actor.max_health()]
 	mana_bar.value = actor.mana
 	energy_bar.value = actor.energy
 	xp_bar.value = actor.experience % 100
@@ -412,8 +339,8 @@ func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 			talent_text.text += "\nConclua Água para o Arquivo para liberar este talento."
 
 func draw_actor_locus() -> void:
-	var health_ratio := float(health.value) / 100.0
-	var mana_ratio := float(mana_bar.value) / 80.0
+	var health_ratio := float(health.value) / health.max_value
+	var mana_ratio := float(mana_bar.value) / mana_bar.max_value
 	for band: int in range(2):
 		var start := 0.20 if band == 0 else 1.74
 		var span := 1.08
@@ -427,14 +354,14 @@ func make_overlays() -> void:
 	var stack := dialogue_panel.get_node("Conteudo") as VBoxContainer
 	dialogue_text = wrapped("", 17)
 	stack.add_child(dialogue_text)
-	dialogue_action = button("Aceitar missão")
+	dialogue_action = Look.button("Aceitar missão")
 	stack.add_child(dialogue_action)
 	dialogue_action.pressed.connect(func() -> void:
 		quest_requested.emit(dialogue_choice)
 		close_overlay())
 	journal_panel = overlay("Diário de missões")
 	stack = journal_panel.get_node("Conteudo")
-	stack.add_child(title(Quest.TITLE, 20, GOLD))
+	stack.add_child(Look.title(Quest.DEFINITION.title, 20, Look.GOLD))
 	journal_text = wrapped("", 17)
 	stack.add_child(journal_text)
 	vigil_text = wrapped("", 15)
@@ -446,14 +373,14 @@ func make_overlays() -> void:
 	gear_text = wrapped("", 16)
 	stack.add_child(gear_text)
 	for index in range(2):
-		var kit_button := button(["Vigia da Cinza · Espada e escudo", "Batedor do Musgo · Malho e broquel"][index])
+		var kit_button := Look.button(["Vigia da Cinza · Espada e escudo", "Batedor do Musgo · Malho e broquel"][index])
 		kit_button.pressed.connect(func() -> void: equip_requested.emit(index))
 		stack.add_child(kit_button)
 	talent_panel = overlay("Talentos")
 	stack = talent_panel.get_node("Conteudo")
 	talent_text = wrapped("", 17)
 	stack.add_child(talent_text)
-	talent_button = button("Aprender Passo de Trilha")
+	talent_button = Look.button("Aprender Passo de Trilha")
 	talent_button.pressed.connect(func() -> void: talent_requested.emit())
 	stack.add_child(talent_button)
 	make_bag_overlay()
@@ -462,7 +389,7 @@ func make_overlays() -> void:
 	var field := field_panel.get_node("Conteudo") as VBoxContainer
 	field_text = wrapped("", 17)
 	field.add_child(field_text)
-	field_action = button("Registrar percurso")
+	field_action = Look.button("Registrar percurso")
 	field_action.pressed.connect(func() -> void:
 		exp_requested.emit(Expedition.MIRO, 0)
 		close_overlay())
@@ -472,7 +399,7 @@ func make_overlays() -> void:
 	chat_history = wrapped("Mensagens rápidas entre exploradores na sessão local.", 15)
 	stack.add_child(chat_history)
 	for index in range(4):
-		var phrase := button(["Olá!", "Vamos à comporta.", "Boa partida!", "Preciso de ajuda no pátio."][index])
+		var phrase := Look.button(["Olá!", "Vamos à comporta.", "Boa partida!", "Preciso de ajuda no pátio."][index])
 		phrase.pressed.connect(func() -> void: phrase_requested.emit(index))
 		stack.add_child(phrase)
 
@@ -483,7 +410,7 @@ func overlay(header: String, icon: Texture2D = null) -> PanelContainer:
 	panel.offset_left = -285
 	panel.offset_right = 285
 	panel.offset_top = -132
-	panel.add_theme_stylebox_override("panel", pixel_frame(19.0))
+	panel.add_theme_stylebox_override("panel", Look.pixel_frame(19.0))
 	var stack := VBoxContainer.new()
 	stack.name = "Conteudo"
 	stack.add_theme_constant_override("separation", 11)
@@ -493,17 +420,17 @@ func overlay(header: String, icon: Texture2D = null) -> PanelContainer:
 	stack.add_child(row)
 	if icon != null:
 		row.add_child(texture(icon, 54))
-	var name_label := title(header, 26, IVORY)
+	var name_label := Look.title(header, 26, Look.IVORY)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
-	var close := button("Fechar · Esc")
+	var close := Look.button("Fechar · Esc")
 	close.pressed.connect(close_overlay)
 	row.add_child(close)
 	panel.hide()
 	return panel
 
 func wrapped(text: String, font_size: int) -> Label:
-	var copy := title(text, font_size, IVORY)
+	var copy := Look.title(text, font_size, Look.IVORY)
 	copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return copy
 
@@ -523,8 +450,8 @@ func open_overlay(panel: PanelContainer) -> void:
 
 func show_quest(stage: int) -> void:
 	var steps := ["Missão disponível", "Em andamento", "Pronta para entregar", "Concluída"]
-	objective.text = Quest.OBJECTIVES[stage]
-	journal_text.text = "%s\n\n%s" % [steps[stage], Quest.OBJECTIVES[stage]]
+	objective.text = Quest.DEFINITION.objectives[stage]
+	journal_text.text = "%s\n\n%s" % [steps[stage], Quest.DEFINITION.objectives[stage]]
 
 func open_dialogue(stage: int) -> void:
 	open_overlay(dialogue_panel)
@@ -552,39 +479,6 @@ func _process(delta: float) -> void:
 		if toast_left <= 0:
 			toast.text = ""
 
-func title(content: String, point_size: int, color: Color, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
-	var label := Label.new()
-	label.text = content
-	label.horizontal_alignment = alignment
-	label.add_theme_font_size_override("font_size", point_size)
-	label.add_theme_color_override("font_color", color)
-	return label
-
-func button(content: String) -> Button:
-	var control := Button.new()
-	control.text = content
-	control.custom_minimum_size.x = 36
-	control.add_theme_font_size_override("font_size", 16)
-	control.add_theme_color_override("font_color", IVORY)
-	control.add_theme_color_override("font_hover_color", Color.WHITE)
-	control.add_theme_stylebox_override("normal", style(Color("#45384f"), LINE, 1.0, 6))
-	control.add_theme_stylebox_override("hover", style(Color("#5c4560"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("pressed", style(Color("#362a39"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("disabled", style(Color("#2b2733"), LINE, 0.85, 6))
-	return control
-
-func style(color: Color, line: Color, opacity: float, padding: float) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(color, opacity)
-	box.border_color = line
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(3 if padding > 0 else 1)
-	box.content_margin_left = padding
-	box.content_margin_right = padding
-	box.content_margin_top = padding
-	box.content_margin_bottom = padding
-	return box
-
 func show_vigil(online: bool, unlocked: bool, done: bool, mask: int, amount: float) -> void:
 	vigil_objective.visible = online and unlocked and not done
 	if done:
@@ -601,20 +495,10 @@ func show_vigil(online: bool, unlocked: bool, done: bool, mask: int, amount: flo
 
 func make_bag_overlay() -> void:
 	bag_panel = overlay("Bolsa do explorador")
-	var stack := bag_panel.get_node("Conteudo") as VBoxContainer
-	for index in range(Bag.LABELS.size()):
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		stack.add_child(row)
-		var info := wrapped("", 15)
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(info)
-		item_details.append(info)
-		var action := button("Usar")
-		action.pressed.connect(func() -> void: exp_requested.emit(Expedition.USE, index))
-		row.add_child(action)
-		action.visible = index != Bag.MAP
-		item_buttons.append(action)
+	bag_contents = BagScene.instantiate() as BagContents
+	bag_panel.get_node("Conteudo").add_child(bag_contents)
+	bag_contents.item_requested.connect(func(index: int) -> void:
+		exp_requested.emit(Expedition.USE, index))
 
 func open_cartographer(stage: int) -> void:
 	open_overlay(field_panel)
@@ -655,24 +539,10 @@ func show_campaign(actor: CharacterBody3D, underground: bool, phase: int, switch
 		expedition_text.text = line
 	objective.visible = not underground
 	objective_title.text = "Cisterna das Marés" if underground else "Água para o Arquivo"
-	region_title.text = "CISTERNA DAS MARÉS" if underground else "VALE DO DESPERTAR"
 	map_view.underground = underground
 	map_view.cartography = state.map_stage
 	if bag_panel.visible:
-		for index in range(Bag.LABELS.size()):
-			item_details[index].text = "%s  ×%d\n%s" % [Bag.LABELS[index], state.count(index), Bag.DESCRIPTIONS[index]]
-			item_buttons[index].disabled = state.count(index) == 0 or (index == Bag.HERB and actor.health == 100)
-		item_buttons[Bag.CHARM].text = "Guardar" if state.charm else "Equipar"
-
-func pixel_frame(margin: float) -> StyleBoxTexture:
-	var frame := StyleBoxTexture.new()
-	frame.texture = FRAME
-	frame.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	frame.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		frame.set_texture_margin(side, 10.0)
-		frame.set_content_margin(side, margin)
-	return frame
+		bag_contents.show_inventory(actor.bag, actor.health >= actor.max_health())
 
 func make_visual_overlay() -> void:
 	visual_panel = overlay("Aparência Pixel 3D")

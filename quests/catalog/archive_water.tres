@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://quests/mission_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "archive_water"
+title = "Água para o Arquivo"
+category = "educational"
+objectives = PackedStringArray("Fale com Iara Vidal no Pátio da Vigília.", "Ajuste a comporta perto das hortas e conclua as duas calibrações.", "Volte a Iara Vidal para registrar o reparo.", "Irrigação registrada. A trilha do Arquivo está aberta.")
+reward_xp = 70
+transitions = Array[Dictionary]([{"from": 0, "event": "accept", "to": 2, "requires": PackedStringArray("repaired")}, {"from": 0, "event": "accept", "to": 1}, {"from": 1, "event": "repair", "to": 2}, {"from": 2, "event": "report", "to": 3, "requires": PackedStringArray("repaired")}])

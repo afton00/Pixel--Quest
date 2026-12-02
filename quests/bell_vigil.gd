@@ -1,7 +1,7 @@
 extends RefCounted
 
 const TITLE := "A Vigília dos Dois Sinos"
-const EXPERIENCE: int = 40
+const DEFINITION = preload("res://quests/catalog/bell_vigil.tres")
 const HOLD_SECONDS: float = 3.0
 const PAD_RADIUS: float = 0.86
 const PADS: Array[Vector3] = [Vector3(-2.75, 0, -7.30), Vector3(2.45, 0, -7.30)]

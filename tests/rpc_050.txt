@@ -1,0 +1,36 @@
+@rpc("authority", "call_remote", "reliable", 2)
+func present_pose(id: int, action: StringName) -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func receive_quest(action: int) -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func register_explorer(alias: String, kit: int, credential: String) -> void:
+@rpc("authority", "call_remote", "reliable", 2)
+func profile_rejected(message: String) -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func receive_equip(kit: int) -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func receive_talent() -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func receive_phrase(index: int) -> void:
+@rpc("authority", "call_remote", "reliable", 2)
+func show_phrase(alias: String, index: int) -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func receive_valve(channel: int, step: int) -> void:
+@rpc("authority", "call_remote", "reliable", 2)
+func apply_lesson(stage: int, flow: Vector2i, completed: bool, feedback: String) -> void:
+@rpc("authority", "call_remote", "reliable", 2)
+func receive_alias(id: int, alias: String) -> void:
+@rpc("any_peer", "call_remote", "unreliable_ordered", 1)
+func receive_direction(direction: Vector2, guard: bool, run: bool) -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func receive_action(action: int) -> void:
+@rpc("authority", "call_remote", "unreliable_ordered", 1)
+func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool, sentinel_hp: int, sentinel_phase: int, sentinel_at: Vector3, sentinel_direction: Vector3, pad_mask: int, pad_progress: float, raid: PackedFloat32Array) -> void:
+@rpc("authority", "call_remote", "reliable", 2)
+func show_attack(id: int, hit: bool) -> void:
+@rpc("any_peer", "call_remote", "reliable", 2)
+func request_expedition(action: int, target: int) -> void:
+@rpc("authority", "call_remote", "reliable", 2)
+func apply_bag(state: Dictionary) -> void:
+@rpc("authority", "call_remote", "reliable", 2)
+func client_expedition_note(message: String) -> void:

@@ -1,32 +1,18 @@
-# Arquitetura
+# Arquitetura da Nexoria Online
 
-`client/main.tscn` compõe o Vale, uma sessão de jogo e, nos clientes, a câmera, os controles e a HUD. Em `--server`, o mesmo ponto de entrada inicializa apenas colisão, ator autoritativo, alvo e sessão. Elementos visuais do cenário ficam fora da simulação do servidor.
+`client/entry.tscn` abre a seleção de personagem. `client/main.tscn` compõe o mundo, o nó `Session` e, no cliente, a câmera, os controles e a HUD. O servidor dedicado usa a mesma cena com a geometria de colisão e as regras autoritativas.
 
-| Camada | Responsável |
+| Responsabilidade | Implementação |
 | --- | --- |
-| Cena de composição | Entrada, câmera, HUD e adaptação entre sinais do jogo e interface. |
-| Mundo | Geometria original, iluminação, limites, colisão e trilha do arquivo. |
-| Sessão | Ativação local/servidor/cliente, chamadas remotas, movimento, alvo de treino e estado compartilhado do portão. |
-| Atores | Colisão, pose, movimento vertical, esquiva e animação do explorador. |
-| Educação | Regra de vazão, etapa, feedback e domínio da tarefa em memória. |
-| Apresentação | Interface do jogador, instruções, alvo e controles do regulador. |
+| Transporte e fronteira RPC | `networking/session.gd` mantém RPCs, modos e sinais públicos. `session_transport.gd` cria peers ENet e WSS/TLS. |
+| Identidade | `networking/session_identity.gd` deriva a credencial por endereço, valida cadastro e controla uma sessão ativa por hash. `characters/profiles.gd` mantém os perfis locais. |
+| Jogadores e replicação | `networking/player_roster.gd` indexa atores, recebe intenções finitas, simula movimentos e codifica o snapshot legado de 16 campos. |
+| Combate e animação | `combat/session_combat.gd` resolve golpes e selos. `characters/explorer.gd` aplica atributos e esquiva. Rig, malhas, poses e efeitos continuam nos módulos existentes. |
+| Classes e equipamentos | `characters/progression/` modela classes, habilidades, talentos e especializações. `items/` registra definições por ID e mantém pilhas e slots. |
+| Missões | `quests/catalog.tres` indexa definições. `mission_journal.gd` mantém estágios por personagem. `session_quests.gd` aplica regras do Vale e da Vigília. `expedition.gd` mantém o encontro da Cisterna. |
+| Aprendizagem | `education/learning_record.gd` registra tentativas, feedback e evidências por objetivo. `irrigation.gd` avalia a atividade real. |
+| Mundo | `world/regions/catalog.tres` registra geometrias, limites de região, pontos de chegada e portais. Os cenários do Vale e da Cisterna continuam no mesmo mapa físico. |
+| Persistência | `persistence/session_progress.gd` restaura e enfileira o progresso. `character_repository.gd` define o contrato. `progress_store.gd` grava arquivos locais. |
+| Apresentação | `ui/hud.gd` coordena a composição. `ui/components/` contém o tema compartilhado e cenas de inventário e irrigação. `ui/valley_map.gd` desenha o mapa existente. |
 
-O servidor recebe intenções e fornece estado. A simulação de movimento usa `CharacterBody3D`; réplicas de cliente interpolam os estados recebidos. O material e a planta do Vale são produzidos localmente em todos os clientes. As entidades têm identidade de sessão por peer. Postgres entra quando o projeto tiver modelo persistente de contas e personagens.
-
-## Entrada e fluxo na Fase 2
-
-`client/entry.tscn` apresenta personagens locais e encaminha a seleção para `client/main.tscn`. A cena de gameplay preserva o nó de sessão e o caminho utilizado pelo protocolo ENet. Em modo dedicado, a entrada encaminha diretamente à simulação.
-
-`characters/profiles.gd` valida dados locais e de rede. `characters/voxel_kit.gd` importa e compartilha as malhas. Equipamentos entram em encaixes dos braços e os movimentos usam juntas e curvas. O shader de contorno é um passe de malha invertida.
-
-`quests/valley_quest.gd` decreta as transições permitidas para a missão. A sessão aplica a regra com a posição do ator, as calibrações validadas e a XP em memória. A HUD exibe estados da sessão. A cena usa MultiMesh para ladrilhos e agrupa pequenas malhas estáticas por material e setor.
-
-## Fase 3
-
-`characters/explorer_rig.gd` monta as peças rígidas do GLB sobre ossos. O ciclo calcula alvo do tornozelo e resolve duas articulações, mantendo a simulação física do explorador separada. `combat/stone_sentinel.gd` implementa a IA no corpo físico e a interpolação da réplica.
-
-`quests/bell_vigil.gd` recebe posições autoritativas e devolve dois participantes após três segundos consecutivos de ocupação. `persistence/progress_store.gd` grava e lê o estado por personagem. Dados do solo e dados autoritativos do servidor usam diretórios distintos. Dados transitórios, como HP e posição, continuam na sessão.
-
-## Fase 4
-
-`items/bag.gd` concentra limites de itens, equipamentos e recompensas. A campanha construída em `world/cistern.gd` contém o anexo da vila e dois setores da Cisterna. `quests/expedition.gd` valida o percurso, atos de coleta e combate, cooperação no circuito e recompensa por pessoa. Dados visuais do encontro chegam em um vetor compacto, enquanto o inventário vai só ao dono em mensagens confiáveis. `persistence/recovery.gd` encapsula cópias com chave aleatória e conteúdo criptografado.
+A simulação executa em um único processo por mundo. O servidor decide movimento, dano, progresso e recompensas. O cliente interpola réplicas, renderiza o mesmo cenário localmente e recebe a bolsa do próprio personagem por RPC confiável. O contrato de rede e os componentes de apresentação permitem evoluir em ritmos diferentes. Para expansão de conteúdo e detalhes do armazenamento, consulte os guias. [Fase 05](FASE_5.md) · [Rede](NETWORKING.md) · [PostgreSQL](PERSISTENCE.md)

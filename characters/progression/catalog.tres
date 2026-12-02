@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/class_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://characters/progression/class_definition.gd" id="2"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/ash_warden.tres" id="3"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/moss_scout.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+starter_classes = PackedStringArray("ash_warden", "moss_scout")

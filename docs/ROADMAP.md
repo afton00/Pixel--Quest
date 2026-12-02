@@ -1,16 +1,11 @@
 # Roadmap
 
-| Fase | Marco |
+| Marco | Estado |
 | --- | --- |
-| 0 | Auditoria, referências públicas e desenho da fundação. |
-| 1–2 | Vale do Despertar em 3D, câmera, controles e personagem animado. |
-| 3 | Servidor dedicado local e dois clientes. Evoluir reconexão e replicação. |
-| 4–5 | Combate inicial, menu de personagens e HUD com recursos validados. Expandir habilidades e criaturas. |
-| 6 | Iara, diálogo e diário validados. Expandir a vila e criar missão que exija cooperação. |
-| 7–8 | Inventário, talentos, profissões e primeira masmorra. |
-| 9–10 | Progresso por personagem validado. Evoluir para contas recuperáveis e expandir o território. |
-| 11–12 | Recursos sociais com proteção e conteúdos pedagógicos adicionais. |
-| 13–14 | Teste inicial de oito clientes validado. Medir GPU física, latência fora do loopback, carga prolongada, áudio e acabamento. |
-| 15–16 | Validar alvos de exportação, alfa e beta. |
+| Fases 1–2 · Fundação e Vale do Despertar | Câmera oblíqua, exploração, personagem, combate, NPC e irrigação. |
+| Fase 3 · Cooperação e sessão privada | Vigília em dupla, WSS/TLS, progresso por personagem e recuperação. |
+| Fase 4 · Cisterna e Pixel Art 3D | Cartografia, inventário, primeira masmorra e três perfis gráficos. |
+| Fase 05 · Fundação para expansão | Módulos de sessão, catálogos, diário configurável, domínio pedagógico e contrato de persistência. |
+| Conteúdo e operação seguintes | Testar novas classes e atividades com jogadores, adicionar regiões, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 
-O estado real de cada marco está no [relatório de execução](PROJECT_STATUS.md).
+Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)

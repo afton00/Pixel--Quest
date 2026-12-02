@@ -1,5 +1,6 @@
 extends Node3D
 
+const Regions = preload("res://world/regions/catalog.tres")
 const Campaign = preload("res://world/cistern.gd")
 const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
@@ -62,14 +63,9 @@ func _ready() -> void:
 		remote_url = get_tree().get_meta("nexoria_remote")
 		get_tree().remove_meta("nexoria_remote")
 	var dedicated := mode == Session.Mode.SERVER
-	world = Valley.new()
-	world.name = "Vale"
-	add_child(world)
-	world.build(not dedicated)
-	campaign = Campaign.new()
-	campaign.name = "Campanha"
-	add_child(campaign)
-	campaign.build(not dedicated)
+	var scenes := Regions.mount_regions(self, not dedicated)
+	world = scenes.get("awakening_valley") as Valley
+	campaign = scenes.get("tide_cistern") as Campaign
 
 	session = Session.new()
 	session.name = "Session"
@@ -198,6 +194,7 @@ func _physics_process(_delta: float) -> void:
 	world.update_biome(in_cistern)
 	campaign.show_region(in_cistern)
 	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online)
+	hud.region_title.text = Regions.region_at(actor.position).title.to_upper()
 	campaign.show_profile(actor.bag, session.archive_open and actor.bag.map_stage == 5)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
@@ -378,12 +375,12 @@ func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 	var mark: int = actor.bag.map_stage - 1
 	if mark in range(Campaign.MARKS.size()) and Campaign.close_to(at, Campaign.MARKS[mark]):
 		return exp_prompt(activate, Expansion.MARK, mark, "Registrar " + Campaign.TITLES[mark])
-	if Campaign.close_to(at, Campaign.PORTAL) and session.archive_open:
-		if actor.bag.map_stage == 5:
-			return exp_prompt(activate, Expansion.TRAVEL, 0, "Entrar na Cisterna")
-		return "O Arquivo · Consulte Miro para obter a carta"
-	if Campaign.close_to(at, Campaign.EXIT, 1.20):
-		return exp_prompt(activate, Expansion.TRAVEL, 1, "Voltar ao Vale")
+	var route := Regions.nearby_portal(at)
+	if route != null:
+		if Regions.can_travel(route.id, at, Expansion.travel_facts(actor, session.archive_open)):
+			return exp_prompt(activate, Expansion.TRAVEL, route.travel_code, route.prompt)
+		if route.id != "enter_cistern" or session.archive_open:
+			return route.blocked_prompt
 	if session.expedition.phase == 1:
 		for index in range(2):
 			if Campaign.close_to(at, Campaign.SWITCHES[index]):

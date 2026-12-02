@@ -1,5 +1,6 @@
 extends Node3D
 
+const Regions = preload("res://world/regions/catalog.tres")
 const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
@@ -37,7 +38,7 @@ var cistern_scenery: Node3D
 var village_scenery: Node3D
 
 static func in_cistern(point: Vector3) -> bool:
-	return point.x > 35.0
+	return Regions.region_at(point).id == "tide_cistern"
 
 static func close_to(point: Vector3, target: Vector3, distance: float = 1.50) -> bool:
 	return point.distance_squared_to(target) <= distance * distance

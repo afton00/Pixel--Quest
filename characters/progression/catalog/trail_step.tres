@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/talent.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "trail_step"
+title = "Passo da Trilha"
+mission_id = "archive_water"
+mission_stage = 3
+modifiers = Dictionary[String, float]({"dash_cost": -6.0})

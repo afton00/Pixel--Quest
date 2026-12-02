@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mist_leaf"
+title = "Folha de Bruma"
+description = "Recupera 20 PV ao usar."
+category = "consumable"
+rarity = "common"
+stack_limit = 8
+attributes = Dictionary[String, int]({"heal": 20})

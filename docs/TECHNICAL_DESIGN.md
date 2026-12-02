@@ -1,12 +1,9 @@
-# Fundação jogável
+# Desenho técnico
 
-O primeiro marco usa Godot 4.7, GDScript tipado, renderizador Compatibility e uma cena principal executável diretamente. Uma sessão sem argumentos permite explorar e testar o ciclo de aprendizagem. Os argumentos dedicados habilitam um servidor sem interface e clientes reais, usando ENet no loopback.
+Nexoria roda em Godot 4.7, com GDScript tipado e renderizador Compatibility. A composição de entrada seleciona solo, servidor dedicado ou cliente. Os transportes atuais são ENet em loopback e WSS com TLS para a sessão privada. O servidor simula movimento, combate, encontros e missões.
 
-## Implementação e validação
+Catálogos de Resources indexam itens, classes, missões e regiões por identificadores estáveis. O objetivo de irrigação registra tentativas e domínio no progresso do personagem, com critérios independentes da experiência de combate.
 
-1. Exercitar a cena pelo ponto de entrada normal e testar movimento, colisão, câmera e combate.
-2. Modelar o reparo da irrigação como duas calibrações de vazão. Testar orçamento, distribuição desigual, conclusão e retorno após erro.
-3. Replicar movimento a partir de entradas validadas pelo servidor. Testar dois clientes em processos independentes, sincronização e remoção de um desconectado.
-4. Registrar controles, decisões e lacunas. Executar novamente os testes e verificar os arquivos entregues.
+O mundo usa as geometrias originais do Vale e da Cisterna, carregadas no início. A interface nativa usa cenas reutilizáveis e preserva os controles existentes. A fronteira de persistência permite substituir arquivos por outro repositório. A fase atual inclui o formato portátil e o esquema inicial para PostgreSQL.
 
-As posições são simuladas no servidor. O alvo de treino e a abertura da trilha são compartilhados. O servidor mantém progresso pedagógico individual por sessão, valida a distância até a comporta e confirma a vazão antes de liberar a trilha. O cenário usa geometria, materiais e sinalização originais.
+[Arquitetura](ARCHITECTURE.md) · [Conteúdo](FASE_5.md) · [Persistência](PERSISTENCE.md)

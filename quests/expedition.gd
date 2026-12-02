@@ -3,6 +3,9 @@ extends Node3D
 signal changed(phase: int, mask: int)
 signal journal(actor: CharacterBody3D, message: String)
 
+const CARTOGRAPHY = preload("res://quests/catalog/valley_cartography.tres")
+const CISTERN_MISSION = preload("res://quests/catalog/tide_cistern.tres")
+const Regions = preload("res://world/regions/catalog.tres")
 const Coast = preload("res://world/cistern.gd")
 const Bag = preload("res://items/bag.gd")
 const Guard = preload("res://combat/stone_sentinel.gd")
@@ -51,37 +54,39 @@ func command(id: int, actor: CharacterBody3D, action: int, target: int, open: bo
 				journal.emit(actor, "Folha de Bruma adicionada à bolsa.")
 				return true
 		USE:
-			if target == Bag.HERB and actor.bag.count(target) > 0 and actor.health < 100:
-				actor.bag.quantity[Bag.HERB] -= 1
-				actor.health = mini(100, actor.health + 20)
+			if target == Bag.HERB and actor.bag.count(target) > 0 and actor.health < actor.max_health():
+				actor.bag.take(Bag.HERB)
+				actor.health = mini(actor.max_health(), actor.health + actor.bag.item_definition(Bag.HERB).attributes.get("heal", 0))
 				return true
 			if target == Bag.CHARM and actor.bag.count(target) > 0:
-				actor.bag.charm = not actor.bag.charm
+				if actor.bag.charm:
+					actor.bag.unequip("amulet")
+				else:
+					actor.bag.equip(Bag.CHARM)
 				journal.emit(actor, "Amuleto equipado." if actor.bag.charm else "Amuleto guardado.")
 				return true
 		MIRO:
-			if Coast.close_to(here, Coast.MIRO, 2.15):
-				if actor.bag.map_stage == 0:
-					actor.bag.map_stage = 1
+			if Coast.close_to(here, Coast.MIRO, 2.15) and actor.missions.advance(CARTOGRAPHY.id, "miro"):
+				actor.bag.map_stage = actor.missions.stage(CARTOGRAPHY.id)
+				if actor.bag.map_stage == 1:
 					journal.emit(actor, "Percurso aceito. Comece pela ponte a oeste.")
 					return true
-				if actor.bag.map_stage == 4:
-					actor.bag.map_stage = 5
+				if actor.bag.map_stage == 5:
 					actor.bag.give(Bag.MAP)
-					actor.experience += Bag.MAP_XP
-					journal.emit(actor, "Carta do Vale obtida · +25 XP.")
+					actor.experience += CARTOGRAPHY.reward_xp
+					journal.emit(actor, "Carta do Vale obtida · +%d XP." % CARTOGRAPHY.reward_xp)
 					return true
 		MARK:
-			if target in range(Coast.MARKS.size()) and actor.bag.map_stage == target + 1 and Coast.close_to(here, Coast.MARKS[target]):
-				actor.bag.map_stage += 1
+			if target in range(Coast.MARKS.size()) and Coast.close_to(here, Coast.MARKS[target]):
+				if not actor.missions.advance(CARTOGRAPHY.id, "mark_%d" % target):
+					return false
+				actor.bag.map_stage = actor.missions.stage(CARTOGRAPHY.id)
 				journal.emit(actor, "Marco registrado: " + Coast.TITLES[target])
 				return true
 		TRAVEL:
-			if target == 0 and Coast.close_to(here, Coast.PORTAL) and open and actor.bag.map_stage == 5:
-				teleport(actor, Coast.ENTRY)
-				return true
-			if target == 1 and Coast.close_to(here, Coast.EXIT):
-				teleport(actor, Coast.PORTAL + Vector3(0, 0, 1.05))
+			var route := Regions.travel_destination(target, here, travel_facts(actor, open))
+			if route != null:
+				teleport(actor, route.arrival)
 				return true
 		SWITCH:
 			if phase == 1 and target in range(2) and Coast.close_to(here, Coast.SWITCHES[target]):
@@ -93,12 +98,22 @@ func command(id: int, actor: CharacterBody3D, action: int, target: int, open: bo
 				return true
 		CLAIM:
 			if phase == 3 and Coast.close_to(here, Coast.CHEST) and contributors.has(id) and not actor.bag.cleared:
+				if not actor.missions.advance(CISTERN_MISSION.id, "claim", ["encounter_complete", "contributed"], contributors.size()):
+					return false
 				actor.bag.cleared = true
 				actor.bag.give(Bag.CHARM)
-				actor.experience += Bag.BOSS_XP
-				journal.emit(actor, "Amuleto das Marés obtido · +80 XP.")
+				actor.experience += CISTERN_MISSION.reward_xp
+				journal.emit(actor, "Amuleto das Marés obtido · +%d XP." % CISTERN_MISSION.reward_xp)
 				return true
 	return false
+
+static func travel_facts(actor: CharacterBody3D, archive_open: bool) -> PackedStringArray:
+	var facts := PackedStringArray()
+	if archive_open:
+		facts.append("archive_open")
+	if actor.bag.map_stage == 5:
+		facts.append("valley_chart")
+	return facts
 
 func teleport(actor: CharacterBody3D, to: Vector3) -> void:
 	actor.position = to
@@ -109,7 +124,7 @@ func teleport(actor: CharacterBody3D, to: Vector3) -> void:
 func hit(id: int, actor: CharacterBody3D, range: float, damage: int, directed: bool) -> bool:
 	if not Coast.in_cistern(actor.position):
 		return false
-	var amount := damage + (8 if actor.bag.charm else 0)
+	var amount: int = damage + actor.bag.equipment_attribute("cistern_damage")
 	if phase == 0:
 		for guard in guards:
 			if guard.health > 0 and can_hit(actor, guard.position, range, directed) and guard.hurt(amount):
