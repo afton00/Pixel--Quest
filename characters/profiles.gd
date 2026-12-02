@@ -85,3 +85,19 @@ func persist() -> Error:
 			DirAccess.remove_absolute(temporary)
 			return restricted
 	return DirAccess.rename_absolute(temporary, file_path)
+
+func recover(profile: Dictionary) -> int:
+	if load_profiles(file_path) != OK:
+		return -1
+	for index in range(entries.size()):
+		if entries[index].credential == profile.credential:
+			return index
+		if String(entries[index].alias).nocasecmp_to(profile.alias) == 0:
+			return -1
+	if entries.size() >= MAX_SLOTS:
+		return -1
+	entries.append(profile)
+	if persist() != OK:
+		entries.pop_back()
+		return -1
+	return entries.size() - 1

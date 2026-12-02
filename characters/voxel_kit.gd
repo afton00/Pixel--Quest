@@ -1,13 +1,12 @@
 extends RefCounted
 
 const SOURCE := "res://assets/voxel/vale_kit.glb"
-const CARVED = preload("res://shaders/carved.gdshader")
+const Art = preload("res://art/surfaces.gd")
 const OUTLINE = preload("res://shaders/ink.gdshader")
 const PROFILE_NAMES: Array[String] = ["Vigia da Cinza", "Batedor do Musgo"]
 const AMBER := Color("#c36545")
 const SAGE := Color("#669064")
 static var meshes: Dictionary[StringName, Mesh] = {}
-static var materials: Dictionary = {}
 static var ink: ShaderMaterial
 
 static func part(parent: Node3D, piece: StringName, accent: Color = AMBER) -> MeshInstance3D:
@@ -29,6 +28,7 @@ static func part(parent: Node3D, piece: StringName, accent: Color = AMBER) -> Me
 	if ink == null:
 		ink = ShaderMaterial.new()
 		ink.shader = OUTLINE
+		ink.set_shader_parameter("width", .0095)
 	paint_node.material_overlay = ink
 	parent.add_child(paint_node)
 	return paint_node
@@ -44,17 +44,17 @@ static func paint(instance: MeshInstance3D, accent: Color) -> void:
 		elif base.resource_name == "Hem":
 			pigment = accent.darkened(0.37)
 		var lum := 0.55 if base.resource_name in ["Lantern", "Crystal", "Violet"] else 0.0
-		var grit := 0.105 if base.resource_name in ["Skin", "SkinLight", "CopperSkin", "White", "Eye"] else 0.16
-		instance.set_surface_override_material(index, material(pigment, lum, 48.0, grit))
+		var family := Art.part_family(base.resource_name)
+		var grit := .34 if family == "skin" else .87
+		var tile := 1.86 if family in ["hair", "metal", "leather"] else 1.18
+		instance.set_surface_override_material(index, Art.material(pigment, family, false, lum * .64, grit, tile))
 
 static func material(color: Color, glow: float = 0.0, density: float = 51.0, grain: float = 0.27) -> ShaderMaterial:
-	var key := [color, glow, density, grain]
-	if not materials.has(key):
-		var surface := ShaderMaterial.new()
-		surface.shader = CARVED
-		surface.set_shader_parameter("pigment", color)
-		surface.set_shader_parameter("glow", glow)
-		surface.set_shader_parameter("density", density)
-		surface.set_shader_parameter("grain", grain)
-		materials[key] = surface
-	return materials[key]
+	return Art.material(color, "crystal" if glow > 0 else "cliff", false, glow, maxf(grain, .60), density / 34.0)
+
+static func outline(object: MeshInstance3D) -> void:
+	if ink == null:
+		ink = ShaderMaterial.new()
+		ink.shader = OUTLINE
+		ink.set_shader_parameter("width", .0095)
+	object.material_overlay = ink

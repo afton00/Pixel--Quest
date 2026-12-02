@@ -1,17 +1,25 @@
 extends Node3D
 
+const Campaign = preload("res://world/cistern.gd")
+const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
 const Geo = preload("res://world/geometry.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Session = preload("res://networking/session.gd")
 const CameraRig = preload("res://client/follow_camera.gd")
 const Irrigation = preload("res://education/irrigation.gd")
+const PixelRender = preload("res://art/pixel_render.gd")
+const PixelFX = preload("res://art/combat_fx.gd")
 const HUD = preload("res://ui/hud.gd")
 
 var world: Valley
+var campaign: Campaign
 var session: Session
 var camera: CameraRig
 var hud: HUD
+var pixel_render: PixelRender
+var last_health: int = 100
+var last_guard: bool = false
 var irrigation: Irrigation
 var quest_stage: int = 0
 var departing: bool = false
@@ -50,11 +58,18 @@ func _ready() -> void:
 				get_tree().quit(2)
 				return
 			port = value.to_int()
+	if get_tree().has_meta("nexoria_remote"):
+		remote_url = get_tree().get_meta("nexoria_remote")
+		get_tree().remove_meta("nexoria_remote")
 	var dedicated := mode == Session.Mode.SERVER
 	world = Valley.new()
 	world.name = "Vale"
 	add_child(world)
 	world.build(not dedicated)
+	campaign = Campaign.new()
+	campaign.name = "Campanha"
+	add_child(campaign)
+	campaign.build(not dedicated)
 
 	session = Session.new()
 	session.name = "Session"
@@ -70,13 +85,19 @@ func _ready() -> void:
 	if get_tree().has_meta("nexoria_join"):
 		get_tree().remove_meta("nexoria_join")
 	add_child(session)
+	session.expedition_changed.connect(campaign.show_encounter)
 	session.archive_opened.connect(update_world_irrigation)
 	if not dedicated:
 		configure_input()
 		camera = CameraRig.new()
 		add_child(camera)
+		pixel_render = PixelRender.new()
+		pixel_render.name = "MundoPixel3D"
+		add_child(pixel_render)
 		hud = HUD.new()
 		add_child(hud)
+		hud.set_visual_settings(pixel_render.profile, pixel_render.dithering)
+		hud.visual_requested.connect(pixel_render.store_profile)
 		irrigation = Irrigation.new()
 		irrigation.name = "Irrigacao"
 		session.solo_lesson = irrigation
@@ -95,6 +116,8 @@ func _ready() -> void:
 		session.quest_changed.connect(update_quest)
 		session.vigil_changed.connect(world.show_vigil)
 		session.saved_status.connect(hud.show_toast)
+		session.expedition_note.connect(hud.show_toast)
+		hud.exp_requested.connect(session.exp_action)
 		session.phrase_received.connect(hud.add_phrase)
 		hud.quest_requested.connect(advance_quest)
 		hud.overlay_requested.connect(toggle_overlay)
@@ -125,6 +148,8 @@ func configure_input() -> void:
 	bind_keys("magic", [KEY_F])
 	bind_keys("journal", [KEY_L])
 	bind_keys("gear", [KEY_I])
+	bind_keys("visual", [KEY_V])
+	bind_keys("bag", [KEY_B])
 	bind_keys("talent", [KEY_T])
 	bind_keys("chat", [KEY_C])
 	if InputMap.action_get_events("guard").size() == 1:
@@ -159,22 +184,32 @@ func _physics_process(_delta: float) -> void:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	session.move_local(CameraRig.map_direction(direction),
 		not modal and Input.is_action_pressed("guard"), not modal and Input.is_action_pressed("sprint"))
+	if actor.health != last_health:
+		var restored := actor.health > last_health
+		PixelFX.emit_at(self, actor.position + Vector3.UP * .13, &"cura" if restored else &"terra", 1.9, .34)
+		last_health = actor.health
+	if actor.guarding and not last_guard:
+		PixelFX.emit_at(self, actor.position + Vector3.UP * .16, &"escudo", 1.78, .36)
+	last_guard = actor.guarding
 	hud.show_actor(actor, camera)
-	hud.show_vigil(session.mode == Session.Mode.CLIENT, session.archive_open, actor.bells_completed,
+	var in_cistern := Campaign.in_cistern(actor.position)
+	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern, session.archive_open, actor.bells_completed,
 		session.vigil_mask, session.vigil_progress)
+	world.update_biome(in_cistern)
+	campaign.show_region(in_cistern)
+	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online)
+	campaign.show_profile(actor.bag, session.archive_open and actor.bag.map_stage == 5)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
 	elif actor.global_position.distance_to(Valley.VALVE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Ajustar comporta"
-	elif session.archive_open and actor.global_position.z < -9.4 and absf(actor.global_position.x) < 2.0:
-		hud.prompt.text = "Arquivo do Vale"
 	else:
-		hud.prompt.text = ""
+		hud.prompt.text = campaign_interaction(actor, false)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if hud == null:
 		return
-	for key: StringName in [&"journal", &"gear", &"talent", &"chat"]:
+	for key: StringName in [&"journal", &"gear", &"bag", &"talent", &"chat", &"visual"]:
 		if event.is_action_pressed(key):
 			toggle_overlay(key)
 			return
@@ -183,8 +218,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.close_overlay()
 		return
 	if event.is_action_pressed("interact"):
-		if not talk_to_guide():
-			interact()
+		var actor := session.own_player()
+		if actor != null and not talk_to_guide() and not interact():
+			campaign_interaction(actor, true)
 	elif event.is_action_pressed("dash"):
 		session.request_dash()
 	elif event.is_action_pressed("attack"):
@@ -251,7 +287,13 @@ func close_valve() -> void:
 
 func show_strike(id: int, hit: bool) -> void:
 	var actor := session.own_player()
-	if actor != null and session.players.get(id) == actor and hit:
+	var attacker: Node3D = session.players.get(id)
+	if attacker != null:
+		var facing := atan2(attacker.heading.x, attacker.heading.z)
+		PixelFX.emit_at(self, attacker.position + attacker.heading * .68 + Vector3.UP * .17, &"espada", 2.45, .24, -facing - PI * .5)
+		if hit:
+			PixelFX.emit_at(self, attacker.position + attacker.heading * 1.25 + Vector3.UP * .19, &"explosao", 1.52, .30)
+	if actor != null and attacker == actor and hit:
 		hud.show_toast("ACERTO  ·  20 DE DANO")
 
 func talk_to_guide() -> bool:
@@ -283,8 +325,7 @@ func toggle_overlay(key: StringName) -> void:
 			return
 		departing = true
 		if session.mode == Session.Mode.CLIENT and session.connected:
-			multiplayer.multiplayer_peer.close()
-			multiplayer.multiplayer_peer = null
+			await session.leave_server()
 		get_tree().set_meta("nexoria_returning", true)
 		get_tree().change_scene_to_file("res://client/entry.tscn")
 		return
@@ -292,6 +333,8 @@ func toggle_overlay(key: StringName) -> void:
 	match key:
 		&"journal": panel = hud.journal_panel
 		&"gear": panel = hud.gear_panel
+		&"bag": panel = hud.bag_panel
+		&"visual": panel = hud.visual_panel
 		&"talent": panel = hud.talent_panel
 		&"chat": panel = hud.chat_panel
 	if panel != null:
@@ -309,23 +352,47 @@ func chat(index: int) -> void:
 			session.quick_phrase(index)
 
 func show_pose_effect(id: int, action: StringName) -> void:
-	if action != &"selo" or DisplayServer.get_name() == "headless":
-		return
 	var actor: Node3D = session.players.get(id)
 	if actor == null:
 		return
-	var effect := Node3D.new()
-	effect.position = actor.position + Vector3(0, 0.12, 0)
-	add_child(effect)
-	var shape := TorusMesh.new()
-	shape.inner_radius = 0.46
-	shape.outer_radius = 0.50
-	var ring := Geo.new().put(effect, Vector3.ZERO, shape, Color("#ba8bff"))
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var luminous := StandardMaterial3D.new()
-	luminous.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	luminous.albedo_color = Color("#c9a0ff")
-	ring.material_override = luminous
-	var duration := create_tween()
-	duration.tween_property(effect, "scale", Vector3(6, 1, 6), 0.38)
-	duration.tween_callback(effect.queue_free)
+	var at := actor.position + Vector3.UP * .13
+	if action == &"selo":
+		PixelFX.emit_at(self, at, &"arcano", 5.9, .48)
+		PixelFX.emit_at(self, at + Vector3.UP * .04, &"projetil", .86, .32, 0.0, actor.heading * 2.55)
+	elif action == &"esquiva":
+		PixelFX.emit_at(self, at, &"vento", 2.25, .34, 0.0, -actor.heading * .66)
+
+func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
+	var at := actor.position
+	if Campaign.close_to(at, Campaign.MIRO, 2.15):
+		if activate:
+			hud.open_cartographer(actor.bag.map_stage)
+		return "[ E ] Falar com Miro"
+	if Campaign.close_to(at, Campaign.AYLA, 1.85):
+		if activate:
+			hud.open_herbalist()
+		return "[ E ] Falar com Ayla"
+	for point in range(Campaign.HERBS.size()):
+		if (actor.bag.collected & (1 << point)) == 0 and Campaign.close_to(at, Campaign.HERBS[point]):
+			return exp_prompt(activate, Expansion.PICK, point, "Colher Folha de Bruma")
+	var mark: int = actor.bag.map_stage - 1
+	if mark in range(Campaign.MARKS.size()) and Campaign.close_to(at, Campaign.MARKS[mark]):
+		return exp_prompt(activate, Expansion.MARK, mark, "Registrar " + Campaign.TITLES[mark])
+	if Campaign.close_to(at, Campaign.PORTAL) and session.archive_open:
+		if actor.bag.map_stage == 5:
+			return exp_prompt(activate, Expansion.TRAVEL, 0, "Entrar na Cisterna")
+		return "O Arquivo · Consulte Miro para obter a carta"
+	if Campaign.close_to(at, Campaign.EXIT, 1.20):
+		return exp_prompt(activate, Expansion.TRAVEL, 1, "Voltar ao Vale")
+	if session.expedition.phase == 1:
+		for index in range(2):
+			if Campaign.close_to(at, Campaign.SWITCHES[index]):
+				return exp_prompt(activate, Expansion.SWITCH, index, "Abrir válvula")
+	if session.expedition.phase == 3 and not actor.bag.cleared and Campaign.close_to(at, Campaign.CHEST):
+		return exp_prompt(activate, Expansion.CLAIM, 0, "Abrir o tesouro")
+	return ""
+
+func exp_prompt(activate: bool, action: int, target: int, label: String) -> String:
+	if activate:
+		session.exp_action(action, target)
+	return "[ E ] " + label

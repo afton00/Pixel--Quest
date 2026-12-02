@@ -11,3 +11,16 @@
 - **GLB modular com shader Godot.** O Blender gera malhas locais para partes e equipamentos. O importador do projeto liga os recursos a juntas existentes. A ação e os atributos continuam separados da aparência.
 - **Arquivo local para seleção.** ConfigFile guarda apelido e kit inicial no dispositivo. O servidor ENet decide quais operações de missão, dano e progresso ocorrem na partida.
 - **Mensagens rápidas.** A comunicação do protótipo vem de frases do jogo. O servidor aceita identificadores válidos e limita a frequência.
+
+## A Cisterna das Marés
+
+- **Persistência por personagem e servidor.** O arquivo criptografado permite recuperar o personagem e o progresso solo. O servidor retém seu próprio progresso e reconhece a identidade recuperada.
+- **Válvulas cooperativas com modo solo.** No servidor, dois participantes operam pontos distintos e permanência perto das válvulas. A sessão individual aceita a sequência em um personagem.
+- **Endereço de sessão privada.** WSS com validação TLS no menu. O ensaio privado mantém o estado autoritativo no servidor e envia informações de ação do jogador conforme o desenho de RPC existente.
+
+## Pixel Art 3D
+
+- **Escala 3D nativa e shader de tela.** Mantém a projeção compartilhada da câmera com os marcadores. Interface após a passagem 3D e preferências por dispositivo.
+- **Texturas projetadas por face dominante.** A mesma biblioteca compartilha máscaras originais entre malhas. A projeção está em espaço local nas peças móveis e em espaço de mundo nos cenários combinados.
+- **Visibilidade por região.** Vale e Cisterna são separados graficamente. Luz, colisão e estado de encontro ficam acessíveis durante a troca.
+- **Golpes e efeitos em camadas separadas.** Área, tempo e dano seguem o servidor. O catálogo de efeitos cria apenas apresentação nos clientes, com limite de instâncias e liberação automática.

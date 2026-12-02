@@ -2,7 +2,8 @@ extends SceneTree
 
 const Profiles = preload("res://characters/profiles.gd")
 const MainScene = preload("res://client/main.tscn")
-const LIMIT: int = 8
+const CameraRig = preload("res://client/follow_camera.gd")
+const LIMIT: int = 12
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -22,6 +23,32 @@ func barrier(directory: String, label: String, slot: int) -> bool:
 			return true
 		await process_frame
 	return false
+
+func measure_move(actor: CharacterBody3D, forward: bool) -> bool:
+	var vertical := &"move_down" if forward else &"move_up"
+	var horizontal := &"move_left" if forward else &"move_right"
+	# Combine camera-space axes to stay in the open span of the spawn courtyard.
+	var direction := CameraRig.map_direction(Vector2(-1.0, 1.0).normalized())
+	if not forward:
+		direction = -direction
+	var start: Vector3 = actor.replica_position
+	var furthest := 0.0
+	var deadline := Time.get_ticks_msec() + 1800
+	Input.action_press(vertical)
+	Input.action_press(horizontal)
+	while Time.get_ticks_msec() < deadline:
+		await physics_frame
+		var offset: Vector3 = actor.replica_position - start
+		furthest = maxf(furthest, Vector2(offset.x, offset.z).dot(direction))
+		if furthest > 1.25:
+			break
+	Input.action_release(vertical)
+	Input.action_release(horizontal)
+	await create_timer(.28).timeout
+	if furthest <= 1.25:
+		printerr("Movimento sem confirmação: de %s a %s, %.2f m no eixo solicitado" %
+			[start, actor.replica_position, furthest])
+	return furthest > 1.25
 
 func run() -> void:
 	var slot := 0
@@ -57,20 +84,14 @@ func run() -> void:
 		quit(1)
 		return
 	var own: CharacterBody3D = game.session.own_player()
-	var before := own.global_position
 	var samples := 0
 	for index in range(6):
-		var action := &"move_down" if index % 2 == 0 else &"move_up"
-		Input.action_press(action)
-		await create_timer(.56).timeout
-		Input.action_release(action)
-		if own.global_position.distance_to(before) > .30:
+		if await measure_move(own, index % 2 == 0):
 			samples += 1
-		before = own.global_position
-	var ok: bool = samples >= 5 and game.session.players.size() == LIMIT
+	var ok: bool = samples == 6 and game.session.players.size() == LIMIT
 	print("Carga %d: peers=%d convergencia_ms=%d movimento=%d/6" % [slot, game.session.players.size(), join_ms, samples])
 	# Todos permanecem conectados até o último cliente medir suas amostras.
 	ok = await barrier(sync_dir, "done", slot) and ok
 	await create_timer(slot * .07).timeout
-	get_multiplayer().multiplayer_peer.close()
+	await game.session.leave_server()
 	quit(0 if ok else 1)

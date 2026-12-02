@@ -145,7 +145,7 @@ func run() -> void:
 		game.session.equip(0)
 		await create_timer(0.32).timeout
 		check(own.kit == 0 and own.trail_step, "ajustes de progresso são aplicados no servidor")
-		get_multiplayer().multiplayer_peer.close()
+		await game.session.leave_server()
 	else:
 		game.session.request_valve(0, 1)
 		game.session.quest_action(0)

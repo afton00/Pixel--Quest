@@ -3,6 +3,8 @@ extends RefCounted
 const Profiles = preload("res://characters/profiles.gd")
 const Quest = preload("res://quests/valley_quest.gd")
 
+const LOCAL_DIRECTORY := "user://progresso_local"
+
 var directory: String
 
 func _init(path: String) -> void:
@@ -12,7 +14,9 @@ func load_progress(slot: String) -> Dictionary:
 	var config := ConfigFile.new()
 	if config.load(path_for(slot)) != OK:
 		return {}
-	var raw: Variant = config.get_value("personagem", "progresso", {})
+	return validate(config.get_value("personagem", "progresso", {}))
+
+func validate(raw: Variant) -> Dictionary:
 	if raw is not Dictionary:
 		return {}
 	var kit: Variant = raw.get("kit")

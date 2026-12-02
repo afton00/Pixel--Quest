@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Art = preload("res://art/surfaces.gd")
+var scenery: bool = false
+var family_override: String = ""
 var materials: Dictionary[Color, StandardMaterial3D] = {}
 
 func material(color: Color) -> StandardMaterial3D:
@@ -36,7 +39,13 @@ func cylinder(parent: Node3D, center: Vector3, radius: float, height: float, col
 func put(parent: Node3D, center: Vector3, mesh: PrimitiveMesh, color: Color) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
-	instance.material_override = material(color)
+	if scenery:
+		var finish := family_override
+		if finish.is_empty():
+			finish = "cliff" if color.s < .20 else ("moss" if color.g > color.r and color.g > color.b else "wood")
+		instance.material_override = Art.material(color, finish, true)
+	else:
+		instance.material_override = material(color)
 	instance.position = center
 	parent.add_child(instance)
 	return instance

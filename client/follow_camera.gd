@@ -1,7 +1,7 @@
 extends Camera3D
 
 const OFFSET := Vector3(7.0, 11.0, 9.55)
-const START_SIZE: float = 9.8
+const START_SIZE: float = 9.15
 var zoom_target: float = START_SIZE
 var followed: Node3D
 
@@ -25,7 +25,8 @@ func track(body: Node3D) -> void:
 
 func _process(delta: float) -> void:
 	if is_instance_valid(followed):
-		focus(followed.global_position, 1.0 - exp(-8.0 * delta))
+		var displaced := (position - OFFSET).distance_squared_to(followed.global_position) > 64.0
+		focus(followed.global_position, 1.0 if displaced else 1.0 - exp(-8.0 * delta))
 	size = lerpf(size, zoom_target, 1.0 - exp(-12.0 * delta))
 
 func zoom(step: float) -> void:

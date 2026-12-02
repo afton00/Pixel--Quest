@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const FX = preload("res://art/combat_fx.gd")
 const Geo = preload("res://world/geometry.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const RADIUS: float = 2.15
@@ -22,6 +23,7 @@ var route_index: int = 0
 var behavior: StringName = &"patrol"
 
 var health: int = MAX_HEALTH
+var display_name: String = "Sentinela de Musgo"
 var phase: int = REST
 var timer: float = 0.0
 var visual_age: float = 0.0
@@ -49,7 +51,7 @@ func build(draw: bool) -> void:
 	add_child(display)
 	Kit.part(display, &"Sentinel")
 	display.rotation.y = PI
-	tag = Geo.marker(self, Vector3(0, 1.78, 0), "Sentinela de Musgo", Color("#dfcdb4"))
+	tag = Geo.marker(self, Vector3(0, 1.78, 0), display_name, Color("#dfcdb4"))
 	var shape := CylinderMesh.new()
 	shape.top_radius = RADIUS
 	shape.bottom_radius = RADIUS
@@ -57,11 +59,7 @@ func build(draw: bool) -> void:
 	shape.radial_segments = 32
 	warning = Geo.new().put(self, Vector3(0, 0.084, 0), shape, Color.WHITE)
 	warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var signal_surface := StandardMaterial3D.new()
-	signal_surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	signal_surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	signal_surface.albedo_color = Color(0.91, 0.24, 0.18, 0.41)
-	warning.material_override = signal_surface
+	warning.material_override = FX.warning(Color("#e65d46"), RADIUS)
 	var border := TorusMesh.new()
 	border.inner_radius = RADIUS - .065
 	border.outer_radius = RADIUS
@@ -176,7 +174,7 @@ func refresh() -> void:
 	display.visible = health > 0
 	warning.visible = phase == WARN
 	tag.visible = health > 0
-	tag.text = "Sentinela de Musgo  ·  %d PV" % health
+	tag.text = "%s  ·  %d PV" % [display_name, health]
 	ring.visible = warning.visible
 	if shown_phase != phase:
 		shown_phase = phase

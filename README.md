@@ -2,7 +2,7 @@
 
 **O Universo do Conhecimento** é um RPG de ação educacional 3D em desenvolvimento. Crie um explorador, escolha seu equipamento e conheça Iara Vidal no Vale do Despertar. A missão **Água para o Arquivo** ensina como distribuir a mesma vazão por canteiro em hortas de tamanhos diferentes.
 
-[Menu](docs/capturas/fase-2/menu.png) · [Vale e HUD](docs/capturas/fase-2/vale.png) · [Diálogo com Iara](docs/capturas/fase-2/iara.png) · [Relatório da Fase 2](docs/FASE_2.md)
+[Menu](docs/capturas/fase-2/menu.png) · [Vale e HUD](docs/capturas/pixel-3d/vale.png) · [Cisterna](docs/capturas/pixel-3d/cisterna.png) · [Auditoria Pixel Art 3D](docs/ART_AUDIT_PIXEL_STYLE.md)
 
 ## Jogar no Godot
 
@@ -19,13 +19,22 @@
 | Espaço | Esquivar com gasto de energia |
 | F | Conjurar um selo em área com gasto de mana |
 | E | Falar com Iara ou operar a comporta |
-| L · I · T · C | Diário · equipamento · talentos · mensagens rápidas |
+| L · B · I · T · C | Diário · bolsa · equipamento · talentos · mensagens rápidas |
+| V | Perfil gráfico e dithering |
 | Roda do mouse, + ou − | Zoom |
 | Esc | Fechar a janela aberta |
 
-O menu salva os personagens nesta instalação. Missões, calibração da irrigação, XP, talento e equipamento ativo reaparecem quando você volta com o mesmo personagem ao mesmo modo ou servidor. Os registros solo e do servidor são separados. Reutilize o mesmo endereço e porta para recuperar a gravação da sessão privada.
+O menu salva os personagens nesta instalação. Missões, calibração da irrigação, XP, talento, bolsa e equipamento ativo reaparecem quando você volta com o mesmo personagem ao mesmo modo ou servidor. Os registros solo e do servidor são separados. Reutilize o mesmo endereço e porta para recuperar a gravação da sessão privada.
 
 Na sessão com dois jogadores, restaurem a irrigação para liberar **A Vigília dos Dois Sinos**. Cada explorador fica em uma placa junto à trilha do Arquivo. Quando os dois mantêm as placas por três segundos, ambos ganham 40 XP pela primeira conclusão.
+
+## A Cisterna das Marés
+
+Além de restaurar a irrigação, faça o percurso de cartografia com Miro. A carta libera a entrada da Cisterna junto ao Arquivo. Lá, os guardiões protegem duas válvulas. Em dupla, cada jogador abre uma e permanece perto dela até a outra ativar. Em solo, acione uma de cada vez. O chefe avisa os ataques no chão. Ao vencer, abra o tesouro, pressione **B** e equipe o amuleto.
+
+## Cópia e recuperação do personagem
+
+Selecione um personagem e clique em **Salvar cópia do personagem**. Guarde o arquivo e o código separadamente. Para restaurar, use **Recuperar personagem** no menu. A cópia carrega a identidade e o progresso solo. O progresso multiplayer é carregado no mesmo endereço do servidor que o gravou.
 
 ## Jogar com dois clientes na mesma máquina
 
@@ -49,7 +58,7 @@ godot --headless --path . -- --server --port=7450 --bind=192.168.1.20 --tls-cert
 godot --path . -- --remote=wss://nexoria.exemplo:7450
 ```
 
-Substitua o endereço de exemplo pelo endereço do servidor e o domínio pelo nome no certificado. A porta da sessão WSS usa TCP. Se a rede usa autoridade certificadora privada, acrescente `--tls-ca=/caminho/ca.pem` ao cliente. No menu, selecione seu personagem e clique em **Entrar na sessão privada**. A validação da conexão foi feita em loopback.
+Substitua o endereço de exemplo pelo endereço do servidor e o domínio pelo nome no certificado. A porta da sessão WSS usa TCP. Se a rede usa autoridade certificadora privada, acrescente `--tls-ca=/caminho/ca.pem` ao cliente. No menu, selecione seu personagem, clique em **Conectar por endereço** e digite a URL. Se abriu o cliente com `--remote`, também pode usar **Entrar na sessão privada**. O ensaio usou o adaptador privado da máquina. Para conectar de outra rede, o host precisa estar acessível por TCP, com o domínio do certificado resolvendo para ele. Mantenha `--save-dir=/caminho/do/progresso` em armazenamento persistente se o servidor rodar num ambiente temporário.
 
 ## VS Code
 
@@ -63,15 +72,18 @@ Rode primeiro o comando de importação acima. O teste de rede usa Bash, ripgrep
 godot --headless --path . --script tests/gameplay.gd
 godot --headless --path . --script tests/phase_two.gd
 godot --headless --path . --script tests/phase_three.gd
+godot --headless --path . --script tests/phase_four.gd
+godot --headless --path . --script tests/pixel_art.gd
 bash tests/run_network.sh
 NEXORIA_TRANSPORT=wss bash tests/run_network.sh
 bash tests/run_load.sh
+bash tests/run_cistern.sh
 ```
 
-O teste WSS usa OpenSSL para gerar um certificado temporário. Para medir fluidez em uma máquina com GPU física, rode o benchmark em uma janela.
+Os testes WSS usam OpenSSL para gerar certificados temporários. O teste da Cisterna aceita `NEXORIA_TEST_HOST` para trocar o loopback por um endereço da máquina. Para medir fluidez em uma máquina com GPU física, rode o benchmark em uma janela.
 
 ```sh
-godot --path . --resolution 1280x800 --script tools/benchmark.gd -- --require-hardware
+godot --path . --resolution 1280x800 --script tools/benchmark.gd -- --cistern --profile=1 --require-hardware
 ```
 
-[Fase 3](docs/FASE_3.md) · [Estado de implementação](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+[Fase 4](docs/FASE_4.md) · [Fase 3](docs/FASE_3.md) · [Estado de implementação](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)

@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const Bag = preload("res://items/bag.gd")
 const Rig = preload("res://characters/explorer_rig.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Profiles = preload("res://characters/profiles.gd")
@@ -18,6 +19,7 @@ var experience: int = 0
 var quest_stage: int = 0
 var trail_step: bool = false
 var bells_completed: bool = false
+var bag := Bag.new()
 var energy: float = 100.0
 var mana: float = 80.0
 var magic_cooldown: float = 0.0

@@ -1,18 +1,23 @@
-# Estado do projeto · 0.3.0
+# Estado do projeto · 0.5.0
 
-## Validado
+## Jogável
 
-- Personagens criados ou selecionados pelo menu, missão individual de Iara, diário, combate e equipamento intercambiável.
-- A Vigília dos Dois Sinos exige dois personagens em placas distintas durante três segundos. O teste de rede confirma contagem interrompida ao sair da placa e recompensa individual dos participantes.
-- Progresso, calibração das vazões, XP, kit e talento recuperados ao reabrir uma partida ou reiniciar o servidor. Personagens da versão 0.2 foram migrados mantendo seu apelido e kit.
-- Skeleton3D do protagonista, pernas com poses articuladas e Sentinela móvel, com simulação de patrulha, perseguição e ataque no servidor.
-- Regressões locais, integração ENet e TLS, oito clientes simulados e execução gráfica documentados. [Resultados da Fase 3](FASE_3.md)
+- Criação e seleção de personagem, dois kits intercambiáveis, combate, defesa, corrida, esquiva, selo e talento.
+- Irrigação com Iara e cartografia com Miro, diário, 25 XP e Carta do Vale. Ayla orienta a coleta e o uso de folhas de cura.
+- Vigília dos Dois Sinos em dupla e Cisterna das Marés em modo solo ou cooperativo. A masmorra contém duas válvulas, vigias, Guardião com avisos e tesouro de 80 XP e amuleto.
+- Progresso, vazões, XP, talento, bolsa, coleção de folhas, amuleto e equipamento persistem por personagem e modo. Cópia criptografada do personagem e restauração por código disponíveis no menu.
+- ENet local e WSS/TLS privado com autoridade de servidor. O menu aceita endereço WSS e a sessão permite 12 clientes.
+- Pixel Art 3D no Vale e na Cisterna, 24 famílias de textura, malhas e materiais originais, três perfis, contornos, água e vegetação animadas, efeitos de combate e HUD em resolução nativa.
 
-## Em evolução
+## Verificação
 
-- A conexão remota privada por WSS valida certificados e foi testada em loopback. Implantação e ensaios pela internet ainda estão pendentes. As chaves locais identificam perfis. Contas com recuperação de acesso ficam para uma etapa seguinte.
-- O modo solo e cada servidor mantêm registros independentes. Migração de progresso entre servidores e sincronização de conta entre dispositivos ficam para uma etapa seguinte.
-- A avaliação gráfica ocorreu em Mesa llvmpipe. Uma GPU física compatível é necessária para medir a fluidez em hardware.
-- Mais NPCs, classes, inventário de itens, primeira masmorra e expansão do mundo seguem no roadmap.
+- 95 verificações de jogabilidade, progressão, animação, combate e campanha em quatro suítes locais. Teste visual separado para os perfis, as texturas e a visibilidade de região. [Auditoria e capturas](ART_AUDIT_PIXEL_STYLE.md)
+- A Cisterna e a trilha cooperativa têm testes de rede com dois clientes. O teste de carga cobre 12 clientes. [Campanha e testes de integração](FASE_4.md)
 
-[Estado visual da Fase 2](FASE_2.md) · [Arquitetura](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
+## Pendências
+
+- Implantação em host público, acesso testado entre redes independentes e recuperação por conta central. O jogo oferece sessão privada com WSS e recuperação por arquivo local.
+- Benchmark e avaliação de 60 FPS em GPU física. O motor foi executado com Compatibility em Mesa llvmpipe.
+- Novos biomas, chefes, habilidades e melhorias de animação onde o conteúdo futuro exigir. O Vale e a Cisterna são as regiões jogáveis desta entrega.
+
+[Arquitetura](ARCHITECTURE.md) · [Direção de arte](ART_DIRECTION.md) · [Roadmap](ROADMAP.md)

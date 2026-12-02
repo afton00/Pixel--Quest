@@ -11,10 +11,16 @@ signal combat_pose(peer_id: int, action: StringName)
 signal phrase_received(alias: String, line: String)
 signal vigil_changed(mask: int, progress: float)
 signal saved_status(message: String)
+signal expedition_changed(phase: int, mask: int)
+signal bag_changed
+signal expedition_note(message: String)
+
+const Expedition = preload("res://quests/expedition.gd")
+const Coast = preload("res://world/cistern.gd")
 
 const ProgressStore = preload("res://persistence/progress_store.gd")
 const Vigil = preload("res://quests/bell_vigil.gd")
-const SOLO_SAVE := "user://progresso_local"
+const SOLO_SAVE := ProgressStore.LOCAL_DIRECTORY
 const SERVER_SAVE := "user://progresso_servidor"
 
 const Explorer = preload("res://characters/explorer.gd")
@@ -26,7 +32,7 @@ const Dummy = preload("res://combat/training_dummy.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const DEFAULT_PORT: int = 7450
-const LIMIT: int = 8
+const LIMIT: int = 12
 const INPUT_TIMEOUT_MS: int = 300
 const VALVE_STEP_MS: int = 50
 const DIRECTION_MIN_DOT: float = 0.40
@@ -55,6 +61,8 @@ var inputs: Dictionary[int, Vector2] = {}
 var input_times: Dictionary[int, int] = {}
 var dummy: Dummy
 var sentinel: Sentinel
+var expedition: Expedition
+var queued_bag: Dictionary = {}
 var profile: Dictionary = {"alias": Profiles.FALLBACK, "kit": 0}
 var registered: Dictionary[int, bool] = {}
 var aliases: Dictionary[int, String] = {}
@@ -87,6 +95,13 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	sentinel.is_replica = mode == Mode.CLIENT
 	add_child(sentinel)
 	sentinel.build(draw)
+	expedition = Expedition.new()
+	expedition.online = mode != Mode.SOLO
+	expedition.replica = mode == Mode.CLIENT
+	add_child(expedition)
+	expedition.setup(draw)
+	expedition.changed.connect(expedition_changed.emit)
+	expedition.journal.connect(expedition_message)
 	match mode:
 		Mode.SOLO:
 			var actor := spawn(1, spawn_position(0))
@@ -125,6 +140,8 @@ func start_server(port: int) -> Error:
 		peer = enet
 	if result != OK:
 		return result
+	var scene_multiplayer := multiplayer as SceneMultiplayer
+	scene_multiplayer.server_relay = false
 	multiplayer.peer_connected.connect(joined)
 	multiplayer.peer_disconnected.connect(left)
 	multiplayer.multiplayer_peer = peer
@@ -302,10 +319,13 @@ func cast_seal(id: int) -> void:
 		return
 	actor.mana -= 20.0
 	actor.magic_cooldown = 2.8
-	if actor.position.distance_to(sentinel.position) <= 3.0:
-		sentinel.hurt(32)
-	if dummy.health > 0 and actor.position.distance_to(dummy.position) <= 3.0:
-		dummy.hit(32)
+	if Coast.in_cistern(actor.position):
+		expedition.hit(id, actor, 3.0, 32, false)
+	else:
+		if actor.position.distance_to(sentinel.position) <= 3.0:
+			sentinel.hurt(32)
+		if dummy.health > 0 and actor.position.distance_to(dummy.position) <= 3.0:
+			dummy.hit(32)
 	broadcast_pose(id, &"selo")
 
 func broadcast_pose(id: int, action: StringName) -> void:
@@ -378,6 +398,7 @@ func register_explorer(alias: String, kit: int, credential: String) -> void:
 		if known != id:
 			receive_alias.rpc_id(known, id, actor.alias)
 	send_lesson(id)
+	apply_bag.rpc_id(id, actor.bag.encode())
 
 func reject_profile(id: int, message: String) -> void:
 	profile_rejected.rpc_id(id, message)
@@ -403,7 +424,10 @@ func attach_progress(id: int, credential: String, actor: Explorer) -> void:
 	actor.quest_stage = data.quest
 	actor.trail_step = data.talent
 	actor.bells_completed = data.bells
-	actor.experience = (Quest.EXPERIENCE if actor.quest_stage == Quest.DONE else 0) + (Vigil.EXPERIENCE if actor.bells_completed else 0)
+	var expansion: Variant = data.get("expansion", {})
+	if expansion is Dictionary:
+		actor.bag.restore(expansion)
+	actor.experience = actor.bag.xp() + (Quest.EXPERIENCE if actor.quest_stage == Quest.DONE else 0) + (Vigil.EXPERIENCE if actor.bells_completed else 0)
 	if lessons.has(id):
 		var lesson := lessons[id]
 		lesson.receive_state(data.irrigation_stage, data.flow, data.repaired,
@@ -424,7 +448,7 @@ func flush_character(id: int) -> void:
 	var actor := players[id]
 	var state := lessons[id]
 	var data := {"kit": actor.kit, "quest": actor.quest_stage, "talent": actor.trail_step,
-		"bells": actor.bells_completed, "irrigation_stage": state.stage, "flow": state.flow, "repaired": state.completed}
+		"bells": actor.bells_completed, "expansion": actor.bag.encode(), "irrigation_stage": state.stage, "flow": state.flow, "repaired": state.completed}
 	if storage.save_progress(slots[id], data) == OK:
 		dirty.erase(id)
 	else:
@@ -539,16 +563,20 @@ func attack(id: int) -> bool:
 	if actor == null or actor.health <= 0 or actor.attack_cooldown > 0:
 		return false
 	actor.attack_cooldown = Explorer.ATTACK_COOLDOWN
-	var toward := dummy.position - actor.position
-	toward.y = 0
-	var hit := dummy.health > 0 and toward.length() <= ATTACK_RANGE and actor.heading.dot(toward.normalized()) >= DIRECTION_MIN_DOT
-	if hit:
-		dummy.hit(20)
+	var hit := false
+	if Coast.in_cistern(actor.position):
+		hit = expedition.hit(id, actor, ATTACK_RANGE, 20, true)
 	else:
-		var toward_sentinel := sentinel.position - actor.position
-		toward_sentinel.y = 0.0
-		if toward_sentinel.length() <= ATTACK_RANGE and actor.heading.dot(toward_sentinel.normalized()) >= DIRECTION_MIN_DOT:
-			hit = sentinel.hurt(20)
+		var toward := dummy.position - actor.position
+		toward.y = 0
+		hit = dummy.health > 0 and toward.length() <= ATTACK_RANGE and actor.heading.dot(toward.normalized()) >= DIRECTION_MIN_DOT
+		if hit:
+			dummy.hit(20)
+		else:
+			var toward_sentinel := sentinel.position - actor.position
+			toward_sentinel.y = 0.0
+			if toward_sentinel.length() <= ATTACK_RANGE and actor.heading.dot(toward_sentinel.normalized()) >= DIRECTION_MIN_DOT:
+				hit = sentinel.hurt(20)
 	show_attack(id, hit)
 	if mode == Mode.SERVER:
 		show_attack.rpc(id, hit)
@@ -578,6 +606,7 @@ func _physics_process(delta: float) -> void:
 		actor.simulate(direction if has_input else Vector2.ZERO, delta)
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
+	expedition.tick(players, delta)
 	if mode == Mode.SERVER and archive_open:
 		update_vigil(delta)
 	if mode == Mode.SERVER and not players.is_empty():
@@ -615,7 +644,11 @@ func update_client(delta: float) -> void:
 		receive_direction.rpc_id(1, outgoing_direction, outgoing_guard, outgoing_run)
 	var interpolation := 1.0 - exp(-18.0 * delta)
 	for actor: Explorer in players.values():
-		actor.position = actor.position.lerp(actor.replica_position, interpolation)
+		if actor.position.distance_squared_to(actor.replica_position) > 64.0:
+			actor.position = actor.replica_position
+			actor.reset_physics_interpolation()
+		else:
+			actor.position = actor.position.lerp(actor.replica_position, interpolation)
 		actor.heading = actor.replica_heading
 		actor.dash_cooldown = maxf(0, actor.dash_cooldown - delta)
 		actor.attack_cooldown = maxf(0, actor.attack_cooldown - delta)
@@ -637,8 +670,12 @@ func broadcast_snapshot() -> void:
 			var connection: ENetPacketPeer = transport.get_peer(id)
 			if connection == null or connection.get_state() != ENetPacketPeer.STATE_CONNECTED:
 				continue
+		elif transport is WebSocketMultiplayerPeer:
+			var socket: WebSocketPeer = transport.get_peer(id)
+			if socket == null or socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
+				continue
 		apply_snapshot.rpc_id(id, snapshot, dummy.health, archive_open, sentinel.health, sentinel.phase,
-			sentinel.position, sentinel.travel, vigil_mask, vigil_progress)
+			sentinel.position, sentinel.travel, vigil_mask, vigil_progress, expedition.snapshot())
 
 @rpc("authority", "call_remote", "reliable", 2)
 func receive_alias(id: int, alias: String) -> void:
@@ -669,7 +706,7 @@ func receive_action(action: int) -> void:
 		2: cast_seal(id)
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
-func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool, sentinel_hp: int, sentinel_phase: int, sentinel_at: Vector3, sentinel_direction: Vector3, pad_mask: int, pad_progress: float) -> void:
+func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool, sentinel_hp: int, sentinel_phase: int, sentinel_at: Vector3, sentinel_direction: Vector3, pad_mask: int, pad_progress: float, raid: PackedFloat32Array) -> void:
 	if mode != Mode.CLIENT:
 		return
 	for id: int in players.keys():
@@ -710,6 +747,9 @@ func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool
 	dummy.assign_health(dummy_health)
 	sentinel.synchronize(sentinel_hp, sentinel_phase, sentinel_at, sentinel_direction)
 	set_vigil_state(pad_mask, pad_progress)
+	expedition.synchronize(raid)
+	if not queued_bag.is_empty() and own_player() != null:
+		apply_bag(queued_bag)
 	if shared_repair:
 		open_archive()
 
@@ -719,3 +759,70 @@ func show_attack(id: int, hit: bool) -> void:
 	if actor != null:
 		actor.pose_attack()
 		attack_fx.emit(id, hit)
+
+func exp_action(action: int, target: int) -> bool:
+	if mode == Mode.SOLO:
+		return apply_expedition(1, action, target)
+	if connected:
+		request_expedition.rpc_id(1, action, target)
+		return true
+	return false
+
+func apply_expedition(id: int, action: int, target: int) -> bool:
+	var actor: Explorer = players.get(id)
+	if actor == null or not expedition.command(id, actor, action, target, archive_open):
+		return false
+	mark_progress(actor)
+	if mode == Mode.SERVER:
+		apply_bag.rpc_id(id, actor.bag.encode())
+	else:
+		bag_changed.emit()
+	return true
+
+@rpc("any_peer", "call_remote", "reliable", 2)
+func request_expedition(action: int, target: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if mode == Mode.SERVER and registered.has(id):
+		apply_expedition(id, action, target)
+
+@rpc("authority", "call_remote", "reliable", 2)
+func apply_bag(state: Dictionary) -> void:
+	if mode != Mode.CLIENT:
+		return
+	var actor := own_player()
+	if actor == null:
+		queued_bag = state
+		return
+	queued_bag = {}
+	actor.bag.restore(state)
+	bag_changed.emit()
+
+func expedition_message(actor: CharacterBody3D, message: String) -> void:
+	if mode == Mode.SOLO:
+		expedition_note.emit(message)
+	elif mode == Mode.SERVER:
+		for id in registered:
+			if players[id] == actor:
+				client_expedition_note.rpc_id(id, message)
+				break
+
+@rpc("authority", "call_remote", "reliable", 2)
+func client_expedition_note(message: String) -> void:
+	if mode == Mode.CLIENT:
+		expedition_note.emit(message)
+
+func leave_server() -> void:
+	var transport := multiplayer.multiplayer_peer
+	if mode != Mode.CLIENT or transport == null:
+		return
+	connected = false
+	if transport is WebSocketMultiplayerPeer:
+		var socket: WebSocketPeer = transport.get_peer(1)
+		if socket != null and socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			socket.close(1000, "Saída da sessão")
+			var deadline := Time.get_ticks_msec() + 600
+			while socket.get_ready_state() != WebSocketPeer.STATE_CLOSED and Time.get_ticks_msec() < deadline:
+				await get_tree().process_frame
+	if multiplayer.multiplayer_peer == transport:
+		transport.close()
+		multiplayer.multiplayer_peer = null

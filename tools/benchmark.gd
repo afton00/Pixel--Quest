@@ -1,6 +1,7 @@
 extends SceneTree
 
 const FRAMES: int = 90
+const Cistern = preload("res://world/cistern.gd")
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -18,9 +19,18 @@ func run() -> void:
 	var scene: PackedScene = load("res://client/main.tscn")
 	var game: Node = scene.instantiate()
 	root.add_child(game)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--profile="):
+			var profile := arg.trim_prefix("--profile=")
+			if not profile.is_valid_int() or not game.pixel_render.apply_profile(profile.to_int(), false):
+				printerr("Use --profile=0, --profile=1 ou --profile=2.")
+				quit(2)
+				return
+	print("Perfil: ", game.pixel_render.LABELS[game.pixel_render.profile])
 	await create_timer(.65).timeout
 	var actor: Node3D = game.session.own_player()
-	actor.position = Vector3(-1.51, 0.0, 1.0)
+	var cistern := "--cistern" in OS.get_cmdline_user_args()
+	actor.position = Cistern.ENTRY + Vector3(0, 0, -3.0) if cistern else Vector3(-1.51, 0.0, 1.0)
 	for warmup in range(12):
 		await RenderingServer.frame_post_draw
 	var durations: Array[float] = []
@@ -34,8 +44,8 @@ func run() -> void:
 	var sum: float = 0.0
 	for duration in durations:
 		sum += duration
-	print("Pátio · %d quadros · %.2f FPS · p95 %.2f ms · %d chamadas de desenho" %
-		[FRAMES, FRAMES * 1000.0 / sum, durations[ceili(FRAMES * .95) - 1],
+	print("%s · %d quadros · %.2f FPS · p95 %.2f ms · %d chamadas de desenho" %
+		["Cisterna" if cistern else "Pátio", FRAMES, FRAMES * 1000.0 / sum, durations[ceili(FRAMES * .95) - 1],
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture="):

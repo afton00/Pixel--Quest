@@ -26,3 +26,7 @@ O servidor recebe intenções e fornece estado. A simulação de movimento usa `
 `characters/explorer_rig.gd` monta as peças rígidas do GLB sobre ossos. O ciclo calcula alvo do tornozelo e resolve duas articulações, mantendo a simulação física do explorador separada. `combat/stone_sentinel.gd` implementa a IA no corpo físico e a interpolação da réplica.
 
 `quests/bell_vigil.gd` recebe posições autoritativas e devolve dois participantes após três segundos consecutivos de ocupação. `persistence/progress_store.gd` grava e lê o estado por personagem. Dados do solo e dados autoritativos do servidor usam diretórios distintos. Dados transitórios, como HP e posição, continuam na sessão.
+
+## Fase 4
+
+`items/bag.gd` concentra limites de itens, equipamentos e recompensas. A campanha construída em `world/cistern.gd` contém o anexo da vila e dois setores da Cisterna. `quests/expedition.gd` valida o percurso, atos de coleta e combate, cooperação no circuito e recompensa por pessoa. Dados visuais do encontro chegam em um vetor compacto, enquanto o inventário vai só ao dono em mensagens confiáveis. `persistence/recovery.gd` encapsula cópias com chave aleatória e conteúdo criptografado.

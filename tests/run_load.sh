@@ -28,7 +28,7 @@ if ! rg -q 'servidor ENet ouvindo' "$run_dir/server"; then
   cat "$run_dir/server"
   exit 1
 fi
-for slot in {1..8}; do
+for slot in {1..12}; do
   "$godot_command" --headless --max-fps 60 --path . --script tests/load_client.gd -- "--port=$test_port" "--slot=$slot" "--sync-dir=$run_dir/sync" >"$run_dir/client-$slot" 2>&1 &
   pids+=("$!")
 done

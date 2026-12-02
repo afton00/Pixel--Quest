@@ -1,5 +1,19 @@
 # Histórico
 
+## 0.5.0 · Pixel Art 3D
+
+- Biblioteca de 24 máscaras originais de materiais, malhas renovadas em Blender, NPCs distintos e silhueta própria para o Guardião das Marés.
+- Renderização de mundo com três perfis, amostragem em grade, posterização e dithering opcional. HUD nativa com molduras, ícones pixelizados, indicadores de status e preferências locais em V.
+- Materiais em faixas, água animada, vento em folhagem, iluminação por região e efeitos de combate pixelizados. Agrupamento de malhas estáticas e visibilidade por região.
+- Capturas reais, geradores de recursos, benchmark e regressões documentados. [Auditoria visual](docs/ART_AUDIT_PIXEL_STYLE.md)
+
+## 0.4.0 · A Cisterna das Marés
+
+- Bolsa persistente, coleta de folhas, recuperação de vida e amuleto equipável.
+- Miro, Ayla e missão educacional de orientação com três marcos e Carta do Vale.
+- Masmorra solo ou em dupla, guardiões, válvulas, chefe com padrões alternados e recompensa.
+- Cópia criptografada de personagem, recuperação por código, menu WSS por endereço e sessão com até 12 clientes.
+
 ## 0.3.0 · A Vigília dos Dois Sinos
 
 - Missão cooperativa com duas placas simultâneas, diário e 40 XP por participante.

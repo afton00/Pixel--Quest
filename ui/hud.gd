@@ -8,16 +8,23 @@ signal overlay_requested(key: StringName)
 signal equip_requested(kit: int)
 signal phrase_requested(index: int)
 signal talent_requested
+signal visual_requested(profile: int, dots: bool)
+signal exp_requested(action: int, target: int)
+
+const Expedition = preload("res://quests/expedition.gd")
+const Bag = preload("res://items/bag.gd")
+const Coast = preload("res://world/cistern.gd")
 
 const Vigil = preload("res://quests/bell_vigil.gd")
 const Quest = preload("res://quests/valley_quest.gd")
 const MapView = preload("res://ui/valley_map.gd")
 const PROFILE = preload("res://assets/interface/explorador.svg")
 const GUIDE = preload("res://assets/interface/iara.svg")
-const SWORD = preload("res://assets/interface/sword.svg")
-const SHIELD = preload("res://assets/interface/shield.svg")
-const DASH = preload("res://assets/interface/dash.svg")
-const MAGIC = preload("res://assets/interface/magic.svg")
+const FRAME = preload("res://assets/textures/interface/bronze_frame.png")
+const SWORD = preload("res://assets/textures/interface/blade.png")
+const SHIELD = preload("res://assets/textures/interface/guard.png")
+const DASH = preload("res://assets/textures/interface/dash.png")
+const MAGIC = preload("res://assets/textures/interface/seal.png")
 
 const GOLD := Color("#e8be88")
 const IVORY := Color("#fbebc9")
@@ -27,6 +34,20 @@ const INK := Color("#1b1b28")
 const LINE := Color("#82694f")
 
 var status_label: Label
+var visual_panel: PanelContainer
+var video_tiers: OptionButton
+var video_dither: CheckBox
+var effect_status: Label
+var region_title: Label
+var bag_panel: PanelContainer
+var field_panel: PanelContainer
+var field_text: Label
+var field_action: Button
+var expedition_text: Label
+var expedition_objective: Label
+var item_details: Array[Label] = []
+var item_buttons: Array[Button] = []
+var infobox := ""
 var map_view: MapView
 var portrait_name: Label
 var mana_bar: ProgressBar
@@ -52,6 +73,7 @@ var chat_text: Array[String] = []
 var quick_bar: HBoxContainer
 var actor_locus: Control
 var objective: Label
+var objective_title: Label
 var vigil_text: Label
 var vigil_objective: Label
 var prompt: Label
@@ -73,8 +95,10 @@ var reservoir_label: Label
 var run_button: Button
 
 func _ready() -> void:
+	layer = 2
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	make_region(root)
@@ -88,11 +112,12 @@ func make_region(root: Control) -> void:
 	var block := PanelContainer.new()
 	block.position = Vector2(24, 24)
 	block.custom_minimum_size.x = 179
-	block.add_theme_stylebox_override("panel", style(INK, LINE, 0.96, 9))
+	block.add_theme_stylebox_override("panel", pixel_frame(12.0))
 	root.add_child(block)
 	var stack := VBoxContainer.new()
 	block.add_child(stack)
-	stack.add_child(title("VALE DO DESPERTAR", 13, GOLD))
+	region_title = title("VALE DO DESPERTAR", 13, GOLD)
+	stack.add_child(region_title)
 	map_view = MapView.new()
 	stack.add_child(map_view)
 	status_label = title("", 11, MUTED)
@@ -106,12 +131,13 @@ func make_objective(root: Control) -> void:
 	block.offset_left = -329
 	block.offset_right = -24
 	block.offset_top = 24
-	block.add_theme_stylebox_override("panel", style(INK, LINE, 0.94, 15))
+	block.add_theme_stylebox_override("panel", pixel_frame(15.0))
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 7)
 	block.add_child(stack)
 	stack.add_child(title("◆   DIÁRIO DE MISSÕES    [ L ]", 12, GOLD))
-	stack.add_child(title("Água para o Arquivo", 21, IVORY))
+	objective_title = title("Água para o Arquivo", 21, IVORY)
+	stack.add_child(objective_title)
 	objective = title("Encontre a comporta junto às hortas e restaure a irrigação.", 16, MUTED)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(objective)
@@ -119,6 +145,9 @@ func make_objective(root: Control) -> void:
 	vigil_objective.add_theme_color_override("font_color", GOLD)
 	stack.add_child(vigil_objective)
 	vigil_objective.hide()
+	expedition_objective = wrapped("", 13)
+	expedition_objective.add_theme_color_override("font_color", MINT)
+	stack.add_child(expedition_objective)
 
 
 func make_controls(root: Control) -> void:
@@ -144,7 +173,7 @@ func make_controls(root: Control) -> void:
 	prompt = world_label("")
 	bottom.add_child(prompt)
 	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", style(INK, LINE, 0.98, 8))
+	strip.add_theme_stylebox_override("panel", pixel_frame(10.0))
 	bottom.add_child(strip)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 7)
@@ -167,6 +196,8 @@ func make_controls(root: Control) -> void:
 	xp_bar = meter(vitals, "XP", 100, Color("#78a38b"))
 	xp_label = title("", 11, MUTED)
 	vitals.get_child(4).add_child(xp_label)
+	effect_status = title("", 11, MINT)
+	vitals.add_child(effect_status)
 	attack_label = input_tile(line, SWORD, "J", "Ataque")
 	guard_label = input_tile(line, SHIELD, "RMB / K", "Defesa")
 	dash_label = input_tile(line, DASH, "ESPAÇO", "Esquiva")
@@ -177,9 +208,11 @@ func make_controls(root: Control) -> void:
 	quick_bar.add_theme_constant_override("separation", 6)
 	bottom.add_child(quick_bar)
 	quick_tool("Diário [L]", &"journal")
-	quick_tool("Equipamento [I]", &"gear")
+	quick_tool("Bolsa [B]", &"bag")
+	quick_tool("Equip. [I]", &"gear")
 	quick_tool("Talentos [T]", &"talent")
 	quick_tool("Chat [C]", &"chat")
+	quick_tool("Visual [V]", &"visual")
 	quick_tool("Menu", &"menu")
 	bottom.add_child(world_label("WASD / setas  mover     ·     E  interagir     ·     rolagem  zoom", 13))
 
@@ -343,7 +376,7 @@ func set_player_count(count: int) -> void:
 func update_status() -> void:
 	status_label.text = session_status
 	if session_status in ["SESSÃO MULTIPLAYER LOCAL", "SESSÃO PRIVADA TLS"]:
-		status_label.text += "  ·  %d/%d" % [player_count, 8]
+		status_label.text += "  ·  %d/%d" % [player_count, 12]
 
 func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 	portrait_name.text = "%s  ·  NÍV. %d" % [actor.alias, 1 + floori(actor.experience / 100.0)]
@@ -357,6 +390,13 @@ func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 	attack_label.text = "Ataque" if actor.attack_cooldown <= 0.02 else "%.1fs" % actor.attack_cooldown
 	magic_label.text = "Selo" if actor.magic_cooldown <= 0.02 else "%.1fs" % actor.magic_cooldown
 	guard_label.text = "Bloqueando" if actor.guarding else "Defesa"
+	var status := "Defesa ativa" if actor.guarding else ""
+	if actor.bag.charm:
+		status = "Amuleto equipado" if status.is_empty() else status + "  ·  Amuleto equipado"
+	if actor.health <= 30:
+		status = "PV críticos" if status.is_empty() else status + "  ·  PV críticos"
+	effect_status.visible = not status.is_empty()
+	effect_status.text = status
 	map_view.walker = actor.global_position
 	map_view.queue_redraw()
 	actor_locus.position = camera.unproject_position(actor.global_position + Vector3(0, .15, 0))
@@ -399,6 +439,8 @@ func make_overlays() -> void:
 	stack.add_child(journal_text)
 	vigil_text = wrapped("", 15)
 	stack.add_child(vigil_text)
+	expedition_text = wrapped("", 15)
+	stack.add_child(expedition_text)
 	gear_panel = overlay("Equipamento")
 	stack = gear_panel.get_node("Conteudo")
 	gear_text = wrapped("", 16)
@@ -414,6 +456,17 @@ func make_overlays() -> void:
 	talent_button = button("Aprender Passo de Trilha")
 	talent_button.pressed.connect(func() -> void: talent_requested.emit())
 	stack.add_child(talent_button)
+	make_bag_overlay()
+	make_visual_overlay()
+	field_panel = overlay("Vila do Despertar")
+	var field := field_panel.get_node("Conteudo") as VBoxContainer
+	field_text = wrapped("", 17)
+	field.add_child(field_text)
+	field_action = button("Registrar percurso")
+	field_action.pressed.connect(func() -> void:
+		exp_requested.emit(Expedition.MIRO, 0)
+		close_overlay())
+	field.add_child(field_action)
 	chat_panel = overlay("Chat da sessão")
 	stack = chat_panel.get_node("Conteudo")
 	chat_history = wrapped("Mensagens rápidas entre exploradores na sessão local.", 15)
@@ -430,7 +483,7 @@ func overlay(header: String, icon: Texture2D = null) -> PanelContainer:
 	panel.offset_left = -285
 	panel.offset_right = 285
 	panel.offset_top = -132
-	panel.add_theme_stylebox_override("panel", style(INK, GOLD, 1.0, 19))
+	panel.add_theme_stylebox_override("panel", pixel_frame(19.0))
 	var stack := VBoxContainer.new()
 	stack.name = "Conteudo"
 	stack.add_theme_constant_override("separation", 11)
@@ -455,7 +508,7 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, visual_panel]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -545,3 +598,96 @@ func show_vigil(online: bool, unlocked: bool, done: bool, mask: int, amount: flo
 		var prompt_text := "%d/2 placas · %.1f/3 s" % [pads, amount * Vigil.HOLD_SECONDS]
 		vigil_objective.text = "Dois Sinos · " + prompt_text
 		vigil_text.text = "A Vigília dos Dois Sinos\nOeste e Leste precisam soar juntos. Fique em uma placa e peça ao outro explorador para manter a outra por três segundos.\n" + prompt_text
+
+func make_bag_overlay() -> void:
+	bag_panel = overlay("Bolsa do explorador")
+	var stack := bag_panel.get_node("Conteudo") as VBoxContainer
+	for index in range(Bag.LABELS.size()):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		stack.add_child(row)
+		var info := wrapped("", 15)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		item_details.append(info)
+		var action := button("Usar")
+		action.pressed.connect(func() -> void: exp_requested.emit(Expedition.USE, index))
+		row.add_child(action)
+		action.visible = index != Bag.MAP
+		item_buttons.append(action)
+
+func open_cartographer(stage: int) -> void:
+	open_overlay(field_panel)
+	var lines: Array[String] = [
+		"Sou Miro, cartógrafo do Arquivo. Norte fica no alto da carta. Comece na ponte oeste, atravesse a vila rumo à colina leste e siga para o marco norte. Repare como a rota é uma sequência de pontos reconhecíveis.",
+		"Comece pela ponte oeste, perto do rio.",
+		"Agora siga para a colina leste, do outro lado da vila.",
+		"Procure o marco norte, no caminho do Arquivo.",
+		"Você confirmou os três marcos. Aqui está a Carta do Vale. Ela mostra a Cisterna das Marés, junto ao Arquivo.",
+		"A carta está na sua bolsa. A entrada da Cisterna fica além do portão da irrigação.",
+	]
+	field_text.text = lines[stage]
+	field_action.visible = stage == 0 or stage == 4
+	field_action.text = "Aceitar percurso" if stage == 0 else "Receber a Carta do Vale"
+
+func open_herbalist() -> void:
+	open_overlay(field_panel)
+	field_text.text = "Sou Ayla. As folhas claras ao redor das barracas são Folhas de Bruma. Colha com E e use na bolsa quando precisar recuperar vida."
+	field_action.hide()
+
+func show_campaign(actor: CharacterBody3D, underground: bool, phase: int, switches: int, online: bool) -> void:
+	var state: RefCounted = actor.bag
+	var line := ""
+	if underground:
+		var tasks: Array[String] = ["Derrote os dois guardiões.",
+			"Abra as duas válvulas. %s  ·  %d/2" % ["Uma por explorador." if online else "Acione uma de cada vez.", int((switches & 1) != 0) + int((switches & 2) != 0)],
+			"Derrote o Guardião das Marés.", "Abra o tesouro na sala do Guardião."]
+		line = "Cisterna · " + tasks[phase]
+	else:
+		var hints: Array[String] = ["Fale com Miro junto à trilha norte.", "Registre a ponte oeste.",
+			"Registre a colina leste.", "Registre o marco norte.", "Volte a Miro.", "Leve a carta à Cisterna pelo Arquivo."]
+		line = "Mapa do Vale · " + hints[state.map_stage]
+	if state.cleared and (not underground or phase == 3):
+		line = "Cisterna das Marés · Concluída"
+	if line != infobox:
+		infobox = line
+		expedition_objective.text = line.trim_prefix("Cisterna · ") if underground else line
+		expedition_text.text = line
+	objective.visible = not underground
+	objective_title.text = "Cisterna das Marés" if underground else "Água para o Arquivo"
+	region_title.text = "CISTERNA DAS MARÉS" if underground else "VALE DO DESPERTAR"
+	map_view.underground = underground
+	map_view.cartography = state.map_stage
+	if bag_panel.visible:
+		for index in range(Bag.LABELS.size()):
+			item_details[index].text = "%s  ×%d\n%s" % [Bag.LABELS[index], state.count(index), Bag.DESCRIPTIONS[index]]
+			item_buttons[index].disabled = state.count(index) == 0 or (index == Bag.HERB and actor.health == 100)
+		item_buttons[Bag.CHARM].text = "Guardar" if state.charm else "Equipar"
+
+func pixel_frame(margin: float) -> StyleBoxTexture:
+	var frame := StyleBoxTexture.new()
+	frame.texture = FRAME
+	frame.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	frame.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		frame.set_texture_margin(side, 10.0)
+		frame.set_content_margin(side, margin)
+	return frame
+
+func make_visual_overlay() -> void:
+	visual_panel = overlay("Aparência Pixel 3D")
+	var stack := visual_panel.get_node("Conteudo") as VBoxContainer
+	stack.add_child(wrapped("Perfil de renderização do mundo. A interface permanece nítida.", 15))
+	video_tiers = OptionButton.new()
+	for label in ["Econômico", "Equilibrado", "Detalhado"]:
+		video_tiers.add_item(label)
+	stack.add_child(video_tiers)
+	video_dither = CheckBox.new()
+	video_dither.text = "Dithering suave nas transições"
+	stack.add_child(video_dither)
+	video_tiers.item_selected.connect(func(index: int) -> void: visual_requested.emit(index, video_dither.button_pressed))
+	video_dither.toggled.connect(func(on: bool) -> void: visual_requested.emit(video_tiers.selected, on))
+
+func set_visual_settings(index: int, dots: bool) -> void:
+	video_tiers.select(index)
+	video_dither.set_pressed_no_signal(dots)
