@@ -6,6 +6,8 @@ const RegionRuntime = preload("res://world/region_runtime.gd")
 const Campaign = preload("res://world/cistern.gd")
 const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
+const Cities = preload("res://world/cities/city_commands.gd")
+const Settlement = preload("res://world/cities/settlement.gd")
 const Geo = preload("res://world/geometry.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Session = preload("res://networking/session.gd")
@@ -35,6 +37,7 @@ var quest_stage: int = 0
 var departing: bool = false
 var save_dir_override: String = ""
 var regional_weather: Weather
+var _city_view: Settlement
 var _forest_wind: float = -1.0
 
 func _ready() -> void:
@@ -256,23 +259,29 @@ func _physics_process(delta: float) -> void:
 	var in_forest := region.id == World.FOREST
 	var in_cistern := region.id == "tide_cistern"
 	var frontier := region.landscape
+	_update_city_view(region, actor.position)
 	match region.id:
 		"giants_canyon": camera.height_target = 29.5
 		"mountain_kingdom": camera.height_target = 20.0
 		_: camera.height_target = CameraRig.OFFSET.y
-	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest and frontier == null, session.archive_open, actor.bells_completed,
+	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest and frontier == null and region.city == null, session.archive_open, actor.bells_completed,
 		session.vigil_mask, session.vigil_progress)
 	var epoch := session.world_epoch()
 	if in_forest or frontier != null:
 		world.update_biome(false)
 	update_regional_weather(region.id, actor.position, epoch, delta)
 	world.update_biome(in_cistern)
+	if world.valley_scenery != null:
+		world.valley_scenery.visible = not in_cistern and (region.city == null or
+			(region.id == Cities.Plan.HUB and actor.position.x < 35.5 and region.city.room_at(actor.position) < 0))
 	campaign.show_region(in_cistern)
 	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online, in_forest)
 	hud.map_view.companions = companion_positions(actor)
 	update_target(actor, in_cistern)
 	hud.show_frontier(actor, frontier)
 	hud.show_region_context(region.title, in_forest, Weather.sample_for(region.id, epoch, actor.position.y))
+	if region.city != null:
+		hud.show_city_context(region.city, actor.position)
 	campaign.show_profile(actor.bag, session.archive_open and actor.bag.map_stage == 5)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
@@ -280,6 +289,15 @@ func _physics_process(delta: float) -> void:
 		hud.prompt.text = "[ E ]  Ajustar comporta"
 	else:
 		hud.prompt.text = campaign_interaction(actor, false)
+
+func _update_city_view(region: Resource, at: Vector3) -> void:
+	var city := session.region_runtime.get_scene(region.id) as Settlement
+	if city != _city_view and is_instance_valid(_city_view):
+		_city_view.show_at(Vector3.ZERO)
+	_city_view = city
+	hud.map_view.urban = region.city
+	if is_instance_valid(city):
+		city.show_at(at)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if hud == null:
@@ -594,6 +612,16 @@ func show_pose_effect(id: int, action: StringName) -> void:
 
 func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 	var at := actor.position
+	var city := Regions.region_at(at).city
+	if city != null and session.cities_available():
+		var place := Cities.interaction(city, at)
+		if place.is_empty():
+			return ""
+		if place.action == Cities.TRANSIT:
+			if activate:
+				hud.show_city_transit(city)
+			return "[ E ] " + place.label
+		return exp_prompt(activate, place.action, place.lot, place.label)
 	if Campaign.close_to(at, Campaign.MIRO, 2.15):
 		if activate:
 			session.request_hero_action(Appearance.INSPECT)

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "aldeia_nascentes"
+title = "Aldeia das Nascentes"
+style = "forest"
+culture = "Os moradores fecham atalhos na época de brotação. Mantêm um viveiro comunal para recuperar as margens do córrego."
+center = Vector3(419, 0, -100)
+stone = Color(0.63529, 0.61961, 0.44314, 1)
+roof = Color(0.28627, 0.41961, 0.31765, 1)
+trim = Color(0.85882, 0.69412, 0.4549, 1)
+earth = Color(0.30196, 0.40392, 0.27843, 1)
+green = Color(0.32941, 0.48627, 0.32157, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "house", "name": "Casa do Dossel", "role": "Guardas florestais" },
+{ "slot": 1, "kind": "farm", "name": "Viveiro das Margens", "role": "Viveiristas" },
+{ "slot": 2, "kind": "research", "name": "Centro das Clareiras", "role": "Pesquisadores" },
+{ "slot": 3, "kind": "house", "name": "Casa das Sementes", "role": "Coletores" },
+{ "slot": 4, "kind": "workshop", "name": "Oficina de Resina", "role": "Artesãos" },
+{ "slot": 5, "kind": "market", "name": "Feira da Castanha", "role": "Feirantes" },
+{ "slot": 6, "kind": "school", "name": "Escola das Trilhas", "role": "Educadores" },
+{ "slot": 7, "kind": "infirmary", "name": "Posto das Ervas", "role": "Cuidadores" },
+{ "slot": 8, "kind": "house", "name": "Casa dos Guardas", "role": "Guardas" },
+{ "slot": 9, "kind": "inn", "name": "Refúgio das Copas", "role": "Hospedeiros" },
+{ "slot": 10, "kind": "square", "name": "Clareira de Reunião", "role": "Moradores" },
+{ "slot": 11, "kind": "tower", "name": "Mirante do Dossel", "role": "Observadores" },
+{ "slot": 13, "kind": "stable", "name": "Estação do Cedrilho", "role": "Tratadores" },
+{ "slot": 15, "kind": "house", "name": "Casa do Cedro", "role": "Carpinteiros" },
+])

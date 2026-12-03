@@ -1,5 +1,6 @@
 extends Resource
 
+const CityPlan = preload("res://world/cities/city_plan.gd")
 const Landscape = preload("res://world/frontier/layout.gd")
 
 @export var id: String
@@ -7,6 +8,7 @@ const Landscape = preload("res://world/frontier/layout.gd")
 @export var node_name: String
 @export var scene: PackedScene
 @export var landscape: Landscape
+@export var city: CityPlan
 @export_file("*.tscn") var scene_path: String
 @export_file("*.gd") var geometry_path: String
 @export var spawn: Vector3
@@ -43,6 +45,8 @@ func mount(parent: Node, draw: bool, loaded: PackedScene = null) -> Node3D:
 		push_error("Geometria inválida para região %s." % id)
 		return null
 	geometry.name = node_name
+	if city != null:
+		geometry.configure(city)
 	parent.add_child(geometry)
 	if geometry.has_method("build"):
 		geometry.call("build", draw)

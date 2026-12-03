@@ -1,5 +1,6 @@
 extends Control
 
+const City = preload("res://world/cities/city_plan.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Frontier = preload("res://world/frontier/layout.gd")
 const Coast = preload("res://world/cistern.gd")
@@ -15,6 +16,7 @@ const MARKER := Color("#f4c976")
 const PEOPLE := Color("#98e6cb")
 
 var frontier: Frontier
+var urban: City
 var frontier_marks: Dictionary = {}
 var walker := Vector3.ZERO
 var facing := Vector3.FORWARD
@@ -52,6 +54,8 @@ func _ready() -> void:
 func region_key() -> String:
 	if not region.is_empty():
 		return region
+	if urban != null:
+		return urban.id
 	if frontier != null:
 		return frontier.id
 	if forest:
@@ -105,7 +109,13 @@ func dot(point: Vector3, tint: Color, radius: float = 3.1) -> void:
 func draw_map() -> void:
 	display_region = region_key()
 	displayed_frontier = frontier if frontier != null and frontier.id == display_region else Survey.layout_for(display_region)
-	if displayed_frontier != null:
+	var definition := Catalog.find(display_region)
+	var local_city: City = definition.city if definition != null else null
+	if local_city != null:
+		chart = local_city.footprint()
+		if local_city.style in ["port", "island"]:
+			chart.size.y += 8
+	elif displayed_frontier != null:
 		chart = Rect2(displayed_frontier.origin, Vector2(displayed_frontier.extent))
 	else:
 		match display_region:
@@ -130,7 +140,9 @@ func draw_map() -> void:
 		var grid := bounds.position + bounds.size * index / 9.0
 		ink.draw_line(Vector2(grid.x, bounds.position.y), Vector2(grid.x, bounds.end.y), Color("#324840"), 1.0)
 		ink.draw_line(Vector2(bounds.position.x, grid.y), Vector2(bounds.end.x, grid.y), Color("#324840"), 1.0)
-	if displayed_frontier != null:
+	if local_city != null:
+		draw_city(local_city)
+	elif displayed_frontier != null:
 		draw_frontier(displayed_frontier)
 	else:
 		match display_region:
@@ -159,6 +171,32 @@ func draw_map() -> void:
 	ink.draw_set_transform(Vector2.ZERO)
 	var heading := "↑" if heading_up and not interactive else "N"
 	ink.draw_string(ThemeDB.fallback_font, Vector2(7, 17), heading, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f0d7ab"))
+
+func draw_city(city: City) -> void:
+	var center := xz(city.center)
+	for z: float in [-20.5, -11.8, 0.0, 11.8, 20.5]:
+		path([center + Vector2(-24.7, z), center + Vector2(24.7, z)], PATH.darkened(.18), 2.0)
+	for x: float in [-23.45, 0.0, 23.45]:
+		path([center + Vector2(x, -21.4), center + Vector2(x, 21.4)], PATH.darkened(.14), 2.0)
+	if city.style == "riverside":
+		path([center + Vector2(0, 4), center + Vector2(0, 22)], WATER, 4.5)
+		for z: float in [8.7, 14.16, 20.31]:
+			path([center + Vector2(-1.5, z), center + Vector2(1.5, z)], PATH, 2.1)
+	elif city.style in ["port", "island"]:
+		var start := project(center + Vector2(-25, 22))
+		ink.draw_rect(Rect2(start, Vector2(50, 8) * map_scale), WATER.darkened(.25))
+		for x: float in [-9, 9]:
+			path([center + Vector2(x, 22), center + Vector2(x, 29)], PATH, 3.4)
+	for index in city.lots.size():
+		var size := xz(city.dimensions(index))
+		var start := project(center + xz(city.lot_origin(index)) - size * .5)
+		var tint := city.roof.lightened(.18) if city.has_interior(index) else city.green
+		ink.draw_rect(Rect2(start, size * map_scale), tint)
+		if interactive:
+			dot(city.doorstep(index), PEOPLE, 1.65)
+	dot(city.center + City.DEPOT, MARKER)
+	if interactive:
+		name_at(center + xz(City.DEPOT), "Estação Cívica")
 
 func name_at(point: Vector2, text: String) -> void:
 	var at := project(point) + Vector2(7, -5)
@@ -219,6 +257,8 @@ func draw_valley() -> void:
 	path([Vector2(-10.3, -14), Vector2(-10.3, 14)], WATER, 10.0)
 	path([Vector2(0, 13), Vector2(0, -10), Vector2(-5, -8)], PATH, 5.0)
 	path([Vector2(-17, 3.9), Vector2(-11.3, 3.9), Vector2(-7.6, 3.9), Vector2(-2.5, 1.8), Vector2(8, 1.8)], PATH, 3.0)
+	path([Vector2(8, 1.8), Vector2(9.1, 5.95), Vector2(16.7, 5.95)], PATH, 2.8)
+	dot(Vector3(15.4, 0, 5.95), MARKER, 2.1)
 	for person in [Vale.GUIDE, Coast.MIRO, Coast.AYLA]:
 		dot(person, PEOPLE)
 	dot(Vale.VALVE, MARKER)
@@ -229,6 +269,7 @@ func draw_valley() -> void:
 	if interactive:
 		name_at(xz(Vale.DUMMY), "Pátio")
 		name_at(xz(Coast.PORTAL), "Arquivo")
+		name_at(Vector2(9.4, 7.7), "Bairro do Canal →")
 		name_at(xz(Coast.AYLA), "Hortas")
 	if cartography > 0:
 		for index in mini(Coast.MARKS.size(), cartography - 1):

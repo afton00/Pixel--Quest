@@ -43,3 +43,11 @@ A câmera inicia em tamanho ortográfico 9,15 e mantém zoom e seguimento suave.
 ## Interfaces da Etapa 04
 
 O bronze acompanha âncoras, cantos e ações confirmadas. A pedra azul-ardósia e a turquesa ligam a interface ao Arquivo. A prancheta de retratos privilegia silhueta de classe, cor e equipamento. No Atlas, a carta ilustrada representa o acervo visual e as regiões em planejamento. O traçado interativo lê o desenho jogável. O estudo de PixShard usou a [referência pública](PIXSHARD_REFERENCE.md) para organizar leitura de combate e proporções da HUD. O [sistema visual](UI_DESIGN_SYSTEM.md) registra os componentes de Nexoria.
+
+## Arquitetura da Etapa 06
+
+O Bairro do Canal usa pedra quente, telha ferrugem e ferragens turquesa. A Capital combina platibandas de cobalto com pórticos de calcário. Na Aldeia das Nascentes, a madeira e os verdes das copas dominam fachadas baixas. O Porto e a Ilha contrastam os cais de madeira com o leito azul e tecidos em índigo. A Galeria Cristalina usa piso escuro, rocha violeta e veios luminosos.
+
+As construções usam malhas originais no Godot e as máscaras Pixel Art já presentes no projeto. A malha agrupa as peças de um lote em uma superfície indexada. Cada vértice indica cor, camada de textura e emissão. O shader usa projeção por face dominante, amostragem nearest e iluminação em faixas. Telhados inclinados, colunatas, chaminés, cúpulas, terraços e serrilhas mudam a silhueta antes da aplicação de textura.
+
+Nos interiores, as paredes do fundo e da esquerda permanecem altas. As paredes do primeiro plano aparecem em corte para a câmera oblíqua, com limites físicos. Luminárias locais assinalam bancada e saída. A referência pública de PixShard forneceu contexto de leitura em vista oblíqua para o gênero. As plantas, geometrias e ocupações do novo bairro foram desenhadas para Nexoria. [Referência](https://pixshard.com/?lang=pt) · [Bairro do Canal em execução](capturas/etapa-06/01-vale_bairro.png)

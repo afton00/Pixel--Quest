@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "vila_moinhos"
+title = "Vila Alta dos Moinhos"
+style = "farm"
+culture = "As famílias alternam lavouras e reservam parte do turno da roda para moer a colheita comunitária."
+center = Vector3(328, 0, -100)
+stone = Color(0.81176, 0.69804, 0.50588, 1)
+roof = Color(0.65098, 0.43137, 0.21961, 1)
+trim = Color(0.56863, 0.65098, 0.4, 1)
+earth = Color(0.50588, 0.53333, 0.31373, 1)
+green = Color(0.50588, 0.58431, 0.26667, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "farm", "name": "Horta dos Polinizadores", "role": "Hortelãos" },
+{ "slot": 1, "kind": "house", "name": "Casa dos Moleiros", "role": "Moleiros" },
+{ "slot": 2, "kind": "mill", "name": "Moinho do Centeio", "role": "Moleiros" },
+{ "slot": 3, "kind": "stable", "name": "Estábulo da Várzea", "role": "Tratadores" },
+{ "slot": 4, "kind": "farm", "name": "Lavoura em Rotação", "role": "Agricultores" },
+{ "slot": 5, "kind": "market", "name": "Feira das Sementes", "role": "Sementeiros" },
+{ "slot": 6, "kind": "school", "name": "Escola das Colheitas", "role": "Educadores" },
+{ "slot": 7, "kind": "house", "name": "Casa do Pomar", "role": "Fruticultores" },
+{ "slot": 8, "kind": "house", "name": "Casa do Celeiro", "role": "Armazenistas" },
+{ "slot": 9, "kind": "inn", "name": "Pousada do Centeio", "role": "Hospedeiros" },
+{ "slot": 10, "kind": "workshop", "name": "Oficina das Rodas d’Água", "role": "Marceneiros" },
+{ "slot": 11, "kind": "mill", "name": "Moinho da Várzea Alta", "role": "Moleiros" },
+{ "slot": 14, "kind": "farm", "name": "Horta da Água Medida", "role": "Hortelãos" },
+{ "slot": 15, "kind": "house", "name": "Casa das Cooperadas", "role": "Cooperativa" },
+])

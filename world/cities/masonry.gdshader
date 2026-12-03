@@ -1,0 +1,34 @@
+shader_type spatial;
+render_mode diffuse_lambert, specular_disabled;
+
+uniform sampler2DArray surfaces : repeat_enable, filter_nearest_mipmap;
+varying vec3 world_point;
+varying vec3 world_normal;
+varying vec2 finish;
+
+void vertex() {
+	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	finish = UV2;
+}
+
+void fragment() {
+	vec3 direction = abs(normalize(world_normal));
+	vec2 grain_uv = world_point.xy;
+	if (direction.y >= direction.x && direction.y >= direction.z) {
+		grain_uv = world_point.xz;
+	} else if (direction.x > direction.z) {
+		grain_uv = world_point.zy;
+	}
+	float mark = texture(surfaces, vec3(grain_uv * .9, finish.x)).r;
+	float tone = mix(1.0, .46 + mark * .80, .86);
+	ALBEDO = COLOR.rgb * tone;
+	ROUGHNESS = .93;
+	EMISSION = ALBEDO * (.04 + finish.y);
+}
+
+void light() {
+	float facing = max(dot(NORMAL, LIGHT), 0.0);
+	float bands = .19 * step(.10, facing) + .40 * step(.34, facing) + .53 * step(.68, facing);
+	DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * bands * ATTENUATION;
+}

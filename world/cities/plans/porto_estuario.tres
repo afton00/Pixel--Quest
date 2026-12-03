@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "porto_estuario"
+title = "Porto do Estuário"
+style = "port"
+culture = "Práticos registram nível da água antes de liberar as rampas. A feira anota a origem de cada carga."
+center = Vector3(510, 0, -100)
+stone = Color(0.74118, 0.6549, 0.5451, 1)
+roof = Color(0.23529, 0.39216, 0.48627, 1)
+trim = Color(0.81961, 0.55294, 0.31373, 1)
+earth = Color(0.41176, 0.5098, 0.45882, 1)
+green = Color(0.40784, 0.53333, 0.38824, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "house", "name": "Casa dos Práticos", "role": "Práticos" },
+{ "slot": 1, "kind": "stable", "name": "Armazém dos Carros", "role": "Carregadores" },
+{ "slot": 2, "kind": "museum", "name": "Museu das Marés", "role": "Curadores" },
+{ "slot": 3, "kind": "house", "name": "Casa das Redes", "role": "Pescadores" },
+{ "slot": 4, "kind": "market", "name": "Mercado das Redes", "role": "Comerciantes" },
+{ "slot": 5, "kind": "workshop", "name": "Oficina de Velas", "role": "Veleiros" },
+{ "slot": 6, "kind": "school", "name": "Escola de Navegação", "role": "Educadores" },
+{ "slot": 7, "kind": "infirmary", "name": "Enfermaria do Cais", "role": "Cuidadores" },
+{ "slot": 8, "kind": "house", "name": "Casa do Estivador", "role": "Estivadores" },
+{ "slot": 9, "kind": "inn", "name": "Hospedaria da Âncora", "role": "Hospedeiros" },
+{ "slot": 10, "kind": "port", "name": "Doca dos Práticos", "role": "Práticos" },
+{ "slot": 11, "kind": "tower", "name": "Farol do Estuário", "role": "Faroleiros" },
+{ "slot": 13, "kind": "workshop", "name": "Estaleiro do Estuário", "role": "Carpinteiros" },
+{ "slot": 14, "kind": "port", "name": "Alfândega das Marés", "role": "Conferentes" },
+{ "slot": 15, "kind": "house", "name": "Casa do Sal", "role": "Conservadores" },
+])

@@ -25,6 +25,7 @@ const BagContents = preload("res://ui/components/inventory_contents.gd")
 const BagScene = preload("res://ui/components/inventory_contents.tscn")
 const CombatBook = preload("res://ui/components/combat_book.gd")
 const AppearancePanel = preload("res://ui/components/appearance_panel.gd")
+const City = preload("res://world/cities/city_commands.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Frontier = preload("res://world/frontier/layout.gd")
 const World = preload("res://world/exploration.gd")
@@ -100,6 +101,18 @@ var field_action: Button
 var expedition_text: Label
 var expedition_objective: Label
 var infobox := ""
+var city_panel: PanelContainer
+var city_contents: VBoxContainer
+var city_activity: PanelContainer
+var city_title: Label
+var city_observation: Label
+var city_question: Label
+var city_result: Label
+var city_service: Button
+var city_service_status: Label
+var city_buttons: Array[Button] = []
+var city_lot := -1
+var city_id := ""
 var map_view: MapView
 var portrait_name: Label
 var portrait_role: Label
@@ -637,6 +650,7 @@ func make_overlays() -> void:
 		close_overlay())
 	field.add_child(field_action)
 	make_fieldwork_overlay()
+	make_city_overlays()
 	survey_panel = overlay("Caderno de expedição")
 	var survey_column := survey_panel.get_node("Conteudo") as VBoxContainer
 	survey_heading = Look.copy("", 22, Look.GOLD)
@@ -687,7 +701,7 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -803,6 +817,9 @@ func make_fieldwork_overlay() -> void:
 	column.add_child(fieldwork_result)
 
 func show_exploration_feedback(result: Dictionary) -> void:
+	if result.has("city"):
+		show_city_activity(result)
+		return
 	if result.has("survey"):
 		var area := Survey.layout_for(String(result.survey))
 		if area == null:
@@ -937,6 +954,7 @@ func show_campaign(actor: CharacterBody3D, underground: bool, phase: int, switch
 		infobox = line
 		expedition_text.text = line
 	var region_note := line.trim_prefix("Cisterna · ") if underground else line
+	expedition_objective.show()
 	expedition_objective.text = "Marcos de viagem · E para interagir" if forest else region_note
 	objective.visible = not underground
 	if forest:
@@ -1059,3 +1077,106 @@ func update_mission_book(actor: CharacterBody3D, phase: int, switches: int, onli
 		objective_title.text = mission.title
 		objective.text = mission.objectives[stages.get(id, 0)]
 		objective.visible = true
+
+func make_city_overlays() -> void:
+	city_panel = overlay("Estação Cívica")
+	city_contents = city_panel.get_node("Conteudo") as VBoxContainer
+	city_activity = overlay("Atividade do estabelecimento")
+	var contents := city_activity.get_node("Conteudo") as VBoxContainer
+	city_title = Look.title("", 21, Look.GOLD)
+	city_observation = wrapped("", 15)
+	city_question = wrapped("", 16)
+	city_result = wrapped("", 15)
+	city_result.add_theme_color_override("font_color", Look.MINT)
+	contents.add_child(city_title)
+	contents.add_child(city_observation)
+	contents.add_child(city_question)
+	for index in City.OPTIONS:
+		var button := Look.button("")
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.pressed.connect(func() -> void: exp_requested.emit(City.ANSWER, city_lot * City.OPTIONS + index))
+		contents.add_child(button)
+		city_buttons.append(button)
+	contents.add_child(city_result)
+	city_service = Look.button("")
+	city_service.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	city_service.pressed.connect(func() -> void: exp_requested.emit(City.SERVICE, city_lot))
+	contents.add_child(city_service)
+	city_service_status = wrapped("", 15)
+	city_service_status.add_theme_color_override("font_color", Look.MINT)
+	contents.add_child(city_service_status)
+
+func show_city_transit(plan: City.Plan) -> void:
+	for child in city_contents.get_children().slice(1):
+		city_contents.remove_child(child)
+		child.queue_free()
+	city_contents.add_child(wrapped(plan.culture, 15))
+	var destinations := ItemList.new()
+	destinations.custom_minimum_size.y = 173.0
+	destinations.accessibility_name = "Destino da viagem"
+	var routes := City.list_travel(plan)
+	for route in routes:
+		destinations.add_item(route.title)
+	city_contents.add_child(destinations)
+	var travel := Look.button("Viajar")
+	travel.disabled = true
+	destinations.item_selected.connect(func(_index: int) -> void: travel.disabled = false)
+	var embark := func(index: int) -> void:
+		exp_requested.emit(City.TRANSIT, index)
+		close_overlay()
+	destinations.item_activated.connect(embark)
+	travel.pressed.connect(func() -> void:
+		var selected := destinations.get_selected_items()
+		if not selected.is_empty():
+			embark.call(selected[0]))
+	city_contents.add_child(travel)
+	open_overlay(city_panel)
+	destinations.grab_focus()
+
+func show_city_activity(result: Dictionary) -> void:
+	var id := String(result.get("city", ""))
+	var definition := City.Catalog.find(id)
+	var lot := int(result.get("lot", -1))
+	if definition == null or definition.city == null or lot not in range(definition.city.lots.size()):
+		return
+	var place: Dictionary = definition.city.lots[lot]
+	var exercise: Array = City.Lessons.ACTIVITIES[place.kind]
+	var mastered: bool = result.get("mastered", false)
+	if result.get("service", false):
+		var receipt := String(result.get("message", ""))
+		if city_activity.visible and city_id == id and city_lot == lot:
+			city_service_status.text = receipt
+			city_service_status.show()
+		else:
+			show_toast(receipt)
+		return
+	if result.get("open", false):
+		city_id = id
+		city_lot = lot
+		city_title.text = String(place.name)
+		city_observation.text = "%s · %s\n%s" % [place.role, exercise[0], exercise[1]]
+		city_question.text = exercise[2]
+		for index in city_buttons.size():
+			city_buttons[index].text = exercise[3][index]
+			city_buttons[index].disabled = mastered
+		city_result.text = exercise[5] if mastered else ""
+		city_service.visible = City.SERVICES.has(place.kind)
+		city_service.text = City.SERVICES.get(place.kind, "")
+		city_service_status.hide()
+		open_overlay(city_activity)
+	elif city_activity.visible and city_id == id and city_lot == lot:
+		city_result.text = String(result.get("message", ""))
+		if mastered:
+			city_result.text += "\nEvidência registrada na Biblioteca."
+			for button in city_buttons:
+				button.disabled = true
+
+func show_city_context(city: City.Plan, at: Vector3) -> void:
+	var room := city.room_at(at)
+	if room >= 0:
+		region_title.text = String(city.lots[room].name).to_upper()
+	objective_title.text = "Exploração urbana"
+	objective.text = "Use a bancada ou a porta para retornar à rua." if room >= 0 else "Explore os estabelecimentos e visite a Estação Cívica."
+	expedition_objective.hide()
+	objective.visible = true
+	vigil_objective.hide()

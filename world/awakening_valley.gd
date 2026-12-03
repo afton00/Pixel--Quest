@@ -5,6 +5,7 @@ const Kit = preload("res://characters/voxel_kit.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
 const Appearance = preload("res://characters/appearance.gd")
+const CityRoad = preload("res://world/cities/vale_connection.gd")
 const SouthernRoad = preload("res://world/valley_south/route.tscn")
 const INTERACTION_DISTANCE: float = 2.15
 const VALVE := Vector3(-3.5, 0, -3.7)
@@ -20,7 +21,7 @@ const WATER := Color("#4ca9a4")
 
 const TREE_SPOTS: Array[Vector2] = [
 	Vector2(-7, 3), Vector2(-6.6, -10.9), Vector2(-7.8, 10), Vector2(7.8, 3.8),
-	Vector2(9.6, 0.5), Vector2(12, -5), Vector2(13, 6), Vector2(5.1, -10.5), Vector2(2.8, 8.1),
+	Vector2(9.6, 0.5), Vector2(12, -5), Vector2(13.15, 8.2), Vector2(5.1, -10.5), Vector2(2.8, 8.1),
 	Vector2(-6.2, 6.9), Vector2(12.1, -10.8), Vector2(-12.8, 5.5), Vector2(-13.2, -4), Vector2(6.8, 8.5),
 ]
 
@@ -46,7 +47,8 @@ func build(draw: bool) -> void:
 	Geo.obstacle(self, Vector3(0, -0.4, 0), Vector3(34, 0.8, 28))
 	for edge: float in [-1.0, 1.0]:
 		Geo.obstacle(self, Vector3(9.65 * edge, 1.2, 13.6), Vector3(14.7, 2.6, 1))
-	Geo.obstacle(self, Vector3(16.3, 1.2, 0), Vector3(1, 2.6, 28))
+	Geo.obstacle(self, Vector3(16.3, 1.2, -4.9), Vector3(1, 2.6, 18.2))
+	Geo.obstacle(self, Vector3(16.3, 1.2, 10.89), Vector3(1, 2.6, 6.22))
 	Geo.obstacle(self, Vector3(-16.3, 1.2, -6.35), Vector3(1, 2.6, 15.30))
 	Geo.obstacle(self, Vector3(-16.3, 1.2, 10.35), Vector3(1, 2.6, 7.30))
 	Geo.obstacle(self, Vector3(0, 1.2, -13.6), Vector3(34, 2.6, 1))
@@ -69,6 +71,10 @@ func build(draw: bool) -> void:
 	var southern_road := SouthernRoad.instantiate()
 	add_child(southern_road)
 	southern_road.build(draw)
+	var city_road := CityRoad.new()
+	city_road.name = "CaminhoDoCanal"
+	add_child(city_road)
+	city_road.build(draw)
 	if not draw:
 		return
 	add_lighting()

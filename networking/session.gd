@@ -45,6 +45,7 @@ const Survey = preload("res://education/field/regional_survey.gd")
 const World = preload("res://world/exploration.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Cistern = preload("res://world/cistern.gd")
+const City = preload("res://world/cities/city_commands.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const DEFAULT_PORT: int = 7450
@@ -99,6 +100,9 @@ var _replica_classes: Dictionary = {}
 var _world_command_at: Dictionary[int, int] = {}
 var _frontier_peers: Dictionary[int, bool] = {}
 var _frontier_ready: bool = false
+var _city_peers: Dictionary[int, bool] = {}
+var _city_ready := false
+var _city_station_at: Dictionary[Vector2i, int] = {}
 var _world_peers: Dictionary[int, bool] = {}
 var _world_clock_origin: float = -1.0
 var _world_clock_received: int
@@ -195,6 +199,7 @@ func on_connected() -> void:
 	receive_action.rpc_id(1, World.HELLO)
 	receive_action.rpc_id(1, Survey.HELLO)
 	receive_action.rpc_id(1, Appearance.HELLO)
+	receive_action.rpc_id(1, City.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -208,6 +213,7 @@ func disconnected(message: String) -> void:
 	owner_combat_view = {}
 	_world_clock_origin = -1.0
 	_frontier_ready = false
+	_city_ready = false
 	_world_marks = {}
 	_hero_replica.clear()
 	_hero_ready = false
@@ -277,6 +283,9 @@ func despawn(id: int) -> void:
 	advanced_peers.erase(id)
 	_world_peers.erase(id)
 	_frontier_peers.erase(id)
+	_city_peers.erase(id)
+	_city_station_at.erase(Vector2i(id, City.ANSWER))
+	_city_station_at.erase(Vector2i(id, City.SERVICE))
 	_world_command_at.erase(id)
 	_hero_peers.erase(id)
 	_hero_style_at.erase(id)
@@ -588,13 +597,20 @@ func _physics_process(delta: float) -> void:
 		next_save = 0.0
 		flush_progress()
 	var legacy_edges: Dictionary[int, Vector3] = {}
+	var legacy_city_edge: Dictionary[int, Vector3] = {}
 	if mode == Mode.SERVER:
 		for id: int in players:
+			var at: Vector3 = players[id].position
+			if not _city_peers.has(id) and at.x > 14.8 and at.x <= 16.0 and at.z > 4.0 and at.z < 8.0:
+				legacy_city_edge[id] = at
 			if not _frontier_peers.has(id):
-				var at: Vector3 = players[id].position
 				if (at.x < -14.0 and at.x > -17.0) or (at.z > 114.0 and at.z < 117.0):
 					legacy_edges[id] = at
 	roster.simulate(delta, mode == Mode.SOLO)
+	for id: int in legacy_city_edge:
+		if players[id].position.x > 15.7:
+			players[id].position = legacy_city_edge[id]
+			players[id].velocity = Vector3.ZERO
 	for id: int in legacy_edges:
 		var actor: Explorer = players[id]
 		if region_runtime != null and region_runtime.catalog.region_at(actor.position).landscape != null:
@@ -708,6 +724,9 @@ func receive_action(action: int) -> void:
 			if _world_peers.has(id):
 				_frontier_peers[id] = true
 				_send_world_state(id, players[id])
+		City.HELLO:
+			_city_peers[id] = true
+			_send_world_state(id, players[id])
 		Appearance.HELLO:
 			if not _hero_peers.has(id):
 				_hero_peers[id] = true
@@ -777,6 +796,8 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 		if target >= 30 and mode == Mode.SERVER and not _frontier_peers.has(id):
 			return false
 		return travel(actor, target)
+	if action in City.ACTIONS:
+		return _apply_city_command(id, actor, action, target)
 	if action in [World.INTERACT, World.ANSWER, World.MOUNT, Survey.OBSERVE]:
 		return apply_world_command(id, actor, action, target)
 	if not expedition.command(id, actor, action, target):
@@ -801,15 +822,18 @@ func travel(actor: Explorer, code: int) -> bool:
 	var destination := region_runtime.prepare_travel(code, actor.position, World.facts(actor, Expedition.travel_facts(actor, archive_open)))
 	if destination == null:
 		return false
+	_relocate(actor, destination.arrival)
+	return true
+
+func _relocate(actor: Explorer, at: Vector3) -> void:
 	advanced.cancel_owned(actor)
 	broadcast_pose(roster.peer_for(actor), &"cancelar_carga")
 	stage_combat.detach(roster.peer_for(actor))
 	actor.set_mounted(false)
-	actor.position = destination.arrival
+	actor.position = at
 	actor.velocity = Vector3.ZERO
 	actor.dash_left = 0.0
 	actor.reset_physics_interpolation()
-	return true
 
 @rpc("any_peer", "call_remote", "reliable", 2)
 func request_expedition(action: int, target: int) -> void:
@@ -867,7 +891,7 @@ func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> 
 
 func _send_world_state(id: int, actor: Explorer, result: Dictionary = {}) -> void:
 	apply_bag.rpc_id(id, {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result,
-		"frontier_ready": _frontier_peers.has(id)})
+		"frontier_ready": _frontier_peers.has(id), "city_ready": _city_peers.has(id)})
 
 func hero_available() -> bool:
 	return mode == Mode.SOLO or _hero_ready
@@ -906,20 +930,9 @@ func apply_hero_action(id: int, code: int) -> bool:
 		Appearance.CRAFT:
 			if not Cistern.close_to(actor.position, Appearance.WORKBENCH, 1.55):
 				return false
-			if actor.bag.count("mist_leaf") < 1:
-				expedition_message(actor, "A receita precisa de uma Folha de Bruma.")
-				return false
-			if not actor.bag.give(Appearance.DYE):
-				expedition_message(actor, "A bolsa já contém o máximo de Tinta de Bruma.")
-				return false
-			actor.bag.take("mist_leaf")
-			broadcast_pose(id, &"fabricar")
-			mark_progress(actor)
-			if mode == Mode.SERVER:
-				send_owner_state(id, actor)
-			else:
-				bag_changed.emit()
-			expedition_message(actor, "Tinta de Bruma preparada.")
+			var bottle := _brew_dye(id, actor, 1)
+			expedition_message(actor, bottle.message)
+			return bottle.changed
 	return true
 
 func _apply_style_choice(id: int, actor: Explorer, code: int) -> bool:
@@ -1001,6 +1014,7 @@ func apply_bag(state: Dictionary) -> void:
 		return
 	if state.has("world_clock"):
 		_frontier_ready = state.get("frontier_ready", false) == true
+		_city_ready = state.get("city_ready", false) == true
 		var clock: Variant = state.world_clock
 		if clock is float and is_finite(clock) and clock >= 0.0:
 			_world_clock_origin = clock
@@ -1177,3 +1191,91 @@ func record_encounters(actor: Explorer) -> void:
 				actor.exploration[key] = 1
 				mark_progress(actor)
 				break
+
+func cities_available() -> bool:
+	return mode == Mode.SOLO or _city_ready
+
+func _apply_city_command(id: int, actor: Explorer, action: int, target: int) -> bool:
+	if region_runtime == null or target < 0 or target >= 64 or (mode == Mode.SERVER and not _city_peers.has(id)):
+		return false
+	var plan := region_runtime.catalog.region_at(actor.position).city
+	if plan == null:
+		return false
+	if action == City.TRANSIT:
+		var destination := City.transit_destination(plan, actor.position, target)
+		if destination == null or region_runtime.ensure_mounted(destination.id) == null:
+			return false
+		_relocate(actor, destination.center + destination.ARRIVAL)
+		return true
+	if action == City.DOOR:
+		var at := City.door_destination(plan, actor.position, target)
+		if not at.is_finite():
+			return false
+		# Preserve other occupied rooms while mounting the arrival floor before movement.
+		var occupied: Array[Vector3] = [at]
+		for member: Explorer in players.values():
+			if member != actor and region_runtime.catalog.region_at(member.position).city == plan:
+				occupied.append(member.position)
+		region_runtime.stream_scene(plan.id, occupied)
+		_relocate(actor, at)
+		return true
+	var lot := target / City.OPTIONS if action == City.ANSWER else target
+	if not City.activity_at(plan, actor.position, lot):
+		return false
+	var lesson: Irrigation = quests.lessons.get(id)
+	if lesson == null:
+		return false
+	var kind: String = plan.lots[lot].kind
+	var result := {"city": plan.id, "lot": lot, "open": action == City.READ}
+	if action in [City.ANSWER, City.SERVICE]:
+		var now := Time.get_ticks_msec()
+		var station_command := Vector2i(id, action)
+		if now - _city_station_at.get(station_command, -1000) < 200:
+			return false
+		_city_station_at[station_command] = now
+		if action == City.ANSWER:
+			result.merge(City.Lessons.answer(lesson.learning, kind, target % City.OPTIONS))
+			if result.get("changed", false):
+				mark_progress(actor)
+		else:
+			var service := _city_service(id, actor, kind)
+			if service.is_empty():
+				return false
+			result["service"] = true
+			result["message"] = service
+	else:
+		result["mastered"] = lesson.learning.mastered("city_" + kind)
+		broadcast_pose(id, &"interagir")
+	if mode == Mode.SERVER:
+		_send_world_state(id, actor, result)
+	else:
+		exploration_feedback.emit(result)
+	return true
+
+func _brew_dye(id: int, actor: Explorer, leaves: int) -> Dictionary:
+	if actor.bag.count("mist_leaf") < leaves:
+		return {"changed": false, "message": "A operação requer %d Folha(s) de Bruma." % leaves}
+	if not actor.bag.give(Appearance.DYE):
+		return {"changed": false, "message": "A bolsa já contém o máximo de Tinta de Bruma."}
+	actor.bag.take("mist_leaf", leaves)
+	broadcast_pose(id, &"fabricar" if leaves == 1 else &"interagir")
+	mark_progress(actor)
+	if mode == Mode.SERVER:
+		send_owner_state(id, actor)
+	else:
+		bag_changed.emit()
+	return {"changed": true, "message": "Tinta de Bruma preparada." if leaves == 1 else "Troca concluída. Tinta de Bruma recebida."}
+
+func _city_service(id: int, actor: Explorer, kind: String) -> String:
+	match kind:
+		"inn":
+			actor.reset_vitals()
+			return "Você descansou. Vida, mana e energia foram recuperadas."
+		"infirmary":
+			actor.health = actor.max_health()
+			return "O atendimento recuperou sua vida."
+		"workshop":
+			return _brew_dye(id, actor, 1).message
+		"market":
+			return _brew_dye(id, actor, 2).message
+	return ""

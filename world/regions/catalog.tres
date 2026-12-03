@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=29 format=3]
+[gd_resource type="Resource" load_steps=56 format=3]
 
 [ext_resource type="Script" path="res://world/region_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://world/region_definition.gd" id="2"]
@@ -9,6 +9,21 @@
 [ext_resource type="Resource" path="res://world/frontier/layouts/mountains.tres" id="6"]
 [ext_resource type="Resource" path="res://world/frontier/layouts/marsh.tres" id="7"]
 [ext_resource type="Resource" path="res://world/frontier/layouts/canyon.tres" id="8"]
+
+[ext_resource type="PackedScene" path="res://world/cities/settlement.tscn" id="CityScene"]
+[ext_resource type="Resource" path="res://world/cities/plans/vale_bairro.tres" id="vale_bairro"]
+[ext_resource type="Resource" path="res://world/cities/plans/capital_sabedoria.tres" id="capital_sabedoria"]
+[ext_resource type="Resource" path="res://world/cities/plans/entreposto_gigantes.tres" id="entreposto_gigantes"]
+[ext_resource type="Resource" path="res://world/cities/plans/vila_moinhos.tres" id="vila_moinhos"]
+[ext_resource type="Resource" path="res://world/cities/plans/aldeia_nascentes.tres" id="aldeia_nascentes"]
+[ext_resource type="Resource" path="res://world/cities/plans/porto_estuario.tres" id="porto_estuario"]
+[ext_resource type="Resource" path="res://world/cities/plans/cidade_inventores.tres" id="cidade_inventores"]
+[ext_resource type="Resource" path="res://world/cities/plans/sete_lajes.tres" id="sete_lajes"]
+[ext_resource type="Resource" path="res://world/cities/plans/galeria_cristalina.tres" id="galeria_cristalina"]
+[ext_resource type="Resource" path="res://world/cities/plans/duas_aguas.tres" id="duas_aguas"]
+[ext_resource type="Resource" path="res://world/cities/plans/tres_correntes.tres" id="tres_correntes"]
+[ext_resource type="Resource" path="res://world/cities/plans/bosque_elementos.tres" id="bosque_elementos"]
+[ext_resource type="Resource" path="res://world/cities/plans/planicies_celestiais.tres" id="planicies_celestiais"]
 
 [sub_resource type="Resource" id="Valley"]
 script = ExtResource("2")
@@ -255,8 +270,177 @@ radius = 2.6
 frontier = true
 requirements = PackedStringArray("visit_mountain_kingdom", "visit_ancestral_marsh")
 
+[sub_resource type="Resource" id="City_vale_bairro"]
+script = ExtResource("2")
+id = "vale_bairro"
+title = "Vale do Despertar · Bairro do Canal"
+node_name = "City_vale_bairro"
+scene = ExtResource("CityScene")
+city = ExtResource("vale_bairro")
+spawn = Vector3(48.95, 0.07, -41.3)
+min_xz = Vector2(25, -74)
+max_xz = Vector2(77, -12)
+priority = 15
+approach_margin = 5.0
+
+[sub_resource type="Resource" id="City_capital_sabedoria"]
+script = ExtResource("2")
+id = "capital_sabedoria"
+title = "Capital da Sabedoria"
+node_name = "City_capital_sabedoria"
+scene = ExtResource("CityScene")
+city = ExtResource("capital_sabedoria")
+spawn = Vector3(143.95, 0.07, -98.3)
+min_xz = Vector2(120, -131)
+max_xz = Vector2(172, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_entreposto_gigantes"]
+script = ExtResource("2")
+id = "entreposto_gigantes"
+title = "Entreposto dos Gigantes"
+node_name = "City_entreposto_gigantes"
+scene = ExtResource("CityScene")
+city = ExtResource("entreposto_gigantes")
+spawn = Vector3(234.95, 0.07, -98.3)
+min_xz = Vector2(211, -131)
+max_xz = Vector2(263, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_vila_moinhos"]
+script = ExtResource("2")
+id = "vila_moinhos"
+title = "Vila Alta dos Moinhos"
+node_name = "City_vila_moinhos"
+scene = ExtResource("CityScene")
+city = ExtResource("vila_moinhos")
+spawn = Vector3(325.95, 0.07, -98.3)
+min_xz = Vector2(302, -131)
+max_xz = Vector2(354, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_aldeia_nascentes"]
+script = ExtResource("2")
+id = "aldeia_nascentes"
+title = "Aldeia das Nascentes"
+node_name = "City_aldeia_nascentes"
+scene = ExtResource("CityScene")
+city = ExtResource("aldeia_nascentes")
+spawn = Vector3(416.95, 0.07, -98.3)
+min_xz = Vector2(393, -131)
+max_xz = Vector2(445, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_porto_estuario"]
+script = ExtResource("2")
+id = "porto_estuario"
+title = "Porto do Estuário"
+node_name = "City_porto_estuario"
+scene = ExtResource("CityScene")
+city = ExtResource("porto_estuario")
+spawn = Vector3(507.95, 0.07, -98.3)
+min_xz = Vector2(484, -131)
+max_xz = Vector2(536, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_cidade_inventores"]
+script = ExtResource("2")
+id = "cidade_inventores"
+title = "Cidade dos Inventores"
+node_name = "City_cidade_inventores"
+scene = ExtResource("CityScene")
+city = ExtResource("cidade_inventores")
+spawn = Vector3(598.95, 0.07, -98.3)
+min_xz = Vector2(575, -131)
+max_xz = Vector2(627, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_sete_lajes"]
+script = ExtResource("2")
+id = "sete_lajes"
+title = "Vila das Sete Lajes"
+node_name = "City_sete_lajes"
+scene = ExtResource("CityScene")
+city = ExtResource("sete_lajes")
+spawn = Vector3(689.95, 7.07, -98.3)
+min_xz = Vector2(666, -131)
+max_xz = Vector2(718, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_galeria_cristalina"]
+script = ExtResource("2")
+id = "galeria_cristalina"
+title = "Galeria Cristalina"
+node_name = "City_galeria_cristalina"
+scene = ExtResource("CityScene")
+city = ExtResource("galeria_cristalina")
+spawn = Vector3(780.95, -10.93, -98.3)
+min_xz = Vector2(757, -131)
+max_xz = Vector2(809, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_duas_aguas"]
+script = ExtResource("2")
+id = "duas_aguas"
+title = "Cidade das Duas Águas"
+node_name = "City_duas_aguas"
+scene = ExtResource("CityScene")
+city = ExtResource("duas_aguas")
+spawn = Vector3(871.95, 0.07, -98.3)
+min_xz = Vector2(848, -131)
+max_xz = Vector2(900, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_tres_correntes"]
+script = ExtResource("2")
+id = "tres_correntes"
+title = "Ilha das Três Correntes"
+node_name = "City_tres_correntes"
+scene = ExtResource("CityScene")
+city = ExtResource("tres_correntes")
+spawn = Vector3(962.95, 0.07, -98.3)
+min_xz = Vector2(939, -131)
+max_xz = Vector2(991, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_bosque_elementos"]
+script = ExtResource("2")
+id = "bosque_elementos"
+title = "Santuário dos Quatro Solos"
+node_name = "City_bosque_elementos"
+scene = ExtResource("CityScene")
+city = ExtResource("bosque_elementos")
+spawn = Vector3(1053.95, 0.07, -98.3)
+min_xz = Vector2(1030, -131)
+max_xz = Vector2(1082, -69)
+priority = 15
+approach_margin = 0.0
+
+[sub_resource type="Resource" id="City_planicies_celestiais"]
+script = ExtResource("2")
+id = "planicies_celestiais"
+title = "Colégio das Planícies Celestiais"
+node_name = "City_planicies_celestiais"
+scene = ExtResource("CityScene")
+city = ExtResource("planicies_celestiais")
+spawn = Vector3(1144.95, 0.07, -98.3)
+min_xz = Vector2(1121, -131)
+max_xz = Vector2(1173, -69)
+priority = 15
+approach_margin = 0.0
+
 [resource]
 script = ExtResource("1")
 fallback_id = "awakening_valley"
-definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern"), SubResource("Forest"), SubResource("MillVale"), SubResource("DeepWood"), SubResource("Mountains"), SubResource("Marsh"), SubResource("Canyon")])
+definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern"), SubResource("Forest"), SubResource("MillVale"), SubResource("DeepWood"), SubResource("Mountains"), SubResource("Marsh"), SubResource("Canyon"), SubResource("City_vale_bairro"), SubResource("City_capital_sabedoria"), SubResource("City_entreposto_gigantes"), SubResource("City_vila_moinhos"), SubResource("City_aldeia_nascentes"), SubResource("City_porto_estuario"), SubResource("City_cidade_inventores"), SubResource("City_sete_lajes"), SubResource("City_galeria_cristalina"), SubResource("City_duas_aguas"), SubResource("City_tres_correntes"), SubResource("City_bosque_elementos"), SubResource("City_planicies_celestiais")])
 portals = Array[ExtResource("3")]([SubResource("EnterCistern"), SubResource("LeaveCistern"), SubResource("ToForest"), SubResource("ToValley"), SubResource("ToMountains"), SubResource("FromMountains"), SubResource("ToMarsh"), SubResource("FromMarsh"), SubResource("ToCanyon"), SubResource("FromCanyon"), SubResource("LajesFast"), SubResource("PalafitasFast")])

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "capital_sabedoria"
+title = "Capital da Sabedoria"
+style = "capital"
+culture = "Dois arquivos preservam versões divergentes da fundação. O conselho abre seus pátios para ouvir os dois relatos."
+center = Vector3(146, 0, -100)
+stone = Color(0.87059, 0.81569, 0.63922, 1)
+roof = Color(0.26275, 0.36863, 0.61961, 1)
+trim = Color(0.71765, 0.56863, 0.29804, 1)
+earth = Color(0.48235, 0.50196, 0.32941, 1)
+green = Color(0.43922, 0.56078, 0.32157, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "mansion", "name": "Solar dos Escrivães", "role": "Escrivães" },
+{ "slot": 1, "kind": "castle", "name": "Castelo do Conselho", "role": "Conselho das Bacias" },
+{ "slot": 2, "kind": "library", "name": "Arquivo das Duas Testemunhas", "role": "Arquivistas" },
+{ "slot": 3, "kind": "house", "name": "Casa dos Tipógrafos", "role": "Impressores" },
+{ "slot": 4, "kind": "market", "name": "Feira dos Pigmentos", "role": "Tintureiros" },
+{ "slot": 5, "kind": "museum", "name": "Museu dos Tratados", "role": "Curadores" },
+{ "slot": 6, "kind": "school", "name": "Escola dos Escrivães", "role": "Educadores" },
+{ "slot": 7, "kind": "infirmary", "name": "Casa de Amparo", "role": "Cuidadores" },
+{ "slot": 8, "kind": "house", "name": "Casa das Nogueiras", "role": "Famílias jardineiras" },
+{ "slot": 9, "kind": "academy", "name": "Pátio dos Oradores", "role": "Mestres de retórica" },
+{ "slot": 10, "kind": "square", "name": "Praça dos Pactos", "role": "Assembleia" },
+{ "slot": 11, "kind": "inn", "name": "Hospedaria do Cobalto", "role": "Hospedeiros" },
+{ "slot": 12, "kind": "monument", "name": "Memorial das Bacias", "role": "Cronistas" },
+{ "slot": 14, "kind": "workshop", "name": "Oficina das Prensas", "role": "Impressores" },
+{ "slot": 15, "kind": "house", "name": "Casa dos Jardineiros", "role": "Jardineiros" },
+])

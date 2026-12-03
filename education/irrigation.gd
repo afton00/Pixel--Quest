@@ -2,6 +2,7 @@ extends Node
 
 signal changed
 
+const Cities = preload("res://education/civics/establishments.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const LearningRecord = preload("res://education/learning_record.gd")
 const CombatTraining = preload("res://education/combat_training.gd")
@@ -20,6 +21,7 @@ func _init() -> void:
 	CombatTraining.register(learning)
 	learning.register(FOREST_FIELDWORK)
 	Survey.register(learning)
+	Cities.register(learning)
 
 func budget() -> int:
 	return 12 if stage == 0 else 18

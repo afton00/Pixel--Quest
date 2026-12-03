@@ -38,3 +38,9 @@
 - O terreno dos recortes novos usa parcelas de 16 m. O servidor e o cliente calculam as alturas e os troncos sólidos com o mesmo Resource. O destino prepara a colisão de chegada antes da troca de posição.
 - Os dois recortes ligados por caminhada preservam os IDs do Vale e da Floresta para a campanha original. A sessão negocia as fronteiras pelo canal de ações existente. Clientes legados mantêm a campanha e os portais anteriores.
 - Observações de campo duram no diário do personagem. O tesouro só é liberado depois da estação inicial e da medição. O registro pedagógico usa as três evidências do circuito e segue independente do XP.
+
+## Etapa 06/15 · Civilizações
+
+- As cidades são definidas por plantas Resource no catálogo de regiões. Os interiores montam somente na presença de jogadores e retornam à rua pelo lote de origem.
+- A estação usa os comandos existentes de interação da sessão. Alcance, sala e capacidade negociada são avaliados antes de alterar posição, bolsa ou aprendizagem.
+- Cada malha urbana reúne peças por lote e preserva o acabamento Pixel Art em cor, camada de textura e emissão por vértice.

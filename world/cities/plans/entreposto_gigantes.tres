@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "entreposto_gigantes"
+title = "Entreposto dos Gigantes"
+style = "trade"
+culture = "As caravanas usam balanças comuns. Cada passagem comercial conserva sua própria marca nas pedras de carga."
+center = Vector3(237, 0, -100)
+stone = Color(0.77647, 0.61569, 0.46667, 1)
+roof = Color(0.56863, 0.27843, 0.20392, 1)
+trim = Color(0.27451, 0.62745, 0.63529, 1)
+earth = Color(0.63922, 0.48627, 0.33333, 1)
+green = Color(0.47843, 0.53725, 0.31373, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "house", "name": "Casa dos Carreteiros", "role": "Carreteiros" },
+{ "slot": 1, "kind": "stable", "name": "Pátio das Caravanas", "role": "Tratadores" },
+{ "slot": 2, "kind": "market", "name": "Mercado da Argila", "role": "Mercadores" },
+{ "slot": 3, "kind": "house", "name": "Casa das Tecelãs", "role": "Tecelãs" },
+{ "slot": 4, "kind": "workshop", "name": "Oficina das Rodas", "role": "Carpinteiros" },
+{ "slot": 5, "kind": "market", "name": "Balança dos Mercadores", "role": "Pesadores" },
+{ "slot": 6, "kind": "inn", "name": "Hospedaria do Caminho", "role": "Hospedeiros" },
+{ "slot": 7, "kind": "smithy", "name": "Ferraria das Lajes", "role": "Ferreiros" },
+{ "slot": 8, "kind": "house", "name": "Casa do Barro Vermelho", "role": "Oleiros" },
+{ "slot": 9, "kind": "museum", "name": "Museu das Três Passagens", "role": "Curadores" },
+{ "slot": 10, "kind": "square", "name": "Pátio de Carga", "role": "Caravaneiros" },
+{ "slot": 11, "kind": "infirmary", "name": "Enfermaria do Entreposto", "role": "Cuidadores" },
+{ "slot": 14, "kind": "monument", "name": "Marco das Caravanas", "role": "Guias" },
+{ "slot": 15, "kind": "tower", "name": "Torre dos Sinais", "role": "Sinaleiros" },
+])

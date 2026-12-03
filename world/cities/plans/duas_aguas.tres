@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "duas_aguas"
+title = "Cidade das Duas Águas"
+style = "ancient"
+culture = "Uma praça antiga organiza a coleta de chuva. Os curadores mantêm juntas as camadas das duas fases de ocupação."
+center = Vector3(874, 0, -100)
+stone = Color(0.83529, 0.64314, 0.42353, 1)
+roof = Color(0.19608, 0.49804, 0.53725, 1)
+trim = Color(0.89412, 0.74902, 0.41176, 1)
+earth = Color(0.66667, 0.47059, 0.32157, 1)
+green = Color(0.47451, 0.53725, 0.33725, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "mansion", "name": "Pátio das Cisternas", "role": "Zeladores das águas" },
+{ "slot": 1, "kind": "museum", "name": "Museu da Escavação", "role": "Arqueólogos" },
+{ "slot": 2, "kind": "castle", "name": "Recinto das Duas Águas", "role": "Conselho das fontes" },
+{ "slot": 3, "kind": "house", "name": "Casa dos Oleiros", "role": "Oleiros" },
+{ "slot": 4, "kind": "workshop", "name": "Oficina de Faiança", "role": "Ceramistas" },
+{ "slot": 5, "kind": "market", "name": "Mercado do Oásis", "role": "Mercadores" },
+{ "slot": 6, "kind": "library", "name": "Arquivo das Tábuas", "role": "Escribas" },
+{ "slot": 7, "kind": "infirmary", "name": "Abrigo do Poço", "role": "Cuidadores" },
+{ "slot": 8, "kind": "house", "name": "Casa das Tamareiras", "role": "Hortelãos" },
+{ "slot": 9, "kind": "inn", "name": "Pousada das Cisternas", "role": "Hospedeiros" },
+{ "slot": 10, "kind": "monument", "name": "Marco das Camadas", "role": "Arqueólogos" },
+{ "slot": 11, "kind": "house", "name": "Casa dos Canalistas", "role": "Canalistas" },
+{ "slot": 13, "kind": "farm", "name": "Pomar da Água de Chuva", "role": "Agricultores" },
+{ "slot": 15, "kind": "tower", "name": "Torre da Faiança", "role": "Vigias" },
+])

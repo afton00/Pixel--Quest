@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "galeria_cristalina"
+title = "Galeria Cristalina"
+style = "cave"
+culture = "Os calceteiros mapeiam goteiras e compartilham corredores de inspeção. As galerias antigas ficam seladas na estação úmida."
+center = Vector3(783, -11, -100)
+stone = Color(0.50588, 0.46275, 0.58039, 1)
+roof = Color(0.34118, 0.27059, 0.41176, 1)
+trim = Color(0.48235, 0.79216, 0.78039, 1)
+earth = Color(0.28235, 0.26275, 0.36863, 1)
+green = Color(0.4549, 0.50196, 0.54118, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "house", "name": "Casa dos Calceteiros", "role": "Calceteiros" },
+{ "slot": 1, "kind": "laboratory", "name": "Câmara das Gotas", "role": "Pesquisadores" },
+{ "slot": 2, "kind": "library", "name": "Arquivo das Galerias", "role": "Cartógrafos" },
+{ "slot": 3, "kind": "house", "name": "Casa dos Vigias", "role": "Vigias" },
+{ "slot": 4, "kind": "workshop", "name": "Oficina dos Entalhes", "role": "Entalhadores" },
+{ "slot": 5, "kind": "market", "name": "Feira das Lanternas", "role": "Comerciantes" },
+{ "slot": 6, "kind": "museum", "name": "Museu das Camadas Minerais", "role": "Curadores" },
+{ "slot": 7, "kind": "infirmary", "name": "Abrigo da Galeria", "role": "Cuidadores" },
+{ "slot": 8, "kind": "house", "name": "Casa das Escoras", "role": "Carpinteiros" },
+{ "slot": 9, "kind": "inn", "name": "Hospedaria da Calcita", "role": "Hospedeiros" },
+{ "slot": 10, "kind": "square", "name": "Cruzamento das Três Veias", "role": "Moradores" },
+{ "slot": 11, "kind": "tower", "name": "Torre de Ventilação", "role": "Operadores" },
+{ "slot": 14, "kind": "research", "name": "Centro de Inspeção", "role": "Geógrafos" },
+{ "slot": 15, "kind": "monument", "name": "Memorial da Galeria Selada", "role": "Cronistas" },
+])

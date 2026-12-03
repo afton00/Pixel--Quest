@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const Catalog = preload("res://world/regions/catalog.tres")
 const Routes = preload("res://ui/journals/frontier_routes.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
@@ -12,6 +13,7 @@ const PLANNED := [
 	"Reino Submerso", "Ilhas Flutuantes", "Fronteira Tecnológica",
 	"Ruínas do Tempo", "Terras Corrompidas", "Santuário do Conhecimento",
 ]
+var urban_ids := PackedStringArray()
 var chart: MapView
 var selector: OptionButton
 var details: Label
@@ -31,6 +33,10 @@ func _ready() -> void:
 		selector.add_item(Survey.layout_for(id).title)
 	for label in PLANNED:
 		selector.add_item(label + " · Planejada")
+	for region in Catalog.definitions:
+		if region.city != null:
+			urban_ids.append(region.id)
+			selector.add_item(region.title)
 	selector.item_selected.connect(select)
 	tools.add_child(selector)
 	for step: float in [-.25, .25]:
@@ -69,6 +75,8 @@ func focus_region(id: String) -> void:
 	var index := DEFAULT_REGIONS.find(id)
 	if index < 0 and id in Survey.IDS:
 		index = DEFAULT_REGIONS.size() + Survey.IDS.find(id)
+	if index < 0 and id in urban_ids:
+		index = DEFAULT_REGIONS.size() + Survey.IDS.size() + PLANNED.size() + urban_ids.find(id)
 	if index >= 0:
 		selector.select(index)
 		select(index)
@@ -84,23 +92,31 @@ func select(index: int) -> void:
 	overview.hide()
 	var frontier_index := index - DEFAULT_REGIONS.size()
 	var in_frontier := frontier_index >= 0 and frontier_index < Survey.IDS.size()
-	chart.visible = index < DEFAULT_REGIONS.size() or in_frontier
+	var planned_index := frontier_index - Survey.IDS.size()
+	var urban_index := planned_index - PLANNED.size()
+	var in_town := urban_index in range(urban_ids.size())
+	chart.visible = index < DEFAULT_REGIONS.size() or in_frontier or in_town
 	art.visible = not chart.visible
 	chart.center_offset = Vector2.ZERO
 	chart.zoom = 1.0
 	if in_frontier:
 		chart.region = Survey.IDS[frontier_index]
+	elif in_town:
+		chart.region = urban_ids[urban_index]
 	elif index < DEFAULT_REGIONS.size():
 		chart.region = DEFAULT_REGIONS[index]
 	else:
-		details.text = "%s · Região planejada para o continente. A ilustração pertence ao acervo conceitual." % PLANNED[index - DEFAULT_REGIONS.size() - Survey.IDS.size()]
+		details.text = "%s · Região planejada para o continente. A ilustração pertence ao acervo conceitual." % PLANNED[planned_index]
 	update_legend()
 	chart.refresh()
 
 func update_legend() -> void:
 	if not chart.visible:
 		return
-	if chart.region in Survey.IDS and not chart.frontier_marks.has(Survey.discovery_key(chart.region)):
+	if chart.region in urban_ids:
+		var plan := Catalog.find(chart.region).city
+		details.text = plan.culture + "\n● Estação Cívica   • Entrada de estabelecimento   ◆ Sua marca"
+	elif chart.region in Survey.IDS and not chart.frontier_marks.has(Survey.discovery_key(chart.region)):
 		details.text = "Território por descobrir · Visite a região para revelar o percurso e as paradas de campo."
 	else:
 		details.text = "Seta · Você   ◆ Missão   ● Descoberta   ● Portal   ◆ Sua marca\nClique para marcar. Arraste com o botão direito para mover a carta."

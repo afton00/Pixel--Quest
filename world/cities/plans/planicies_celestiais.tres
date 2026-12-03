@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "planicies_celestiais"
+title = "Colégio das Planícies Celestiais"
+style = "academic"
+culture = "Observadores marcam a sombra no mesmo local em horas diferentes. O acervo registra a data e a orientação de cada ensaio."
+center = Vector3(1147, 0, -100)
+stone = Color(0.79216, 0.76471, 0.69412, 1)
+roof = Color(0.3451, 0.37647, 0.52941, 1)
+trim = Color(0.8, 0.76471, 0.47059, 1)
+earth = Color(0.48235, 0.54118, 0.34902, 1)
+green = Color(0.48235, 0.59608, 0.36471, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "house", "name": "Casa dos Observadores", "role": "Observadores" },
+{ "slot": 1, "kind": "observatory", "name": "Observatório do Meridiano", "role": "Astrônomos" },
+{ "slot": 2, "kind": "academy", "name": "Academia dos Céus", "role": "Instrutores" },
+{ "slot": 3, "kind": "house", "name": "Casa dos Copistas", "role": "Copistas" },
+{ "slot": 4, "kind": "workshop", "name": "Oficina dos Instrumentos", "role": "Instrumentistas" },
+{ "slot": 5, "kind": "market", "name": "Feira de Papel e Lentes", "role": "Comerciantes" },
+{ "slot": 6, "kind": "library", "name": "Biblioteca das Sombras", "role": "Bibliotecários" },
+{ "slot": 7, "kind": "infirmary", "name": "Gabinete de Cuidado", "role": "Cuidadores" },
+{ "slot": 8, "kind": "house", "name": "Casa dos Noturnos", "role": "Vigias" },
+{ "slot": 9, "kind": "inn", "name": "Residência de Visitantes", "role": "Hospedeiros" },
+{ "slot": 10, "kind": "school", "name": "Escola do Norte Solar", "role": "Educadores" },
+{ "slot": 11, "kind": "museum", "name": "Museu dos Instrumentos", "role": "Curadores" },
+{ "slot": 12, "kind": "research", "name": "Centro de Leituras", "role": "Pesquisadores" },
+{ "slot": 13, "kind": "square", "name": "Círculo das Sombras", "role": "Demonstradores" },
+{ "slot": 15, "kind": "laboratory", "name": "Laboratório de Óptica", "role": "Pesquisadores" },
+])

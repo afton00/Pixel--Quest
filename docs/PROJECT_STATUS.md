@@ -1,4 +1,36 @@
-# Estado do projeto · Mundo aberto da Etapa 05
+# Estado do projeto · Civilizações da Etapa 06
+
+## Etapa 06/15 · Cidades, vilas e civilizações
+
+- O Bairro do Canal está ligado fisicamente ao Vale pelo portão leste. Os 16 lotes concentram moradia, comércio, formação e saúde. A Estação Cívica liga o Vale a doze assentamentos exploráveis.
+- O catálogo urbano reúne 188 lotes, 176 interiores com colisão e 22 tipos construtivos. O Atlas exibe a planta de cada assentamento, a posição das entradas e a estação.
+- A circulação usa a malha nativa do Godot. Os moradores de ambientação percorrem as ruas. Os lotes indicam ocupações e pontos de trabalho para a próxima etapa.
+- Há 22 atividades com feedback e evidência persistente. As bancadas de comércio, fabricação, descanso e atendimento também alteram o estado do personagem pela sessão. A capacidade urbana é negociada no canal existente e cada sala é preparada antes da entrada.
+- Implementação local sobre a revisão pública `30ed5206414ae2b878281235d9277495f1e703be`. A etapa usa Godot, GDScript e texturas do acervo do projeto.
+
+[Desenho das cidades](CITY_DESIGN.md) · [Catálogo de construções](BUILDING_CATALOG.md) · [Direção de arte](ART_DIRECTION.md)
+
+### Verificação da Etapa 06/15
+
+| Ensaio | Resultado |
+| --- | --- |
+| Solo | 1.138/1.138 verificações. Entrada a pé pelo Vale, 188 percursos de navegação, 176 interiores, degraus, ponte, cais, serviços, respostas, colisões e persistência. |
+| ENet e WSS | 31/31 em cada transporte, com dois clientes, ocupação simultânea de interiores, validação de alcance, evidência privada e restauração depois de reiniciar o servidor. |
+| Regressões | Etapa 01 44/44, Fase 5 60/60 com assinaturas RPC, jogabilidade 25/25, Fronteiras 05 94/94, interfaces 32/32 e personalização 34/34. A regressão de exploração em rede da Etapa 05 passou 45/45 em ENet. |
+| Execução gráfica | 26 capturas em 1280 × 720. Incluem as 13 cidades, a entrada pelo Vale, quatro interiores, dois fluxos de interação, a Estação Cívica, o Atlas e a regressão dos três perfis e da Cisterna. |
+
+Godot 4.7.2 em Linux, OpenGL Compatibility, Mesa 25.0.7 llvmpipe. Em amostras de 36 quadros, a praça registrou 7,10 FPS, p95 de 171,95 ms e 564 chamadas de desenho. A Biblioteca registrou 10,86 FPS, p95 de 126,08 ms e 523 chamadas. As medições usam renderização por software. GPU física e carga sustentada estão pendentes. O driver informou que a configuração de V-Sync está indisponível.
+
+Execute os comandos abaixo na raiz do projeto para repetir a verificação.
+
+```sh
+godot --headless --path . --script tests/cities_06.gd
+bash tests/run_cities_06.sh
+NEXORIA_TRANSPORT=wss bash tests/run_cities_06.sh
+godot --path . --script tools/capture_cities_06.gd -- --output=/caminho/para/capturas
+```
+
+[Praça do Vale](capturas/etapa-06/01-vale_bairro.png) · [Biblioteca](capturas/etapa-06/interior-library.png) · [Troca no mercado](capturas/etapa-06/troca-no-mercado.png) · [Galeria Cristalina](capturas/etapa-06/09-galeria_cristalina.png) · [Estação Cívica](capturas/etapa-06/estacao-civica.png)
 
 ## Jogável
 

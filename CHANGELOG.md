@@ -1,5 +1,12 @@
 # Histórico
 
+## Etapa 06/15 · Cidades, vilas e civilizações
+
+- Abre o Bairro do Canal por caminhada a leste do Vale e doze destinos pela Estação Cívica.
+- Adiciona 188 lotes em 22 tipos de construção, 176 interiores acessíveis e mapas urbanos no Atlas.
+- Adiciona exercícios na Biblioteca, comércio, fabricação, descanso e atendimento validados pela sessão.
+- Adiciona malhas nativas de navegação, circulação de moradores e carregamento de interiores por ocupação.
+
 ## Etapa 05/15 · Expansão do mundo aberto
 
 - Abre a Várzea dos Moinhos e o Bosque das Nascentes por passagens a pé. Conecta Reino das Montanhas, Pântano Ancestral e Desfiladeiro dos Gigantes por rotas bidirecionais.

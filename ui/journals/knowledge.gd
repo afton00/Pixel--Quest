@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const Civics = preload("res://education/civics/establishments.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
 const Record = preload("res://education/learning_record.gd")
@@ -48,12 +49,18 @@ func _ready() -> void:
 		review.append(area.conclusion)
 		record.register(objective)
 		options.add_item("%s · %s" % [area.topic, area.quest])
+	for kind: String in Civics.ACTIVITIES:
+		var objective := Civics.objective_for(kind)
+		objectives.append(objective)
+		review.append(objective.description)
+		record.register(objective)
+		options.add_item(objective.title)
 	add_child(options)
 	options.select(0)
 	options.item_selected.connect(select)
 	notes = Look.copy("", 16, Look.IVORY)
 	add_child(notes)
-	add_child(Look.copy("Acervo futuro · Português, História, Química, Programação e outros livros.", 13))
+	add_child(Look.copy("Acervo futuro · Português, Química, Programação e outros livros.", 13))
 	show_record()
 
 func use_record(source: Record) -> void:
@@ -79,7 +86,7 @@ func show_record() -> void:
 	for task: String in data.evidence:
 		var field_index := Survey.TASKS.find(task)
 		evidence.append(["Observação inicial", "Medição comparativa", "Conclusão em campo"][field_index]
-			if field_index >= 0 else TASKS.get(task, task))
+			if field_index >= 0 else TASKS.get(task, "Decisão no estabelecimento" if task == Civics.EVIDENCE else task))
 	var text := "%s\n%s · %d/%d evidências · %d tentativas" % [objective.title,
 		"Domínio demonstrado" if book.mastered(objective.id) else "Em descoberta",
 		evidence.size(), objective.required_evidence.size(), data.attempt_count]

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sete_lajes"
+title = "Vila das Sete Lajes"
+style = "mountain"
+culture = "Pedreiros marcam cada bloco com o nome da equipe. A comunidade mede aclives antes de deslocar as cargas."
+center = Vector3(692, 7, -100)
+stone = Color(0.60784, 0.6549, 0.67451, 1)
+roof = Color(0.30196, 0.38431, 0.48235, 1)
+trim = Color(0.78039, 0.57255, 0.38039, 1)
+earth = Color(0.38431, 0.42745, 0.4, 1)
+green = Color(0.43529, 0.50196, 0.3451, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "house", "name": "Casa dos Pedreiros", "role": "Pedreiros" },
+{ "slot": 1, "kind": "stable", "name": "Abrigo das Cargas", "role": "Tratadores" },
+{ "slot": 2, "kind": "tower", "name": "Torre do Passo", "role": "Vigias" },
+{ "slot": 3, "kind": "house", "name": "Casa das Tecelãs de Lã", "role": "Tecelãs" },
+{ "slot": 4, "kind": "smithy", "name": "Ferraria do Passo", "role": "Ferreiros" },
+{ "slot": 5, "kind": "market", "name": "Feira da Lã e do Sal", "role": "Mercadores" },
+{ "slot": 6, "kind": "school", "name": "Escola das Curvas de Nível", "role": "Educadores" },
+{ "slot": 7, "kind": "infirmary", "name": "Refúgio das Lajes", "role": "Cuidadores" },
+{ "slot": 8, "kind": "house", "name": "Casa dos Talhadores", "role": "Talhadores" },
+{ "slot": 9, "kind": "inn", "name": "Hospedaria do Desnível", "role": "Hospedeiros" },
+{ "slot": 10, "kind": "workshop", "name": "Oficina das Pontes", "role": "Carpinteiros" },
+{ "slot": 11, "kind": "observatory", "name": "Posto da Crista", "role": "Observadores" },
+{ "slot": 14, "kind": "monument", "name": "Pedra dos Sete Ofícios", "role": "Cronistas" },
+{ "slot": 15, "kind": "house", "name": "Casa da Pedra Azul", "role": "Pedreiros" },
+])

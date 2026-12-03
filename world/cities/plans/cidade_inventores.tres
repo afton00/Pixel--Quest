@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/cities/city_plan.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cidade_inventores"
+title = "Cidade dos Inventores"
+style = "tech"
+culture = "As oficinas publicam cadernos de bancada e reaproveitam componentes a cada rodada de manutenção."
+center = Vector3(601, 0, -100)
+stone = Color(0.54902, 0.53333, 0.51765, 1)
+roof = Color(0.32549, 0.27451, 0.36863, 1)
+trim = Color(0.33333, 0.72549, 0.64314, 1)
+earth = Color(0.38824, 0.36078, 0.38039, 1)
+green = Color(0.43922, 0.51765, 0.35294, 1)
+lots = Array[Dictionary]([
+{ "slot": 0, "kind": "house", "name": "Casa dos Relojoeiros", "role": "Relojoeiros" },
+{ "slot": 1, "kind": "laboratory", "name": "Laboratório dos Circuitos", "role": "Técnicos" },
+{ "slot": 2, "kind": "research", "name": "Centro dos Ensaios", "role": "Pesquisadores" },
+{ "slot": 3, "kind": "house", "name": "Casa dos Fundidores", "role": "Fundidores" },
+{ "slot": 4, "kind": "workshop", "name": "Oficina das Engrenagens", "role": "Mecânicos" },
+{ "slot": 5, "kind": "market", "name": "Feira de Peças Reusadas", "role": "Recuperadores" },
+{ "slot": 6, "kind": "academy", "name": "Academia das Máquinas", "role": "Instrutores" },
+{ "slot": 7, "kind": "smithy", "name": "Fundição de Bronze", "role": "Ferreiros" },
+{ "slot": 8, "kind": "house", "name": "Casa das Inventoras", "role": "Inventoras" },
+{ "slot": 9, "kind": "infirmary", "name": "Posto dos Operários", "role": "Cuidadores" },
+{ "slot": 10, "kind": "square", "name": "Praça dos Engrenadores", "role": "Oficinas" },
+{ "slot": 11, "kind": "tower", "name": "Torre dos Sinais Elétricos", "role": "Operadores" },
+{ "slot": 12, "kind": "workshop", "name": "Oficina de Reparos", "role": "Mecânicos" },
+{ "slot": 14, "kind": "school", "name": "Escola das Medições", "role": "Educadores" },
+{ "slot": 15, "kind": "museum", "name": "Museu das Patentes", "role": "Curadores" },
+])
