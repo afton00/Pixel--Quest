@@ -15,6 +15,8 @@ O inventário cobre os recursos expostos nesta sessão em 2 de dezembro de 2026.
 | OpenSSL 3.5.7 | Certificados temporários para os testes locais de WSS. |
 | Xorg dummy e Mesa llvmpipe | Validação gráfica local a 1280×800, com renderização por software. |
 
+A descoberta foi repetida na Etapa 01/14 em 3 de dezembro de 2026. Os totais Cloud e MCP se mantiveram. GitHub, Context7 e Superpowers foram utilizados com a CLI do Godot e ferramentas do terminal. O PostgreSQL não estava instalado no executor consultado. [Registro de uso](TOOLS_USAGE_LOG.md)
+
 Os namespaces MCP expostos incluem Adobe, Automations, Canva, ChatGPT Space, Cloud Environment, Codex Document Control, Codex Goals, Context7, Descript, fal, Figma, GitHub, HeyGen, Hotline, Pets, Plugin Management, Runway, Safety Settings, Search Service, Sites e Unified Computer Use. Os catálogos de Skills também incluem Product Design, Superpowers e Visualize. O manifesto registra as operações e o catálogo registra as Skills pelos nomes anunciados.
 
 [Operações MCP e ferramentas](MCP_SERVERS.md) · [Skills](SKILLS_REGISTRY.md) · [Uso por fase](TOOLS_USAGE_LOG.md)

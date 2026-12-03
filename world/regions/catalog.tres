@@ -9,6 +9,7 @@ script = ExtResource("2")
 id = "awakening_valley"
 title = "Vale do Despertar"
 node_name = "Vale"
+resident = true
 geometry_path = "res://world/awakening_valley.gd"
 spawn = Vector3(0, 0.06, 2.4)
 
@@ -17,9 +18,11 @@ script = ExtResource("2")
 id = "tide_cistern"
 title = "Cisterna das Marés"
 node_name = "Campanha"
+resident = true
 geometry_path = "res://world/cistern.gd"
 spawn = Vector3(46, 0.06, 9)
-min_xz = Vector2(35, -inf)
+min_xz = Vector2(35, -13)
+max_xz = Vector2(55, 13)
 priority = 10
 
 [sub_resource type="Resource" id="EnterCistern"]

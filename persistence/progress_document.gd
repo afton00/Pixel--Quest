@@ -24,7 +24,63 @@ static func validate(raw: Variant) -> Dictionary:
 		return {}
 	if (stage >= Quest.RETURN and not repaired) or (talent and stage != Quest.DONE):
 		return {}
+	var xp: Variant = raw.get("experience", 0)
+	if xp is not int or xp < 0 or not _valid_id_map(raw.get("missions", {}), false):
+		return {}
+	if not _valid_expansion(raw.get("expansion", {})) or not _valid_progression(raw.get("progression", {})) or not _valid_learning(raw.get("learning", {})):
+		return {}
 	return raw
+
+static func _valid_id_map(raw: Variant, string_values: bool) -> bool:
+	if raw is not Dictionary:
+		return false
+	for id: Variant in raw:
+		if id is not String or id.is_empty():
+			return false
+		var value: Variant = raw[id]
+		if string_values:
+			if value is not String or value.is_empty():
+				return false
+		elif value is not int or value < 0:
+			return false
+	return true
+
+static func _valid_expansion(raw: Variant) -> bool:
+	if raw is not Dictionary:
+		return false
+	var amounts: Variant = raw.get("items", Vector3i.ZERO)
+	var gathered: Variant = raw.get("foraged", 0)
+	var map_stage: Variant = raw.get("cartography", 0)
+	if amounts is not Vector3i or amounts.x < 0 or amounts.y < 0 or amounts.z < 0:
+		return false
+	if gathered is not int or gathered < 0 or map_stage is not int or map_stage < 0 or map_stage > 5:
+		return false
+	return raw.get("cistern", false) is bool and raw.get("equipped_charm", false) is bool \
+		and _valid_id_map(raw.get("stacks", {}), false) and _valid_id_map(raw.get("equipment", {}), true)
+
+static func _valid_progression(raw: Variant) -> bool:
+	return raw is Dictionary and raw.get("class", "") is String and raw.get("specialization", "") is String \
+		and raw.get("talents", PackedStringArray()) is PackedStringArray
+
+static func _valid_learning(raw: Variant) -> bool:
+	if raw is not Dictionary:
+		return false
+	for id: Variant in raw:
+		var record: Variant = raw[id]
+		if id is not String or id.is_empty() or record is not Dictionary:
+			return false
+		var count: Variant = record.get("attempt_count")
+		var recent: Variant = record.get("recent")
+		var evidence: Variant = record.get("evidence")
+		if count is not int or count < 0 or recent is not Array or recent.size() > count or evidence is not Array or record.get("feedback") is not String:
+			return false
+		for entry: Variant in recent:
+			if entry is not Dictionary or entry.get("task") is not String or entry.get("passed") is not bool or entry.get("feedback") is not String:
+				return false
+		for task: Variant in evidence:
+			if task is not String:
+				return false
+	return true
 
 # Portable PostgreSQL payload. ConfigFile remains the live store.
 static func encode(data: Dictionary) -> Dictionary:

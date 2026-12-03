@@ -1,4 +1,4 @@
-# Estado do projeto · Fase 05 sobre 0.5.0
+# Estado do projeto · Etapa 01/14 sobre a Fase 05
 
 ## Jogável
 
@@ -9,7 +9,32 @@
 - ENet em loopback e WSS/TLS privado com autoridade de servidor. O limite da sessão permanece em 12 clientes.
 - Pixel Art 3D do Vale e da Cisterna, 24 famílias de textura, três perfis gráficos e HUD nativa com cenas reutilizáveis.
 
-## Execução verificada
+## Etapa 01/14
+
+- A base mantém o contrato legado de rede. A admissão valida o perfil antes de criar o ator. O cliente valida a estrutura de snapshots antes de aplicar as réplicas.
+- Regiões do catálogo podem ser carregadas por viagem e descarregadas quando ficam vazias. O Vale e a Cisterna permanecem residentes. O cliente libera a região dinâmica ao encerrar a sessão.
+- A auditoria testa o catálogo real e uma configuração sintética de vinte regiões. O jogo preserva os assets e o conteúdo já produzidos.
+- O repositório de arquivos protege salvamentos inválidos. A pré-verificação local testa a conversão sem perda de CFG para JSONL para o futuro adaptador PostgreSQL.
+
+## Verificação da Etapa 01
+
+Execução no Godot 4.7.2 no executor Linux, em 3 de dezembro de 2026.
+
+| Ensaio | Resultado |
+| --- | --- |
+| Importação e jogabilidade das Fases 1 a 4 | Importação sem erros e 95/95 verificações |
+| Pixel Art 3D | 24 famílias de textura e zero falhas |
+| Regressões da Fase 05 | 60/60 verificações |
+| Regressões da Etapa 01 | 44/44 verificações |
+| Pré-verificação e exportação JSONL | Um salvamento sintético legado convertido, zero problemas |
+| ENet e WSS | 37/37 verificações em cada transporte |
+| Cisterna por WSS | 21/21 verificações com dois clientes |
+| Interoperabilidade ENet com a 0.5.0 | 37/37 em cada direção, alternando a versão do servidor e dos clientes |
+| Carga ENet | 12 clientes e 72/72 amostras de movimento, convergência de 162 a 1.010 ms neste ensaio local |
+
+Uma rodada intermediária detectou uma incompatibilidade entre inteiros e floats no validador de snapshots da Cisterna. A correção inclui uma regressão que valida o snapshot gerado pelo próprio encontro. A tabela registra a execução posterior à correção.
+
+## Histórico da Fase 05
 
 | Ensaio | Resultado |
 | --- | --- |
@@ -21,10 +46,10 @@
 | Carga ENet local | 12 clientes, 72/72 amostras de movimento, convergência entre 160 e 1.161 ms neste ensaio |
 | Interoperabilidade ENet e WSS | 37/37 em cada uma das quatro combinações, alternando a 0.5.0 entre o servidor e os dois clientes |
 
-O teste de carga da linha de base 0.5.0 teve uma execução com 70/72 amostras e saída 1. Um ensaio misto WSS com servidor 0.5.0 falhou na confirmação da vazão antes da rodada que passou. Os números da Fase 05 descrevem o ensaio executado com Godot 4.7.2 em loopback. As capturas dos três perfis, do Vale, da Cisterna e dos painéis de bolsa e irrigação foram geradas com Compatibility, Mesa llvmpipe, em 1280×800. A GPU física e conexões entre redes independentes ainda precisam ser medidas.
+Na Fase 05, o teste de carga da linha de base 0.5.0 teve uma execução com 70/72 amostras e saída 1. Um ensaio misto WSS com servidor 0.5.0 falhou na confirmação da vazão antes da rodada que passou. Os números da Fase 05 descrevem o ensaio executado com Godot 4.7.2 em loopback. As capturas dos três perfis, do Vale, da Cisterna e dos painéis de bolsa e irrigação foram geradas com Compatibility, Mesa llvmpipe, em 1280×800. A GPU física e conexões entre redes independentes ainda precisam ser medidas.
 
 ## Limites atuais
 
-O catálogo de missões foi exercitado com 500 definições sintéticas. As regiões jogáveis são o Vale e a Cisterna. A seleção de novas classes e especializações pelo cliente, a replicação por área de interesse e a distribuição por vários processos são evoluções posteriores. O jogo ainda grava em arquivos. A proposta PostgreSQL inclui contrato, documento JSON validado e DDL preparada, que ainda precisa ser executada em um banco.
+O catálogo de missões foi exercitado com 500 definições sintéticas. As regiões jogáveis são o Vale e a Cisterna. A seleção de novas classes e especializações pelo cliente, a replicação por área de interesse e a distribuição por vários processos são evoluções posteriores. O jogo ainda grava em arquivos. A proposta PostgreSQL inclui contrato, pré-verificação de arquivos, documento JSON portátil e DDL. A execução em PostgreSQL e a integração com um banco real permanecem pendentes.
 
-[Detalhes da Fase 05](FASE_5.md) · [Arquitetura](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Auditoria visual da 0.5.0](ART_AUDIT_PIXEL_STYLE.md)
+[Detalhes da Etapa 01](ETAPA_01.md) · [Detalhes da Fase 05](FASE_5.md) · [Arquitetura](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Auditoria visual da 0.5.0](ART_AUDIT_PIXEL_STYLE.md)

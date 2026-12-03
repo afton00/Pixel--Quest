@@ -11,12 +11,24 @@ func _init(path: String) -> void:
 	directory = path
 
 func load_progress(slot: String) -> Dictionary:
+	return inspect(slot).get("progress", {})
+
+func inspect(slot: String) -> Dictionary:
 	if not Profiles.valid_credential(slot):
-		return {}
+		return {"error": ERR_INVALID_PARAMETER}
+	var path := path_for(slot)
+	if not FileAccess.file_exists(path):
+		return {"error": ERR_FILE_NOT_FOUND}
 	var config := ConfigFile.new()
-	if config.load(path_for(slot)) != OK or not supported(config):
-		return {}
-	return validate(config.get_value("personagem", "progresso", {}))
+	var loaded := config.load(path)
+	if loaded != OK:
+		return {"error": loaded}
+	if not supported(config):
+		return {"error": ERR_FILE_UNRECOGNIZED}
+	var stored := validate(config.get_value("personagem", "progresso", {}))
+	if stored.is_empty():
+		return {"error": ERR_FILE_CORRUPT}
+	return {"error": OK, "progress": stored}
 
 func validate(raw: Variant) -> Dictionary:
 	return Document.validate(raw)
@@ -25,13 +37,9 @@ func save_progress(slot: String, data: Dictionary) -> Error:
 	if not Profiles.valid_credential(slot) or validate(data).is_empty():
 		return ERR_INVALID_DATA
 	var destination := path_for(slot)
-	if FileAccess.file_exists(destination):
-		var existing := ConfigFile.new()
-		var loaded := existing.load(destination)
-		if loaded != OK:
-			return loaded
-		if not supported(existing):
-			return ERR_FILE_UNRECOGNIZED
+	var existing: Error = inspect(slot).error
+	if existing != OK and existing != ERR_FILE_NOT_FOUND:
+		return existing
 	var folder := ProjectSettings.globalize_path(directory)
 	var result := DirAccess.make_dir_recursive_absolute(folder)
 	if result != OK:
@@ -40,7 +48,14 @@ func save_progress(slot: String, data: Dictionary) -> Error:
 	config.set_value("personagem", "versao", Document.VERSION)
 	config.set_value("personagem", "progresso", data)
 	var temporary := destination + "." + Crypto.new().generate_random_bytes(8).hex_encode() + ".tmp"
-	result = config.save(temporary)
+	var staging := FileAccess.open(temporary, FileAccess.WRITE)
+	if staging == null:
+		return FileAccess.get_open_error()
+	staging.close()
+	if OS.get_name() in ["Linux", "macOS", "FreeBSD", "NetBSD", "OpenBSD", "BSD"]:
+		result = FileAccess.set_unix_permissions(temporary, FileAccess.UNIX_READ_OWNER | FileAccess.UNIX_WRITE_OWNER)
+	if result == OK:
+		result = config.save(temporary)
 	if result == OK:
 		result = DirAccess.rename_absolute(temporary, destination)
 	if result != OK and FileAccess.file_exists(temporary):

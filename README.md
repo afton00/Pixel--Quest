@@ -75,6 +75,7 @@ godot --headless --path . --script tests/phase_three.gd
 godot --headless --path . --script tests/phase_four.gd
 godot --headless --path . --script tests/pixel_art.gd
 godot --headless --path . --script tests/phase_five.gd
+godot --headless --path . --script tests/step_one.gd
 bash tests/run_network.sh
 NEXORIA_TRANSPORT=wss bash tests/run_network.sh
 bash tests/run_load.sh
@@ -87,4 +88,4 @@ Os testes WSS usam OpenSSL para gerar certificados temporários. Para verificar 
 godot --path . --resolution 1280x800 --script tools/benchmark.gd -- --cistern --profile=1 --require-hardware
 ```
 
-[Fase 05](docs/FASE_5.md) · [Persistência](docs/PERSISTENCE.md) · [Fase 4](docs/FASE_4.md) · [Fase 3](docs/FASE_3.md) · [Estado de implementação](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)
+[Etapa 01/14](docs/ETAPA_01.md) · [Fase 05](docs/FASE_5.md) · [Persistência](docs/PERSISTENCE.md) · [Fase 4](docs/FASE_4.md) · [Fase 3](docs/FASE_3.md) · [Estado de implementação](docs/PROJECT_STATUS.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md)

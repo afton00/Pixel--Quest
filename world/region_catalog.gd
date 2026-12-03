@@ -66,11 +66,3 @@ func can_travel(id: String, position: Vector3, facts: PackedStringArray = []) ->
 	var route := portal(id)
 	var region := region_at(position)
 	return route != null and region != null and region.id == route.source_region and route.allows(position, facts)
-
-func mount_regions(parent: Node, draw: bool) -> Dictionary[String, Node3D]:
-	_index()
-	var scenes: Dictionary[String, Node3D] = {}
-	for region in definitions:
-		if region != null and _regions.get(region.id) == region and not scenes.has(region.id):
-			scenes[region.id] = region.mount(parent, draw)
-	return scenes

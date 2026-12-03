@@ -1,6 +1,7 @@
 extends Node3D
 
 const Regions = preload("res://world/regions/catalog.tres")
+const RegionRuntime = preload("res://world/region_runtime.gd")
 const Campaign = preload("res://world/cistern.gd")
 const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
@@ -63,11 +64,16 @@ func _ready() -> void:
 		remote_url = get_tree().get_meta("nexoria_remote")
 		get_tree().remove_meta("nexoria_remote")
 	var dedicated := mode == Session.Mode.SERVER
-	var scenes := Regions.mount_regions(self, not dedicated)
-	world = scenes.get("awakening_valley") as Valley
-	campaign = scenes.get("tide_cistern") as Campaign
+	var region_runtime := RegionRuntime.new(Regions, self, not dedicated)
+	if region_runtime.mount_initial() != OK:
+		printerr("Nexoria: não foi possível preparar as regiões iniciais.")
+		get_tree().quit(2)
+		return
+	world = region_runtime.get_scene("awakening_valley") as Valley
+	campaign = region_runtime.get_scene("tide_cistern") as Campaign
 
 	session = Session.new()
+	session.region_runtime = region_runtime
 	session.name = "Session"
 	session.save_dir_override = save_dir_override
 	session.remote_url = remote_url

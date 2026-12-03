@@ -66,6 +66,20 @@ func interpolate(delta: float) -> void:
 		actor.dash_cooldown = maxf(0, actor.dash_cooldown - delta)
 		actor.attack_cooldown = maxf(0, actor.attack_cooldown - delta)
 
+func validate_snapshot(snapshot: Dictionary, limit: int) -> bool:
+	if snapshot.size() > limit:
+		return false
+	for id: Variant in snapshot:
+		if id is not int or id <= 0:
+			return false
+		var frame: Variant = snapshot[id]
+		if frame is not PackedFloat32Array or frame.size() != SNAPSHOT_SIZE:
+			return false
+		for field: float in frame:
+			if not is_finite(field):
+				return false
+	return true
+
 static func encode(actor: Explorer) -> PackedFloat32Array:
 	var flags := int(actor.guarding) | (int(actor.trail_step) << 1) | (int(actor.bells_completed) << 2)
 	return PackedFloat32Array([

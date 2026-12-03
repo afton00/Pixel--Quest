@@ -1,5 +1,13 @@
 # Histórico
 
+## Etapa 01/14 · Arquitetura, fundação e escalabilidade
+
+- Gerencia o carregamento de regiões conforme ocupação e prepara destinos antes da viagem, mantendo o Vale e a Cisterna residentes.
+- Valida catálogos de conteúdo e acrescenta regressões com vinte regiões sintéticas.
+- Separa admissão de rede da criação de personagens e valida snapshots de jogadores e da Cisterna.
+- Protege arquivos de progresso inválidos e acrescenta pré-verificação e exportação JSONL para a futura migração a PostgreSQL.
+- Atualiza as instruções permanentes e documenta a fundação para as próximas etapas.
+
 ## Fase 05 · Em desenvolvimento sobre 0.5.0
 
 - Separa transporte, identidade, jogadores, combate, missões e persistência da fachada de RPC.

@@ -33,6 +33,7 @@ const Quest = preload("res://quests/valley_quest.gd")
 const Profiles = preload("res://characters/profiles.gd")
 const PHRASES: Array[String] = ["Olá!", "Vamos à comporta.", "Boa partida!", "Preciso de ajuda no pátio."]
 const Dummy = preload("res://combat/training_dummy.gd")
+const RegionRuntime = preload("res://world/region_runtime.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const DEFAULT_PORT: int = 7450
@@ -50,6 +51,7 @@ var bind_address: String = "127.0.0.1"
 var transport := Transport.new()
 var identity := Identity.new()
 var progress := SessionProgress.new()
+var region_runtime: RegionRuntime
 var solo_lesson: Irrigation
 var solo_slot: String = ""
 var next_save: float = 0.0
@@ -157,20 +159,20 @@ func disconnected(message: String) -> void:
 	multiplayer.multiplayer_peer = null
 	for peer_id: int in players.keys():
 		despawn(peer_id)
+	if region_runtime != null:
+		region_runtime.refresh([])
 	status_changed.emit(message)
 	own_player_changed.emit(null)
 	player_count_changed.emit(0)
 
 func joined(id: int) -> void:
-	if players.size() >= LIMIT:
+	var token := identity.begin_admission(id, LIMIT)
+	if token == 0:
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 		return
-	spawn(id, spawn_position(players.size()))
-	quests.lessons[id] = Irrigation.new()
-	add_child(quests.lessons[id])
 	print("Nexoria: cliente %d conectado" % id)
 	await get_tree().create_timer(8.0).timeout
-	if players.has(id) and not identity.registered.has(id):
+	if identity.is_pending(id, token) and multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 
 func left(id: int) -> void:
@@ -208,11 +210,11 @@ func spawn(id: int, at: Vector3) -> Explorer:
 	return actor
 
 func despawn(id: int) -> void:
+	identity.release(id)
 	var actor: Explorer = players.get(id)
 	if actor == null:
 		return
 	roster.remove(id)
-	identity.release(id)
 	phrase_at.erase(id)
 	quests.detach(id)
 	actor.queue_free()
@@ -306,14 +308,17 @@ func receive_quest(action: int) -> void:
 @rpc("any_peer", "call_remote", "reliable", 2)
 func register_explorer(alias: String, kit: int, credential: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if mode != Mode.SERVER or not players.has(id) or identity.registered.has(id):
+	if mode != Mode.SERVER or not identity.is_pending(id):
 		return
 	var requires_key := multiplayer.multiplayer_peer is WebSocketMultiplayerPeer
-	var rejection := identity.register(id, alias, kit, credential, requires_key)
+	var token := identity.admission_token(id)
+	var rejection := identity.complete_admission(id, alias, kit, credential, requires_key)
 	if not rejection.is_empty():
-		reject_profile(id, rejection)
+		reject_profile(id, token, rejection)
 		return
-	var actor := players[id]
+	var actor := spawn(id, spawn_position(players.size()))
+	quests.lessons[id] = Irrigation.new()
+	add_child(quests.lessons[id])
 	actor.alias = alias
 	actor.imprint(kit)
 	actor.progression.initialize(kit)
@@ -326,10 +331,10 @@ func register_explorer(alias: String, kit: int, credential: String) -> void:
 	send_lesson(id)
 	send_owner_state(id, actor)
 
-func reject_profile(id: int, message: String) -> void:
+func reject_profile(id: int, token: int, message: String) -> void:
 	profile_rejected.rpc_id(id, message)
 	await get_tree().create_timer(0.3).timeout
-	if mode == Mode.SERVER and multiplayer.multiplayer_peer != null and players.has(id):
+	if mode == Mode.SERVER and multiplayer.multiplayer_peer != null and identity.is_rejected(id, token):
 		multiplayer.multiplayer_peer.disconnect_peer(id)
 
 @rpc("authority", "call_remote", "reliable", 2)
@@ -476,6 +481,11 @@ func _physics_process(delta: float) -> void:
 		next_save = 0.0
 		flush_progress()
 	roster.simulate(delta, mode == Mode.SOLO)
+	if region_runtime != null:
+		var positions: Array[Vector3] = []
+		for actor: Explorer in players.values():
+			positions.append(actor.position)
+		region_runtime.refresh(positions)
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
 	expedition.tick(players, delta)
@@ -506,6 +516,9 @@ func update_client(delta: float) -> void:
 		to_send = 0.0
 		receive_direction.rpc_id(1, outgoing_direction, outgoing_guard, outgoing_run)
 	roster.interpolate(delta)
+	if region_runtime != null:
+		var actor := own_player()
+		region_runtime.refresh([actor.position, actor.replica_position] if actor != null else [])
 
 func broadcast_snapshot() -> void:
 	var snapshot: Dictionary = {}
@@ -548,16 +561,18 @@ func receive_action(action: int) -> void:
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
 func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool, sentinel_hp: int, sentinel_phase: int, sentinel_at: Vector3, sentinel_direction: Vector3, pad_mask: int, pad_progress: float, raid: PackedFloat32Array) -> void:
-	if mode != Mode.CLIENT:
+	if mode != Mode.CLIENT or not roster.validate_snapshot(snapshot, LIMIT) or not expedition.validate_snapshot(raid):
+		return
+	if not sentinel_at.is_finite() or not sentinel_direction.is_finite() or not is_finite(pad_progress):
 		return
 	for id: int in players.keys():
 		if not snapshot.has(id):
 			despawn(id)
 	for id: int in snapshot:
 		var state: PackedFloat32Array = snapshot[id]
-		if state.size() != Roster.SNAPSHOT_SIZE:
-			continue
 		var position_at := Vector3(state[0], state[1], state[2])
+		if region_runtime != null and id == multiplayer.get_unique_id():
+			region_runtime.prepare_position(position_at)
 		var actor: Explorer = players.get(id)
 		if actor == null:
 			actor = spawn(id, position_at)
@@ -592,13 +607,29 @@ func exp_action(action: int, target: int) -> bool:
 
 func apply_expedition(id: int, action: int, target: int) -> bool:
 	var actor: Explorer = players.get(id)
-	if actor == null or not expedition.command(id, actor, action, target, archive_open):
+	if actor == null or actor.health <= 0:
+		return false
+	if action == Expedition.TRAVEL:
+		return travel(actor, target)
+	if not expedition.command(id, actor, action, target):
 		return false
 	mark_progress(actor)
 	if mode == Mode.SERVER:
 		send_owner_state(id, actor)
 	else:
 		bag_changed.emit()
+	return true
+
+func travel(actor: Explorer, code: int) -> bool:
+	if region_runtime == null:
+		return false
+	var destination := region_runtime.prepare_travel(code, actor.position, Expedition.travel_facts(actor, archive_open))
+	if destination == null:
+		return false
+	actor.position = destination.arrival
+	actor.velocity = Vector3.ZERO
+	actor.dash_left = 0.0
+	actor.reset_physics_interpolation()
 	return true
 
 @rpc("any_peer", "call_remote", "reliable", 2)
