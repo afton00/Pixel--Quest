@@ -276,10 +276,11 @@ func test_inventory_component() -> void:
 	var view := Inventory.instantiate()
 	root.add_child(view)
 	view.show_inventory(bag, false)
-	check(view.get_node("Rows").get_child_count() == 4, "cena reutilizável apresenta item novo")
+	check(view.grid.get_child_count() == 1 and view.grid.get_child(0).tooltip_text == ring.title,
+		"cena reutilizável apresenta item novo")
 	check(bag.take(ring.id) and bag.equipped_item("ring").is_empty(), "remover último item libera o slot")
 	view.show_inventory(bag, false)
-	check(view.get_node("Rows").get_child_count() == 3, "lista remove itens adicionais esgotados")
+	check(view.grid.get_child_count() == 0 and "Nenhum item" in view.details.text, "grade remove itens adicionais esgotados")
 	view.free()
 
 

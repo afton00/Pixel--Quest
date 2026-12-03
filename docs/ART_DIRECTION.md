@@ -39,3 +39,7 @@ Cada classe precisa ser reconhecível pela silhueta, pelo acessório dominante e
 A câmera inicia em tamanho ortográfico 9,15 e mantém zoom e seguimento suave. As marcas de perigo no chão usam o alcance da simulação e uma paleta independente da água e das pedras. Durante exploração, pontos de interação usam tons quentes. Em combate, púrpura, laranja e ciano distinguem avisos, golpes e magia.
 
 [Diretrizes de produção](PIXEL_ART_GUIDELINES.md) · [Biblioteca de shaders](SHADERS_AND_MATERIALS.md) · [Referência visual](PIXSHARD_REFERENCE.md)
+
+## Interfaces da Etapa 04
+
+O bronze acompanha âncoras, cantos e ações confirmadas. A pedra azul-ardósia e a turquesa ligam a interface ao Arquivo. A prancheta de retratos privilegia silhueta de classe, cor e equipamento. No Atlas, a carta ilustrada representa o acervo visual e as regiões em planejamento. O traçado interativo lê o desenho jogável. O estudo de PixShard usou a [referência pública](PIXSHARD_REFERENCE.md) para organizar leitura de combate e proporções da HUD. O [sistema visual](UI_DESIGN_SYSTEM.md) registra os componentes de Nexoria.

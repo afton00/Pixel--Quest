@@ -13,7 +13,7 @@ const RIVER := [Vector2(-38, 48), Vector2(-23, 49), Vector2(-20, 55), Vector2(-1
 	Vector2(17, 101), Vector2(22, 104), Vector2(27.5, 104), Vector2(32.25, 103.2),
 	Vector2(35, 106.2), Vector2(35.2, 108.4)]
 const ROAD := [Vector2(0, 36), Vector2(0, 49), Vector2(2.4, 54), Vector2(1.4, 64),
-	Vector2(4.1, 73), Vector2(0, 83), Vector2(7, 90), Vector2(13, 96), Vector2(18, 99)]
+	Vector2(4.1, 73), Vector2(0, 83), Vector2(7, 90), Vector2(13, 96), Vector2(18, 99), Vector2(15, 103), Vector2(10, 108), Vector2(0, 114), Vector2(0, 116)]
 const WEST_PATH := [Vector2(1, 51), Vector2(-5, 54), Vector2(-11, 61), Vector2(-19, 62),
 	Vector2(-26, 62), Vector2(-29, 67), Vector2(-29, 75), Vector2(-26, 81),
 	Vector2(-25, 88), Vector2(-25, 93)]

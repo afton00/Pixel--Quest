@@ -21,3 +21,11 @@ O kit de cinco malhas de vegetação e rochas foi produzido em Blender por `worl
 ## Etapa 03/14 · Personagens
 
 A folha conceitual das três classes foi gerada com GPT Image Generator como referência de produção. `tools/build_hero_kit.py` cria em Blender as 104 malhas modulares do GLB e gera o atlas pixelado de 128 × 128. As malhas, o atlas, os motivos, o shader, as armações e o amuleto são recursos originais de Nexoria. O material usa o atlas com filtragem por vizinho mais próximo e a cor de pele e dos olhos é passada por instância. Os PNGs de verificação gráfica registram quadros do jogo executado no Godot.
+
+## Etapa 04 · Interfaces
+
+As três pranchas foram produzidas para Nexoria Online com GPT Image Generator e convertidas em componentes nativos. Em `assets/ui/chronicle/` estão brasão, seis retratos, moldura, couro, carta conceitual, ilustrações do Vale e da Floresta e ícones de espada, folha e amuleto. `combat_atlas.png` contém 18 ícones de habilidades, três ícones de itens e três símbolos de criaturas. Um script local usou a classe Image do Godot para o recorte e a normalização nearest. Os modelos de prévia, o cenário e o código são do projeto. Material visual de PixShard permaneceu como referência externa.
+
+## Etapa 05/15 · Materiais das fronteiras
+
+A prancha de grama aluvial, granito, turfa e arenito foi criada para Nexoria Online com o GPT Image Generator. O recorte com `Image` do Godot produziu quatro texturas de 128 × 128 pixels em `assets/frontier/`. Os shaders amostram os materiais em superfícies tridimensionais. Copas, troncos, samambaias e componentes de pedra reaproveitam recursos originais do projeto. A geometria das regiões, as cenas, as animações e os percursos são autorais do projeto.

@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/frontier/landscape.gd" id="1"]
+[ext_resource type="Resource" path="res://world/frontier/layouts/canyon.tres" id="2"]
+
+[node name="canyon" type="Node3D"]
+script = ExtResource("1")
+layout = ExtResource("2")

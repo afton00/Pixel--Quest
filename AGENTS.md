@@ -23,3 +23,8 @@ Nexoria é um MMORPG educacional 3D original em desenvolvimento. O jogo integra 
 - Avalie respostas e evidências na camada `education/`. XP e recompensas são decisões do domínio de progressão ou missão. Preserve o histórico pedagógico independente ao gravar.
 - Acesse dados de personagens pelo contrato de repositório. Valide arquivos legados com fixtures. Use a pré-verificação local para migração e preserve arquivos inválidos ou de versão desconhecida.
 - Execute `tests/step_one.gd` para alterações em catálogos, região, admissão, replicação, persistência e aprendizagem. Registre a revisão e o resultado real em `docs/PROJECT_STATUS.md`. Use [a Etapa 01](docs/ETAPA_01.md) como base para as etapas seguintes.
+
+## Interfaces da Etapa 04
+
+- Use o [sistema visual](docs/UI_DESIGN_SYSTEM.md), as [diretrizes de UX](docs/UI_UX_GUIDELINES.md) e o [catálogo de interfaces](docs/INTERFACE_CATALOG.md). Valide a entrada por perfil legado e novo, a HUD e a navegação antes de alterar as cenas.
+- Execute `tests/ui_04.gd` em solo e use `-- --output=/diretorio` em execução gráfica para registrar os painéis da [Etapa 04](docs/FASE_04.md). As artes desta etapa usam o GPT Image Generator, Godot e recorte local.

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mica_sample"
+title = "Lâmina de mica"
+description = "Amostra lamelar registrada na travessia das Sete Lajes."
+category = "collectible"
+rarity = "uncommon"
+stack_limit = 1

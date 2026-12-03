@@ -3,261 +3,450 @@ extends Control
 const Recovery = preload("res://persistence/recovery.gd")
 const ProgressStore = preload("res://persistence/progress_store.gd")
 const Profiles = preload("res://characters/profiles.gd")
-const Kit = preload("res://characters/voxel_kit.gd")
-const Explorer = preload("res://characters/explorer.gd")
-const Geo = preload("res://world/geometry.gd")
+const Classes = preload("res://characters/progression/catalog.tres")
 const Look = preload("res://ui/components/hud_theme.gd")
-const BACKDROP = preload("res://shaders/entry_backdrop.gdshader")
+const Stage = preload("res://ui/main_menu/stage.gd")
+const ClassEditor = preload("res://ui/main_menu/class_editor.gd")
+const Preferences = preload("res://ui/settings/preferences.gd")
+const Settings = preload("res://ui/settings/settings_panel.gd")
+const Transfer = preload("res://ui/loading/scene_transfer.gd")
+const ORNAMENT = preload("res://assets/ui/chronicle/ornament.png")
+const LEATHER = preload("res://assets/ui/chronicle/leather.png")
+const CREST = preload("res://assets/ui/chronicle/crest.png")
 
 var profile_path: String = Profiles.DEFAULT_PATH
 var store := Profiles.new()
-var selection: int = -1
-var preview: Explorer
-var preview_stage: Node3D
+var selection := -1
+var stage: Stage
 var roster: ItemList
-var alias_input: LineEdit
-var kit_picker: OptionButton
+var editor: ClassEditor
 var feedback: Label
 var selected_title: Label
 var selected_kit: Label
+var selected_stats: Label
 var solo: Button
 var join: Button
-var elapsed: float = 0
-var departing: bool = false
-var profile_file_ok: bool = true
+var departing := false
+var profile_file_ok := true
 var recovery_file: FileDialog
 var recovery_code: LineEdit
 var code_request: ConfirmationDialog
 var copy_result: AcceptDialog
 var recovery_path: String
 var generated_code: String
-var export_mode: bool = false
+var export_mode := false
 var export_button: Button
-var remote_button: Button
+var delete_button: Button
 var remote_address: LineEdit
-var address_prompt: ConfirmationDialog
+var delete_prompt: ConfirmationDialog
+var delete_credential := ""
+var pages: Dictionary[String, VBoxContainer] = {}
+var current_page := ""
+var motion := true
+var view_tools: HBoxContainer
+var connection_label: Label
+var _fade: Tween
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	var returning: bool = get_tree().get_meta("nexoria_returning", false)
-	if returning:
+	if get_tree().has_meta("nexoria_returning"):
 		get_tree().remove_meta("nexoria_returning")
 	elif "--server" in args or "--join" in args:
 		get_tree().change_scene_to_file.call_deferred("res://client/main.tscn")
 		return
-	var loaded := store.load_profiles(profile_path)
+	var settings := Preferences.load_values()
+	Preferences.apply(settings)
+	Preferences.configure_navigation()
+	motion = settings.motion
+	profile_file_ok = store.load_profiles(profile_path) == OK
 	build_menu()
 	update_roster()
-	if not store.entries.is_empty():
-		select_profile(0)
-	if loaded != OK:
-		feedback.text = "Não foi possível abrir ou atualizar o arquivo de personagens."
-		solo.disabled = true
-		join.disabled = true
-		profile_file_ok = false
+	select_profile(0)
+	show_page("home")
+	if not profile_file_ok:
+		feedback.text = "Não foi possível abrir o arquivo de personagens."
 
 func build_menu() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var material := ShaderMaterial.new()
-	material.shader = BACKDROP
-	backdrop.material = material
-	add_child(backdrop)
+	theme = Look.theme()
+	var backing := ColorRect.new()
+	backing.color = Color("#12232d")
+	add_child(backing)
+	backing.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	stage = Stage.new()
+	add_child(stage)
+	stage.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	stage.anchor_left = .33
+	stage.animate = motion
 
-	var preview_view := SubViewportContainer.new()
-	add_child(preview_view)
-	preview_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	preview_view.anchor_left = 0.405
-	preview_view.anchor_top = 0.10
-	preview_view.anchor_right = 0.982
-	preview_view.anchor_bottom = 0.92
-	preview_view.stretch = true
-	preview_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var viewport := SubViewport.new()
-	viewport.transparent_bg = true
-	viewport.own_world_3d = true
-	viewport.msaa_3d = Viewport.MSAA_2X
-	preview_view.add_child(viewport)
-	preview_stage = Node3D.new()
-	viewport.add_child(preview_stage)
-	build_preview()
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", Look.pixel_frame(22))
+	add_child(frame)
+	frame.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	frame.offset_left = 20
+	frame.offset_right = 491
+	frame.offset_top = 20
+	frame.offset_bottom = -20
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	frame.add_child(content)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	content.add_child(top)
+	var crest_frame := PanelContainer.new()
+	var crest_border := StyleBoxTexture.new()
+	crest_border.texture = ORNAMENT
+	crest_border.set_content_margin_all(7)
+	crest_frame.add_theme_stylebox_override("panel", crest_border)
+	top.add_child(crest_frame)
+	crest_frame.add_child(Look.image(CREST, 50))
+	var brand := VBoxContainer.new()
+	top.add_child(brand)
+	var wordmark := Look.title("NEXORIA  ONLINE", 29, Look.GOLD)
+	var serif := SystemFont.new()
+	serif.font_names = PackedStringArray(["Georgia", "DejaVu Serif", "Noto Serif"])
+	serif.font_weight = 700
+	wordmark.add_theme_font_override("font", serif)
+	brand.add_child(wordmark)
+	connection_label = Look.title("Perfil local · Sessões privadas", 13, Look.MINT)
+	brand.add_child(connection_label)
+	content.add_child(HSeparator.new())
 
-	var box := PanelContainer.new()
-	add_child(box)
-	box.anchor_left = 0.035
-	box.anchor_right = 0.405
-	box.anchor_top = 0.075
-	box.anchor_bottom = 0.925
-	box.add_theme_stylebox_override("panel", Look.style(Look.INK, Look.LINE, 0.98, 20))
-	var panel := VBoxContainer.new()
-	panel.add_theme_constant_override("separation", 10)
-	box.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	content.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	build_home(page(body, "home", "O Universo do Conhecimento"))
+	build_roster(page(body, "roster", "Meus personagens"))
+	build_creation(page(body, "creation", "Seleção de classe"))
+	build_servers(page(body, "servers", "Selecionar servidor"))
+	build_access(page(body, "access", "Entrar"))
+	build_account(page(body, "account", "Criar conta"))
+	build_settings(page(body, "settings", "Configurações"))
+	build_info(body)
+	feedback = Look.copy("", 14, Look.GOLD)
+	content.add_child(feedback)
 
-	panel.add_child(Look.title("N E X O R I A   O N L I N E", 15, Look.GOLD))
-	panel.add_child(Look.title("Entrada do Vale", 39, Look.IVORY))
-	panel.add_child(Look.title("Escolha seu personagem", 17, Look.MUTED))
-	roster = ItemList.new()
-	roster.custom_minimum_size.y = 130
-	roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	roster.add_theme_font_size_override("font_size", 17)
-	roster.add_theme_color_override("font_color", Look.IVORY)
-	roster.add_theme_stylebox_override("panel", Look.style(Color("#10131e"), Look.LINE, 1.0, 8))
-	panel.add_child(roster)
-	roster.item_selected.connect(select_profile)
-
-	panel.add_child(Look.title("Criar personagem", 20, Look.IVORY))
-	alias_input = LineEdit.new()
-	alias_input.placeholder_text = "Apelido de fantasia"
-	alias_input.max_length = 18
-	alias_input.add_theme_stylebox_override("normal", Look.style(Color("#252233"), Look.LINE, 1.0, 9))
-	panel.add_child(alias_input)
-	kit_picker = OptionButton.new()
-	kit_picker.add_item(Kit.PROFILE_NAMES[0])
-	kit_picker.add_item(Kit.PROFILE_NAMES[1])
-	kit_picker.add_theme_stylebox_override("normal", Look.style(Color("#252233"), Look.LINE, 1.0, 8))
-	panel.add_child(kit_picker)
-	kit_picker.item_selected.connect(preview_creation_kit)
-	var create := Look.button("Criar personagem")
-	create.pressed.connect(func() -> void: create_profile(alias_input.text, kit_picker.selected))
-	alias_input.text_submitted.connect(func(_text: String) -> void: create.pressed.emit())
-	panel.add_child(create)
-	feedback = Look.title("", 13, Look.MUTED)
-	feedback.custom_minimum_size.y = 27
-	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	panel.add_child(feedback)
-	var launch := HBoxContainer.new()
-	launch.add_theme_constant_override("separation", 8)
-	panel.add_child(launch)
-	solo = Look.button("Explorar o Vale")
-	var connect_text := "Entrar no servidor local"
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--remote="):
-			connect_text = "Entrar na sessão privada"
-	join = Look.button(connect_text)
-	solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	solo.pressed.connect(enter_world.bind(false))
-	join.pressed.connect(enter_world.bind(true))
-	launch.add_child(solo)
-	launch.add_child(join)
-	build_recovery(panel)
-	build_join_prompt(panel)
-
-	var caption := VBoxContainer.new()
+	var caption := PanelContainer.new()
+	caption.add_theme_stylebox_override("panel", Look.pixel_frame(15))
 	add_child(caption)
-	caption.anchor_left = 0.44
-	caption.anchor_right = 0.95
+	caption.anchor_left = .5
+	caption.anchor_right = 1.0
 	caption.anchor_top = 1.0
 	caption.anchor_bottom = 1.0
-	caption.offset_top = -127
-	selected_title = Look.title("Explorador", 32, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
-	selected_kit = Look.title(Kit.PROFILE_NAMES[0], 16, Look.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
-	caption.add_child(selected_title)
-	caption.add_child(selected_kit)
+	caption.offset_left = 14
+	caption.offset_right = -22
+	caption.offset_top = -22
+	caption.offset_bottom = -22
+	caption.grow_vertical = GROW_DIRECTION_BEGIN
+	var labels := VBoxContainer.new()
+	caption.add_child(labels)
+	selected_title = Look.title("Vale do Despertar", 26, Look.IVORY)
+	selected_kit = Look.copy("Terraço do Arquivo", 14, Look.MINT)
+	selected_stats = Look.copy("", 14)
+	labels.add_child(selected_title)
+	labels.add_child(selected_kit)
+	labels.add_child(selected_stats)
+	view_tools = HBoxContainer.new()
+	labels.add_child(view_tools)
+	action(view_tools, "Girar", stage.rotate_hero)
+	action(view_tools, "Zoom −", stage.zoom.bind(.4))
+	action(view_tools, "Zoom +", stage.zoom.bind(-.4))
 
-func build_preview() -> void:
-	var lighting := WorldEnvironment.new()
-	var env := Environment.new()
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#c8caea")
-	env.ambient_light_energy = 0.66
-	lighting.environment = env
-	preview_stage.add_child(lighting)
-	var key := DirectionalLight3D.new()
-	key.light_energy = 0.76
-	key.light_color = Color("#ffd0ac")
-	key.rotation_degrees = Vector3(-34, -30, 0)
-	key.shadow_enabled = true
-	preview_stage.add_child(key)
-	var rim := OmniLight3D.new()
-	rim.light_color = Color("#b391ed")
-	rim.light_energy = 1.25
-	rim.omni_range = 5.0
-	rim.position = Vector3(-1.6, 1.95, -1.3)
-	preview_stage.add_child(rim)
-	var camera := Camera3D.new()
-	camera.position = Vector3(3, 2.25, 5.4)
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 3.50
-	preview_stage.add_child(camera)
-	camera.look_at(Vector3(0, .98, 0))
-	var g := Geo.new()
-	g.cylinder(preview_stage, Vector3(0, -.135, 0), .92, .26, Color("#5a4958"), 10)
-	g.cylinder(preview_stage, Vector3(0, -.05, 0), .94, .045, Color("#bd906b"), 10)
-	g.cylinder(preview_stage, Vector3(0, -.024, 0), .84, .05, Color("#71657b"), 10)
-	preview_kit(0)
+func page(parent: Container, id: String, heading: String) -> VBoxContainer:
+	var panel := VBoxContainer.new()
+	panel.add_theme_constant_override("separation", 9)
+	parent.add_child(panel)
+	pages[id] = panel
+	panel.add_child(Look.title(heading, 29, Look.IVORY))
+	if id != "home":
+		action(panel, "‹ Menu principal", show_page.bind("home"))
+	return panel
 
-func preview_kit(new_kit: int) -> void:
-	if is_instance_valid(preview):
-		preview_stage.remove_child(preview)
-		preview.queue_free()
-	preview = Explorer.new()
-	preview.kit = new_kit
-	preview.heading = Vector3(0.45, 0, 0.89).normalized()
-	preview.build_model()
-	preview_stage.add_child(preview)
-	if selected_kit != null:
-		selected_kit.text = Kit.PROFILE_NAMES[new_kit]
+func action(parent: Container, label: String, command: Callable, primary: bool = false) -> Button:
+	var button := Look.button(label, primary)
+	button.pressed.connect(command)
+	parent.add_child(button)
+	return button
 
-func preview_creation_kit(new_kit: int) -> void:
-	selection = -1
-	roster.deselect_all()
-	solo.disabled = true
-	join.disabled = true
-	export_button.disabled = true
-	remote_button.disabled = true
-	selected_title.text = "Novo personagem"
-	preview_kit(new_kit)
+func build_home(panel: VBoxContainer) -> void:
+	panel.add_child(Look.copy("Parta do Vale do Despertar e desvende os caminhos do Arquivo.", 17))
+	action(panel, "Jogar", open_play, true)
+	action(panel, "Meus personagens", show_page.bind("roster"))
+	action(panel, "Selecionar servidor", show_page.bind("servers"))
+	var account := HBoxContainer.new()
+	panel.add_child(account)
+	for button in [action(account, "Entrar", show_page.bind("access")), action(account, "Criar conta", show_page.bind("account"))]:
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+	panel.add_child(HSeparator.new())
+	var support := GridContainer.new()
+	support.columns = 2
+	support.add_theme_constant_override("h_separation", 8)
+	support.add_theme_constant_override("v_separation", 8)
+	panel.add_child(support)
+	for button in [action(support, "Configurações", show_page.bind("settings")), action(support, "Novidades", show_page.bind("news")),
+			action(support, "Créditos", show_page.bind("credits")), action(support, "Sair", get_tree().quit)]:
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
 
-func _process(delta: float) -> void:
-	if is_instance_valid(preview):
-		elapsed += delta
-		preview.heading = Vector3(0.49 + sin(elapsed * 0.78) * 0.39, 0, 0.85).normalized()
+func build_roster(panel: VBoxContainer) -> void:
+	roster = ItemList.new()
+	roster.custom_minimum_size.y = 175
+	roster.fixed_icon_size = Vector2i(34, 34)
+	roster.item_selected.connect(select_profile)
+	roster.item_activated.connect(func(index: int) -> void:
+		if select_profile(index):
+			enter_world(false))
+	panel.add_child(roster)
+	solo = action(panel, "Entrar no mundo · Solo", enter_world.bind(false), true)
+	action(panel, "Novo personagem", show_page.bind("creation"))
+	delete_button = action(panel, "Remover perfil deste dispositivo", confirm_deletion)
+	build_recovery(panel)
+	delete_prompt = ConfirmationDialog.new()
+	delete_prompt.title = "Remover personagem da lista"
+	delete_prompt.ok_button_text = "Remover perfil"
+	delete_prompt.confirmed.connect(delete_profile)
+	add_child(delete_prompt)
+
+func build_creation(panel: VBoxContainer) -> void:
+	editor = ClassEditor.new()
+	editor.preview_changed.connect(preview_creation)
+	editor.demo_requested.connect(func() -> void:
+		var pose := &"selo" if editor.selected == "arcanist" else &"golpe"
+		if editor.selected == "explorer":
+			pose = &"arco"
+		stage.hero.play_pose(pose))
+	editor.create_requested.connect(create_character)
+	editor.step_changed.connect(func(customizing: bool) -> void:
+		var heading := panel.get_child(0) as Label
+		heading.text = "Personalização" if customizing else "Seleção de classe"
+		var scroll := panel.get_parent().get_parent() as ScrollContainer
+		scroll.set_deferred("scroll_vertical", 0))
+	panel.add_child(editor)
+
+func build_servers(panel: VBoxContainer) -> void:
+	panel.add_child(Look.title("Servidor local", 20, Look.GOLD))
+	panel.add_child(Look.copy("ENet · 127.0.0.1 por padrão. Abra o servidor local para receber conexões.", 15))
+	var remote := ""
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--remote="):
+			remote = arg.trim_prefix("--remote=")
+	join = action(panel, "Conectar ao servidor local" if remote.is_empty() else "Conectar ao servidor configurado", enter_world.bind(true))
+	panel.add_child(Look.title("Sessão privada", 20, Look.GOLD))
+	panel.add_child(Look.copy("WebSocket seguro · Use o endereço informado pelo anfitrião.", 15))
+	remote_address = LineEdit.new()
+	remote_address.placeholder_text = "wss://servidor.exemplo:7450"
+	remote_address.accessibility_name = "Endereço do servidor privado"
+	remote_address.max_length = 240
+	remote_address.text = remote
+	remote_address.text_submitted.connect(func(value: String) -> void: connect_address(value))
+	panel.add_child(remote_address)
+	action(panel, "Conectar por endereço", func() -> void: connect_address(remote_address.text), true)
+	panel.add_child(Look.copy("A disponibilidade é confirmada ao conectar. Região, latência e lotação não são anunciadas por este cliente.", 14))
+	action(panel, "Escolher personagem", show_page.bind("roster"))
+
+func build_access(panel: VBoxContainer) -> void:
+	panel.add_child(Look.copy("Use um personagem deste dispositivo para explorar em solo ou entrar em uma sessão privada. O acesso por conta central está indisponível."))
+	action(panel, "Escolher perfil local", show_page.bind("roster"), true)
+	action(panel, "Selecionar servidor", show_page.bind("servers"))
+	action(panel, "Recuperar acesso com cópia", func() -> void:
+		show_page("roster")
+		select_recovery_file(false))
+
+func build_account(panel: VBoxContainer) -> void:
+	panel.add_child(Look.copy("O cadastro central está indisponível. Você pode criar um personagem local e usar sua cópia criptografada para recuperá-lo."))
+	action(panel, "Criar personagem local", show_page.bind("creation"), true)
+
+func build_settings(panel: VBoxContainer) -> void:
+	panel.add_child(Look.title("Mundo Pixel 3D", 20, Look.GOLD))
+	var current := Preferences.video()
+	var tiers := OptionButton.new()
+	for name_text in ["Econômico", "Equilibrado", "Detalhado"]:
+		tiers.add_item(name_text)
+	tiers.select(current.x)
+	panel.add_child(tiers)
+	var dither := CheckBox.new()
+	dither.text = "Dithering nas transições de cor"
+	dither.set_pressed_no_signal(bool(current.y))
+	panel.add_child(dither)
+	tiers.item_selected.connect(func(index: int) -> void: save_video(index, dither.button_pressed))
+	dither.toggled.connect(func(on: bool) -> void: save_video(tiers.selected, on))
+	var settings := Settings.new()
+	settings.changed.connect(func(values: Dictionary) -> void:
+		motion = values.motion
+		stage.animate = motion)
+	panel.add_child(settings)
+	panel.add_child(Look.copy("WASD ou setas para mover · E para interagir · J para atacar · 1–6 para habilidades · Esc para fechar painéis.", 14))
+
+func save_video(index: int, dots: bool) -> void:
+	feedback.text = "Perfil gráfico salvo." if Preferences.save_video(index, dots) == OK else "Falha ao salvar o perfil gráfico."
+
+func build_info(body: Container) -> void:
+	var news := page(body, "news", "Novidades")
+	news.add_child(Look.copy("Interfaces da Etapa 04", 21, Look.GOLD))
+	news.add_child(Look.copy("Explore com a nova HUD, mostre seus personagens no terraço e consulte suas evidências na Biblioteca do Conhecimento."))
+	var credits := page(body, "credits", "Créditos")
+	credits.add_child(Look.copy("NEXORIA ONLINE · Desenvolvimento de afton00 e colaboradores do projeto.", 17))
+	credits.add_child(Look.image(LEATHER, 84))
+	credits.add_child(Look.copy("Motor Godot. Artes originais da interface produzidas com GPT Image Generator e recursos do projeto. As licenças estão em docs/ASSET_LICENSES.md."))
+
+func open_play() -> void:
+	show_page("creation" if store.entries.is_empty() else "roster")
+
+func show_page(id: String) -> void:
+	if departing or not pages.has(id):
+		return
+	current_page = id
+	for key: String in pages:
+		pages[key].visible = key == id
+	var active := pages[id]
+	feedback.text = ""
+	stage.panorama = id != "roster" and id != "creation"
+	view_tools.visible = not stage.panorama
+	if id == "creation":
+		editor.set_step(false)
+		preview_creation(editor.selected, editor.choices)
+	elif id == "roster" or id == "servers":
+		if not update_character_preview():
+			selected_title.text = "Nenhum personagem selecionado"
+			selected_kit.text = "Crie um personagem para explorar."
+			selected_stats.text = ""
+	else:
+		selected_title.text = "Vale do Despertar"
+		selected_kit.text = "Terraço do Arquivo"
+		selected_stats.text = ""
+	var scroller := active.get_parent().get_parent() as ScrollContainer
+	scroller.set_deferred("scroll_vertical", 0)
+	if _fade != null:
+		_fade.kill()
+	active.modulate.a = .45 if motion else 1.0
+	if motion:
+		_fade = create_tween()
+		_fade.tween_property(active, "modulate:a", 1.0, .16)
+	for child in active.get_children():
+		if child is Button:
+			child.grab_focus()
+			break
 
 func update_roster() -> void:
 	roster.clear()
 	for profile in store.entries:
-		roster.add_item(String(profile.alias))
-	solo.disabled = selection < 0
-	join.disabled = selection < 0
-	export_button.disabled = selection < 0
-	remote_button.disabled = selection < 0
-	if store.entries.is_empty():
-		feedback.text = "Crie um personagem para entrar no Vale."
+		var id := String(profile.get("class_id", Classes.starter(profile.kit).id))
+		roster.add_item(String(profile.alias), Look.portrait(id))
+	set_character_actions()
+
+func set_character_actions() -> void:
+	var unavailable := not profile_file_ok or selection < 0
+	for button in [solo, join, export_button, delete_button]:
+		button.disabled = unavailable
 
 func select_profile(index: int) -> bool:
 	if not profile_file_ok or index < 0 or index >= store.entries.size():
 		return false
 	selection = index
 	roster.select(index)
-	var profile := store.entries[index]
-	selected_title.text = profile.alias
-	preview_kit(profile.kit)
-	solo.disabled = false
-	join.disabled = false
-	export_button.disabled = false
-	remote_button.disabled = false
+	set_character_actions()
+	update_character_preview()
 	feedback.text = ""
 	return true
 
-func create_profile(alias: String, kit: int) -> bool:
+func update_character_preview() -> bool:
+	if selection < 0 or selection >= store.entries.size():
+		return false
+	var profile := store.entries[selection]
+	var disk := ProgressStore.new(ProgressStore.LOCAL_DIRECTORY)
+	var saved := disk.load_progress(String(profile.credential).sha256_text())
+	var progression: Dictionary = saved.get("progression", {})
+	var expansion: Dictionary = saved.get("expansion", {})
+	var kit: int = saved.get("kit", profile.kit)
+	var id := String(progression.get("class", profile.get("class_id", "")))
+	var definition := Classes.find(id)
+	if definition == null:
+		definition = Classes.starter(kit)
+	var look: PackedInt32Array = saved.get("appearance", profile.get("appearance", PackedInt32Array()))
+	stage.present(kit, definition.id, look, expansion.get("equipped_charm", false))
+	selected_title.text = profile.alias
+	var xp := int(saved.get("experience", 0))
+	selected_kit.text = "%s  ·  Nível %d  ·  %d XP locais" % [definition.title, 1 + xp / 100, xp]
+	var specialization := "Sem especialização"
+	for option in definition.specializations:
+		if option.id == progression.get("specialization", ""):
+			specialization = option.title
+	selected_stats.text = "%d PV  ·  %d PM  ·  %d EN  ·  %s
+%s  ·  %s" % [definition.attributes.get("max_health", 100),
+		definition.attributes.get("max_mana", 80), definition.attributes.get("max_energy", 100), definition.weapon_style, specialization,
+		"Amuleto das Marés equipado" if expansion.get("equipped_charm", false) else "Equipamento de classe"]
+	return true
+
+func preview_creation(id: String, options: PackedInt32Array) -> void:
+	if current_page != "creation":
+		return
+	if stage.hero.visual_class == id:
+		stage.hero.restore_appearance(options)
+	else:
+		stage.present(int(id == "explorer"), id, options)
+	selected_title.text = Classes.find(id).title
+	selected_kit.text = "Prévia tridimensional"
+	selected_stats.text = Classes.find(id).role
+
+func create_character(alias: String, id: String, options: PackedInt32Array) -> void:
+	if create_profile(alias, int(id == "explorer"), id, options):
+		editor.alias_input.clear()
+		show_page("roster")
+
+func create_profile(alias: String, kit: int, id: String = "", options: PackedInt32Array = PackedInt32Array()) -> bool:
 	if not profile_file_ok:
 		return false
-	if not store.create(alias.strip_edges(), kit):
+	if not store.create(alias.strip_edges(), kit, id, options):
 		feedback.text = "Use 2 a 18 letras ou números e um apelido novo. Há seis vagas."
 		return false
-	alias_input.clear()
 	update_roster()
 	select_profile(store.entries.size() - 1)
 	return true
 
+func confirm_deletion() -> void:
+	if selection < 0:
+		return
+	var profile := store.entries[selection]
+	delete_credential = profile.credential
+	delete_prompt.dialog_text = "Remover %s da lista local? Uma cópia criptografada pode restaurar o acesso ao progresso." % profile.alias
+	delete_prompt.popup_centered(Vector2i(480, 180))
+
+func delete_profile() -> void:
+	if not store.remove_profile(delete_credential):
+		feedback.text = "Falha ao remover o perfil local."
+		return
+	selection = -1
+	update_roster()
+	if not select_profile(0):
+		show_page("roster")
+	feedback.text = "Perfil removido da lista local."
+
 func enter_world(online: bool) -> void:
 	if not profile_file_ok or selection < 0 or departing:
+		if selection < 0:
+			feedback.text = "Escolha ou crie um personagem antes de entrar."
 		return
 	departing = true
+	connection_label.text = "Preparando conexão…" if online else "Abrindo a exploração local…"
 	get_tree().set_meta("nexoria_profile", store.entries[selection].duplicate())
 	get_tree().set_meta("nexoria_join", online)
-	get_tree().change_scene_to_file("res://client/main.tscn")
+	var transfer := Transfer.new()
+	transfer.failed.connect(func() -> void:
+		departing = false
+		for key in ["nexoria_profile", "nexoria_join", "nexoria_remote"]:
+			if get_tree().has_meta(key):
+				get_tree().remove_meta(key)
+		connection_label.text = "Perfil local · Sessões privadas"
+		feedback.text = "Não foi possível abrir o mundo.")
+	transfer.travel(get_tree(), "res://client/main.tscn", "Preparando a jornada")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and current_page != "home":
+		show_page("home")
+		get_viewport().set_input_as_handled()
 
 func build_recovery(panel: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
@@ -349,27 +538,8 @@ func restore_profile() -> void:
 		return
 	update_roster()
 	select_profile(index)
+	show_page("roster")
 	feedback.text = "Personagem recuperado."
-
-func build_join_prompt(panel: VBoxContainer) -> void:
-	remote_button = Look.button("Conectar por endereço")
-	remote_button.pressed.connect(func() -> void:
-		if selection >= 0 and profile_file_ok:
-			address_prompt.popup_centered(Vector2i(545, 150))
-			remote_address.grab_focus())
-	panel.add_child(remote_button)
-	address_prompt = ConfirmationDialog.new()
-	address_prompt.title = "Entrar em um servidor"
-	address_prompt.ok_button_text = "Conectar"
-	add_child(address_prompt)
-	var row := VBoxContainer.new()
-	address_prompt.add_child(row)
-	row.add_child(Look.title("Endereço seguro do servidor", 15, Look.IVORY))
-	remote_address = LineEdit.new()
-	remote_address.placeholder_text = "wss://jogo.exemplo:7450"
-	remote_address.max_length = 240
-	row.add_child(remote_address)
-	address_prompt.confirmed.connect(func() -> void: connect_address(remote_address.text))
 
 static func valid_address(address: String) -> bool:
 	var format := RegEx.new()
@@ -382,7 +552,12 @@ static func valid_address(address: String) -> bool:
 
 func connect_address(input: String) -> bool:
 	var address := input.strip_edges()
-	if not profile_file_ok or selection < 0 or departing or not valid_address(address):
+	if not profile_file_ok or departing:
+		return false
+	if selection < 0:
+		feedback.text = "Escolha um personagem para entrar na sessão."
+		return false
+	if not valid_address(address):
 		feedback.text = "Informe um endereço wss:// válido."
 		return false
 	get_tree().set_meta("nexoria_remote", address)

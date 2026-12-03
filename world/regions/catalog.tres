@@ -1,8 +1,14 @@
-[gd_resource type="Resource" load_steps=11 format=3]
+[gd_resource type="Resource" load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://world/region_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://world/region_definition.gd" id="2"]
 [ext_resource type="Script" path="res://world/region_portal.gd" id="3"]
+
+[ext_resource type="Resource" path="res://world/frontier/layouts/mill_vale.tres" id="4"]
+[ext_resource type="Resource" path="res://world/frontier/layouts/deep_wood.tres" id="5"]
+[ext_resource type="Resource" path="res://world/frontier/layouts/mountains.tres" id="6"]
+[ext_resource type="Resource" path="res://world/frontier/layouts/marsh.tres" id="7"]
+[ext_resource type="Resource" path="res://world/frontier/layouts/canyon.tres" id="8"]
 
 [sub_resource type="Resource" id="Valley"]
 script = ExtResource("2")
@@ -84,8 +90,173 @@ arrival = Vector3(0, 0.06, 30)
 radius = 1.9
 requirements = PackedStringArray("vale_waystone", "forest_waystone")
 
+[sub_resource type="Resource" id="MillVale"]
+script = ExtResource("2")
+id = "vale_mill_basin"
+title = "Vale do Despertar · Várzea dos Moinhos"
+node_name = "MillVale"
+scene_path = "res://world/frontier/mill_vale.tscn"
+landscape = ExtResource("4")
+spawn = Vector3(-19, 0.06, 4)
+min_xz = Vector2(-128, -52)
+max_xz = Vector2(-16, 60)
+priority = 6
+approach_margin = 10.0
+
+[sub_resource type="Resource" id="DeepWood"]
+script = ExtResource("2")
+id = "forest_deep_wood"
+title = "Floresta Primordial · Bosque das Nascentes"
+node_name = "DeepWood"
+scene_path = "res://world/frontier/deep_wood.tscn"
+landscape = ExtResource("5")
+spawn = Vector3(0, 0.1, 119)
+min_xz = Vector2(-38, 116)
+max_xz = Vector2(38, 212)
+priority = 6
+approach_margin = 12.0
+
+[sub_resource type="Resource" id="Mountains"]
+script = ExtResource("2")
+id = "mountain_kingdom"
+title = "Reino das Montanhas"
+node_name = "Mountains"
+scene_path = "res://world/frontier/mountains.tscn"
+landscape = ExtResource("6")
+spawn = Vector3(300, 1.83, 44)
+min_xz = Vector2(240, 32)
+max_xz = Vector2(368, 176)
+priority = 6
+approach_margin = 16.0
+
+[sub_resource type="Resource" id="Marsh"]
+script = ExtResource("2")
+id = "ancestral_marsh"
+title = "Pântano Ancestral"
+node_name = "Marsh"
+scene_path = "res://world/frontier/marsh.tscn"
+landscape = ExtResource("7")
+spawn = Vector3(-221, 0.66, 152)
+min_xz = Vector2(-284, 140)
+max_xz = Vector2(-156, 252)
+priority = 6
+approach_margin = 16.0
+
+[sub_resource type="Resource" id="Canyon"]
+script = ExtResource("2")
+id = "giants_canyon"
+title = "Desfiladeiro dos Gigantes"
+node_name = "Canyon"
+scene_path = "res://world/frontier/canyon.tscn"
+landscape = ExtResource("8")
+spawn = Vector3(488, 0.66, 207)
+min_xz = Vector2(426, 194)
+max_xz = Vector2(570, 354)
+priority = 6
+approach_margin = 16.0
+
+[sub_resource type="Resource" id="ToMountains"]
+script = ExtResource("3")
+id = "bosque_sete_lajes"
+travel_code = 30
+prompt = "Subir ao Reino das Montanhas"
+source_region = "forest_deep_wood"
+destination_region = "mountain_kingdom"
+entrance = Vector3(-4, -0.27, 203)
+arrival = Vector3(300, 1.83, 44)
+radius = 2.6
+frontier = true
+
+[sub_resource type="Resource" id="FromMountains"]
+script = ExtResource("3")
+id = "sete_lajes_bosque"
+travel_code = 31
+prompt = "Descer ao Bosque das Nascentes"
+source_region = "mountain_kingdom"
+destination_region = "forest_deep_wood"
+entrance = Vector3(300, 1.05, 40)
+arrival = Vector3(-7, -0.21, 201)
+radius = 2.6
+frontier = true
+
+[sub_resource type="Resource" id="ToMarsh"]
+script = ExtResource("3")
+id = "bosque_palafitas"
+travel_code = 32
+prompt = "Seguir ao Pântano Ancestral"
+source_region = "forest_deep_wood"
+destination_region = "ancestral_marsh"
+entrance = Vector3(5, -0.17, 191)
+arrival = Vector3(-221, 0.66, 152)
+radius = 2.6
+frontier = true
+
+[sub_resource type="Resource" id="FromMarsh"]
+script = ExtResource("3")
+id = "palafitas_bosque"
+travel_code = 33
+prompt = "Retornar ao Bosque das Nascentes"
+source_region = "ancestral_marsh"
+destination_region = "forest_deep_wood"
+entrance = Vector3(-221, 0.54, 148)
+arrival = Vector3(1, -0.13, 189)
+radius = 2.6
+frontier = true
+
+[sub_resource type="Resource" id="ToCanyon"]
+script = ExtResource("3")
+id = "lajes_desfiladeiro"
+travel_code = 34
+prompt = "Seguir ao Desfiladeiro dos Gigantes"
+source_region = "mountain_kingdom"
+destination_region = "giants_canyon"
+entrance = Vector3(351, 14.81, 134)
+arrival = Vector3(488, 0.66, 207)
+radius = 2.6
+frontier = true
+
+[sub_resource type="Resource" id="FromCanyon"]
+script = ExtResource("3")
+id = "desfiladeiro_lajes"
+travel_code = 35
+prompt = "Retornar ao Reino das Montanhas"
+source_region = "giants_canyon"
+destination_region = "mountain_kingdom"
+entrance = Vector3(489, 0.36, 203)
+arrival = Vector3(348, 14.55, 131)
+radius = 2.6
+frontier = true
+
+[sub_resource type="Resource" id="LajesFast"]
+script = ExtResource("3")
+id = "rota_rapida_lajes_palafitas"
+travel_code = 36
+prompt = "Viajar rápido à Vila das Palafitas"
+blocked_prompt = "Visite as Montanhas e o Pântano antes de usar a rota rápida."
+source_region = "mountain_kingdom"
+destination_region = "ancestral_marsh"
+entrance = Vector3(327, 15.34, 161)
+arrival = Vector3(-218, 0.15, 225)
+radius = 2.6
+frontier = true
+requirements = PackedStringArray("visit_mountain_kingdom", "visit_ancestral_marsh")
+
+[sub_resource type="Resource" id="PalafitasFast"]
+script = ExtResource("3")
+id = "rota_rapida_palafitas_lajes"
+travel_code = 37
+prompt = "Viajar rápido ao Refúgio das Sete Lajes"
+blocked_prompt = "Visite as Montanhas e o Pântano antes de usar a rota rápida."
+source_region = "ancestral_marsh"
+destination_region = "mountain_kingdom"
+entrance = Vector3(-216, 0.05, 226)
+arrival = Vector3(324, 15.12, 160)
+radius = 2.6
+frontier = true
+requirements = PackedStringArray("visit_mountain_kingdom", "visit_ancestral_marsh")
+
 [resource]
 script = ExtResource("1")
 fallback_id = "awakening_valley"
-definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern"), SubResource("Forest")])
-portals = Array[ExtResource("3")]([SubResource("EnterCistern"), SubResource("LeaveCistern"), SubResource("ToForest"), SubResource("ToValley")])
+definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern"), SubResource("Forest"), SubResource("MillVale"), SubResource("DeepWood"), SubResource("Mountains"), SubResource("Marsh"), SubResource("Canyon")])
+portals = Array[ExtResource("3")]([SubResource("EnterCistern"), SubResource("LeaveCistern"), SubResource("ToForest"), SubResource("ToValley"), SubResource("ToMountains"), SubResource("FromMountains"), SubResource("ToMarsh"), SubResource("FromMarsh"), SubResource("ToCanyon"), SubResource("FromCanyon"), SubResource("LajesFast"), SubResource("PalafitasFast")])

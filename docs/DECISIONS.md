@@ -32,3 +32,9 @@
 - **Resources para conteúdo.** Identificadores persistentes permitem evoluir o catálogo sem depender do índice de uma lista em disco. Os três índices de itens e os dois de kits ainda fazem parte da interface legada.
 - **Evidência pedagógica independente.** A irrigação avalia duas situações. XP narrativo continua associado à conclusão da missão.
 - **Persistência atrás de um contrato.** Os arquivos atuais migram ao gravar, com um formato JSON portátil para a implantação futura de um adaptador PostgreSQL.
+
+## Etapa 05/15 · Fronteiras abertas
+
+- O terreno dos recortes novos usa parcelas de 16 m. O servidor e o cliente calculam as alturas e os troncos sólidos com o mesmo Resource. O destino prepara a colisão de chegada antes da troca de posição.
+- Os dois recortes ligados por caminhada preservam os IDs do Vale e da Floresta para a campanha original. A sessão negocia as fronteiras pelo canal de ações existente. Clientes legados mantêm a campanha e os portais anteriores.
+- Observações de campo duram no diário do personagem. O tesouro só é liberado depois da estação inicial e da medição. O registro pedagógico usa as três evidências do circuito e segue independente do XP.

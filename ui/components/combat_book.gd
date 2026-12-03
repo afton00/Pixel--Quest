@@ -3,12 +3,14 @@ extends PanelContainer
 signal command_requested(code: int)
 signal close_requested
 
+const Icons = preload("res://ui/components/icon_atlas.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
 const Classes = preload("res://characters/progression/catalog.tres")
 const Missions = preload("res://quests/catalog.tres")
 const CLASS_ICONS := [preload("res://assets/textures/interface/guard.png"),
 	preload("res://assets/textures/interface/dash.png"), preload("res://assets/textures/interface/seal.png")]
 const CLASS_COLORS := [Color("#efbe84"), Color("#91d4b1"), Color("#c6a6f1")]
+const Paths = preload("res://ui/components/talent_paths.gd")
 const ABILITY_COUNT := 6
 
 var state: Dictionary = {}
@@ -24,10 +26,22 @@ var hotbar: VBoxContainer
 var hotbar_status: Label
 var ability_strip: PanelContainer
 var actions: Array[Button] = []
+var cooldowns: Array[ProgressBar] = []
+var readiness_labels: Array[Label] = []
+var confirmation: ConfirmationDialog
+var pending_command := -1
 var cast_readiness: Label
 var page_state: Dictionary = {}
 
 func _ready() -> void:
+	confirmation = ConfirmationDialog.new()
+	confirmation.title = "Confirmar desbloqueio"
+	confirmation.ok_button_text = "Confirmar"
+	confirmation.confirmed.connect(func() -> void:
+		if pending_command >= 0:
+			command_requested.emit(pending_command)
+			pending_command = -1)
+	add_child(confirmation)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	offset_left = -390
 	offset_right = 390
@@ -82,6 +96,7 @@ func make_hotbar(parent: Control) -> void:
 	hotbar = VBoxContainer.new()
 	hotbar.add_theme_constant_override("separation", 2)
 	hotbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hotbar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	parent.add_child(hotbar)
 	hotbar_status = Look.title("", 12, Look.MINT, HORIZONTAL_ALIGNMENT_CENTER)
 	hotbar_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -95,14 +110,30 @@ func make_hotbar(parent: Control) -> void:
 	for index in ABILITY_COUNT:
 		var slot := Look.button("")
 		slot.name = "Ability%d" % index
-		slot.custom_minimum_size = Vector2(104, 43)
+		slot.custom_minimum_size = Vector2(132, 48)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		slot.add_theme_font_size_override("font_size", 12)
 		slot.add_theme_color_override("font_disabled_color", Look.MUTED)
 		slot.pressed.connect(command_requested.emit.bind(100 + index))
-		slots.add_child(slot)
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_theme_constant_override("separation", 1)
+		slots.add_child(column)
+		column.add_child(slot)
+		var recharge := ProgressBar.new()
+		recharge.show_percentage = false
+		recharge.custom_minimum_size.y = 3
+		recharge.add_theme_stylebox_override("background", Look.style(Color("#17242c"), Color("#364344"), 1.0, 0))
+		recharge.add_theme_stylebox_override("fill", Look.style(Look.GOLD, Look.GOLD, 1.0, 0))
+		recharge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(recharge)
+		var readiness := Look.title("", 11, Look.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+		readiness.custom_minimum_size.y = 15
+		column.add_child(readiness)
+		readiness_labels.append(readiness)
+		cooldowns.append(recharge)
 		actions.append(slot)
 	hotbar.hide()
 
@@ -251,7 +282,18 @@ func render_talents() -> void:
 	var locked: Dictionary = state.get("talent_locked", {})
 	var learned: Array = state.get("learned", [])
 	var tint: Color = CLASS_COLORS[active % CLASS_COLORS.size()]
-	body.add_child(Look.title("Talentos", 18, tint))
+	body.add_child(Look.title("Trilhas de talentos", 18, tint))
+	body.add_child(label("Pré-requisitos e XP determinam o acesso. A seleção de um nó abre seus detalhes.", 13, Look.MUTED))
+	var graph := Paths.new()
+	var resources: Array[Resource] = []
+	for id: String in talents:
+		resources.append(find_talent(definition, id))
+	body.add_child(graph)
+	graph.configure(resources, learned, locked)
+	graph.talent_selected.connect(func(index: int) -> void:
+		var detail := body.find_child("TalentDetails%d" % index, true, false) as Control
+		if detail != null:
+			scroll.ensure_control_visible(detail))
 	for index in talents.size():
 		var id := str(talents[index])
 		var resource := find_talent(definition, id)
@@ -318,6 +360,8 @@ func progress_card(control_name: String, title: String, description: String, req
 		button_text: String, blocked: bool, command: int, tint: Color) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 7)
+	if control_name.begins_with("Talent"):
+		row.name = "TalentDetails" + control_name.trim_prefix("Talent")
 	body.add_child(row)
 	var card := information_card(row, title, tint)
 	if not description.is_empty():
@@ -331,9 +375,13 @@ func progress_card(control_name: String, title: String, description: String, req
 	button.tooltip_text = requirement
 	button.disabled = blocked
 	button.pressed.connect(func() -> void:
-		command_requested.emit(command)
 		if command >= 170:
-			close_requested.emit())
+			command_requested.emit(command)
+			close_requested.emit()
+		else:
+			pending_command = command
+			confirmation.dialog_text = "%s\n%s" % [title, description]
+			confirmation.popup_centered(Vector2i(415, 156)))
 	row.add_child(button)
 
 func information_card(parent: Container, title: String, tint: Color) -> VBoxContainer:
@@ -354,26 +402,42 @@ func update_hotbar() -> void:
 	ability_strip.visible = not abilities.is_empty()
 	for index in actions.size():
 		var slot := actions[index]
-		slot.visible = index < abilities.size()
-		if not slot.visible:
+		slot.get_parent().visible = index < abilities.size()
+		if index >= abilities.size():
 			continue
 		var ability: Dictionary = abilities[index]
 		var remaining := float(ability.get("remaining", 0))
 		var title := str(ability.get("title", ability.get("id", "")))
+		var total_cooldown := maxf(.01, float(ability.get("cooldown", 0)))
+		cooldowns[index].value = clampf(remaining / total_cooldown * 100.0, 0.0, 100.0)
+		var class_index := class_ids.find(str(state.get("class", "")))
+		if class_index >= 0:
+			slot.icon = Icons.icon(str(ability.get("id", "")), CLASS_ICONS[class_index])
+			slot.expand_icon = true
+			slot.add_theme_constant_override("icon_max_width", 21)
 		var readiness := "%.1f s" % remaining if remaining > 0.02 else ""
 		if readiness.is_empty() and not bool(ability.get("ready", true)):
 			readiness = str(ability.get("unavailable", "Indisponível"))
 		slot.disabled = not readiness.is_empty()
-		slot.text = "%d   %s" % [index + 1, title]
-		if not readiness.is_empty():
-			slot.text += "\n" + readiness
+		slot.text = "%d   %s" % [index + 1, wrap_ability(title)]
+		readiness_labels[index].text = readiness
 		var description := str(ability.get("hint", ability.get("description", "")))
-		slot.tooltip_text = join_detail(title, description)
+		var cost := "%d %s · %.1f s de recarga" % [int(ability.get("cost", 0)),
+			resource_label(str(ability.get("resource", ""))), total_cooldown]
+		slot.tooltip_text = join_detail(title, join_detail(description, cost))
 	var effect_text := effect_summary()
 	var feedback := str(state.get("training_feedback", ""))
 	hotbar_status.text = join_detail(effect_text, feedback) if not feedback.is_empty() else effect_text
 	hotbar_status.visible = not hotbar_status.text.is_empty()
 	hotbar.visible = ability_strip.visible or hotbar_status.visible
+
+func wrap_ability(title: String) -> String:
+	if title.length() <= 12:
+		return title
+	var space := title.rfind(" ", 12)
+	if space < 0:
+		return title
+	return title.substr(0, space) + "\n" + title.substr(space + 1)
 
 func effect_summary() -> String:
 	var effects: Variant = state.get("effects", state.get("statuses", []))

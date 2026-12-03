@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://world/frontier/layout.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/frontier/sandstone.png" id="2"]
+[resource]
+script = ExtResource("1")
+id = "giants_canyon"
+title = "Desfiladeiro dos Gigantes"
+topic = "Geologia"
+quest = "As três camadas"
+introduction = "Ravi encontrou três camadas sedimentares no paredão. Registre a base antes de procurar a camada média e a cornija."
+instruction = "No corte sedimentar, registre a sequência de baixo para cima. Procure a faixa intermediária entre a base e o topo."
+conclusion = "Em estratos que permaneceram na posição em que se depositaram, as camadas inferiores tendem a ser mais antigas que as superiores."
+reward = "ochre_sample"
+origin = Vector2(426, 194)
+extent = Vector2i(144, 160)
+biome = 4
+seed_value = 84079
+pattern = ExtResource("2")
+ground_color = Color(0.7020, 0.5059, 0.3961, 1)
+path_color = Color(0.7843, 0.6588, 0.4745, 1)
+leaf_color = Color(0.5020, 0.5373, 0.4431, 1)
+rock_color = Color(0.6824, 0.4510, 0.3686, 1)
+water_color = Color(0.3294, 0.6000, 0.5843, 1)
+main_road = PackedVector2Array(63, 9, 60, 23, 51, 39, 53, 55, 75, 73, 77, 95, 61, 116, 64, 132, 80, 148)
+trails = Array[PackedVector2Array]([PackedVector2Array(51, 39, 79, 43, 98, 60, 99, 83, 77, 95), PackedVector2Array(61, 116, 45, 121, 41, 138, 57, 147, 80, 148)])
+watercourse = PackedVector2Array()
+pool = Vector2(-100, -100)
+pool_radius = Vector2(1, 1)
+waterline = -20
+stations = PackedVector2Array(60, 23, 75, 73, 59, 143)
+station_names = PackedStringArray("Ravi · Base do Corte", "Camada Intermediária", "Cornija dos Mercadores")
+structures = Array[Dictionary]([{"kind": "gateway", "at": Vector2(63, 9), "turn": 0, "label": "Reino das Montanhas"}, {"kind": "shelter", "at": Vector2(66, 24), "turn": 0, "label": "Acampamento dos cargueiros"}, {"kind": "strata", "at": Vector2(76, 67), "turn": 0, "label": "Paredão das Três Camadas"}, {"kind": "bridge", "at": Vector2(77, 89), "turn": 1.57, "label": "Ponte de Pedra Clara"}, {"kind": "lookout", "at": Vector2(100, 83), "turn": -1.57, "label": "Mirante dos Carregadores"}, {"kind": "grotto", "at": Vector2(49, 144), "turn": 0, "label": "Cornija dos Mercadores"}, {"kind": "ruin", "at": Vector2(78, 147), "turn": 0, "label": "Rota antiga de carga"}])
+openings = Dictionary[String, Vector2]({})

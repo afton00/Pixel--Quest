@@ -1,9 +1,12 @@
 extends Resource
 
+const Landscape = preload("res://world/frontier/layout.gd")
+
 @export var id: String
 @export var title: String
 @export var node_name: String
 @export var scene: PackedScene
+@export var landscape: Landscape
 @export_file("*.tscn") var scene_path: String
 @export_file("*.gd") var geometry_path: String
 @export var spawn: Vector3
@@ -27,8 +30,8 @@ func has_geometry() -> bool:
 		return ResourceLoader.exists(scene_path, "PackedScene")
 	return ResourceLoader.exists(geometry_path, "Script")
 
-func mount(parent: Node, draw: bool) -> Node3D:
-	var source: Resource = scene
+func mount(parent: Node, draw: bool, loaded: PackedScene = null) -> Node3D:
+	var source: Resource = loaded if loaded != null else scene
 	if source == null:
 		source = load(scene_path if not scene_path.is_empty() else geometry_path)
 	var geometry: Node3D

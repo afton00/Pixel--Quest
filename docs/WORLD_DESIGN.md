@@ -16,6 +16,26 @@ A primeira expansão segue pelo sul. As antigas guardas da Floresta Primordial m
 
 O percurso indica a rota principal antes de oferecer desvios. Troncos, rochas e muros ajudam a identificar passagens entre copas. Os dois marcos de viagem rápida exigem visita física para sintonização. A Estação dos Rastros libera o Cedrilho de Trilha por personagem para deslocamento pela estrada sul e pela Floresta. O circuito principal pode ser concluído a pé. [Mapa do mundo](WORLD_MAP.md)
 
+## Etapa 05/15 · Várzea, Nascentes e fronteiras
+
+A expansão segue duas passagens a pé. A ponte oeste do Vale prolonga o caminho até a Várzea dos Moinhos. O fim da estrada da Floresta abre pelo sul para o Bosque das Nascentes. A partir do Bosque, portais levam ao Reino das Montanhas e ao Pântano Ancestral. Uma estrada no alto das Montanhas leva ao Desfiladeiro dos Gigantes.
+
+| Área | Percurso e identidade | Atividade e recompensa |
+| --- | --- | --- |
+| Várzea dos Moinhos | Canal entre o pomar, a Vila dos Moinhos e o Lago das Mós. Uma roda animada identifica a tomada a jusante. Há um segundo caminho pela colina e outro pelas ruínas. | Nilo pede duas leituras de cota e um registro da roda. O armazém entrega uma amostra de grãos. |
+| Bosque das Nascentes | Trilha principal entre cedros, desvio pelas raízes, ruínas de coletores, lago e gruta do depósito. A mata reaproveita copas em dois níveis de detalhe. | Compare a cobertura do solo e observe a serapilheira. O depósito guarda uma cápsula de sementes. |
+| Reino das Montanhas | Vilarejo de pedra, curvas de subida, balizas, galeria de mica e refúgio junto à neve. Uma trilha leva à estrada do Desfiladeiro. | Lina orienta a leitura de duas cotas do terreno e da distância horizontal para estimar a inclinação. O refúgio guarda uma lâmina de mica. |
+| Pântano Ancestral | Lagos baixos, caniços, passarela, ruínas inundáveis e casas sobre estacas. A chuva pode elevar a lâmina d'água. | Yuna compara a cota das palafitas com o fundo da bacia. O cesto guarda fibra entrelaçada. |
+| Desfiladeiro dos Gigantes | Estrada de carga entre recortes de arenito, ponte clara, rochedo de três faixas e uma gruta perto da cornija. | Ravi acompanha o registro da sequência estratigráfica. Um baú guarda arenito. |
+
+Os cinco recortes novos somam 75.648 m² de área delimitada em planta. A medida descreve a extensão dos recortes do catálogo, incluindo terra, água e relevo. As cenas conservam os limites, rotas, obstáculos e entradas da campanha anterior. A Cisterna permanece acessível pelo Arquivo do Vale.
+
+## Simulação e apresentação
+
+As cenas guardam trilhas, terrenos, construções e pontos de campo em Resources. Cada parcela de 16 m usa a mesma altura para a colisão e a renderização. O runtime aquece cenas no cliente com o carregador assíncrono do Godot. As parcelas próximas ao jogador são montadas antes da entrada e as periféricas entram em lotes. A residência segue a união das posições dos personagens e libera as parcelas vazias. Navegação nativa usa triângulos de relevo adequados à caminhada. A fauna de apresentação usa trajetórias locais e relógio compartilhado. As copas e os detalhes usam MultiMesh, faixas de visibilidade, níveis de detalhe e sombras seletivas. O Desfiladeiro tem ocultação para a face sólida do paredão.
+
+Nos recortes novos, o relógio controla a chuva, neblina, vento, poeira e neve em altitude. Tempestades puxam a fauna para perto de abrigos. O Pântano mostra a subida visual da água sem alterar a rota física. O movimento da roda e dos animais deriva do mesmo relógio de sessão. O servidor decide movimento, viagens, descoberta e evidências. [Arquitetura](ARCHITECTURE.md) · [Mapa](WORLD_MAP.md)
+
 ## Direção visual
 
 A câmera ortográfica oblíqua e o acabamento Pixel Art 3D continuam sendo a base. O Vale usa pedra acinzentada, folhagem oliva e água turquesa. A Floresta aprofunda os verdes, aumenta as silhuetas das copas e reserva tons quentes para marcos e sinais. A iluminação muda o clima visual da floresta e mantém contraste entre o personagem, o terreno percorrível e as margens da água. A referência pública de PixShard informa o enquadramento elevado e a leitura de rotas. Nexoria usa geometria, vegetação, materiais e sinalização próprios. [Referência visual](PIXSHARD_REFERENCE.md) · [Diretrizes Pixel Art 3D](PIXEL_ART_GUIDELINES.md)

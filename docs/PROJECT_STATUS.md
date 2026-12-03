@@ -1,4 +1,4 @@
-# Estado do projeto · Etapas 03 e 05/14
+# Estado do projeto · Mundo aberto da Etapa 05
 
 ## Jogável
 
@@ -9,7 +9,39 @@
 - ENet em loopback e WSS/TLS privado com autoridade de servidor. O limite da sessão permanece em 12 clientes.
 - Pixel Art 3D do Vale e da Cisterna, 24 famílias de textura, três perfis gráficos e HUD nativa com cenas reutilizáveis.
 - Caminho dos Marcos no Vale, com travessia a pé para a Floresta Primordial, três descobertas, tesouro, montaria e viagem rápida descoberta em jogo.
+- Cinco regiões continentais jogáveis, mais a Cisterna. O Vale ganhou a Várzea dos Moinhos e a Floresta ganhou o Bosque das Nascentes. Montanhas, Pântano e Desfiladeiro têm rotas de ida e volta e cadernos de expedição.
 - Guardião, Explorador e Arcanista em voxel 3D, com aparência persistente, equipamento visível e 17 clipes de ação sobre repouso, marcha e corrida.
+
+## Etapa 05/15 · Mundo aberto
+
+A Várzea dos Moinhos abre pela ponte oeste do Vale. O Bosque das Nascentes abre pelo sul da Floresta Primordial. Portais ligam as Nascentes às Montanhas e ao Pântano. O Desfiladeiro abre pela estrada da serra. Após descobrir Montanhas e Pântano, o personagem pode viajar diretamente entre os marcos dos dois destinos.
+
+Os cinco recortes novos ocupam 75.648 m² de área delimitada, incluindo terra, água e relevo. O runtime prepara geometrias e colisões em parcelas de 16 m, mantém as parcelas dos jogadores ativos e libera as vazias. O servidor preserva a validação de movimento, viagens, levantamento de campo e distribuição de itens. A descoberta territorial e as três evidências de cada circuito são registradas por personagem. O novo clima usa o relógio da sessão e o Atlas revela o traçado de campo após a visita.
+
+Para instalar cada uma das quinze regiões restantes, o catálogo mantém a identidade, as ligações previstas e a proposta pedagógica. A ativação exige percurso jogável, atividade de campo e verificação local e em rede. A expansão atual preserva a campanha do Vale, a trilha original da Floresta e a Cisterna.
+
+[Direção do mundo](WORLD_DESIGN.md) · [Catálogo](REGION_CATALOG.md) · [Mapa](WORLD_MAP.md)
+
+### Verificação da Etapa 05/15
+
+| Ensaio | Resultado |
+| --- | --- |
+| Fronteiras em solo | 94/94. Travessias físicas, rotas, parcelas, caminhos na malha de navegação, oito portais, clima por relevo, evidências, amostras e salvamento portátil. |
+| ENet e WSS | 45/45 em cada transporte. Dois clientes, réplica da travessia, recusa de amostra fora do alcance, relatório privado e restauração depois de reiniciar o servidor. |
+| Regressões | Etapa 01 44/44, jogabilidade 25/25, Fase 2 25/25, Fase 5 60/60, geometria original 29/29, clima 22/22, exploração anterior 34/34, interfaces locais 32/32, integração de combate 17/17 e Cisterna WSS 21/21. |
+| Execução gráfica | Doze capturas em 1280 × 720. Incluem os cinco recortes, o Atlas, o caderno de campo, os três perfis gráficos no Vale e a Cisterna. |
+
+Godot 4.7.2, OpenGL Compatibility, Mesa llvmpipe, Linux. A preparação medida para as cenas novas ficou entre 46,3 e 113,7 ms nos pontos de entrada amostrados. A amostra de renderização de 60 quadros nas Montanhas, com câmera parada, registrou 6,22 FPS, p95 de 223,77 ms e 538 chamadas de desenho. São números do adaptador de software e de uma cena de captura. GPU física, carga sustentada e rede fora do loopback seguem sem medição.
+
+A revisão ajustou luz, contraste e copas, encurtou títulos no minimapa e elevou a câmera no Desfiladeiro onde o paredão cortava o enquadramento. O driver gráfico avisou que a troca de V-Sync estava indisponível. Na saída do processo de captura, o Godot reportou sete referências ainda abertas.
+
+[Captura do moinho](capturas/etapa-05/02-roda-hidraulica.png) · [Bosque das Nascentes](capturas/etapa-05/03-bosque-das-nascentes.png) · [Montanhas](capturas/etapa-05/04-passo-das-sete-lajes.png) · [Pântano](capturas/etapa-05/05-vila-das-palafitas.png) · [Desfiladeiro](capturas/etapa-05/06-paredao-das-camadas.png) · [Atlas](capturas/etapa-05/09-atlas-das-rotas.png)
+
+## Etapa 04/15 · Interfaces, menus e HUD
+
+A entrada, apresentação 3D, personalização e HUD foram reformuladas. Diário, Biblioteca, Bestiário e Atlas leem os modelos de progressão e mundo. A autenticação disponível continua sendo a de perfis locais e sessões privadas. Os servidores conservam progressão própria e os dados pedagógicos são registrados à parte do XP.
+
+[Detalhamento, testes e limites da Etapa 04](FASE_04.md)
 
 ## Etapa 03/14 · Personagens e animações
 

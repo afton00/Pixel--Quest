@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Survey = preload("res://education/field/regional_survey.gd")
 const Game = preload("res://client/main.tscn")
 const Session = preload("res://networking/session.gd")
 const World = preload("res://world/exploration.gd")
@@ -45,7 +46,9 @@ func run() -> void:
 		root.add_child(game)
 		game.session.region_runtime.region_loaded.connect(func(id: String, _scene: Node3D) -> void:
 			if id == World.FOREST:
-				print("Servidor montou a Floresta"))
+				print("Servidor montou a Floresta")
+			elif id == "vale_mill_basin":
+				print("Servidor montou a Várzea"))
 		game.session.region_runtime.region_unloaded.connect(func(id: String) -> void:
 			if id == World.FOREST:
 				print("Servidor descarregou a Floresta"))
@@ -68,6 +71,9 @@ func run() -> void:
 		expect(World.waystones_known(actor), "os dois marcos persistem após reiniciar o servidor")
 		expect(await until(func() -> bool: return actor.bag.count(World.SADDLE) == 1), "sela também persiste após reiniciar")
 		expect(session.region_runtime.get_scene(World.FOREST) == null, "reconectar no Vale mantém região descarregada")
+		expect(await until(func() -> bool:
+			return actor.exploration.get(Survey.progress_key("vale_mill_basin"), 0) == 1),
+			"caderno do moinho reaparece após reiniciar o servidor")
 		finish(session, alias)
 		return
 	expect(await until(func() -> bool: return session.players.size() == 2), "dupla converge no Vale")
@@ -97,7 +103,49 @@ func run() -> void:
 	expect(await until(func() -> bool: return absf(actor.replica_position.z - 30.0) < 0.6), "viagem de retorno chega ao Vale")
 	expect(await until(func() -> bool: return session.region_runtime.get_scene(World.FOREST) == null),
 		"cliente descarrega a geografia distante")
+	await exercise_frontier(session)
 	finish(session, alias)
+
+func exercise_frontier(session: Session) -> void:
+	var actor := session.own_player()
+	if not expect(session.frontier_available(), "servidor confirma suporte às novas regiões"):
+		return
+	for waypoint: Vector2 in [Vector2(0, 4), Vector2(-6, 4), Vector2(-24, 4)]:
+		if not await walk(session, waypoint, 10.0):
+			expect(false, "dupla atravessa a ponte oeste")
+			return
+	expect(await until(func() -> bool: return actor.exploration.has(Survey.discovery_key("vale_mill_basin"))),
+		"autoridade replica a descoberta da Várzea")
+	expect(session.region_runtime.get_scene("vale_mill_basin") != null, "cliente apresenta a Várzea")
+	session.exp_action(Survey.OBSERVE, Survey.BASE + 2)
+	await create_timer(.32).timeout
+	expect(actor.bag.count("mill_grain") == 0, "servidor recusa pedido distante de amostra")
+	if "--lead" in OS.get_cmdline_user_args():
+		var joined := await until(func() -> bool:
+			for peer in session.players.values():
+				if peer != actor and peer.replica_position.x < -20.0:
+					return true
+			return false, 14.0)
+		expect(joined, "dois personagens replicam a travessia")
+		for waypoint: Vector2 in [Vector2(-35, 4), Vector2(-41, -14), Vector2(-52, -26), Vector2(-58, -27)]:
+			if not await walk(session, waypoint, 7.0):
+				expect(false, "estrada da várzea chega à tomada de água")
+				return
+		session.exp_action(Survey.OBSERVE, Survey.BASE)
+		var taught := await until(func() -> bool: return actor.exploration.get(Survey.progress_key("vale_mill_basin"), 0) == 1)
+		expect(taught, "estação de campo confirma a evidência do proprietário")
+		expect(await until(func() -> bool:
+			var learning: Dictionary = session.owner_combat_view.get("learning", {})
+			return learning.get(Survey.progress_key("vale_mill_basin"), {}).get("attempt_count", 0) == 1),
+			"Biblioteca recebe evidência autoritativa própria")
+	else:
+		var found := await until(func() -> bool:
+			for peer in session.players.values():
+				if peer != actor and peer.replica_position.x < -54.0:
+					return true
+			return false, 21.0)
+		expect(found and not actor.exploration.has(Survey.progress_key("vale_mill_basin")),
+			"observador vê o explorador sem receber o relatório dele")
 
 func ride(session: Session) -> void:
 	var actor := session.own_player()

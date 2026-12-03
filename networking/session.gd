@@ -41,6 +41,7 @@ const PHRASES: Array[String] = ["Olá!", "Vamos à comporta.", "Boa partida!", "
 const LEGACY_POSES: Array[StringName] = [&"esquiva", &"selo", &"gesto", &"golpe", &"dano"]
 const Dummy = preload("res://combat/training_dummy.gd")
 const RegionRuntime = preload("res://world/region_runtime.gd")
+const Survey = preload("res://education/field/regional_survey.gd")
 const World = preload("res://world/exploration.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Cistern = preload("res://world/cistern.gd")
@@ -96,6 +97,8 @@ var _combat_events: Array[Dictionary] = []
 var _combat_state_elapsed: float = 0.0
 var _replica_classes: Dictionary = {}
 var _world_command_at: Dictionary[int, int] = {}
+var _frontier_peers: Dictionary[int, bool] = {}
+var _frontier_ready: bool = false
 var _world_peers: Dictionary[int, bool] = {}
 var _world_clock_origin: float = -1.0
 var _world_clock_received: int
@@ -190,6 +193,7 @@ func on_connected() -> void:
 	register_explorer.rpc_id(1, String(profile.alias), int(profile.kit), scoped_key)
 	receive_action.rpc_id(1, StageCombat.HELLO)
 	receive_action.rpc_id(1, World.HELLO)
+	receive_action.rpc_id(1, Survey.HELLO)
 	receive_action.rpc_id(1, Appearance.HELLO)
 
 func on_connection_failed() -> void:
@@ -203,6 +207,7 @@ func disconnected(message: String) -> void:
 	multiplayer.multiplayer_peer = null
 	owner_combat_view = {}
 	_world_clock_origin = -1.0
+	_frontier_ready = false
 	_world_marks = {}
 	_hero_replica.clear()
 	_hero_ready = false
@@ -247,6 +252,12 @@ func spawn(id: int, at: Vector3) -> Explorer:
 		actor.alias = profile.alias
 		actor.kit = profile.kit
 		actor.progression.initialize(actor.kit)
+		if mode == Mode.SOLO and Profiles.valid_origin(profile.get("class_id", ""), profile.get("appearance", PackedInt32Array())):
+			var initial_class := String(profile.get("class_id", ""))
+			if not initial_class.is_empty():
+				actor.progression.select_class(initial_class)
+				actor.set_class_appearance(initial_class)
+				actor.restore_appearance(profile.get("appearance", PackedInt32Array()))
 	elif mode == Mode.SERVER:
 		actor.alias = "Explorador %s" % str(id).right(4)
 	actor.setup(draw)
@@ -265,6 +276,7 @@ func despawn(id: int) -> void:
 	identity.release(id)
 	advanced_peers.erase(id)
 	_world_peers.erase(id)
+	_frontier_peers.erase(id)
 	_world_command_at.erase(id)
 	_hero_peers.erase(id)
 	_hero_style_at.erase(id)
@@ -575,7 +587,19 @@ func _physics_process(delta: float) -> void:
 	if next_save >= 2.0:
 		next_save = 0.0
 		flush_progress()
+	var legacy_edges: Dictionary[int, Vector3] = {}
+	if mode == Mode.SERVER:
+		for id: int in players:
+			if not _frontier_peers.has(id):
+				var at: Vector3 = players[id].position
+				if (at.x < -14.0 and at.x > -17.0) or (at.z > 114.0 and at.z < 117.0):
+					legacy_edges[id] = at
 	roster.simulate(delta, mode == Mode.SOLO)
+	for id: int in legacy_edges:
+		var actor: Explorer = players[id]
+		if region_runtime != null and region_runtime.catalog.region_at(actor.position).landscape != null:
+			actor.position = legacy_edges[id]
+			actor.velocity = Vector3.ZERO
 	for actor: Explorer in players.values():
 		if actor.mounted and (actor.guarding or not World.in_mount_range(actor.position)):
 			actor.set_mounted(false)
@@ -585,6 +609,11 @@ func _physics_process(delta: float) -> void:
 		var positions: Array[Vector3] = []
 		for actor: Explorer in players.values():
 			positions.append(actor.position)
+			var can_discover := mode == Mode.SOLO or _frontier_peers.has(roster.peer_for(actor))
+			if can_discover and Survey.mark_discovery(actor):
+				mark_progress(actor)
+				if mode == Mode.SERVER:
+					_send_world_state(roster.peer_for(actor), actor)
 		region_runtime.refresh(positions)
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
@@ -675,6 +704,10 @@ func receive_action(action: int) -> void:
 			if not _world_peers.has(id):
 				_world_peers[id] = true
 				_send_world_state(id, players[id])
+		Survey.HELLO:
+			if _world_peers.has(id):
+				_frontier_peers[id] = true
+				_send_world_state(id, players[id])
 		Appearance.HELLO:
 			if not _hero_peers.has(id):
 				_hero_peers[id] = true
@@ -741,8 +774,10 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 	if actor == null or actor.health <= 0:
 		return false
 	if action == Expedition.TRAVEL:
+		if target >= 30 and mode == Mode.SERVER and not _frontier_peers.has(id):
+			return false
 		return travel(actor, target)
-	if action in [World.INTERACT, World.ANSWER, World.MOUNT]:
+	if action in [World.INTERACT, World.ANSWER, World.MOUNT, Survey.OBSERVE]:
 		return apply_world_command(id, actor, action, target)
 	if not expedition.command(id, actor, action, target):
 		return false
@@ -787,6 +822,9 @@ func send_owner_state(id: int, actor: Explorer) -> void:
 	state["vitals"] = Vector3(actor.max_health(), actor.max_mana(), actor.max_energy())
 	apply_bag.rpc_id(id, state)
 
+func frontier_available() -> bool:
+	return mode == Mode.SOLO or _frontier_ready
+
 func world_available() -> bool:
 	return mode == Mode.SOLO or _world_clock_origin >= 0.0
 
@@ -802,11 +840,19 @@ func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> 
 			return false
 		_world_command_at[id] = now
 	var lesson: Irrigation = quests.lessons.get(id)
-	var result := World.perform(actor, lesson.learning if lesson != null else null, action, target)
+	var record: Variant = lesson.learning if lesson != null else null
+	var result: Dictionary
+	if action == Survey.OBSERVE:
+		if mode == Mode.SERVER and not _frontier_peers.has(id):
+			return false
+		result = Survey.perform(actor, record, target)
+	else:
+		result = World.perform(actor, record, action, target)
 	if result.is_empty():
 		return false
-	if action == World.INTERACT:
-		broadcast_pose(id, &"coletar" if target == World.CACHE else &"interagir")
+	if action == World.INTERACT or action == Survey.OBSERVE:
+		broadcast_pose(id, &"coletar" if (action == World.INTERACT and target == World.CACHE) or
+			not String(result.get("sample", "")).is_empty() else &"interagir")
 	if result.get("changed", false):
 		mark_progress(actor)
 		if mode == Mode.SERVER:
@@ -820,7 +866,8 @@ func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> 
 	return true
 
 func _send_world_state(id: int, actor: Explorer, result: Dictionary = {}) -> void:
-	apply_bag.rpc_id(id, {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result})
+	apply_bag.rpc_id(id, {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result,
+		"frontier_ready": _frontier_peers.has(id)})
 
 func hero_available() -> bool:
 	return mode == Mode.SOLO or _hero_ready
@@ -953,6 +1000,7 @@ func apply_bag(state: Dictionary) -> void:
 		_apply_combat_state(state.combat_state, state.get("combat_classes", {}))
 		return
 	if state.has("world_clock"):
+		_frontier_ready = state.get("frontier_ready", false) == true
 		var clock: Variant = state.world_clock
 		if clock is float and is_finite(clock) and clock >= 0.0:
 			_world_clock_origin = clock
@@ -1075,6 +1123,7 @@ func _update_combat_replication(delta: float) -> void:
 		return
 	_combat_state_elapsed = 0.0
 	if mode == Mode.SOLO:
+		record_encounters(own_player())
 		var view := advanced_view(1)
 		if owner_combat_view != view:
 			owner_combat_view = view
@@ -1088,6 +1137,7 @@ func _update_combat_replication(delta: float) -> void:
 				apply_bag.rpc_id(id, styles)
 	var classes: Dictionary[int, String] = {}
 	for id: int in identity.registered:
+		record_encounters(players[id])
 		var class_id := players[id].progression.definition.id
 		if class_id in StageCombat.Catalog.selectable_classes:
 			classes[id] = class_id
@@ -1106,3 +1156,24 @@ func _apply_combat_state(view: Dictionary, classes: Dictionary) -> void:
 		players[id].set_class_appearance(classes.get(id, ""))
 	_set_replica_vitals(own_player(), view.get("vitals"))
 	combat_view_changed.emit(view)
+
+
+func record_encounters(actor: Explorer) -> void:
+	if actor == null:
+		return
+	var threats: Dictionary
+	if Cistern.in_cistern(actor.position):
+		threats = {"warden": [expedition.boss], "cistern_guard": expedition.guards}
+	else:
+		threats = {"sentinel": [sentinel]}
+	for id: String in threats:
+		var key := "bestiary_" + id
+		if actor.exploration.has(key):
+			continue
+		for threat: Node3D in threats[id]:
+			if threat.health <= 0 or (threat == expedition.boss and not expedition.boss.active):
+				continue
+			if actor.position.distance_squared_to(threat.position) <= 25.0:
+				actor.exploration[key] = 1
+				mark_progress(actor)
+				break

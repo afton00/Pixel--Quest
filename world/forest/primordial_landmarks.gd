@@ -45,7 +45,8 @@ func build(render: bool) -> void:
 func perimeter() -> void:
 	Geo.obstacle(self, Vector3(-37.8, 1.6, 76.0), Vector3(.55, 5.0, 80))
 	Geo.obstacle(self, Vector3(37.8, 1.6, 76.0), Vector3(.55, 5.0, 80))
-	Geo.obstacle(self, Vector3(0, 1.6, 115.75), Vector3(76, 5.0, .55))
+	for side: float in [-1.0, 1.0]:
+		Geo.obstacle(self, Vector3(side * 21.0, 1.6, 115.75), Vector3(34, 5.0, .55))
 	for side: float in [-1.0, 1.0]:
 		Geo.obstacle(self, Vector3(side * 20.12, 1.6, 36.13), Vector3(35.8, 5.0, .44))
 	if not draw:

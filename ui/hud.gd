@@ -12,8 +12,12 @@ signal visual_requested(profile: int, dots: bool)
 signal exp_requested(action: int, target: int)
 signal advanced_command(code: int)
 signal appearance_requested(slot: int, value: int)
+signal action_requested(action: StringName)
+signal craft_requested
+signal reconnect_requested
 
 const Expedition = preload("res://quests/expedition.gd")
+const Icons = preload("res://ui/components/icon_atlas.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
 const ValvePanel = preload("res://ui/components/irrigation_panel.gd")
 const ValveScene = preload("res://ui/components/irrigation_panel.tscn")
@@ -21,20 +25,67 @@ const BagContents = preload("res://ui/components/inventory_contents.gd")
 const BagScene = preload("res://ui/components/inventory_contents.tscn")
 const CombatBook = preload("res://ui/components/combat_book.gd")
 const AppearancePanel = preload("res://ui/components/appearance_panel.gd")
+const Survey = preload("res://education/field/regional_survey.gd")
+const Frontier = preload("res://world/frontier/layout.gd")
 const World = preload("res://world/exploration.gd")
 
 const Vigil = preload("res://quests/bell_vigil.gd")
 const Quest = preload("res://quests/valley_quest.gd")
 const MapView = preload("res://ui/valley_map.gd")
-const PROFILE = preload("res://assets/interface/explorador.svg")
-const GUIDE = preload("res://assets/interface/iara.svg")
-const SWORD = preload("res://assets/textures/interface/blade.png")
+const Preferences = preload("res://ui/settings/preferences.gd")
+const Settings = preload("res://ui/settings/settings_panel.gd")
+const Knowledge = preload("res://ui/journals/knowledge.gd")
+const Bestiary = preload("res://ui/journals/bestiary.gd")
+const Atlas = preload("res://ui/journals/world_atlas.gd")
+const MissionBook = preload("res://ui/journals/mission_book.gd")
+const Equipment = preload("res://ui/components/equipment_view.gd")
+const MissionCatalog = preload("res://quests/catalog.tres")
+const Coast = preload("res://world/cistern.gd")
+const Vale = preload("res://world/awakening_valley.gd")
+const Bag = preload("res://items/bag.gd")
+const Appearance = preload("res://characters/appearance.gd")
+const SWORD = preload("res://assets/ui/chronicle/blade.png")
+const CREST = preload("res://assets/ui/chronicle/crest.png")
 const SHIELD = preload("res://assets/textures/interface/guard.png")
 const DASH = preload("res://assets/textures/interface/dash.png")
 const MAGIC = preload("res://assets/textures/interface/seal.png")
 
 
+var preferences := Preferences.load_values()
+var hud_widgets: Dictionary[Control, Vector2] = {}
+var knowledge_panel: PanelContainer
+var atlas_panel: PanelContainer
+var bestiary_panel: PanelContainer
+var professions_panel: PanelContainer
+var library: Knowledge
+var bestiary: Bestiary
+var atlas: Atlas
+var mission_book: MissionBook
+var equipment_view: Equipment
+var kit_actions: Array[Button] = []
+var gear_status: Label
+var portrait: TextureRect
+var boss_panel: PanelContainer
+var target_title: Label
+var target_emblem: TextureRect
+var target_warning: Label
+var target_meter: ProgressBar
+var craft_button: Button
+var dialogue_history: Array[String] = []
+var dialogue_notes: Label
+var dialogue_elapsed := 0.0
+var overlay_fade: Tween
+var mana_value: Label
+var energy_value: Label
+var health_goal := 100.0
+var mana_goal := 80.0
+var energy_goal := 100.0
+var experience_goal := 0.0
+var damage_flash := 0.0
+var guard_held := false
 var status_label: Label
+var connection_button: Button
+var region_heading: String
 var visual_panel: PanelContainer
 var video_tiers: OptionButton
 var video_dither: CheckBox
@@ -51,6 +102,9 @@ var expedition_objective: Label
 var infobox := ""
 var map_view: MapView
 var portrait_name: Label
+var portrait_role: Label
+var village_portrait: TextureRect
+var village_title: Label
 var mana_bar: ProgressBar
 var energy_bar: ProgressBar
 var xp_bar: ProgressBar
@@ -64,7 +118,6 @@ var dialogue_choice: int = 0
 var journal_panel: PanelContainer
 var journal_text: Label
 var gear_panel: PanelContainer
-var gear_text: Label
 var talent_panel: PanelContainer
 var talent_button: Button
 var talent_text: Label
@@ -91,6 +144,9 @@ var valve_panel: ValvePanel
 var shade: ColorRect
 var combat_book: CombatBook
 var appearance_panel: AppearancePanel
+var survey_panel: PanelContainer
+var survey_text: Label
+var survey_heading: Label
 var fieldwork_panel: PanelContainer
 var fieldwork_title: Label
 var fieldwork_observation: Label
@@ -106,6 +162,7 @@ func _ready() -> void:
 	layer = 2
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.theme = Look.theme()
 	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
@@ -114,6 +171,7 @@ func _ready() -> void:
 	combat_book.close_requested.connect(close_overlay)
 	make_region(root)
 	make_objective(root)
+	make_target(root)
 	make_controls(root)
 	make_valve(root)
 	make_overlays()
@@ -126,13 +184,19 @@ func _ready() -> void:
 	shade.add_child(appearance_panel)
 	appearance_panel.hide()
 	show_quest(Quest.OFFERED)
+	apply_preferences(preferences)
 
 func make_region(root: Control) -> void:
 	var block := PanelContainer.new()
-	block.position = Vector2(24, 24)
-	block.custom_minimum_size.x = 179
-	block.add_theme_stylebox_override("panel", Look.pixel_frame(12.0))
+	block.custom_minimum_size.x = 212
+	block.add_theme_stylebox_override("panel", Look.pixel_frame(11.0))
 	root.add_child(block)
+	block.anchor_left = 1
+	block.anchor_right = 1
+	block.offset_left = -236
+	block.offset_right = -20
+	block.offset_top = 20
+	register_widget(block, Vector2.RIGHT)
 	var stack := VBoxContainer.new()
 	block.add_child(stack)
 	region_title = Look.title("VALE DO DESPERTAR", 13, Look.GOLD)
@@ -142,25 +206,34 @@ func make_region(root: Control) -> void:
 	stack.add_child(weather_label)
 	map_view = MapView.new()
 	stack.add_child(map_view)
+	var map_button := Look.button("Mapa-múndi · N")
+	map_button.add_theme_font_size_override("font_size", 13)
+	map_button.pressed.connect(overlay_requested.emit.bind(&"atlas"))
+	stack.add_child(map_button)
 	status_label = Look.title("", 11, Look.MUTED)
 	stack.add_child(status_label)
+	connection_button = Look.button("Tentar reconectar")
+	connection_button.pressed.connect(reconnect_requested.emit)
+	connection_button.hide()
+	stack.add_child(connection_button)
 
 func make_objective(root: Control) -> void:
 	var block := PanelContainer.new()
 	root.add_child(block)
 	block.anchor_left = 1
 	block.anchor_right = 1
-	block.offset_left = -329
-	block.offset_right = -24
-	block.offset_top = 24
+	block.offset_left = -273
+	block.offset_right = -20
+	block.offset_top = 249
+	register_widget(block, Vector2.RIGHT)
 	block.add_theme_stylebox_override("panel", Look.pixel_frame(15.0))
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 7)
 	block.add_child(stack)
 	stack.add_child(Look.title("◆   DIÁRIO DE MISSÕES    [ L ]", 12, Look.GOLD))
-	objective_title = Look.title("Água para o Arquivo", 21, Look.IVORY)
+	objective_title = Look.copy("Água para o Arquivo", 18, Look.IVORY)
 	stack.add_child(objective_title)
-	objective = Look.title("Encontre a comporta junto às hortas e restaure a irrigação.", 16, Look.MUTED)
+	objective = Look.title("Encontre a comporta junto às hortas e restaure a irrigação.", 14, Look.MUTED)
 	objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stack.add_child(objective)
 	vigil_objective = wrapped("", 13)
@@ -179,55 +252,74 @@ func make_controls(root: Control) -> void:
 	actor_locus.draw.connect(draw_actor_locus)
 	var bottom := VBoxContainer.new()
 	root.add_child(bottom)
-	bottom.anchor_left = 0.5
-	bottom.anchor_right = 0.5
+	bottom.anchor_left = 0.0
+	bottom.anchor_right = 1.0
 	bottom.anchor_top = 1
 	bottom.anchor_bottom = 1
-	bottom.offset_left = -356
-	bottom.offset_right = 356
+	bottom.offset_left = 16
+	bottom.offset_right = -16
 	bottom.offset_top = -18
 	bottom.offset_bottom = -18
 	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bottom.add_theme_constant_override("separation", 5)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	register_widget(bottom, Vector2(.5, 1))
 	toast = world_label("")
 	bottom.add_child(toast)
 	prompt = world_label("")
 	bottom.add_child(prompt)
-	var strip := PanelContainer.new()
-	strip.add_theme_stylebox_override("panel", Look.pixel_frame(10.0))
-	bottom.add_child(strip)
+	var profile := PanelContainer.new()
+	profile.add_theme_stylebox_override("panel", Look.pixel_frame(10.0))
+	root.add_child(profile)
+	profile.position = Vector2(20, 20)
+	profile.custom_minimum_size.x = 284
+	register_widget(profile, Vector2.ZERO)
 	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 7)
-	strip.add_child(line)
+	line.add_theme_constant_override("separation", 8)
+	profile.add_child(line)
 	var frame := PanelContainer.new()
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	frame.add_theme_stylebox_override("panel", Look.style(Color("#30283c"), Color("#c29366"), 1.0, 3))
 	line.add_child(frame)
-	frame.add_child(texture(PROFILE, 68))
+	portrait = texture(Look.portrait("explorer"), 61)
+	frame.add_child(portrait)
 	var vitals := VBoxContainer.new()
 	vitals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vitals.add_theme_constant_override("separation", 2)
+	vitals.add_theme_constant_override("separation", 1)
 	line.add_child(vitals)
-	portrait_name = Look.title("EXPLORADOR", 15, Look.GOLD)
+	portrait_name = Look.title("EXPLORADOR", 14, Look.GOLD)
 	vitals.add_child(portrait_name)
-	health = meter(vitals, "PV", 100, Color("#ad5c63"))
-	health_label = Look.title("", 12, Look.MUTED)
-	vitals.get_child(1).add_child(health_label)
-	mana_bar = meter(vitals, "PM", 80, Color("#8082c6"))
-	energy_bar = meter(vitals, "EN", 100, Color("#be965a"))
-	xp_bar = meter(vitals, "XP", 100, Color("#78a38b"))
-	xp_label = Look.title("", 11, Look.MUTED)
-	vitals.get_child(4).add_child(xp_label)
-	effect_status = Look.title("", 11, Look.MINT)
+	portrait_role = Look.title("", 12, Look.MUTED)
+	vitals.add_child(portrait_role)
+	health = meter(vitals, "PV", 100, Color("#b95458"))
+	health_label = meter_value(health)
+	mana_bar = meter(vitals, "PM", 80, Color("#6a91d3"))
+	mana_value = meter_value(mana_bar)
+	energy_bar = meter(vitals, "EN", 100, Color("#ca993d"))
+	energy_value = meter_value(energy_bar)
+	xp_bar = meter(vitals, "XP", 100, Color("#68b391"))
+	xp_label = meter_value(xp_bar)
+	effect_status = Look.copy("", 11, Look.MINT)
 	vitals.add_child(effect_status)
-	attack_label = input_tile(line, SWORD, "J", "Ataque")
-	guard_label = input_tile(line, SHIELD, "RMB / K", "Defesa")
-	dash_label = input_tile(line, DASH, "ESPAÇO", "Esquiva")
-	magic_label = input_tile(line, MAGIC, "F", "Selo")
+
+	var strip := PanelContainer.new()
+	strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	strip.add_theme_stylebox_override("panel", Look.pixel_frame(7.0))
+	bottom.add_child(strip)
+	var slots := HBoxContainer.new()
+	slots.add_theme_constant_override("separation", 5)
+	strip.add_child(slots)
+	attack_label = input_tile(slots, SWORD, "J", "Ataque", &"attack")
+	input_tile(slots, SWORD, "G", "Carga", &"charge")
+	guard_label = input_tile(slots, SHIELD, "K", "Defesa", &"guard")
+	dash_label = input_tile(slots, DASH, "ESPAÇO", "Esquiva", &"dash")
+	magic_label = input_tile(slots, MAGIC, "F", "Selo", &"magic")
+	input_tile(slots, preload("res://assets/ui/chronicle/herb.png"), "Q", "Folha", &"herb")
 	combat_book.make_hotbar(bottom)
 
 	quick_bar = HBoxContainer.new()
 	quick_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	quick_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	quick_bar.add_theme_constant_override("separation", 6)
 	bottom.add_child(quick_bar)
 	quick_tool("Diário [L]", &"journal")
@@ -237,7 +329,10 @@ func make_controls(root: Control) -> void:
 	quick_tool("Talentos [T]", &"talent")
 	quick_tool("Combate [P]", &"combat")
 	quick_tool("Chat [C]", &"chat")
-	quick_tool("Visual [V]", &"visual")
+	quick_tool("Biblioteca", &"knowledge")
+	quick_tool("Bestiário", &"bestiary")
+	quick_tool("Oficina", &"professions")
+	quick_tool("Opções [V]", &"visual")
 	quick_tool("Menu", &"menu")
 	bottom.add_child(world_label("WASD / setas  mover     ·     E  interagir     ·     rolagem  zoom", 13))
 
@@ -288,19 +383,70 @@ func meter(parent: VBoxContainer, key: String, max_value: float, color: Color) -
 	row.add_child(fill)
 	return fill
 
-func input_tile(parent: Control, icon: Texture2D, key: String, name_text: String) -> Label:
-	var plate := PanelContainer.new()
-	plate.custom_minimum_size.x = 71
-	plate.add_theme_stylebox_override("panel", Look.style(Color("#292435"), Look.LINE, 1.0, 4))
-	parent.add_child(plate)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 1)
-	plate.add_child(stack)
-	stack.add_child(Look.title(key, 11, Look.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
-	stack.add_child(texture(icon, 34))
-	var action := Look.title(name_text, 13, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
-	stack.add_child(action)
+func meter_value(bar: ProgressBar) -> Label:
+	var label := Look.title("", 11, Look.IVORY, HORIZONTAL_ALIGNMENT_RIGHT)
+	label.custom_minimum_size.x = 45
+	bar.get_parent().add_child(label)
+	return label
+
+func input_tile(parent: Control, icon: Texture2D, key: String, name_text: String, command: StringName) -> Label:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 0)
+	parent.add_child(column)
+	var button := Look.button(key)
+	button.custom_minimum_size = Vector2(72, 35)
+	button.focus_mode = Control.FOCUS_NONE
+	button.icon = icon
+	button.expand_icon = true
+	button.tooltip_text = "%s · %s" % [name_text, key]
+	button.accessibility_name = name_text
+	column.add_child(button)
+	var action := Look.title(name_text, 12, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	column.add_child(action)
+	match command:
+		&"guard":
+			button.button_down.connect(func() -> void: guard_held = true)
+			button.button_up.connect(func() -> void: guard_held = false)
+		&"charge":
+			button.button_down.connect(action_requested.emit.bind(&"charge_begin"))
+			button.button_up.connect(action_requested.emit.bind(&"charge_release"))
+		_:
+			button.pressed.connect(action_requested.emit.bind(command))
 	return action
+
+func make_target(root: Control) -> void:
+	boss_panel = PanelContainer.new()
+	boss_panel.add_theme_stylebox_override("panel", Look.pixel_frame(10))
+	root.add_child(boss_panel)
+	boss_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	boss_panel.offset_left = -190
+	boss_panel.offset_right = 190
+	boss_panel.offset_top = 20
+	register_widget(boss_panel, Vector2(.5, 0))
+	var row := HBoxContainer.new()
+	boss_panel.add_child(row)
+	target_emblem = texture(CREST, 39)
+	row.add_child(target_emblem)
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(lines)
+	target_title = Look.title("", 15, Look.GOLD)
+	lines.add_child(target_title)
+	target_meter = meter(lines, "PV", 150, Color("#bd635d"))
+	target_warning = Look.copy("", 13, Look.IVORY)
+	lines.add_child(target_warning)
+	boss_panel.hide()
+
+func show_target(id: String, title: String, hp: int, maximum: int, warning: String) -> void:
+	boss_panel.visible = not id.is_empty()
+	if id.is_empty():
+		return
+	bestiary.observe(id)
+	target_emblem.texture = Icons.icon(id, CREST)
+	target_title.text = "%s  ·  %d/%d PV" % [title, hp, maximum]
+	target_meter.max_value = maximum
+	target_meter.value = hp
+	target_warning.text = warning
 
 func make_valve(root: Control) -> void:
 	shade = ColorRect.new()
@@ -330,7 +476,14 @@ func set_valve_open(open: bool) -> void:
 
 func set_status(new_status: String) -> void:
 	session_status = new_status
+	connection_button.hide()
 	update_status()
+
+func offer_reconnect() -> void:
+	connection_button.show()
+	boss_panel.hide()
+	prompt.text = ""
+	connection_button.grab_focus()
 
 func set_player_count(count: int) -> void:
 	player_count = count
@@ -343,15 +496,23 @@ func update_status() -> void:
 
 func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 	appearance_panel.show_actor(actor, get_physics_process_delta_time())
-	portrait_name.text = "%s  ·  NÍV. %d" % [actor.alias, 1 + floori(actor.experience / 100.0)]
+	var class_id := String(combat_book.state.get("class", actor.progression.definition.id))
+	var class_title := String(combat_book.state.get("class_title", actor.progression.definition.title))
+	portrait.texture = Look.portrait(class_id)
+	portrait_name.text = actor.alias
+	portrait_role.text = "%s  ·  Nível %d" % [class_title, 1 + floori(actor.experience / 100.0)]
 	health.max_value = actor.max_health()
 	mana_bar.max_value = actor.max_mana()
 	energy_bar.max_value = actor.max_energy()
-	health.value = actor.health
+	if actor.health < health_goal:
+		damage_flash = .28
+	health_goal = actor.health
 	health_label.text = "%d/%d" % [actor.health, actor.max_health()]
-	mana_bar.value = actor.mana
-	energy_bar.value = actor.energy
-	xp_bar.value = actor.experience % 100
+	mana_goal = actor.mana
+	energy_goal = actor.energy
+	experience_goal = actor.experience % 100
+	mana_value.text = "%d/%d" % [actor.mana, actor.max_mana()]
+	energy_value.text = "%d/%d" % [actor.energy, actor.max_energy()]
 	xp_label.text = "%d/100" % (actor.experience % 100)
 	dash_label.text = "Esquiva" if actor.dash_cooldown <= 0.02 else "%.1fs" % actor.dash_cooldown
 	attack_label.text = "Ataque" if actor.attack_cooldown <= 0.02 else "%.1fs" % actor.attack_cooldown
@@ -367,11 +528,20 @@ func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 	effect_status.visible = not status.is_empty()
 	effect_status.text = status
 	map_view.walker = actor.global_position
-	map_view.queue_redraw()
+	map_view.facing = actor.heading
+	map_view.refresh()
+	if atlas_panel.visible:
+		atlas.sync(map_view)
 	actor_locus.position = camera.unproject_position(actor.global_position + Vector3(0, .15, 0))
 	actor_locus.queue_redraw()
 	if gear_panel.visible:
-		gear_text.text = "Equipado: %s" % ("Batedor do Musgo" if actor.kit == 1 else "Vigia da Cinza")
+		equipment_view.update_actor(actor, preferences.motion)
+		var legacy := class_id in ["ash_warden", "moss_scout"]
+		for kit in kit_actions:
+			kit.visible = legacy
+		gear_status.text = "Equipado · " + class_title
+	if professions_panel.visible:
+		craft_button.disabled = not Coast.close_to(actor.position, Appearance.WORKBENCH, 1.55) or actor.bag.count(Bag.HERB) == 0
 	if talent_panel.visible:
 		talent_button.disabled = actor.quest_stage != Quest.DONE or actor.trail_step
 		talent_text.text = "Passo de Trilha reduz o custo da esquiva de 25 para 19 EN."
@@ -381,21 +551,28 @@ func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 			talent_text.text += "\nConclua Água para o Arquivo para liberar este talento."
 
 func draw_actor_locus() -> void:
-	var health_ratio := float(health.value) / health.max_value
-	var mana_ratio := float(mana_bar.value) / mana_bar.max_value
-	for band: int in range(2):
-		var start := 0.20 if band == 0 else 1.74
-		var span := 1.08
-		actor_locus.draw_arc(Vector2.ZERO, 34, start, start + span, 18, Color("#201c2a"), 5.0, true)
-		var ratio := mana_ratio if band == 0 else health_ratio
-		actor_locus.draw_arc(Vector2.ZERO, 34, start, start + span * ratio, 18,
-			Color("#a49be1") if band == 0 else Color("#d48084"), 2.5, true)
+	var amounts := [float(mana_bar.value) / mana_bar.max_value, float(energy_bar.value) / energy_bar.max_value,
+		float(health.value) / health.max_value]
+	var shades := [Color("#a4b6ef"), Color("#e3bf78"), Color("#d48084")]
+	for band in amounts.size():
+		var angle := .18 + band * .94
+		actor_locus.draw_arc(Vector2.ZERO, 31, angle, angle + .80, 16, Color("#201c2a"), 4.0, true)
+		actor_locus.draw_arc(Vector2.ZERO, 31, angle, angle + .80 * amounts[band], 16, shades[band], 2.0, true)
 
 func make_overlays() -> void:
-	dialogue_panel = overlay("Iara Vidal", GUIDE)
+	dialogue_panel = overlay("Iara Vidal · Guardiã da irrigação", Look.portrait("iara"))
 	var stack := dialogue_panel.get_node("Conteudo") as VBoxContainer
 	dialogue_text = wrapped("", 17)
 	stack.add_child(dialogue_text)
+	var read := Look.button("Mostrar fala completa")
+	read.pressed.connect(func() -> void: dialogue_text.visible_ratio = 1.0)
+	stack.add_child(read)
+	var history := Look.button("Consultar histórico")
+	history.pressed.connect(func() -> void: dialogue_notes.visible = not dialogue_notes.visible)
+	stack.add_child(history)
+	dialogue_notes = wrapped("", 14)
+	dialogue_notes.hide()
+	stack.add_child(dialogue_notes)
 	dialogue_action = Look.button("Aceitar missão")
 	stack.add_child(dialogue_action)
 	dialogue_action.pressed.connect(func() -> void:
@@ -403,21 +580,30 @@ func make_overlays() -> void:
 		close_overlay())
 	journal_panel = overlay("Diário de missões")
 	stack = journal_panel.get_node("Conteudo")
-	stack.add_child(Look.title(Quest.DEFINITION.title, 20, Look.GOLD))
+	mission_book = MissionBook.new()
+	mission_book.tracked.connect(func(_id: String) -> void: mission_book.render())
+	stack.add_child(mission_book)
 	journal_text = wrapped("", 17)
 	stack.add_child(journal_text)
+	journal_text.hide()
 	vigil_text = wrapped("", 15)
 	stack.add_child(vigil_text)
+	vigil_text.hide()
 	expedition_text = wrapped("", 15)
 	stack.add_child(expedition_text)
+	expedition_text.hide()
 	gear_panel = overlay("Equipamento")
 	stack = gear_panel.get_node("Conteudo")
-	gear_text = wrapped("", 16)
-	stack.add_child(gear_text)
+	gear_status = Look.copy("", 15, Look.MINT)
+	stack.add_child(gear_status)
 	for index in range(2):
-		var kit_button := Look.button(["Vigia da Cinza · Espada e escudo", "Batedor do Musgo · Malho e broquel"][index])
-		kit_button.pressed.connect(func() -> void: equip_requested.emit(index))
-		stack.add_child(kit_button)
+		var kit := Look.button(["Vigia da Cinza · Espada e escudo", "Batedor do Musgo · Malho e broquel"][index])
+		kit.pressed.connect(equip_requested.emit.bind(index))
+		kit_actions.append(kit)
+		stack.add_child(kit)
+	equipment_view = Equipment.new()
+	equipment_view.item_requested.connect(exp_requested.emit.bind(Expedition.USE, Bag.CHARM))
+	stack.add_child(equipment_view)
 	var avatar_button := Look.button("Editar aparência · U")
 	avatar_button.pressed.connect(toggle_appearance)
 	stack.add_child(avatar_button)
@@ -430,17 +616,34 @@ func make_overlays() -> void:
 	stack.add_child(talent_button)
 	make_bag_overlay()
 	make_visual_overlay()
+	make_codices()
 	field_panel = overlay("Vila do Despertar")
 	var field := field_panel.get_node("Conteudo") as VBoxContainer
+	var speaker := HBoxContainer.new()
+	speaker.add_theme_constant_override("separation", 12)
+	field.add_child(speaker)
+	village_portrait = texture(Look.portrait("miro"), 112)
+	speaker.add_child(village_portrait)
+	var conversation := VBoxContainer.new()
+	conversation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	speaker.add_child(conversation)
+	village_title = Look.title("", 20, Look.GOLD)
+	conversation.add_child(village_title)
 	field_text = wrapped("", 17)
-	field.add_child(field_text)
+	conversation.add_child(field_text)
 	field_action = Look.button("Registrar percurso")
 	field_action.pressed.connect(func() -> void:
 		exp_requested.emit(Expedition.MIRO, 0)
 		close_overlay())
 	field.add_child(field_action)
 	make_fieldwork_overlay()
-	chat_panel = overlay("Chat da sessão")
+	survey_panel = overlay("Caderno de expedição")
+	var survey_column := survey_panel.get_node("Conteudo") as VBoxContainer
+	survey_heading = Look.copy("", 22, Look.GOLD)
+	survey_text = Look.copy("", 17, Look.IVORY)
+	survey_column.add_child(survey_heading)
+	survey_column.add_child(survey_text)
+	chat_panel = overlay("Sessão · Mensagens rápidas")
 	stack = chat_panel.get_node("Conteudo")
 	chat_history = wrapped("Mensagens rápidas entre exploradores na sessão local.", 15)
 	stack.add_child(chat_history)
@@ -453,9 +656,10 @@ func overlay(header: String, icon: Texture2D = null) -> PanelContainer:
 	var panel := PanelContainer.new()
 	shade.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -285
-	panel.offset_right = 285
-	panel.offset_top = -132
+	panel.offset_left = -320
+	panel.offset_right = 320
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.offset_top = -230
 	panel.add_theme_stylebox_override("panel", Look.pixel_frame(19.0))
 	var stack := VBoxContainer.new()
 	stack.name = "Conteudo"
@@ -465,12 +669,14 @@ func overlay(header: String, icon: Texture2D = null) -> PanelContainer:
 	row.add_theme_constant_override("separation", 10)
 	stack.add_child(row)
 	if icon != null:
-		row.add_child(texture(icon, 54))
+		row.add_child(texture(icon, 94))
 	var name_label := Look.title(header, 26, Look.IVORY)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var close := Look.button("Fechar · Esc")
 	close.pressed.connect(close_overlay)
+	close.name = "Fechar"
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(close)
 	panel.hide()
 	return panel
@@ -481,10 +687,11 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, visual_panel, combat_book, appearance_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
+	guard_held = false
 	prompt.show()
 	get_viewport().gui_release_focus()
 
@@ -493,6 +700,23 @@ func open_overlay(panel: PanelContainer) -> void:
 	shade.show()
 	panel.show()
 	prompt.hide()
+	if panel == atlas_panel:
+		atlas.sync(map_view)
+		atlas.focus_region(map_view.region_key())
+	elif panel == knowledge_panel:
+		library.show_record()
+	elif panel == journal_panel:
+		mission_book.render()
+	var close := panel.find_child("Fechar", true, false) as Button
+	if close != null:
+		close.grab_focus()
+	if overlay_fade != null:
+		overlay_fade.kill()
+	panel.modulate.a = 1.0
+	if preferences.motion:
+		panel.modulate.a = .50
+		overlay_fade = create_tween()
+		overlay_fade.tween_property(panel, "modulate:a", 1.0, .15)
 
 func set_appearance(values: PackedInt32Array, available: bool) -> void:
 	appearance_panel.receive(values, available)
@@ -506,6 +730,18 @@ func toggle_appearance() -> void:
 
 func set_advanced_combat(state: Dictionary) -> void:
 	combat_book.receive(state)
+	var learning: Variant = state.get("learning")
+	if learning is Dictionary:
+		library.receive(learning)
+		var field_record: Variant = learning.get(World.OBJECTIVE.id, {})
+		if field_record is Dictionary and field_record.get("evidence") is Array:
+			map_view.field_notes = field_record.evidence
+		else:
+			map_view.field_notes = []
+	var encounters: Variant = state.get("bestiary")
+	if encounters is PackedStringArray:
+		for id in encounters:
+			bestiary.observe(id)
 
 func toggle_combat_book() -> void:
 	if combat_book.visible:
@@ -523,6 +759,12 @@ func show_quest(stage: int) -> void:
 func open_dialogue(stage: int) -> void:
 	open_overlay(dialogue_panel)
 	dialogue_text.text = Quest.SPEECH[stage]
+	dialogue_text.visible_ratio = 0.0 if preferences.typing else 1.0
+	dialogue_elapsed = 0.0
+	if not dialogue_history.has(dialogue_text.text):
+		dialogue_history.append(dialogue_text.text)
+	dialogue_notes.text = "\n\n".join(dialogue_history.slice(-2))
+	dialogue_notes.hide()
 	dialogue_choice = 1 if stage == Quest.RETURN else 0
 	dialogue_action.visible = stage == Quest.OFFERED or stage == Quest.RETURN
 	dialogue_action.text = "Registrar reparo" if stage == Quest.RETURN else "Aceitar missão"
@@ -561,6 +803,16 @@ func make_fieldwork_overlay() -> void:
 	column.add_child(fieldwork_result)
 
 func show_exploration_feedback(result: Dictionary) -> void:
+	if result.has("survey"):
+		var area := Survey.layout_for(String(result.survey))
+		if area == null:
+			return
+		var step := clampi(int(result.get("stage", 0)), 0, Survey.STATIONS)
+		survey_heading.text = area.quest + " · " + area.topic
+		var next := "Próxima parada · " + area.station_names[step] if step < Survey.STATIONS else "Investigação registrada na Biblioteca."
+		survey_text.text = "%s\n\n%s" % [result.get("message", ""), next]
+		open_overlay(survey_panel)
+		return
 	var site_index: Variant = result.get("site")
 	var message := String(result.get("message", ""))
 	if site_index is not int or site_index < 0 or site_index >= World.SITES.size():
@@ -585,17 +837,39 @@ func show_exploration_feedback(result: Dictionary) -> void:
 		for button in fieldwork_buttons:
 			button.disabled = result.get("passed", false)
 
-func show_region_context(title: String, forest: bool, weather: Dictionary) -> void:
-	region_title.text = title.to_upper()
-	weather_label.visible = forest
-	map_view.forest = forest
-	if not forest:
+func show_frontier(actor: CharacterBody3D, layout: Frontier) -> void:
+	map_view.frontier = layout
+	map_view.frontier_marks = actor.exploration
+	if layout == null:
 		return
-	var names := {"clear": "Céu aberto", "breeze": "Vento no dossel", "rain": "Chuva", "mist": "Neblina"}
+	var step := Survey.stage(actor, layout.id)
+	objective_title.text = layout.quest
+	objective.text = "Visite " + layout.station_names[step] if step < Survey.STATIONS else "Relatório concluído. Consulte a Biblioteca."
+	objective.visible = true
+	vigil_objective.hide()
+	expedition_objective.text = "%d/%d registros de campo" % [step, Survey.STATIONS]
+	map_view.quest_marker = layout.world_at(layout.stations[step]) if step < Survey.STATIONS else null
+
+func show_region_context(title: String, forest: bool, weather: Dictionary) -> void:
+	if title != region_heading:
+		if not region_heading.is_empty():
+			show_toast("Chegada · " + title)
+		region_heading = title
+		region_title.text = title.get_slice(" · ", 1).to_upper() if " · " in title else title.to_upper()
+	weather_label.visible = not weather.is_empty()
+	map_view.forest = forest
+	if weather.is_empty():
+		return
+	var names := {"clear": "Céu aberto", "breeze": "Vento no dossel", "rain": "Chuva", "mist": "Neblina", "storm": "Tempestade", "snow": "Neve", "dust": "Vento e poeira", "frost": "Geada"}
 	var minutes := int(float(weather.get("hour", 0.0)) * 60.0)
 	weather_label.text = "%02d:%02d  ·  %s" % [floori(minutes / 60.0), minutes % 60, names.get(weather.get("weather", ""), "")]
 
 func _process(delta: float) -> void:
+	if health != null:
+		update_meters(delta)
+	if dialogue_panel != null and dialogue_panel.visible and dialogue_text.visible_ratio < 1.0:
+		dialogue_elapsed += delta
+		dialogue_text.visible_characters = mini(dialogue_text.text.length(), floori(dialogue_elapsed * 65.0))
 	if toast_left > 0:
 		toast_left -= delta
 		if toast_left <= 0:
@@ -624,6 +898,8 @@ func make_bag_overlay() -> void:
 
 func open_cartographer(stage: int) -> void:
 	open_overlay(field_panel)
+	village_portrait.texture = Look.portrait("miro")
+	village_title.text = "Miro · Cartógrafo"
 	var lines: Array[String] = [
 		"Sou Miro, cartógrafo do Arquivo. Norte fica no alto da carta. Comece na ponte oeste, atravesse a vila rumo à colina leste e siga para o marco norte. Repare como a rota é uma sequência de pontos reconhecíveis.",
 		"Comece pela ponte oeste, perto do rio.",
@@ -638,6 +914,8 @@ func open_cartographer(stage: int) -> void:
 
 func open_herbalist() -> void:
 	open_overlay(field_panel)
+	village_portrait.texture = Look.portrait("ayla")
+	village_title.text = "Ayla · Hortelã"
 	field_text.text = "Sou Ayla. As folhas claras ao redor das barracas são Folhas de Bruma. Colha com E e use na bolsa quando precisar recuperar vida."
 	field_action.hide()
 
@@ -669,13 +947,23 @@ func show_campaign(actor: CharacterBody3D, underground: bool, phase: int, switch
 		objective.text = current_objective
 	map_view.underground = underground
 	map_view.cartography = state.map_stage
+	map_view.spent_herbs = state.collected
+	update_mission_book(actor, phase, switches, online, underground)
 	if bag_panel.visible:
 		bag_contents.show_inventory(actor.bag, actor.health >= actor.max_health())
 
 func make_visual_overlay() -> void:
-	visual_panel = overlay("Aparência Pixel 3D")
-	var stack := visual_panel.get_node("Conteudo") as VBoxContainer
-	stack.add_child(wrapped("Perfil de renderização do mundo. A interface permanece nítida.", 15))
+	visual_panel = overlay("Configurações")
+	var frame := visual_panel.get_node("Conteudo") as VBoxContainer
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size.y = 400
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	frame.add_child(scroll)
+	var stack := VBoxContainer.new()
+	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(stack)
+	stack.add_child(wrapped("Mundo Pixel 3D", 18))
 	video_tiers = OptionButton.new()
 	for label in ["Econômico", "Equilibrado", "Detalhado"]:
 		video_tiers.add_item(label)
@@ -685,7 +973,89 @@ func make_visual_overlay() -> void:
 	stack.add_child(video_dither)
 	video_tiers.item_selected.connect(func(index: int) -> void: visual_requested.emit(index, video_dither.button_pressed))
 	video_dither.toggled.connect(func(on: bool) -> void: visual_requested.emit(video_tiers.selected, on))
+	var settings := Settings.new()
+	settings.changed.connect(apply_preferences)
+	stack.add_child(settings)
 
 func set_visual_settings(index: int, dots: bool) -> void:
 	video_tiers.select(index)
 	video_dither.set_pressed_no_signal(dots)
+
+func apply_preferences(values: Dictionary) -> void:
+	preferences = values
+	bestiary.motion = values.motion
+	bestiary.sync_preview()
+	map_view.heading_up = values.heading
+	map_view.zoom = float(values.map_zoom) / 100.0
+	map_view.refresh()
+	dialogue_text.add_theme_font_size_override("font_size", values.text_size)
+	for widget: Control in hud_widgets:
+		update_widget(widget)
+
+func register_widget(widget: Control, pivot: Vector2) -> void:
+	hud_widgets[widget] = pivot
+	widget.resized.connect(update_widget.bind(widget))
+
+func update_widget(widget: Control) -> void:
+	widget.pivot_offset = widget.size * hud_widgets[widget]
+	widget.scale = Vector2.ONE * float(preferences.hud_scale) / 100.0
+	widget.modulate.a = float(preferences.hud_opacity) / 100.0
+
+func update_meters(delta: float) -> void:
+	var response := 1.0 - exp(-16.0 * delta) if preferences.motion else 1.0
+	health.value = lerpf(health.value, health_goal, response)
+	mana_bar.value = lerpf(mana_bar.value, mana_goal, response)
+	energy_bar.value = lerpf(energy_bar.value, energy_goal, response)
+	xp_bar.value = experience_goal if xp_bar.value - experience_goal > 50.0 else lerpf(xp_bar.value, experience_goal, response)
+	damage_flash = move_toward(damage_flash, 0, delta)
+	health.modulate = Color(1.0, 1.0 - damage_flash, 1.0 - damage_flash) if preferences.motion else Color.WHITE
+
+func make_codices() -> void:
+	knowledge_panel = overlay("Biblioteca do Conhecimento")
+	library = Knowledge.new()
+	knowledge_panel.get_node("Conteudo").add_child(library)
+	bestiary_panel = overlay("Bestiário")
+	bestiary = Bestiary.new()
+	bestiary_panel.get_node("Conteudo").add_child(bestiary)
+	atlas_panel = overlay("Mapa-múndi · Continente do Conhecimento")
+	atlas = Atlas.new()
+	atlas_panel.get_node("Conteudo").add_child(atlas)
+	professions_panel = overlay("Oficina e profissões")
+	var workshop := professions_panel.get_node("Conteudo") as VBoxContainer
+	workshop.add_child(Look.copy("Tinta de Bruma", 21, Look.GOLD))
+	workshop.add_child(Look.copy("Receita da bancada do Vale · 1 Folha de Bruma produz 1 Tinta de Bruma. Use a bancada próxima a Ayla.", 16))
+	craft_button = Look.button("Preparar Tinta de Bruma", true)
+	craft_button.disabled = true
+	craft_button.pressed.connect(craft_requested.emit)
+	workshop.add_child(craft_button)
+	workshop.add_child(Look.copy("Profissões futuras · Agricultura, Mineração, Pesca, Ferraria, Alquimia, Engenharia, Carpintaria, Culinária, Arqueologia, Cartografia e Pesquisa Científica.", 14))
+
+func update_mission_book(actor: CharacterBody3D, phase: int, switches: int, online: bool, underground: bool) -> void:
+	var stages: Dictionary = actor.missions.encode()
+	stages["archive_water"] = actor.quest_stage
+	stages["valley_cartography"] = actor.bag.map_stage
+	stages["bell_vigil"] = 2 if actor.bells_completed else (1 if online and actor.quest_stage >= Quest.RETURN else 0)
+	stages["tide_cistern"] = int(actor.bag.cleared)
+	mission_book.receive(stages)
+	var id := mission_book.tracking
+	map_view.quest_marker = null
+	if id == "archive_water":
+		map_view.quest_marker = Vale.VALVE if actor.quest_stage == Quest.ACCEPTED else Vale.GUIDE
+		if actor.quest_stage == Quest.DONE:
+			map_view.quest_marker = null
+	elif id == "valley_cartography":
+		var step: int = actor.bag.map_stage
+		map_view.quest_marker = Coast.MARKS[step - 1] if step in [1, 2, 3] else (Coast.PORTAL if step == 5 else Coast.MIRO)
+	elif id == "bell_vigil" and not actor.bells_completed:
+		map_view.quest_marker = Vigil.PADS[0] if actor.quest_stage >= Quest.RETURN else Vale.VALVE
+	elif id == "tide_cistern" and not actor.bag.cleared:
+		if not underground:
+			map_view.quest_marker = Coast.PORTAL
+		else:
+			var goals := [Coast.GUARDS[0], Coast.SWITCHES[1 if switches & 1 else 0], Coast.BOSS, Coast.CHEST]
+			map_view.quest_marker = goals[phase]
+	if id != "archive_water" and not underground:
+		var mission := MissionCatalog.find(id)
+		objective_title.text = mission.title
+		objective.text = mission.objectives[stages.get(id, 0)]
+		objective.visible = true

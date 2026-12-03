@@ -1,5 +1,19 @@
 # Histórico
 
+## Etapa 05/15 · Expansão do mundo aberto
+
+- Abre a Várzea dos Moinhos e o Bosque das Nascentes por passagens a pé. Conecta Reino das Montanhas, Pântano Ancestral e Desfiladeiro dos Gigantes por rotas bidirecionais.
+- Adiciona cinco circuitos de campo com observações, medições e amostras, persistidos por personagem e consultáveis na Biblioteca.
+- Adiciona descoberta territorial no Atlas, mapa das rotas e ligação rápida entre Montanhas e Pântano após visita aos dois destinos.
+- Adiciona carregamento antecipado, parcelas de terreno com colisões e navegação, copas por nível de detalhe e tempo regional derivado do relógio da sessão.
+
+## Etapa 04/15 · Interfaces, menus e HUD
+
+- Abre o Terraço do Arquivo com apresentação 3D, menus de perfil e servidor, seleção de classe, prévia de onze escolhas e recuperação criptografada.
+- Reorganiza HUD, atalhos, recargas, alertas de chefe, mapa, inventário, equipamento, talentos, diário e diálogos.
+- Adiciona Biblioteca do Conhecimento, Bestiário persistente e oficina da receita existente.
+- Grava preferências de interface e adiciona transições de cena com progresso do carregador do Godot.
+
 ## Etapa 03/14 · Personagens e animações
 
 - Adiciona modelos voxel modulares originais de Guardião, Explorador e Arcanista, armas próprias, atlas compartilhado e amuleto visível.

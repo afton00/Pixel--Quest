@@ -1,5 +1,6 @@
 extends Node3D
 
+const Survey = preload("res://education/field/regional_survey.gd")
 const Regions = preload("res://world/regions/catalog.tres")
 const RegionRuntime = preload("res://world/region_runtime.gd")
 const Campaign = preload("res://world/cistern.gd")
@@ -17,6 +18,8 @@ const World = preload("res://world/exploration.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Weather = preload("res://world/regional_weather.gd")
 const PixelFX = preload("res://art/combat_fx.gd")
+const Transfer = preload("res://ui/loading/scene_transfer.gd")
+const Preferences = preload("res://ui/settings/preferences.gd")
 const HUD = preload("res://ui/hud.gd")
 
 var world: Valley
@@ -97,6 +100,7 @@ func _ready() -> void:
 	session.expedition_changed.connect(campaign.show_encounter)
 	session.archive_opened.connect(update_world_irrigation)
 	if not dedicated:
+		Preferences.apply(Preferences.load_values())
 		configure_input()
 		regional_weather = Weather.new()
 		regional_weather.configure(world.valley_light, world.key_light)
@@ -114,12 +118,18 @@ func _ready() -> void:
 		irrigation.name = "Irrigacao"
 		session.solo_lesson = irrigation
 		add_child(irrigation)
+		if mode == Session.Mode.SOLO:
+			hud.library.use_record(irrigation.learning)
 		irrigation.changed.connect(update_irrigation)
 		session.irrigation_progress.connect(irrigation.receive_state)
 		hud.adjust_requested.connect(adjust_irrigation)
 		hud.test_requested.connect(test_irrigation)
 		hud.close_requested.connect(close_valve)
 		session.status_changed.connect(hud.set_status)
+		session.status_changed.connect(func(_message: String) -> void:
+			if mode == Session.Mode.CLIENT and not session.connected and session.multiplayer.multiplayer_peer == null:
+				hud.offer_reconnect())
+		hud.reconnect_requested.connect(reconnect)
 		session.player_count_changed.connect(hud.set_player_count)
 		session.own_player_changed.connect(camera.track)
 		session.own_player_changed.connect(on_player_change)
@@ -142,6 +152,8 @@ func _ready() -> void:
 		session.appearance_changed.connect(hud.set_appearance)
 		hud.phrase_requested.connect(chat)
 		hud.talent_requested.connect(session.learn_trail)
+		hud.action_requested.connect(hud_action)
+		hud.craft_requested.connect(func() -> void: session.request_hero_action(Appearance.CRAFT))
 	else:
 		set_physics_process(false)
 		set_process_unhandled_input(false)
@@ -152,8 +164,10 @@ func _ready() -> void:
 			get_tree().quit(2)
 		else:
 			hud.set_status("FALHA AO ABRIR A CONEXÃO")
+			hud.offer_reconnect()
 
 func configure_input() -> void:
+	Preferences.configure_navigation()
 	bind_keys("move_up", [KEY_W, KEY_UP])
 	bind_keys("move_down", [KEY_S, KEY_DOWN])
 	bind_keys("move_left", [KEY_A, KEY_LEFT])
@@ -167,7 +181,9 @@ func configure_input() -> void:
 	bind_keys("journal", [KEY_L])
 	bind_keys("gear", [KEY_I])
 	bind_keys("visual", [KEY_V])
+	bind_keys("atlas", [KEY_N])
 	bind_keys("bag", [KEY_B])
+	bind_keys("consume_herb", [KEY_Q])
 	bind_keys("talent", [KEY_T])
 	bind_keys("chat", [KEY_C])
 	bind_keys("combat_book", [KEY_P])
@@ -190,6 +206,23 @@ func configure_input() -> void:
 		input.button_index = MOUSE_BUTTON_LEFT
 		InputMap.action_add_event("attack", input)
 
+	var pad := {&"interact": JOY_BUTTON_A, &"dash": JOY_BUTTON_B, &"attack": JOY_BUTTON_X,
+		&"magic": JOY_BUTTON_Y, &"guard": JOY_BUTTON_LEFT_SHOULDER, &"charged_attack": JOY_BUTTON_RIGHT_SHOULDER,
+		&"journal": JOY_BUTTON_BACK, &"combat_book": JOY_BUTTON_START}
+	for action: StringName in pad:
+		Preferences.bind_button(action, pad[action])
+	bind_stick(&"move_left", JOY_AXIS_LEFT_X, -1.0)
+	bind_stick(&"move_right", JOY_AXIS_LEFT_X, 1.0)
+	bind_stick(&"move_up", JOY_AXIS_LEFT_Y, -1.0)
+	bind_stick(&"move_down", JOY_AXIS_LEFT_Y, 1.0)
+
+func bind_stick(action: StringName, index: JoyAxis, direction: float) -> void:
+	var input := InputEventJoypadMotion.new()
+	input.axis = index
+	input.axis_value = direction
+	if not InputMap.action_has_event(action, input):
+		InputMap.action_add_event(action, input)
+
 func bind_keys(action: StringName, keys: Array[int]) -> void:
 	if InputMap.has_action(action):
 		return
@@ -210,7 +243,7 @@ func _physics_process(delta: float) -> void:
 	if not modal:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	session.move_local(CameraRig.map_direction(direction),
-		not modal and Input.is_action_pressed("guard"), not modal and Input.is_action_pressed("sprint"))
+		not modal and (Input.is_action_pressed("guard") or hud.guard_held), not modal and Input.is_action_pressed("sprint"))
 	if actor.health != last_health:
 		var restored := actor.health > last_health
 		PixelFX.emit_at(self, actor.position + Vector3.UP * .13, &"cura" if restored else &"terra", 1.9, .34)
@@ -221,17 +254,25 @@ func _physics_process(delta: float) -> void:
 	hud.show_actor(actor, camera)
 	var region := Regions.region_at(actor.position)
 	var in_forest := region.id == World.FOREST
-	var in_cistern := Campaign.in_cistern(actor.position)
-	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest, session.archive_open, actor.bells_completed,
+	var in_cistern := region.id == "tide_cistern"
+	var frontier := region.landscape
+	match region.id:
+		"giants_canyon": camera.height_target = 29.5
+		"mountain_kingdom": camera.height_target = 20.0
+		_: camera.height_target = CameraRig.OFFSET.y
+	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest and frontier == null, session.archive_open, actor.bells_completed,
 		session.vigil_mask, session.vigil_progress)
 	var epoch := session.world_epoch()
-	if in_forest:
+	if in_forest or frontier != null:
 		world.update_biome(false)
 	update_regional_weather(region.id, actor.position, epoch, delta)
 	world.update_biome(in_cistern)
 	campaign.show_region(in_cistern)
 	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online, in_forest)
-	hud.show_region_context(region.title, in_forest, Weather.sample(epoch) if in_forest else {})
+	hud.map_view.companions = companion_positions(actor)
+	update_target(actor, in_cistern)
+	hud.show_frontier(actor, frontier)
+	hud.show_region_context(region.title, in_forest, Weather.sample_for(region.id, epoch, actor.position.y))
 	campaign.show_profile(actor.bag, session.archive_open and actor.bag.map_stage == 5)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
@@ -252,12 +293,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_released("charged_attack"):
 		session.request_advanced(StageCombat.CHARGE_RELEASE)
 		return
-	for key: StringName in [&"journal", &"gear", &"bag", &"talent", &"chat", &"visual"]:
+	for key: StringName in [&"journal", &"gear", &"bag", &"talent", &"chat", &"visual", &"atlas"]:
 		if event.is_action_pressed(key):
 			toggle_overlay(key)
 			return
 	if hud.shade.visible:
-		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
+		if event.is_action_pressed("interact") and hud.dialogue_panel.visible and hud.dialogue_text.visible_ratio < 1.0:
+			hud.dialogue_text.visible_ratio = 1.0
+		elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
 			hud.close_overlay()
 		return
 	for index in range(6):
@@ -292,6 +335,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		session.request_attack()
 	elif event.is_action_pressed("magic"):
 		session.request_magic()
+	elif event.is_action_pressed("consume_herb"):
+		hud_action(&"herb")
 	elif event.is_action_pressed("zoom_in"):
 		camera.zoom(-1.4)
 	elif event.is_action_pressed("zoom_out"):
@@ -354,6 +399,11 @@ func on_player_change(body: CharacterBody3D) -> void:
 
 func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float) -> void:
 	regional_weather.update_view(region_id, focus, epoch, delta)
+	var habitat := session.region_runtime.get_scene(region_id)
+	if is_instance_valid(habitat) and habitat.has_method("atmosphere"):
+		habitat.call("atmosphere", focus, epoch, Weather.sample_for(region_id, epoch, focus.y))
+	if get_viewport().use_occlusion_culling != (region_id == "giants_canyon"):
+		get_viewport().use_occlusion_culling = region_id == "giants_canyon"
 	var forest := session.region_runtime.get_scene(World.FOREST)
 	if region_id != World.FOREST or forest == null:
 		_forest_wind = -1.0
@@ -407,7 +457,12 @@ func toggle_overlay(key: StringName) -> void:
 		if session.mode == Session.Mode.CLIENT and session.connected:
 			await session.leave_server()
 		get_tree().set_meta("nexoria_returning", true)
-		get_tree().change_scene_to_file("res://client/entry.tscn")
+		var transfer := Transfer.new()
+		transfer.failed.connect(func() -> void:
+			departing = false
+			get_tree().remove_meta("nexoria_returning")
+			hud.show_toast("Falha ao retornar ao menu."))
+		transfer.travel(get_tree(), "res://client/entry.tscn", "Retornando ao menu")
 		return
 	var panel: PanelContainer
 	match key:
@@ -415,13 +470,87 @@ func toggle_overlay(key: StringName) -> void:
 		&"gear": panel = hud.gear_panel
 		&"bag": panel = hud.bag_panel
 		&"visual": panel = hud.visual_panel
-		&"talent": panel = hud.talent_panel
+		&"talent":
+			if not session.owner_combat_view.get("class", "") in ["", "ash_warden", "moss_scout"]:
+				if hud.combat_book.visible and hud.combat_book.tab == 1:
+					hud.close_overlay()
+				else:
+					hud.open_overlay(hud.combat_book)
+					hud.combat_book.change_tab(1)
+					hud.combat_book.focus_entry()
+				return
+			panel = hud.talent_panel
+		&"atlas": panel = hud.atlas_panel
+		&"knowledge": panel = hud.knowledge_panel
+		&"bestiary": panel = hud.bestiary_panel
+		&"professions": panel = hud.professions_panel
 		&"chat": panel = hud.chat_panel
 	if panel != null:
 		if panel.visible:
 			hud.close_overlay()
 		else:
 			hud.open_overlay(panel)
+
+func reconnect() -> void:
+	if departing or session.mode != Session.Mode.CLIENT or session.connected:
+		return
+	departing = true
+	get_tree().set_meta("nexoria_profile", session.profile.duplicate())
+	get_tree().set_meta("nexoria_join", true)
+	if not session.remote_url.is_empty():
+		get_tree().set_meta("nexoria_remote", session.remote_url)
+	var transfer := Transfer.new()
+	transfer.failed.connect(func() -> void:
+		departing = false
+		for key in ["nexoria_profile", "nexoria_join", "nexoria_remote"]:
+			if get_tree().has_meta(key):
+				get_tree().remove_meta(key)
+		hud.show_toast("Falha ao preparar a reconexão."))
+	transfer.travel(get_tree(), "res://client/main.tscn", "Reconectando à sessão")
+
+func hud_action(action: StringName) -> void:
+	if hud.shade.visible and action != &"charge_release":
+		return
+	match action:
+		&"attack": session.request_attack()
+		&"dash": session.request_dash()
+		&"magic": session.request_magic()
+		&"charge_begin": session.request_advanced(StageCombat.CHARGE_BEGIN)
+		&"charge_release": session.request_advanced(StageCombat.CHARGE_RELEASE)
+		&"herb": session.exp_action(Expansion.USE, 0)
+
+func companion_positions(own: CharacterBody3D) -> Array[Vector3]:
+	var positions: Array[Vector3] = []
+	var region_id := Regions.region_at(own.position).id
+	for member: CharacterBody3D in session.players.values():
+		if member != own and Regions.region_at(member.position).id == region_id:
+			positions.append(member.position)
+	return positions
+
+func update_target(actor: CharacterBody3D, in_cistern: bool) -> void:
+	var boss := session.expedition.boss
+	if in_cistern and boss.active:
+		var alert := " · Evite a corrente!" if boss.cross_attack else " · Afaste-se do pulso!"
+		hud.show_target("warden", "Guardião das Marés", boss.health, boss.MAX_HEALTH,
+			"Fase %d%s" % [2 if boss.health <= boss.MAX_HEALTH * .5 else 1, alert if boss.windup else ""])
+		return
+	var closest: Node3D
+	var distance := 5.0 * 5.0
+	var guards: Array[Node3D] = []
+	if in_cistern:
+		guards.assign(session.expedition.guards)
+	else:
+		guards.append(session.sentinel)
+	for guard in guards:
+		var candidate := actor.position.distance_squared_to(guard.position)
+		if candidate < distance and guard.health > 0:
+			closest = guard
+			distance = candidate
+	if closest == null:
+		hud.show_target("", "", 0, 1, "")
+	else:
+		var note := "Investida" if closest.phase == closest.WARN else ("Recuperando" if closest.phase == closest.RECOVER else "Sentinela")
+		hud.show_target("cistern_guard" if in_cistern else "sentinel", closest.display_name, closest.health, closest.MAX_HEALTH, note)
 
 func chat(index: int) -> void:
 	var actor := session.own_player()
@@ -487,10 +616,18 @@ func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 		return exp_prompt(activate, Expansion.MARK, mark, "Registrar " + Campaign.TITLES[mark])
 	var route := Regions.nearby_portal(at)
 	if route != null:
+		if route.frontier and not session.frontier_available():
+			return "Esta rota requer uma sessão com a expansão da Etapa 05."
 		if Regions.can_travel(route.id, at, World.facts(actor, Expansion.travel_facts(actor, session.archive_open))):
 			return exp_prompt(activate, Expansion.TRAVEL, route.travel_code, route.prompt)
 		if not route.blocked_prompt.is_empty() and (route.id != "enter_cistern" or session.archive_open):
 			return route.blocked_prompt
+	if session.frontier_available():
+		var area := Regions.region_at(at).landscape
+		if area != null:
+			var observation := Survey.nearby(actor, area)
+			if observation >= 0:
+				return exp_prompt(activate, Survey.OBSERVE, observation, Survey.prompt(actor, area, observation))
 	if session.world_available():
 		var point := World.nearby(actor)
 		if point >= 0:

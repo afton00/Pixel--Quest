@@ -45,8 +45,10 @@ func build(draw: bool) -> void:
 	g.scenery = true
 	Geo.obstacle(self, Vector3(0, -0.4, 0), Vector3(34, 0.8, 28))
 	for edge: float in [-1.0, 1.0]:
-		Geo.obstacle(self, Vector3(16.3 * edge, 1.2, 0), Vector3(1, 2.6, 28))
 		Geo.obstacle(self, Vector3(9.65 * edge, 1.2, 13.6), Vector3(14.7, 2.6, 1))
+	Geo.obstacle(self, Vector3(16.3, 1.2, 0), Vector3(1, 2.6, 28))
+	Geo.obstacle(self, Vector3(-16.3, 1.2, -6.35), Vector3(1, 2.6, 15.30))
+	Geo.obstacle(self, Vector3(-16.3, 1.2, 10.35), Vector3(1, 2.6, 7.30))
 	Geo.obstacle(self, Vector3(0, 1.2, -13.6), Vector3(34, 2.6, 1))
 	Geo.obstacle(self, Vector3(-10.1, 0.5, -5.45), Vector3(3.2, 1.5, 17.1))
 	Geo.obstacle(self, Vector3(-10.1, 0.5, 9.4), Vector3(3.2, 1.5, 9.2))

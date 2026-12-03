@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Appearance = preload("res://characters/appearance.gd")
+const Classes = preload("res://characters/progression/catalog.tres")
+
 const MAX_SLOTS: int = 6
 const FALLBACK: String = "Explorador"
 const DEFAULT_PATH: String = "user://personagens_nexoria.cfg"
@@ -50,20 +53,33 @@ func load_profiles(path: String = DEFAULT_PATH) -> Error:
 			credential = new_credential()
 			migrated = true
 		if credential is String and valid_credential(credential):
-			entries.append({"alias": alias, "kit": kit, "credential": credential})
+			var profile := {"alias": alias, "kit": kit, "credential": credential}
+			var class_id: Variant = save.get_value("personagens", "classe%d" % index, "")
+			var look: Variant = save.get_value("personagens", "aparencia%d" % index, PackedInt32Array())
+			if valid_origin(class_id, look) and class_id != "":
+				profile["class_id"] = class_id
+				profile["appearance"] = look
+			entries.append(profile)
 	if migrated:
 		return persist()
 	return OK
 
-func create(alias: String, kit: int) -> bool:
-	if not valid_name(alias) or not valid_kit(kit):
+static func valid_origin(class_id: Variant, look: Variant) -> bool:
+	return class_id is String and (class_id == "" or class_id in Classes.selectable_classes) and Appearance.valid(look)
+
+func create(alias: String, kit: int, class_id: String = "", look: PackedInt32Array = PackedInt32Array()) -> bool:
+	if not valid_name(alias) or not valid_kit(kit) or not valid_origin(class_id, look):
 		return false
 	if load_profiles(file_path) != OK or entries.size() >= MAX_SLOTS:
 		return false
 	for profile in entries:
 		if String(profile.alias).nocasecmp_to(alias) == 0:
 			return false
-	entries.append({"alias": alias, "kit": kit, "credential": new_credential()})
+	var profile := {"alias": alias, "kit": kit, "credential": new_credential()}
+	if not class_id.is_empty():
+		profile["class_id"] = class_id
+		profile["appearance"] = look.duplicate()
+	entries.append(profile)
 	if persist() != OK:
 		entries.pop_back()
 		return false
@@ -75,6 +91,9 @@ func persist() -> Error:
 		save.set_value("personagens", "nome%d" % index, entries[index].alias)
 		save.set_value("personagens", "kit%d" % index, entries[index].kit)
 		save.set_value("personagens", "chave%d" % index, entries[index].credential)
+		if entries[index].has("class_id"):
+			save.set_value("personagens", "classe%d" % index, entries[index].class_id)
+			save.set_value("personagens", "aparencia%d" % index, entries[index].appearance)
 	var temporary := file_path + ".tmp"
 	var written := save.save(temporary)
 	if written != OK:
@@ -101,3 +120,17 @@ func recover(profile: Dictionary) -> int:
 		entries.pop_back()
 		return -1
 	return entries.size() - 1
+
+func remove_profile(credential: String) -> bool:
+	if not valid_credential(credential) or load_profiles(file_path) != OK:
+		return false
+	for index in entries.size():
+		if entries[index].credential != credential:
+			continue
+		var removed := entries[index]
+		entries.remove_at(index)
+		if persist() == OK:
+			return true
+		entries.insert(index, removed)
+		return false
+	return false

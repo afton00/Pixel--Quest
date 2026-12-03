@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Regions = preload("res://world/regions/catalog.tres")
 const Explorer = preload("res://characters/explorer.gd")
 const Site = preload("res://world/exploration_site.gd")
 const Learning = preload("res://education/learning_record.gd")
@@ -35,12 +36,18 @@ static func facts(actor: Explorer, legacy_facts: PackedStringArray) -> PackedStr
 	for id: String in WAYSTONES:
 		if actor.exploration.has(id):
 			combined.append(id)
+	for id: String in actor.exploration:
+		if id.begins_with("visit_"):
+			combined.append(id)
 	return combined
 
 static func waystones_known(actor: Explorer) -> bool:
 	return actor.exploration.has(WAYSTONES[0]) and actor.exploration.has(WAYSTONES[1])
 
 static func in_mount_range(at: Vector3) -> bool:
+	var region := Regions.region_at(at)
+	if region.landscape != null:
+		return region.landscape.elevation(region.landscape.local_at(at)) >= region.landscape.waterline - .16
 	return at.x > -38.0 and at.x <= 38.0 and at.z > 13.0 and at.z <= 116.0 \
 		and (at.z > 36.0 or absf(at.x) < 15.0) and (at.x >= -21.0 or at.z < 84.0)
 

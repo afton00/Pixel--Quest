@@ -1,5 +1,7 @@
 extends Node3D
 
+const Survey = preload("res://education/field/regional_survey.gd")
+const Layout = preload("res://world/frontier/layout.gd")
 const AmbientActors = preload("res://world/forest_ambient_actors.gd")
 const FOREST := "primordial_forest"
 const DAY_SECONDS := 720.0
@@ -27,6 +29,7 @@ var _rain: MultiMeshInstance3D
 var _motes: MultiMeshInstance3D
 var _drop_offsets := PackedVector3Array()
 var _mote_offsets := PackedVector3Array()
+var _snow_render := false
 
 func configure(environment: WorldEnvironment, sun: DirectionalLight3D) -> void:
 	_deactivate()
@@ -57,20 +60,70 @@ static func _weather_day(epoch: float) -> int:
 static func _weather_slot(epoch: float, day: int) -> int:
 	return posmod(floori(fposmod(epoch, DAY_SECONDS) / WEATHER_SECONDS) + day, WEATHER.size())
 
+static func sample_for(region_id: String, epoch: float, elevation: float = 0.0) -> Dictionary:
+	if region_id == FOREST:
+		return sample(epoch)
+	var field := Survey.layout_for(region_id)
+	if field == null:
+		return {}
+	var state := sample(epoch)
+	var day := _weather_day(epoch) if is_finite(epoch) else 0
+	var phase := _weather_slot(epoch if is_finite(epoch) else 0.0, day)
+	state["snow"] = false
+	state["sky"] = field.ground_color.lerp(Color("#879bad"), .45)
+	match field.biome:
+		Layout.Biome.ALPINE:
+			state.sky = Color("#97b6c9")
+			if phase in [1, 2] and elevation >= 9.0:
+				state.weather = "snow"
+				state.snow = true
+				state.rain = .79 if phase == 2 else .44
+				state.shelter = .78 if phase == 2 else .40
+				state.fog = .035
+			elif phase == 0 and state.hour < 7.0:
+				state.weather = "frost"
+		Layout.Biome.WETLAND:
+			state.sky = Color("#728c80")
+			if phase == 2:
+				state.weather = "storm"
+				state.wind = .93
+				state.fog = .047
+				state.shelter = 1.0
+			elif phase == 0 or state.hour < 8.0:
+				state.weather = "mist"
+				state.fog = .058
+		Layout.Biome.CANYON:
+			state.sky = Color("#b58b7f")
+			state.rain = 0.0
+			if phase in [1, 2]:
+				state.weather = "dust"
+				state.fog = .045
+				state.wind = .89
+				state.shelter = .69
+		_:
+			if phase == 2 and field.biome == Layout.Biome.WOODLAND:
+				state.weather = "storm"
+				state.wind = .92
+				state.fog = .034
+				state.shelter = .94
+	return state
+
 func update_view(region_id: String, focus: Vector3, epoch: float, _delta: float) -> void:
-	if region_id != FOREST:
+	var state := sample_for(region_id, epoch, focus.y)
+	if state.is_empty():
 		_deactivate()
 		return
 	if _atmosphere == null and not _activate():
 		return
 	if not is_finite(epoch):
 		epoch = 0.0
-	var state := sample(epoch)
 	wind_strength = state.wind
 	_update_lighting(state)
 	_update_rain(focus, epoch, state)
 	_update_motes(focus, epoch, state)
-	_actors.update_nearby(focus, epoch, state.shelter, state.hour)
+	_actors.visible = region_id == FOREST
+	if _actors.visible:
+		_actors.update_nearby(focus, epoch, state.shelter, state.hour)
 
 func _activate() -> bool:
 	if not is_instance_valid(_environment) or _environment.environment == null or not is_instance_valid(_sun):
@@ -110,6 +163,7 @@ func _deactivate() -> void:
 	_atmosphere = null
 	_original_atmosphere = null
 	wind_strength = 0.0
+	_snow_render = false
 
 func _exit_tree() -> void:
 	if _atmosphere != null:
@@ -131,13 +185,17 @@ func _update_lighting(state: Dictionary) -> void:
 	var precipitation := float(state.rain)
 	var obscurance := clampf((float(state.fog) - 0.02) / 0.031, 0.0, 1.0)
 	var overcast := maxf(precipitation * 0.64, obscurance * 0.43)
-	_atmosphere.background_color = Color("#17243b").lerp(Color("#698b86"), daylight).lerp(Color("#b87d63"), twilight * 0.46)
+	_atmosphere.background_color = Color("#17243b").lerp(state.get("sky", Color("#698b86")), daylight).lerp(Color("#b87d63"), twilight * 0.46)
 	_atmosphere.ambient_light_color = Color("#839dcc").lerp(Color("#b4caaa"), daylight).lerp(Color("#91a9b8"), overcast)
 	_atmosphere.ambient_light_energy = lerpf(0.57, 0.84, daylight)
+	if state.has("sky"):
+		var fog_day: Color = state.sky
+		_atmosphere.ambient_light_color = Color("#8597bb").lerp(fog_day.lerp(Color("#adbdb0"), .52), daylight)
+		_atmosphere.ambient_light_energy = lerpf(.46, .59, daylight)
 	_atmosphere.fog_density = state.fog
 	_atmosphere.fog_light_color = Color("#283958").lerp(Color("#8ba991"), daylight).lerp(Color("#7c979c"), overcast)
 	_sun.light_color = Color("#9fb8f0").lerp(Color("#ffe1ac"), daylight).lerp(Color("#ffc08d"), twilight * 0.5)
-	_sun.light_energy = lerpf(0.28, 0.98, daylight) * (1.0 - overcast * 0.55)
+	_sun.light_energy = lerpf(0.26, 0.84 if state.has("sky") else .98, daylight) * (1.0 - overcast * 0.55)
 	_sun.rotation_degrees = Vector3(lerpf(-30.0, -63.0, maxf(0.0, altitude)), -66.0 + float(state.hour) * 3.0, 0.0)
 
 func _update_rain(focus: Vector3, epoch: float, state: Dictionary) -> void:
@@ -148,11 +206,16 @@ func _update_rain(focus: Vector3, epoch: float, state: Dictionary) -> void:
 	_rain.multimesh.visible_instance_count = count
 	var anchor := _weather_origin(focus)
 	_rain.global_position = anchor
-	var motion := Vector3(-wind_strength * 1.65, -7.5, 0.45)
+	var snow: bool = state.get("snow", false)
+	if snow != _snow_render:
+		_snow_render = snow
+		var pigment := _rain.material_override as StandardMaterial3D
+		pigment.albedo_color = Color("#e8f4fbbb") if snow else Color("#b7dbec76")
+	var motion := Vector3(-wind_strength * 1.65, -1.5 if snow else -7.5, 0.45)
 	var lean := Basis(Vector3.FORWARD, -wind_strength * 0.24)
 	var shapes: Array[Basis] = []
 	for index in range(3):
-		shapes.append(lean.scaled(Vector3(0.021, 0.24 + float(index) * 0.064, 0.020)))
+		shapes.append(lean.scaled(Vector3.ONE * (.045 + index * .013) if snow else Vector3(0.021, 0.24 + float(index) * 0.064, 0.020)))
 	var hidden := lean.scaled(Vector3.ZERO)
 	for index in range(count):
 		var start := _drop_offsets[index]

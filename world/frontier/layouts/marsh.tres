@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://world/frontier/layout.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/frontier/peat.png" id="2"]
+[resource]
+script = ExtResource("1")
+id = "ancestral_marsh"
+title = "Pântano Ancestral"
+topic = "Geografia e Ecologia"
+quest = "A cheia nas palafitas"
+introduction = "Yuna consulta duas réguas: uma na bacia baixa e outra junto às casas. Percorra a passarela e compare o relevo."
+instruction = "Observe a altura das réguas junto à aldeia. Uma cota mais baixa tende a alagar primeiro se estiver conectada à água."
+conclusion = "A depressão armazena parte da água durante a cheia. O efeito depende da ligação com o rio, do relevo e do volume disponível."
+reward = "reed_fiber"
+origin = Vector2(-284, 140)
+extent = Vector2i(128, 112)
+biome = 3
+seed_value = 64880
+pattern = ExtResource("2")
+ground_color = Color(0.3922, 0.5176, 0.4078, 1)
+path_color = Color(0.6627, 0.5608, 0.3922, 1)
+leaf_color = Color(0.4039, 0.5882, 0.3686, 1)
+rock_color = Color(0.4275, 0.5098, 0.4431, 1)
+water_color = Color(0.2941, 0.5098, 0.4863, 1)
+main_road = PackedVector2Array(63, 8, 63, 23, 56, 38, 57, 56, 71, 72, 63, 85, 53, 101)
+trails = Array[PackedVector2Array]([PackedVector2Array(63, 23, 88, 27, 98, 48, 86, 66, 71, 72), PackedVector2Array(57, 56, 34, 59, 20, 76, 32, 95, 53, 101)])
+watercourse = PackedVector2Array(17, 0, 26, 23, 31, 46, 40, 75, 43, 112)
+pool = Vector2(87, 47)
+pool_radius = Vector2(19, 17)
+waterline = 0.02
+stations = PackedVector2Array(56, 38, 63, 85, 31, 92)
+station_names = PackedStringArray("Yuna · Régua da Bacia", "Régua das Palafitas", "Cesto de Fibras")
+structures = Array[Dictionary]([{"kind": "gateway", "at": Vector2(63, 8), "turn": 0, "label": "Bosque das Nascentes"}, {"kind": "dock", "at": Vector2(95, 57), "turn": 0, "label": "Lago dos Juncos"}, {"kind": "bridge", "at": Vector2(34, 60), "turn": 0, "label": "Passarela dos Níveis"}, {"kind": "marsh_hut", "at": Vector2(59, 88), "turn": 1.57, "label": "Vila das Palafitas"}, {"kind": "marsh_hut", "at": Vector2(70, 85), "turn": -1.57, "label": ""}, {"kind": "marsh_hut", "at": Vector2(61, 96), "turn": 0, "label": ""}, {"kind": "shelter", "at": Vector2(31, 94), "turn": 0, "label": "Cesto de Fibras"}, {"kind": "ruin", "at": Vector2(93, 77), "turn": 0, "label": "Ruína inundável"}, {"kind": "gateway", "at": Vector2(68, 86), "turn": 0.0, "label": "Marco das Palafitas"}])
+openings = Dictionary[String, Vector2]({})

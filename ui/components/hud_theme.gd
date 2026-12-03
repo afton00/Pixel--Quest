@@ -1,12 +1,25 @@
 extends RefCounted
 
 const FRAME = preload("res://assets/textures/interface/bronze_frame.png")
-const GOLD := Color("#e8be88")
-const IVORY := Color("#fbebc9")
-const MINT := Color("#94e3c6")
-const MUTED := Color("#c1b3bd")
-const INK := Color("#1b1b28")
-const LINE := Color("#82694f")
+const GOLD := Color("#ebbf80")
+const IVORY := Color("#fff0d4")
+const MINT := Color("#93ddc8")
+const MUTED := Color("#bdc6c4")
+const INK := Color("#111a21")
+const LINE := Color("#76604a")
+const PORTRAITS := {
+	"guardian": preload("res://assets/ui/chronicle/guardian.png"),
+	"explorer": preload("res://assets/ui/chronicle/explorer.png"),
+	"arcanist": preload("res://assets/ui/chronicle/arcanist.png"),
+	"iara": preload("res://assets/ui/chronicle/iara.png"),
+	"miro": preload("res://assets/ui/chronicle/miro.png"),
+	"ayla": preload("res://assets/ui/chronicle/ayla.png"),
+}
+
+static func portrait(id: String) -> Texture2D:
+	if id == "ash_warden":
+		return PORTRAITS.guardian
+	return PORTRAITS.get(id, PORTRAITS.explorer)
 
 static func title(content: String, point_size: int, color: Color, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
@@ -16,17 +29,38 @@ static func title(content: String, point_size: int, color: Color, alignment: Hor
 	label.add_theme_color_override("font_color", color)
 	return label
 
-static func button(content: String) -> Button:
+static func copy(content: String, point_size: int = 16, color: Color = MUTED) -> Label:
+	var label := title(content, point_size, color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+static func image(asset: Texture2D, side: int) -> TextureRect:
+	var view := TextureRect.new()
+	view.texture = asset
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	view.custom_minimum_size = Vector2(side, side)
+	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return view
+
+static func button(content: String, primary: bool = false) -> Button:
 	var control := Button.new()
 	control.text = content
-	control.custom_minimum_size.x = 36
+	control.custom_minimum_size = Vector2(36, 34)
 	control.add_theme_font_size_override("font_size", 16)
-	control.add_theme_color_override("font_color", IVORY)
-	control.add_theme_color_override("font_hover_color", Color.WHITE)
-	control.add_theme_stylebox_override("normal", style(Color("#45384f"), LINE, 1.0, 6))
-	control.add_theme_stylebox_override("hover", style(Color("#5c4560"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("pressed", style(Color("#362a39"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("disabled", style(Color("#2b2733"), LINE, 0.85, 6))
+	control.add_theme_color_override("font_color", Color("#181511") if primary else IVORY)
+	control.add_theme_color_override("font_focus_color", Color("#181511") if primary else IVORY)
+	control.add_theme_color_override("font_hover_color", Color("#150f0b") if primary else Color.WHITE)
+	control.add_theme_color_override("font_pressed_color", IVORY)
+	control.add_theme_color_override("font_disabled_color", Color("#a1a8aa"))
+	control.add_theme_stylebox_override("normal", style(Color("#dca866") if primary else Color("#263039"), LINE, 1.0, 6))
+	control.add_theme_stylebox_override("hover", style(Color("#f6cf91") if primary else Color("#37494f"), MINT, 1.0, 6))
+	control.add_theme_stylebox_override("pressed", style(Color("#30564f"), MINT, 1.0, 6))
+	control.add_theme_stylebox_override("disabled", style(Color("#202831"), LINE.darkened(.3), 0.95, 6))
+	var focus := style(Color.TRANSPARENT, GOLD, 0.0, 6)
+	focus.set_border_width_all(2)
+	control.add_theme_stylebox_override("focus", focus)
 	return control
 
 static func style(color: Color, line: Color, opacity: float, padding: float) -> StyleBoxFlat:
@@ -34,11 +68,8 @@ static func style(color: Color, line: Color, opacity: float, padding: float) -> 
 	box.bg_color = Color(color, opacity)
 	box.border_color = line
 	box.set_border_width_all(1)
-	box.set_corner_radius_all(3 if padding > 0 else 1)
-	box.content_margin_left = padding
-	box.content_margin_right = padding
-	box.content_margin_top = padding
-	box.content_margin_bottom = padding
+	box.set_corner_radius_all(4 if padding > 0 else 1)
+	box.set_content_margin_all(padding)
 	return box
 
 static func pixel_frame(margin: float) -> StyleBoxTexture:
@@ -50,3 +81,16 @@ static func pixel_frame(margin: float) -> StyleBoxTexture:
 		frame.set_texture_margin(side, 10.0)
 		frame.set_content_margin(side, margin)
 	return frame
+
+static func theme() -> Theme:
+	var skin := Theme.new()
+	skin.default_font_size = 16
+	skin.set_color("font_color", "Label", IVORY)
+	for kind in ["LineEdit", "OptionButton", "ItemList", "PopupMenu"]:
+		skin.set_color("font_color", kind, IVORY)
+		skin.set_stylebox("normal", kind, style(INK, LINE, 1.0, 8))
+		skin.set_stylebox("panel", kind, style(INK, LINE, 1.0, 8))
+		skin.set_stylebox("focus", kind, style(Color.TRANSPARENT, GOLD, 0.0, 8))
+	skin.set_stylebox("selected", "ItemList", style(Color("#30564f"), MINT, 1.0, 6))
+	skin.set_stylebox("selected_focus", "ItemList", style(Color("#30564f"), GOLD, 1.0, 6))
+	return skin

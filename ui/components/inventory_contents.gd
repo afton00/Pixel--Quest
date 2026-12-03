@@ -3,53 +3,132 @@ extends ScrollContainer
 signal item_requested(legacy_id: int)
 
 const Bag = preload("res://items/bag.gd")
+const Atlas = preload("res://ui/components/icon_atlas.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
+const ICONS := {
+	"mist_leaf": preload("res://assets/ui/chronicle/herb.png"),
+	"valley_chart": preload("res://assets/ui/chronicle/cartography.png"),
+	"tide_charm": preload("res://assets/ui/chronicle/amulet.png"),
+}
+const FALLBACK = preload("res://assets/ui/chronicle/crest.png")
+const CATEGORIES := {"": "Todas", "consumable": "Consumíveis", "equipment": "Equipamentos",
+	"material": "Materiais", "quest": "Missão", "travel": "Viagem", "collectible": "Colecionáveis"}
+const RARITIES := {"common": ["Comum", Color("#b7bcbb")], "uncommon": ["Incomum", Color("#95d69c")],
+	"rare": ["Raro", Color("#92bdff")], "epic": ["Épico", Color("#e4acf3")], "legendary": ["Lendário", Color("#f1b777")]}
 
 @onready var rows: VBoxContainer = $Rows
+var grid: GridContainer
+var search: LineEdit
+var category: OptionButton
+var total: Label
+var details: Label
+var action: Button
+var bag: Bag
+var full_health := false
+var signature := {}
+var selected := ""
 
-var _visible_ids := PackedStringArray()
-var _details: Dictionary[String, Label] = {}
-var _actions: Dictionary[String, Button] = {}
+func _ready() -> void:
+	custom_minimum_size.y = 328
+	follow_focus = true
+	var filters := HBoxContainer.new()
+	rows.add_child(filters)
+	search = LineEdit.new()
+	search.placeholder_text = "Buscar item"
+	search.accessibility_name = "Buscar item na mochila"
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filters.add_child(search)
+	category = OptionButton.new()
+	category.accessibility_name = "Categoria do item"
+	for id: String in CATEGORIES:
+		category.add_item(CATEGORIES[id])
+	filters.add_child(category)
+	search.text_changed.connect(func(_query: String) -> void: rebuild())
+	category.item_selected.connect(func(_index: int) -> void: rebuild())
+	total = Look.copy("Bolsa vazia", 14)
+	rows.add_child(total)
+	grid = GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 7)
+	grid.add_theme_constant_override("v_separation", 7)
+	rows.add_child(grid)
+	details = Look.copy("", 15, Look.IVORY)
+	rows.add_child(details)
+	action = Look.button("Usar", true)
+	action.pressed.connect(func() -> void: item_requested.emit(Bag.LEGACY_IDS.find(selected)))
+	action.hide()
+	rows.add_child(action)
 
-func show_inventory(bag: Bag, full_health: bool) -> void:
-	var ids := PackedStringArray()
-	for id: String in Bag.LEGACY_IDS:
-		if bag.item_definition(id) != null:
-			ids.append(id)
+func show_inventory(next: Bag, at_full_health: bool) -> void:
+	var snapshot := next.encode()
+	if bag == next and snapshot == signature and full_health == at_full_health:
+		return
+	bag = next
+	signature = snapshot
+	full_health = at_full_health
+	rebuild()
+
+func rebuild() -> void:
+	if bag == null:
+		return
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.queue_free()
+	var ids: Array[String] = []
+	var count := 0
 	for item in bag.catalog.definitions:
-		if item != null and item.id not in ids and bag.count(item.id) > 0:
+		if item != null and bag.count(item.id) > 0:
+			count += bag.count(item.id)
 			ids.append(item.id)
-	if ids != _visible_ids:
-		_rebuild(ids)
+	ids.sort_custom(func(left: String, right: String) -> bool:
+		return bag.item_definition(left).title.naturalnocasecmp_to(bag.item_definition(right).title) < 0)
+	total.text = "%d tipos de item · %d unidades" % [ids.size(), count]
+	var group := ButtonGroup.new()
+	var displayed: Array[String] = []
+	var query := search.text.strip_edges().to_lower()
 	for id in ids:
 		var item := bag.item_definition(id)
-		_details[id].text = "%s  ×%d\n%s" % [item.title, bag.count(id), item.description]
-		if _actions.has(id):
-			var action := _actions[id]
-			action.disabled = bag.count(id) == 0 or (id == Bag.LEGACY_IDS[Bag.HERB] and full_health)
-			if id == Bag.LEGACY_IDS[Bag.CHARM]:
-				action.text = "Guardar" if bag.charm else "Equipar"
-	custom_minimum_size.y = minf(340.0, rows.get_combined_minimum_size().y)
+		var filter: String = CATEGORIES.keys()[category.selected]
+		if (not filter.is_empty() and item.category != filter) or (not query.is_empty() and not item.title.to_lower().contains(query)):
+			continue
+		displayed.append(id)
+		var tile := Look.button("×%d" % bag.count(id))
+		tile.custom_minimum_size = Vector2(90, 62)
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.icon = Atlas.icon(id, ICONS.get(id, FALLBACK))
+		tile.expand_icon = true
+		tile.toggle_mode = true
+		tile.button_group = group
+		tile.tooltip_text = item.title
+		tile.accessibility_name = "%s, %d unidades" % [item.title, bag.count(id)]
+		tile.add_theme_stylebox_override("normal", Look.style(Color("#202a30"), RARITIES.get(item.rarity, RARITIES.common)[1], 1.0, 6))
+		tile.set_pressed_no_signal(id == selected or (displayed.size() == 1 and not ids.has(selected)))
+		tile.pressed.connect(show_detail.bind(id))
+		grid.add_child(tile)
+	var active := displayed.find(selected)
+	if active < 0 and not displayed.is_empty():
+		active = 0
+	if active >= 0:
+		var tile := grid.get_child(active) as Button
+		tile.set_pressed_no_signal(true)
+	show_detail("" if active < 0 else displayed[active])
 
-func _rebuild(ids: PackedStringArray) -> void:
-	for entry in rows.get_children():
-		rows.remove_child(entry)
-		entry.queue_free()
-	_visible_ids = ids
-	_details.clear()
-	_actions.clear()
-	for id in ids:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		rows.add_child(row)
-		var detail := Look.title("", 15, Look.IVORY)
-		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(detail)
-		_details[id] = detail
-		var legacy_id := Bag.LEGACY_IDS.find(id)
-		if legacy_id in [Bag.HERB, Bag.CHARM]:
-			var action := Look.button("Usar")
-			action.pressed.connect(func() -> void: item_requested.emit(legacy_id))
-			row.add_child(action)
-			_actions[id] = action
+func show_detail(id: String) -> void:
+	selected = id
+	var item := bag.item_definition(id)
+	action.hide()
+	if item == null:
+		details.text = "Nenhum item nesta seleção."
+		return
+	var rarity: Array = RARITIES.get(item.rarity, RARITIES.common)
+	details.text = "%s · %s · %d/%d por pilha\n%s" % [item.title, rarity[0], bag.count(id), item.stack_limit, item.description]
+	match id:
+		"mist_leaf":
+			action.show()
+			action.text = "Usar folha" if not full_health else "Vida cheia"
+			action.disabled = full_health
+		"tide_charm":
+			action.show()
+			action.text = "Desequipar amuleto" if bag.charm else "Equipar amuleto"
+			action.disabled = false
+			details.text += "\nEquipado · +%d dano na Cisterna" % item.attributes.get("cistern_damage", 0) if bag.charm else "\nAo equipar · +%d dano na Cisterna" % item.attributes.get("cistern_damage", 0)

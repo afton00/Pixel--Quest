@@ -11,6 +11,7 @@ extends Resource
 @export var arrival: Vector3
 @export var radius: float = 1.5
 @export var requirements: PackedStringArray
+@export var frontier: bool = false
 
 func allows(origin: Vector3, facts: PackedStringArray) -> bool:
 	if origin.distance_squared_to(entrance) > radius * radius:

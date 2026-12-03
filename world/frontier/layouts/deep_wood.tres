@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://world/frontier/layout.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/frontier/alluvium.png" id="2"]
+[resource]
+script = ExtResource("1")
+id = "forest_deep_wood"
+title = "Floresta Primordial · Bosque das Nascentes"
+topic = "Ecologia"
+quest = "Da copa ao solo"
+introduction = "A Guarda das Nascentes compara o chão de um trecho protegido com uma antiga clareira. Observe a cobertura e siga até o banco de serapilheira."
+instruction = "Inspecione o abrigo de folhas no solo junto à clareira e compare com o trecho de copa fechada."
+conclusion = "Folhas e galhos formam a serapilheira. Quando se decompõem, parte dos nutrientes retorna ao solo. Sombra e umidade mudam esse processo."
+reward = "seed_capsule"
+origin = Vector2(-38, 116)
+extent = Vector2i(76, 96)
+biome = 1
+seed_value = 26482
+pattern = ExtResource("2")
+ground_color = Color(0.3451, 0.4627, 0.3529, 1)
+path_color = Color(0.6824, 0.5882, 0.4039, 1)
+leaf_color = Color(0.3020, 0.5294, 0.2902, 1)
+rock_color = Color(0.4118, 0.4588, 0.4078, 1)
+water_color = Color(0.3294, 0.6275, 0.6078, 1)
+main_road = PackedVector2Array(38, 0, 38, 13, 32, 24, 31, 44, 41, 60, 43, 75, 34, 87)
+trails = Array[PackedVector2Array]([PackedVector2Array(38, 13, 51, 24, 56, 49, 56, 66, 43, 75), PackedVector2Array(31, 44, 18, 51, 11, 65, 17, 81, 34, 87)])
+watercourse = PackedVector2Array(14, 0, 15, 20, 10, 42, 14, 57, 12, 73, 19, 96)
+pool = Vector2(62, 50)
+pool_radius = Vector2(9, 15)
+waterline = -0.38
+stations = PackedVector2Array(38, 13, 32, 44, 19, 79)
+station_names = PackedStringArray("Guarda das Nascentes", "Banco de Serapilheira", "Depósito de Sementes")
+structures = Array[Dictionary]([{"kind": "shelter", "at": Vector2(44, 14), "turn": 3.14, "label": "Guarda das Nascentes"}, {"kind": "ruin", "at": Vector2(24, 46), "turn": 0, "label": "Ruínas dos coletores"}, {"kind": "bridge", "at": Vector2(14, 57), "turn": 0, "label": "Vau das raízes"}, {"kind": "dock", "at": Vector2(56, 52), "turn": 1.57, "label": "Lago dos Cedros"}, {"kind": "grotto", "at": Vector2(18, 84), "turn": 0, "label": "Depósito de Sementes"}, {"kind": "gateway", "at": Vector2(43, 75), "turn": 3.14, "label": "Rota das palafitas"}, {"kind": "gateway", "at": Vector2(34, 87), "turn": 3.14, "label": "Passo das Sete Lajes"}])
+openings = Dictionary[String, Vector2]({"north": Vector2(34, 42)})

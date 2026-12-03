@@ -111,13 +111,18 @@ func view(peer: int, actor: Explorer, lesson: Irrigation) -> Dictionary:
 	var completed: Array[bool] = []
 	for id: String in Training.OBJECTIVE_IDS:
 		completed.append(lesson != null and lesson.learning.mastered(id))
-	return {"available": true, "class": build.definition.id, "class_title": build.definition.title,
+	var bestiary := PackedStringArray()
+	for marker: String in actor.exploration:
+		if marker.begins_with("bestiary_"):
+			bestiary.append(marker.trim_prefix("bestiary_"))
+	return {"available": true, "bestiary": bestiary, "class": build.definition.id, "class_title": build.definition.title,
 		"class_selection_available": can_choose_class(actor),
 		"class_selection_feedback": "Escolha uma classe por personagem no pátio do alvo.",
 		"abilities": abilities, "talents": talents, "talent_names": talent_names, "talent_details": talent_details,
 		"talent_locked": talent_locked, "learned": Array(build.encode().talents), "specs": specs,
 		"spec_names": names, "spec_locked": spec_locked, "specialization": build.encode().specialization,
 		"experience": actor.experience, "effects": runtime.active_effects(actor), "training": Array(Training.TITLES), "training_completed": completed,
+		"learning": lesson.learning.encode() if lesson != null else {},
 		"training_active": _active_training.get(peer, -1), "training_feedback": _feedback.get(peer, ""),
 		"vitals": Vector3(actor.max_health(), actor.max_mana(), actor.max_energy())}
 

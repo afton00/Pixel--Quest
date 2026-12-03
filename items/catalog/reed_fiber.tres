@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "reed_fiber"
+title = "Fibra entrelaçada"
+description = "Fibra seca usada para cestos na Vila das Palafitas."
+category = "collectible"
+rarity = "uncommon"
+stack_limit = 1

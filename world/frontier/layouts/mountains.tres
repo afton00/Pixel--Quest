@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://world/frontier/layout.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/frontier/granite.png" id="2"]
+[resource]
+script = ExtResource("1")
+id = "mountain_kingdom"
+title = "Reino das Montanhas"
+topic = "Geografia"
+quest = "As Sete Lajes"
+introduction = "Lina mede a subida usada pelos cargueiros. Registre a baliza inferior e procure a baliza junto à manta de neve."
+instruction = "Leia a cota no mirante. A inclinação média compara o desnível com a distância horizontal, ambos na mesma unidade."
+conclusion = "A inclinação calculada descreve o segmento entre as balizas. Trechos individuais da estrada podem ser mais íngremes."
+reward = "mica_sample"
+origin = Vector2(240, 32)
+extent = Vector2i(128, 144)
+biome = 2
+seed_value = 45681
+pattern = ExtResource("2")
+ground_color = Color(0.4706, 0.5098, 0.5843, 1)
+path_color = Color(0.6118, 0.5569, 0.4627, 1)
+leaf_color = Color(0.3255, 0.4196, 0.3843, 1)
+rock_color = Color(0.4706, 0.5176, 0.5961, 1)
+water_color = Color(0.4471, 0.6118, 0.7412, 1)
+main_road = PackedVector2Array(60, 8, 61, 27, 48, 42, 67, 57, 78, 75, 63, 90, 55, 106, 75, 123, 92, 132)
+trails = Array[PackedVector2Array]([PackedVector2Array(48, 42, 28, 56, 20, 73, 31, 90, 55, 106), PackedVector2Array(78, 75, 94, 79, 111, 102, 101, 124, 92, 132)])
+watercourse = PackedVector2Array()
+pool = Vector2(-100, -100)
+pool_radius = Vector2(1, 1)
+waterline = -20
+stations = PackedVector2Array(61, 27, 55, 106, 92, 132)
+station_names = PackedStringArray("Lina · Balança dos Cargueiros", "Baliza da Neve", "Refúgio das Sete Lajes")
+structures = Array[Dictionary]([{"kind": "gateway", "at": Vector2(60, 8), "turn": 0, "label": "Bosque das Nascentes"}, {"kind": "cottage", "at": Vector2(54, 25), "turn": -1.57, "label": "Aldeia das Lajes"}, {"kind": "cottage", "at": Vector2(67, 31), "turn": 1.57, "label": ""}, {"kind": "lookout", "at": Vector2(51, 108), "turn": 1.57, "label": "Baliza da Neve"}, {"kind": "grotto", "at": Vector2(103, 113), "turn": -1.57, "label": "Galeria de Mica"}, {"kind": "shelter", "at": Vector2(92, 136), "turn": 3.14, "label": "Refúgio das Sete Lajes"}, {"kind": "gateway", "at": Vector2(111, 102), "turn": -1.57, "label": "Estrada do Desfiladeiro"}, {"kind": "ruin", "at": Vector2(26, 65), "turn": 0, "label": "Passagem dos Pedreiros"}, {"kind": "gateway", "at": Vector2(87, 129), "turn": 0.0, "label": "Marco das Sete Lajes"}])
+openings = Dictionary[String, Vector2]({})

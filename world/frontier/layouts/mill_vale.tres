@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://world/frontier/layout.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/frontier/alluvium.png" id="2"]
+[resource]
+script = ExtResource("1")
+id = "vale_mill_basin"
+title = "Vale do Despertar · Várzea dos Moinhos"
+topic = "Física"
+quest = "A roda do moinho"
+introduction = "Nilo reabriu o canal que movimentava as mós da vila. Registre o desnível a montante e observe a roda junto à saída."
+instruction = "Siga o canal até a roda. Compare as cotas e registre para onde corre a água."
+conclusion = "A roda aproveita parte da energia da água em movimento. A diferença de cota favorece a passagem da água pelo canal."
+reward = "mill_grain"
+origin = Vector2(-128, -52)
+extent = Vector2i(112, 112)
+biome = 0
+seed_value = 7283
+pattern = ExtResource("2")
+ground_color = Color(0.5216, 0.5765, 0.3725, 1)
+path_color = Color(0.7216, 0.6039, 0.3882, 1)
+leaf_color = Color(0.4431, 0.5882, 0.3255, 1)
+rock_color = Color(0.5451, 0.5490, 0.4667, 1)
+water_color = Color(0.3765, 0.6784, 0.6157, 1)
+main_road = PackedVector2Array(112, 56, 93, 56, 79, 62, 65, 62, 52, 62, 39, 71, 22, 82, 10, 76)
+trails = Array[PackedVector2Array]([PackedVector2Array(92, 56, 83, 32, 72, 23, 58, 23, 51, 38, 52, 62), PackedVector2Array(39, 71, 42, 92, 57, 100, 70, 89, 65, 62)])
+watercourse = PackedVector2Array(63, 0, 66, 20, 63, 42, 65, 62, 74, 80, 73, 112)
+pool = Vector2(36, 38)
+pool_radius = Vector2(15, 10)
+waterline = -0.22
+stations = PackedVector2Array(70, 25, 61, 57, 18, 79)
+station_names = PackedStringArray("Nilo · Tomada de água", "Roda do moinho", "Armazém de Grãos")
+structures = Array[Dictionary]([{"kind": "mill", "at": Vector2(60, 62), "turn": 0, "label": "Moinho da Várzea"}, {"kind": "bridge", "at": Vector2(65, 62), "turn": 0, "label": ""}, {"kind": "bridge", "at": Vector2(63, 23), "turn": 0, "label": ""}, {"kind": "cottage", "at": Vector2(81, 52), "turn": -1.57, "label": "Vila dos Moinhos"}, {"kind": "cottage", "at": Vector2(90, 61), "turn": 0, "label": ""}, {"kind": "cottage", "at": Vector2(46, 67), "turn": 1.57, "label": ""}, {"kind": "orchard", "at": Vector2(83, 37), "turn": 0, "label": "Pomar do Vale"}, {"kind": "cottage", "at": Vector2(18, 82), "turn": 3.14, "label": "Armazém de Grãos"}, {"kind": "dock", "at": Vector2(48, 38), "turn": 0, "label": "Lago das Mós"}, {"kind": "ruin", "at": Vector2(58, 97), "turn": 0, "label": "Canal antigo"}])
+openings = Dictionary[String, Vector2]({"east": Vector2(53.3, 58.7)})

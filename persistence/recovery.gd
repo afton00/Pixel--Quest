@@ -40,4 +40,5 @@ static func open_profile(path: String, text: String) -> Dictionary:
 static func valid_profile(profile: Dictionary) -> bool:
 	return profile.get("alias") is String and Profiles.valid_name(profile.alias) \
 		and profile.get("kit") is int and Profiles.valid_kit(profile.kit) \
-		and profile.get("credential") is String and Profiles.valid_credential(profile.credential)
+		and profile.get("credential") is String and Profiles.valid_credential(profile.credential) \
+		and Profiles.valid_origin(profile.get("class_id", ""), profile.get("appearance", PackedInt32Array()))
