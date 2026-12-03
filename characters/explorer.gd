@@ -4,7 +4,9 @@ const Build = preload("res://characters/progression/character_build.gd")
 const Journal = preload("res://quests/mission_journal.gd")
 const Bag = preload("res://items/bag.gd")
 const Rig = preload("res://characters/explorer_rig.gd")
-const ClassWeapon = preload("res://characters/class_weapon.gd")
+const Appearance = preload("res://characters/appearance.gd")
+const HeroAssets = preload("res://characters/hero_assets.gd")
+const HeroMotion = preload("res://characters/animation/hero_motion.gd")
 const TrailMount = preload("res://characters/trail_mount.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Profiles = preload("res://characters/profiles.gd")
@@ -37,6 +39,8 @@ var bells_completed: bool:
 		missions.set_stage("bell_vigil", 2 if value else 0)
 var bag := Bag.new()
 var exploration: Dictionary[String, int] = {}
+var appearance := PackedInt32Array()
+var _show_tide_charm: bool
 var mounted: bool = false
 var mount_model: TrailMount
 var energy: float = 100.0
@@ -54,6 +58,9 @@ var shield: MeshInstance3D
 var visual_class: String = ""
 var actions: AnimationPlayer
 var pose_weight: float = 0.0
+var pose_combo: int = 1
+var _charge_fade_weight: float
+var _last_stride_at := Vector3.ZERO
 var smoothed_motion: float = 0.0
 var idle_time: float = 0.0
 var guard_weight: float = 0.0
@@ -74,9 +81,28 @@ var ring: MeshInstance3D
 
 func restore_bag(state: Dictionary) -> void:
 	bag.restore(state)
+	set_tide_charm_appearance(bag.charm)
 	# Legacy snapshots and files expose expedition stages through the bag.
 	missions.set_stage(Bag.CARTOGRAPHY.id, bag.map_stage)
 	missions.set_stage(Bag.CISTERN_MISSION.id, int(bag.cleared))
+
+func model_family() -> String:
+	if visual_class in Appearance.CLASS_MODELS:
+		return visual_class
+	if not appearance.is_empty():
+		return "explorer" if kit == 1 else "guardian"
+	return ""
+
+func restore_appearance(raw: Variant) -> void:
+	if Appearance.valid(raw) and appearance != raw:
+		appearance = raw.duplicate()
+		_refresh_hero_model()
+
+func set_tide_charm_appearance(enabled: bool) -> void:
+	if _show_tide_charm != enabled:
+		_show_tide_charm = enabled
+		if skeleton != null:
+			HeroAssets.show_tide_charm(skeleton.visual_slots, enabled)
 
 func restore_exploration(raw: Variant) -> void:
 	exploration.clear()
@@ -98,8 +124,7 @@ func set_mounted(enabled: bool) -> void:
 	if mount_model != null:
 		mount_model.visible = enabled
 	skeleton.position.y = .53 if enabled else 0.0
-	weapon_socket.visible = not enabled
-	shield_socket.visible = not enabled
+	_show_equipped_weapons()
 	if label != null:
 		label.position.y = 3.07 if enabled else 2.19
 
@@ -179,10 +204,25 @@ func _process(delta: float) -> void:
 	visuals.rotation.y = lerp_angle(visuals.rotation.y, atan2(-heading.x, -heading.z), 1.0 - exp(-19.0 * delta))
 	smoothed_motion = lerpf(smoothed_motion, motion, 1.0 - exp(-13.0 * delta))
 	idle_time += delta
-	stride += delta * SPEED * smoothed_motion
+	var step := Vector2(global_position.x - _last_stride_at.x, global_position.z - _last_stride_at.z).length()
+	_last_stride_at = global_position
+	if step <= .72:
+		stride += step
 	var pose := actions.current_animation
+	var phase := 0.0
+	var weight := clampf(pose_weight, 0.0, 1.0)
+	if pose != &"":
+		var timing: Vector2 = HeroMotion.CLIPS[pose]
+		phase = minf(actions.current_animation_position / timing.x, 1.0)
+	elif _charge_fade_weight > 0.0:
+		_charge_fade_weight = move_toward(_charge_fade_weight, 0.0, delta / .16)
+		pose = &"carga"
+		phase = 1.0
+		weight = _charge_fade_weight
 	guard_weight = lerpf(guard_weight, 1.0 if guarding else 0.0, 1.0 - exp(-16.0 * delta))
-	skeleton.locomotion(stride, 0.0 if mounted else smoothed_motion, idle_time, pose, pose_weight, guard_weight)
+	var style := visual_class if visual_class in Appearance.CLASS_MODELS else ""
+	skeleton.locomotion(stride, 0.0 if mounted else smoothed_motion, idle_time, pose,
+		weight, guard_weight, style, phase, pose_combo)
 	if mounted and mount_model != null:
 		mount_model.animate(delta, smoothed_motion)
 		skeleton.riding_pose(stride, smoothed_motion)
@@ -191,19 +231,35 @@ func _process(delta: float) -> void:
 		ring.scale.z = ring.scale.x
 
 func pose_attack() -> void:
-	play_pose("golpe")
+	play_pose(&"golpe", 0.0, 1, true)
 
-func play_pose(action: StringName) -> void:
-	if actions != null:
-		actions.play(action)
-		actions.seek(0.0, true)
+func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: bool = false) -> void:
+	if actions == null:
+		return
+	if action == &"cancelar_carga":
+		if actions.current_animation == &"carga":
+			_charge_fade_weight = clampf(pose_weight, 0.0, 1.0)
+			actions.stop()
+			pose_weight = 0.0
+		return
+	if not HeroMotion.CLIPS.has(action):
+		return
+	_charge_fade_weight = 0.0
+	pose_combo = clampi(combo, 1, 3)
+	var timing: Vector2 = HeroMotion.CLIPS[action]
+	var start := timing.y if contact else timing.x * clampf(phase, 0.0, 0.99)
+	actions.play(action)
+	actions.seek(start, true)
+
+func react_pose_active() -> bool:
+	return actions != null and actions.current_animation in [&"dano", &"derrota", &"atordoado", &"bloqueio", &"aparo", &"contra"]
 
 func take_damage(amount: int, use_legacy_guard: bool = true) -> void:
 	if use_legacy_guard and guarding and energy >= 12:
 		energy -= 12.0
 		amount = maxi(1, int(amount * 0.25))
 	health = maxi(0, health - amount)
-	play_pose("dano")
+	play_pose(&"derrota" if health == 0 else &"dano")
 
 func set_tag(title: String, own: bool) -> void:
 	if visuals == null:
@@ -245,22 +301,24 @@ func build_model() -> void:
 	actions = AnimationPlayer.new()
 	add_child(actions)
 	var clips := AnimationLibrary.new()
-	add_clip(clips, &"golpe", 0.29, 0.11)
-	add_clip(clips, &"esquiva", 0.22, 0.07)
-	add_clip(clips, &"selo", 0.47, 0.22)
-	add_clip(clips, &"gesto", 0.52, 0.21)
-	add_clip(clips, &"dano", 0.26, 0.055)
+	for title: StringName in HeroMotion.CLIPS:
+		var timing: Vector2 = HeroMotion.CLIPS[title]
+		add_clip(clips, title, timing.x, timing.y)
 	actions.add_animation_library(&"", clips)
+	_last_stride_at = position
+	_refresh_hero_model()
 
 func add_clip(clips: AnimationLibrary, title: StringName, duration: float, accent: float) -> void:
 	var clip := Animation.new()
-	clip.length = duration
+	clip.length = 3.06 if title == &"carga" else duration
 	var track := clip.add_track(Animation.TYPE_VALUE)
 	clip.track_set_path(track, NodePath(".:pose_weight"))
 	clip.track_set_interpolation_type(track, Animation.INTERPOLATION_CUBIC)
 	clip.track_insert_key(track, 0.0, 0.0)
 	clip.track_insert_key(track, accent, 1.0)
-	clip.track_insert_key(track, duration, 0.0)
+	if title == &"carga":
+		clip.track_insert_key(track, 2.90, 1.0)
+	clip.track_insert_key(track, clip.length, 0.0)
 	clips.add_animation(title, clip)
 
 func imprint(new_kit: int) -> bool:
@@ -272,6 +330,7 @@ func imprint(new_kit: int) -> bool:
 			mount_equipment()
 			Kit.paint(torso_mesh, accent())
 			Kit.paint(cape_mesh, accent())
+			_refresh_hero_model()
 	return true
 
 func accent() -> Color:
@@ -281,8 +340,25 @@ func set_class_appearance(class_id: String) -> void:
 	if visual_class == class_id:
 		return
 	visual_class = class_id
-	if is_instance_valid(weapon_socket):
-		mount_equipment()
+	_refresh_hero_model()
+
+func _refresh_hero_model() -> void:
+	if skeleton == null:
+		return
+	var family := model_family()
+	skeleton.show_legacy_parts(family.is_empty())
+	if not family.is_empty():
+		HeroAssets.mount(skeleton.visual_slots, family, appearance if not appearance.is_empty() else Appearance.defaults())
+	else:
+		HeroAssets.unmount(skeleton.visual_slots)
+	HeroAssets.show_tide_charm(skeleton.visual_slots, _show_tide_charm)
+	_show_equipped_weapons()
+
+func _show_equipped_weapons() -> void:
+	var advanced_model := visual_class in Appearance.CLASS_MODELS
+	weapon_socket.visible = not mounted and not advanced_model
+	shield_socket.visible = weapon_socket.visible
+	HeroAssets.show_weapons(skeleton.visual_slots, not mounted and advanced_model)
 
 func mount_equipment() -> void:
 	if is_instance_valid(weapon):
@@ -292,12 +368,5 @@ func mount_equipment() -> void:
 		shield_socket.remove_child(shield)
 		shield.queue_free()
 		shield = null
-	match visual_class:
-		"guardian":
-			weapon = Kit.part(weapon_socket, &"Blade")
-			shield = Kit.part(shield_socket, &"Kite")
-		"explorer", "arcanist":
-			weapon = ClassWeapon.make(weapon_socket, visual_class)
-		_:
-			weapon = Kit.part(weapon_socket, &"Mallet" if kit == 1 else &"Blade")
-			shield = Kit.part(shield_socket, &"Ward" if kit == 1 else &"Kite")
+	weapon = Kit.part(weapon_socket, &"Mallet" if kit == 1 else &"Blade")
+	shield = Kit.part(shield_socket, &"Ward" if kit == 1 else &"Kite")

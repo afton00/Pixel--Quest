@@ -17,3 +17,7 @@ O GLB mantém malhas originais produzidas em Blender pelo script do projeto. As 
 ## Etapa 05/14 · Floresta Primordial
 
 O kit de cinco malhas de vegetação e rochas foi produzido em Blender por `world/forest/build_meshes.py`. As duas máscaras de 16 × 16, os shaders de superfície e água, a geografia, a montaria e as criaturas são originais de Nexoria. `world/forest/build_patterns.py` reproduz as máscaras do bioma.
+
+## Etapa 03/14 · Personagens
+
+A folha conceitual das três classes foi gerada com GPT Image Generator como referência de produção. `tools/build_hero_kit.py` cria em Blender as 104 malhas modulares do GLB e gera o atlas pixelado de 128 × 128. As malhas, o atlas, os motivos, o shader, as armações e o amuleto são recursos originais de Nexoria. O material usa o atlas com filtragem por vizinho mais próximo e a cor de pele e dos olhos é passada por instância. Os PNGs de verificação gráfica registram quadros do jogo executado no Godot.

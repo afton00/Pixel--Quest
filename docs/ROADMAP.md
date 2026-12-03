@@ -8,6 +8,7 @@
 | Fase 05 · Fundação para expansão | Módulos de sessão, catálogos, diário configurável, domínio pedagógico e contrato de persistência. |
 | Etapa 01/14 · Arquitetura, fundação e escalabilidade | Auditoria dos catálogos, residência por região, admissão autoritativa, pré-verificação de migração e regressões. |
 | Etapa 02/14 · Classes, armas, habilidades e combate | Três classes, dezoito habilidades, especializações, treino e validação em rede. |
+| Etapa 03/14 · Personagens e animação | Três modelos voxel, aparência modular persistente, poses por classe e contatos autoritativos. |
 | Etapa 05/14 · Mundo aberto | Primeira expansão jogável no eixo Vale–Floresta. A implantação das demais regiões segue as ondas do mapa continental. |
 | Demais etapas · Conteúdo e operação | Testar classes e atividades com jogadores, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 

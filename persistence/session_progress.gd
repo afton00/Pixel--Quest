@@ -23,6 +23,7 @@ func restore(slot: String, actor: Explorer, lesson: Irrigation) -> bool:
 	actor.bells_completed = data.bells
 	var expansion: Variant = data.get("expansion", {})
 	actor.restore_bag(expansion if expansion is Dictionary else {})
+	actor.restore_appearance(data.get("appearance", PackedInt32Array()))
 	var saved_experience: Variant = data.get("experience")
 	actor.experience = saved_experience if saved_experience is int and saved_experience >= 0 else actor.missions.completed_experience()
 	actor.progression.restore(data.get("progression"), actor.missions, data.talent, actor.experience)
@@ -45,6 +46,7 @@ func capture(id: int, slot: String, actor: Explorer, lesson: Irrigation) -> void
 	_pending[slot] = {"kit": actor.kit, "quest": actor.quest_stage, "talent": actor.trail_step, "progression": actor.progression.encode(),
 		"bells": actor.bells_completed, "experience": actor.experience, "missions": actor.missions.encode(), "expansion": actor.bag.encode(),
 		"exploration": actor.exploration.duplicate(),
+		"appearance": actor.appearance.duplicate(),
 		"learning": lesson.learning.encode(), "irrigation_stage": lesson.stage, "flow": lesson.flow, "repaired": lesson.completed}
 
 func flush() -> Error:

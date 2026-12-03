@@ -1,4 +1,4 @@
-# Estado do projeto · Etapa 05/14
+# Estado do projeto · Etapas 03 e 05/14
 
 ## Jogável
 
@@ -9,6 +9,38 @@
 - ENet em loopback e WSS/TLS privado com autoridade de servidor. O limite da sessão permanece em 12 clientes.
 - Pixel Art 3D do Vale e da Cisterna, 24 famílias de textura, três perfis gráficos e HUD nativa com cenas reutilizáveis.
 - Caminho dos Marcos no Vale, com travessia a pé para a Floresta Primordial, três descobertas, tesouro, montaria e viagem rápida descoberta em jogo.
+- Guardião, Explorador e Arcanista em voxel 3D, com aparência persistente, equipamento visível e 17 clipes de ação sobre repouso, marcha e corrida.
+
+## Etapa 03/14 · Personagens e animações
+
+Guardião, Explorador e Arcanista têm modelos e armas originais em Blender. O `Skeleton3D` combina marcha por distância, postura de classe e curvas de ação em `AnimationPlayer`. O painel de aparência tem onze categorias, com três opções cada, e um retrato que usa o personagem da cena. As escolhas são cosméticas e são armazenadas por personagem. O Amuleto das Marés acompanha o estado equipado da bolsa e aparece no torso.
+
+O kit usa um GLB com 104 malhas, um material e um atlas de 128 × 128. Os trajes-base montados têm 2.292 triângulos no Guardião, 2.508 no Explorador e 2.228 no Arcanista. As peças são agrupadas por encaixe. Os materiais compartilham o atlas e definem pele e olhos por instância. A folha gerada serviu como referência visual para modelagem. As sete classes futuras têm direções artísticas no desenho de arte.
+
+As animações de combate acompanham a resolução autoritativa de ataques, defesas e deslocamentos. O servidor distribui aparência e poses pelas mensagens existentes. A Banca de Pigmentos fornece uma ação de fabricação e **Y** aciona o gesto social. A integração parte da Etapa 05 e mantém jogável o percurso do Vale à Floresta, assim como as campanhas e treinos anteriores.
+
+[Direção artística](ART_DIRECTION.md) · [Sistema de animações](ANIMATION_SYSTEM.md) · [Origem dos recursos](ASSET_LICENSES.md)
+
+### Verificação da Etapa 03
+
+Godot 4.7.2 em Linux. As capturas foram gravadas no jogo a 1280 × 800 com OpenGL Compatibility e Mesa llvmpipe. O retrato do painel também foi conferido a 960 × 540. As capturas de combate fixam o quadro de contato de uma ação executada pela simulação.
+
+| Ensaio | Resultado |
+| --- | --- |
+| Modelos, malhas e atlas | 49/49 verificações das três famílias e de suas alternativas |
+| Rig e clipes | 66/66. Verifica apoio em linha reta, variantes, contatos, encaixes e montaria |
+| Sinais do combate | 32/32. Carga, aparo, acerto, combo, disparo, reação e derrota |
+| Painel de aparência | 21/21. Acesso, primeira edição, escolhas, enquadramento e reconciliação |
+| Personalização em solo | 34/34. Primeira escolha, troca de classe, carga rejeitada, fabricação, gesto, arquivo e JSON |
+| Arte em rede | 30/30 em ENet e 30/30 em WSS. Dois clientes viram classe, cabelo, armas, amuleto equipado e retirado, ataques e gesto do aliado. A aparência persistiu após reiniciar o servidor |
+| Regressões locais | 95/95 de jogabilidade e Fases 2 a 4, 60/60 da Fase 05, 44/44 da Etapa 01, 81/81 de combate, 19/19 de treino, 17/17 de integração, 34/34 de exploração, 22/22 de clima e 29/29 de geometria. As 24 famílias legadas de textura passaram |
+| Rede anterior | 37/37 em cada transporte, 21/21 na Cisterna por WSS, 21/21 no combate da Etapa 02 e 32/32 na travessia Vale–Floresta por ENet |
+| Interoperabilidade com a 0.5.0 | 37/37 por ENet com cliente 0.5.0 e 37/37 com servidor 0.5.0, após corrigir o envio de poses novas |
+| Capturas | Dez da etapa, incluindo os três equipamentos, as três poses de combate, os três retratos e a fabricação. Sete capturas de regressão, incluindo os três perfis, Vale e Cisterna |
+
+A revisão encontrou o painel indisponível na primeira edição e uma pose nova enviada a clientes legados. O painel recebeu cobertura da primeira escolha e a sessão passou a negociar as poses novas. A liberação sem recurso também foi exercitada com a pose de carga ativa.
+
+Em seis combinações de classe, marcha e corrida, o desvio de apoio medido foi de até 4 mm entre amostras no solo plano. A medição não cobre giros bruscos. A cena dedicada de modelos e a captura integrada usaram renderização por software. GPU física e desempenho sustentado de aglomerações permanecem sem medição.
 
 ## Etapa 05/14 · Primeira expansão do mundo
 

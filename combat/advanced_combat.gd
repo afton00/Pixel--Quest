@@ -20,6 +20,7 @@ const DUMMY_WINDUP := 1.05
 const MAX_CHARGE := 1.40
 const IMPACT_HEIGHT := .86
 const PROJECTILE_RADIUS := .075
+const CONTACT_PHASE := .45
 
 class Fighter:
 	var cooldowns: Dictionary[String, float] = {}
@@ -192,6 +193,7 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 	var strike := _skill_strike(actor, peer, ability)
 	var origin := actor.global_position
 	var heading := actor.heading
+	_cast_pose(strike)
 	match strike.mechanic:
 		"melee":
 			_swing(strike, 0.30, 2)
@@ -202,7 +204,7 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 		"dash_hit":
 			state.dash_attack = strike
 			state.dash_origin = origin
-			_dash(strike, heading, false)
+			_dash(strike, heading)
 		"counter":
 			state.counter_until = _clock + strike.duration
 			state.counter = strike
@@ -240,7 +242,7 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 			_field(strike, trap_at, .0, 1, .0)
 		"evade":
 			state.evade_until = _clock + strike.duration
-			_dash(strike, -heading, true)
+			_dash(strike, -heading)
 		"burst":
 			var target := _first_target(strike, .55)
 			var center := target.global_position if target != null else _aim_point(actor, strike.reach)
@@ -274,6 +276,10 @@ func basic(actor: Explorer, peer: int) -> bool:
 	strike.damage = roundi(strike.damage * (1.65 if riposte else 1.0 + (step - 1) * .16))
 	strike.guaranteed_crit = riposte or step == 3
 	strike.mechanic = "riposte" if riposte else "basic"
+	var basic_pose := "golpe"
+	if strike.speed > 0.0:
+		basic_pose = _projectile_pose(actor)
+	_pose(actor, peer, "contra" if riposte else basic_pose, CONTACT_PHASE, step)
 	if strike.speed > 0.0:
 		state.combo = step
 		state.combo_until = _clock + 1.4
@@ -295,6 +301,7 @@ func begin_charge(actor: Explorer, peer: int) -> bool:
 	var strike := _skill_strike(actor, peer, actor.progression.ability("basic_attack"))
 	strike.mechanic = "charged_attack"
 	strike.duration = MAX_CHARGE
+	_pose(actor, peer, "carga")
 	_show("charge", strike, actor.global_position)
 	return true
 
@@ -309,6 +316,7 @@ func release_charge(actor: Explorer, peer: int) -> bool:
 	actor.combat_move_factor = 1.0
 	var basic_skill := actor.progression.ability("basic_attack")
 	if not _spend(actor, basic_skill.resource, 12.0 + fraction * 6.0):
+		_pose(actor, peer, "cancelar_carga")
 		return false
 	state.cooldowns["charged_attack"] = _clock + .80
 	actor.attack_cooldown = .55
@@ -316,6 +324,7 @@ func release_charge(actor: Explorer, peer: int) -> bool:
 	strike.damage = roundi(strike.damage * lerpf(1.06, 2.15, fraction))
 	strike.mechanic = "charged_attack"
 	strike.strength = fraction
+	_pose(actor, peer, "carregado", CONTACT_PHASE)
 	if strike.speed > 0.0:
 		strike.reach *= lerpf(.7, 1.4, fraction)
 		strike.speed *= 1.15
@@ -327,7 +336,7 @@ func release_charge(actor: Explorer, peer: int) -> bool:
 		training_event.emit(peer, "charge", fraction)
 	return true
 
-func parry(actor: Explorer) -> bool:
+func parry(actor: Explorer, peer: int = 0) -> bool:
 	if not _alive(actor) or not (_advanced(actor) or _near_dummy(actor, DUMMY_RADIUS + .25)) or not _can_act(actor):
 		return false
 	if cooldown_left(actor, "parry") > 0.0 or actor.dash_left > 0.0 or not _spend(actor, "energy", 8.0):
@@ -335,6 +344,7 @@ func parry(actor: Explorer) -> bool:
 	var state := _fighter(actor)
 	state.parry_until = _clock + .26
 	state.cooldowns["parry"] = _clock + .90
+	_pose(actor, peer if peer > 0 else _peer_for(actor), "aparo")
 	return true
 
 func practice_projectile(actor: Explorer, peer: int) -> bool:
@@ -350,6 +360,7 @@ func practice_projectile(actor: Explorer, peer: int) -> bool:
 	shot.damage = 8
 	shot.reach = PRACTICE_RANGE
 	shot.speed = PRACTICE_SPEED
+	_pose(actor, peer, "arco", CONTACT_PHASE)
 	_launch(shot, actor.heading, true)
 	return true
 
@@ -394,6 +405,41 @@ func _skill_strike(actor: Explorer, peer: int, ability: Ability) -> Strike:
 	strike.speed = actor.progression.ability_value(ability.id, "speed")
 	strike.count = maxi(1, roundi(actor.progression.ability_value(ability.id, "count")))
 	return strike
+
+func _projectile_pose(actor: Explorer) -> String:
+	return "arco" if actor.progression.definition.id == "explorer" else "selo"
+
+func _cast_pose(strike: Strike) -> void:
+	var pose := "selo"
+	var phase := CONTACT_PHASE
+	match strike.mechanic:
+		"melee", "quake":
+			pose = "golpe"
+		"shield":
+			pose = "bloqueio"
+		"counter":
+			pose = "bloqueio"
+			phase = .0
+		"dash_hit":
+			pose = "dash"
+			phase = .0
+		"evade":
+			pose = "esquiva"
+			phase = .0
+		"projectile", "pierce", "bolt", "elemental_arrow":
+			pose = _projectile_pose(strike.actor)
+		"volley":
+			pose = "arco"
+			phase = .0
+		"trap":
+			pose = "interagir"
+			phase = .0
+	_pose(strike.actor, strike.peer, pose, phase)
+
+func _pose(actor: Explorer, peer: int, pose: String, phase: float = .0, combo: int = 1) -> void:
+	if peer > 0:
+		effect.emit({"kind": "actor_pose", "peer": peer, "at": actor.global_position,
+			"pose": pose, "phase": phase, "combo": combo})
 
 func _show(kind: String, strike: Strike, at: Vector3, to: Vector3 = Vector3.INF, amount: int = 0) -> void:
 	var event := {"kind": kind, "at": at, "element": strike.element, "mechanic": strike.mechanic,
@@ -649,13 +695,11 @@ func _contact_distance(origin: Vector3, heading: Vector3, target: Vector3, radiu
 	var half_chord := sqrt(maxf(0.0, radius * radius - side_squared))
 	return maxf(0.0, forward - half_chord) if forward + half_chord >= 0.0 else INF
 
-func _dash(strike: Strike, direction: Vector3, evade: bool) -> void:
+func _dash(strike: Strike, direction: Vector3) -> void:
 	var actor := strike.actor
 	actor.dash_direction = direction
 	actor.dash_left = strike.duration
 	actor.combat_dash_speed = strike.speed
-	if evade:
-		actor.play_pose("esquiva")
 	_show("dash", strike, actor.global_position, actor.global_position + direction * strike.speed * strike.duration)
 
 func _update_dash(actor: Explorer, state: Fighter) -> void:
@@ -797,6 +841,8 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 	if not _alive(actor):
 		return
 	var state := _fighter(actor)
+	var before := actor.health
+	var peer := _peer_for(actor)
 	if source != dummy and not _advanced(actor):
 		var legacy_amount := raw_damage
 		if _clock < state.protected_until:
@@ -804,10 +850,11 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 			if legacy_amount < raw_damage:
 				_credit_protection(actor, state)
 		actor.take_damage(legacy_amount)
+		_hit_pose(actor, peer, before)
 		return
 	var attack := Strike.new()
 	attack.actor = actor
-	attack.peer = _peer_for(actor)
+	attack.peer = peer
 	attack.mechanic = "incoming"
 	var offset := _flat(source.global_position - actor.global_position)
 	var arc := actor.progression.attribute("block_arc", 100.0)
@@ -817,6 +864,7 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 	if front and _clock < state.parry_until:
 		state.parry_until = 0.0
 		state.riposte_until = _clock + 1.15
+		_pose(actor, attack.peer, "aparo", CONTACT_PHASE)
 		_show("parry", attack, actor.global_position, source.global_position)
 		if source == dummy:
 			training_event.emit(attack.peer, "parry", 1.0)
@@ -827,7 +875,8 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 		damage *= 1.0 - state.protection
 		if source != dummy and damage < float(raw_damage):
 			_credit_protection(actor, state)
-	if front and _clock < state.counter_until and state.counter != null:
+	var countered := front and _clock < state.counter_until and state.counter != null
+	if countered:
 		var counter := state.counter
 		state.counter = null
 		state.counter_until = 0.0
@@ -841,8 +890,24 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 		_show("block", attack, actor.global_position, source.global_position)
 	var applied := maxi(1, floori(damage))
 	actor.take_damage(applied, false)
+	if actor.health <= 0:
+		_pose(actor, peer, "derrota")
+	elif countered:
+		_pose(actor, peer, "contra", CONTACT_PHASE)
+	elif guarded:
+		_pose(actor, peer, "bloqueio", CONTACT_PHASE)
+	else:
+		_hit_pose(actor, peer, before)
 	if source == dummy:
 		training_sample.emit(attack.peer, "guard" if guarded else "telegraph_hit", raw_damage, applied)
+
+func _hit_pose(actor: Explorer, peer: int, before: int) -> void:
+	if actor.health <= 0:
+		_pose(actor, peer, "derrota")
+	elif before - actor.health >= 26:
+		_pose(actor, peer, "atordoado")
+	else:
+		_pose(actor, peer, "dano")
 
 func _credit_protection(actor: Explorer, state: Fighter) -> void:
 	if _alive(state.protector) and state.protector != actor:

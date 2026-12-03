@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mist_dye"
+title = "Tinta de Bruma"
+description = "Pigmento artesanal preparado na banca do Vale a partir de Folha de Bruma."
+category = "material"
+stack_limit = 20

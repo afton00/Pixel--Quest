@@ -14,6 +14,7 @@ const PixelRender = preload("res://art/pixel_render.gd")
 const AdvancedFX = preload("res://art/advanced_combat_fx.gd")
 const StageCombat = preload("res://networking/stage_combat.gd")
 const World = preload("res://world/exploration.gd")
+const Appearance = preload("res://characters/appearance.gd")
 const Weather = preload("res://world/regional_weather.gd")
 const PixelFX = preload("res://art/combat_fx.gd")
 const HUD = preload("res://ui/hud.gd")
@@ -137,6 +138,8 @@ func _ready() -> void:
 		hud.quest_requested.connect(advance_quest)
 		hud.overlay_requested.connect(toggle_overlay)
 		hud.equip_requested.connect(session.equip)
+		hud.appearance_requested.connect(session.request_appearance)
+		session.appearance_changed.connect(hud.set_appearance)
 		hud.phrase_requested.connect(chat)
 		hud.talent_requested.connect(session.learn_trail)
 	else:
@@ -172,6 +175,8 @@ func configure_input() -> void:
 	bind_keys("parry", [KEY_H])
 	bind_keys("practice_projectile", [KEY_X])
 	bind_keys("trail_mount", [KEY_M])
+	bind_keys("character_appearance", [KEY_U])
+	bind_keys("player_gesture", [KEY_Y])
 	for index in range(6):
 		bind_keys("class_skill_%d" % index, [KEY_1 + index])
 	if InputMap.action_get_events("guard").size() == 1:
@@ -241,6 +246,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("combat_book"):
 		hud.toggle_combat_book()
 		return
+	if event.is_action_pressed("character_appearance"):
+		hud.toggle_appearance()
+		return
 	if event.is_action_released("charged_attack"):
 		session.request_advanced(StageCombat.CHARGE_RELEASE)
 		return
@@ -262,6 +270,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		session.request_advanced(StageCombat.PARRY)
 	elif event.is_action_pressed("practice_projectile"):
 		session.request_advanced(StageCombat.PRACTICE)
+	elif event.is_action_pressed("player_gesture"):
+		session.request_hero_action(Appearance.GESTURE)
 	elif event.is_action_pressed("trail_mount") and session.world_available():
 		var actor := session.own_player()
 		if actor == null:
@@ -296,6 +306,7 @@ func interact() -> bool:
 	var actor := session.own_player()
 	if actor == null or actor.global_position.distance_to(Valley.VALVE) > Valley.INTERACTION_DISTANCE:
 		return false
+	session.request_hero_action(Appearance.INSPECT)
 	hud.show_irrigation(irrigation)
 	hud.set_valve_open(true)
 	return true
@@ -336,7 +347,10 @@ func on_player_change(body: CharacterBody3D) -> void:
 	if body == null:
 		hud.close_overlay()
 		hud.prompt.text = ""
+		hud.set_appearance(PackedInt32Array(), false)
 		update_regional_weather("", Vector3.ZERO, session.world_epoch(), 0.0)
+	else:
+		hud.set_appearance(body.appearance, session.hero_available())
 
 func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float) -> void:
 	regional_weather.update_view(region_id, focus, epoch, delta)
@@ -365,7 +379,8 @@ func talk_to_guide() -> bool:
 	var actor := session.own_player()
 	if actor == null or actor.global_position.distance_to(Valley.GUIDE) > Valley.INTERACTION_DISTANCE:
 		return false
-	actor.play_pose(&"gesto")
+	if not session.request_hero_action(Appearance.INSPECT):
+		actor.play_pose(&"gesto")
 	world.greet()
 	hud.open_dialogue(quest_stage)
 	return true
@@ -413,11 +428,16 @@ func chat(index: int) -> void:
 	if actor != null:
 		if session.mode == Session.Mode.SOLO:
 			hud.add_phrase(actor.alias, Session.PHRASES[index])
+			session.request_hero_action(Appearance.GESTURE)
 		else:
 			session.quick_phrase(index)
 
 func show_advanced_effect(event: Dictionary) -> void:
+	if event.get("kind") == "actor_pose":
+		return
 	AdvancedFX.show(self, event)
+	if session.hero_available():
+		return
 	var actor: CharacterBody3D = session.players.get(event.get("peer", 0))
 	if actor == null:
 		return
@@ -440,19 +460,25 @@ func show_pose_effect(id: int, action: StringName) -> void:
 	if action == &"selo":
 		PixelFX.emit_at(self, at, &"arcano", 5.9, .48)
 		PixelFX.emit_at(self, at + Vector3.UP * .04, &"projetil", .86, .32, 0.0, actor.heading * 2.55)
-	elif action == &"esquiva":
+	elif action == &"esquiva" or action == &"dash":
 		PixelFX.emit_at(self, at, &"vento", 2.25, .34, 0.0, -actor.heading * .66)
 
 func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 	var at := actor.position
 	if Campaign.close_to(at, Campaign.MIRO, 2.15):
 		if activate:
+			session.request_hero_action(Appearance.INSPECT)
 			hud.open_cartographer(actor.bag.map_stage)
 		return "[ E ] Falar com Miro"
 	if Campaign.close_to(at, Campaign.AYLA, 1.85):
 		if activate:
+			session.request_hero_action(Appearance.INSPECT)
 			hud.open_herbalist()
 		return "[ E ] Falar com Ayla"
+	if session.hero_available() and Campaign.close_to(at, Appearance.WORKBENCH, 1.55):
+		if activate:
+			session.request_hero_action(Appearance.CRAFT)
+		return "[ E ] Preparar Tinta de Bruma · 1 folha"
 	for point in range(Campaign.HERBS.size()):
 		if (actor.bag.collected & (1 << point)) == 0 and Campaign.close_to(at, Campaign.HERBS[point]):
 			return exp_prompt(activate, Expansion.PICK, point, "Colher Folha de Bruma")

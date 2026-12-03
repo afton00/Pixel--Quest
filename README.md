@@ -36,6 +36,10 @@ Pressione **P** perto do alvo de treino para escolher Guardião, Explorador ou A
 
 Siga a estrada para o sul do Vale. Visite os dois marcos e pressione **E** para sintonizá-los e liberar a viagem rápida. Use **E** também nas descobertas do córrego, da clareira e da crista. Passe pela Estação dos Rastros para obter a sela do Cedrilho e use **M** para montar nos trechos externos. [Mapa e coordenadas](docs/WORLD_MAP.md)
 
+## Aparência dos personagens
+
+Abra **Aparência** com **U** ou pelo painel de Equipamento. O retrato 3D gira com o botão **Girar vista**. Pressione **Y** para um gesto social. Na Banca de Pigmentos do Vale, **E** prepara Tinta de Bruma quando há uma Folha de Bruma na bolsa. [Arte e animações](docs/ART_DIRECTION.md)
+
 ## A Cisterna das Marés
 
 Além de restaurar a irrigação, faça o percurso de cartografia com Miro. A carta libera a entrada da Cisterna junto ao Arquivo. Lá, os guardiões protegem duas válvulas. Em dupla, cada jogador abre uma e permanece perto dela até a outra ativar. Em solo, acione uma de cada vez. O chefe avisa os ataques no chão. Ao vencer, abra o tesouro, pressione **B** e equipe o amuleto.
@@ -88,6 +92,13 @@ godot --headless --path . --script tests/class_catalog_02.gd
 godot --headless --path . --script tests/combat_runtime_02.gd
 godot --headless --path . --script tests/combat_training_02.gd
 godot --headless --path . --script tests/stage_two.gd
+godot --headless --path . --script tests/hero_assets_03.gd
+godot --headless --path . --script tests/hero_animation_03.gd
+godot --headless --path . --script tests/attack_cues_03.gd
+godot --headless --path . --script tests/appearance_panel_03.gd
+godot --headless --path . --script tests/hero_customization_03.gd
+bash tests/run_hero_03.sh
+NEXORIA_TRANSPORT=wss bash tests/run_hero_03.sh
 godot --headless --path . --script tests/world_exploration_05.gd
 godot --headless --path . --script tests/regional_weather_05.gd
 godot --headless --path . --fixed-fps 120 --script tests/forest_geometry_05.gd
@@ -106,6 +117,7 @@ Para reproduzir as imagens da expansão, abra o jogo com o script de captura e i
 
 ```sh
 godot --path . --resolution 1280x800 --script tools/capture_world_05.gd -- --output=/tmp/nexoria-capturas
+godot --path . --resolution 1280x800 --script tools/capture_heroes_03.gd -- --output=/tmp/nexoria-personagens
 ```
 
 ```sh

@@ -4,6 +4,7 @@ const Vigil = preload("res://quests/bell_vigil.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
+const Appearance = preload("res://characters/appearance.gd")
 const SouthernRoad = preload("res://world/valley_south/route.tscn")
 const INTERACTION_DISTANCE: float = 2.15
 const VALVE := Vector3(-3.5, 0, -3.7)
@@ -52,6 +53,7 @@ func build(draw: bool) -> void:
 	for rail_z in [3.02, 4.92]:
 		Geo.obstacle(self, Vector3(-10.1, 0.25, rail_z), Vector3(3.7, 0.5, 0.14))
 	Geo.obstacle(self, GUIDE + Vector3(0, 0.51, 0), Vector3(0.48, 1.02, 0.34))
+	Geo.obstacle(self, Appearance.WORKBENCH + Vector3(0, .34, 0), Vector3(.83, .68, .68))
 	Geo.obstacle(self, Vector3(-5.6, 1.3, -7.85), Vector3(3.3, 2.6, 2.5))
 	Geo.obstacle(self, Vector3(10.2, 1.2, -8.8), Vector3(7.6, 2.4, 3.6))
 	Geo.obstacle(self, Vector3(0, 0.42, -11.45), Vector3(0.9, 0.84, 0.74))
@@ -395,6 +397,14 @@ func add_market() -> void:
 		g.box(self, at_crate, Vector3(.42, .43, .44), bark)
 		for edge in [-.14, .14]:
 			g.box(self, at_crate + Vector3(edge, 0, .226), Vector3(.064, .44, .046), Color("#c08868"))
+	var bench := Appearance.WORKBENCH
+	g.box(self, bench + Vector3(0, .62, 0), Vector3(.94, .13, .74), bark)
+	for x: float in [-.33, .33]:
+		g.box(self, bench + Vector3(x, .30, 0), Vector3(.14, .59, .56), bark.darkened(.11))
+	g.cylinder(self, bench + Vector3(-.24, .76, .06), .13, .16, Color("#4f6779"))
+	g.cylinder(self, bench + Vector3(-.24, .89, .06), .097, .11, MINT.darkened(.32))
+	g.box(self, bench + Vector3(.15, .70, -.12), Vector3(.31, .08, .29), Color("#a4aa77"))
+	Geo.marker(self, bench + Vector3(0, 1.05, 0), "BANCA DE PIGMENTOS", IVORY)
 	add_habitat()
 	add_fireflies()
 

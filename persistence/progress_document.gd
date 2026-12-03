@@ -2,6 +2,7 @@ extends RefCounted
 
 const Profiles = preload("res://characters/profiles.gd")
 const Quest = preload("res://quests/valley_quest.gd")
+const Appearance = preload("res://characters/appearance.gd")
 const VERSION := 2
 
 static func validate(raw: Variant) -> Dictionary:
@@ -28,6 +29,8 @@ static func validate(raw: Variant) -> Dictionary:
 	if xp is not int or xp < 0 or not _valid_id_map(raw.get("missions", {}), false) or not _valid_id_map(raw.get("exploration", {}), false):
 		return {}
 	if not _valid_expansion(raw.get("expansion", {})) or not _valid_progression(raw.get("progression", {})) or not _valid_learning(raw.get("learning", {})):
+		return {}
+	if not Appearance.valid(raw.get("appearance", PackedInt32Array())):
 		return {}
 	return raw
 
@@ -96,6 +99,8 @@ static func encode(data: Dictionary) -> Dictionary:
 	var progression: Variant = state.get("progression")
 	if progression is Dictionary and progression.get("talents") is PackedStringArray:
 		progression.talents = Array(progression.talents)
+	if state.has("appearance"):
+		state.appearance = Array(state.appearance)
 	return {"schema": VERSION, "progress": state}
 
 static func decode(raw: Variant) -> Dictionary:
@@ -116,6 +121,8 @@ static func decode(raw: Variant) -> Dictionary:
 				return {}
 			talents.append(talent)
 		progression.talents = talents
+	if state.get("appearance") is Array:
+		state.appearance = Appearance.from_json(state.appearance)
 	return validate(state)
 
 static func _integer_fields(raw: Variant, count: int) -> bool:

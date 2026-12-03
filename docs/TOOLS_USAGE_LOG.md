@@ -1,5 +1,12 @@
 # Uso de ferramentas
 
+## Etapa 03/14
+
+- A sessão expôs 625 operações MCP, 14 ferramentas adicionais no executor e 104 Skills Cloud. Adobe e fal estavam disponíveis para descoberta. Blockbench ficou sem executável no PATH.
+- GPT Image Generator produziu a folha das três classes. Blender modelou as 104 peças reais e gerou o atlas da etapa.
+- Context7 forneceu a referência de `AnimationPlayer.seek` e das trilhas, e Superpowers orientou planejamento, testes, paralelismo e verificação.
+- Godot 4.7.2, Xorg, Mesa, OpenSSL, Bash, ImageMagick e Git foram usados para a validação e a composição dos registros gráficos locais.
+
 ## 2026-12-02
 
 - Shell, pdftotext, ripgrep e Python para leitura do briefing, descoberta local e inspeção de arquivos.

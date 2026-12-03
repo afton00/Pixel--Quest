@@ -17,6 +17,7 @@ signal expedition_note(message: String)
 signal combat_view_changed(state: Dictionary)
 signal combat_visual(event: Dictionary)
 signal exploration_feedback(result: Dictionary)
+signal appearance_changed(values: PackedInt32Array, available: bool)
 
 const Expedition = preload("res://quests/expedition.gd")
 const Advanced = preload("res://combat/advanced_combat.gd")
@@ -37,9 +38,12 @@ const Sentinel = preload("res://combat/stone_sentinel.gd")
 const Quest = preload("res://quests/valley_quest.gd")
 const Profiles = preload("res://characters/profiles.gd")
 const PHRASES: Array[String] = ["Olá!", "Vamos à comporta.", "Boa partida!", "Preciso de ajuda no pátio."]
+const LEGACY_POSES: Array[StringName] = [&"esquiva", &"selo", &"gesto", &"golpe", &"dano"]
 const Dummy = preload("res://combat/training_dummy.gd")
 const RegionRuntime = preload("res://world/region_runtime.gd")
 const World = preload("res://world/exploration.gd")
+const Appearance = preload("res://characters/appearance.gd")
+const Cistern = preload("res://world/cistern.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const DEFAULT_PORT: int = 7450
@@ -97,6 +101,12 @@ var _world_clock_origin: float = -1.0
 var _world_clock_received: int
 var _world_clock_elapsed: float = 0.0
 var _world_marks: Dictionary = {}
+var _hero_peers: Dictionary[int, bool] = {}
+var _hero_style_at: Dictionary[int, int] = {}
+var _hero_action_at: Dictionary[int, int] = {}
+var _hero_styles_changed: bool
+var _hero_ready: bool
+var _hero_replica: Dictionary = {}
 
 func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	mode = requested_mode
@@ -180,6 +190,7 @@ func on_connected() -> void:
 	register_explorer.rpc_id(1, String(profile.alias), int(profile.kit), scoped_key)
 	receive_action.rpc_id(1, StageCombat.HELLO)
 	receive_action.rpc_id(1, World.HELLO)
+	receive_action.rpc_id(1, Appearance.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -193,6 +204,9 @@ func disconnected(message: String) -> void:
 	owner_combat_view = {}
 	_world_clock_origin = -1.0
 	_world_marks = {}
+	_hero_replica.clear()
+	_hero_ready = false
+	appearance_changed.emit(PackedInt32Array(), false)
 	_replica_classes = {}
 	combat_view_changed.emit(owner_combat_view)
 	for peer_id: int in players.keys():
@@ -252,6 +266,10 @@ func despawn(id: int) -> void:
 	advanced_peers.erase(id)
 	_world_peers.erase(id)
 	_world_command_at.erase(id)
+	_hero_peers.erase(id)
+	_hero_style_at.erase(id)
+	_hero_action_at.erase(id)
+	_hero_styles_changed = true
 	_sent_combat.erase(id)
 	_advanced_queue.erase(id)
 	stage_combat.detach(id)
@@ -305,7 +323,8 @@ func dash(id: int) -> void:
 	if actor != null and actor.health > 0:
 		actor.set_mounted(false)
 		if actor.dash():
-			broadcast_pose(id, &"esquiva")
+			var advanced_model := actor.progression.definition.id in Appearance.CLASS_MODELS
+			broadcast_pose(id, &"dash" if advanced_model else &"esquiva")
 
 func request_magic() -> void:
 	if mode == Mode.SOLO:
@@ -322,13 +341,23 @@ func cast_seal(id: int) -> void:
 
 func broadcast_pose(id: int, action: StringName) -> void:
 	present_pose(id, action)
-	if mode == Mode.SERVER:
+	if mode != Mode.SERVER:
+		return
+	if action in LEGACY_POSES:
 		present_pose.rpc(id, action)
+		return
+	for recipient: int in identity.registered:
+		if not Transport.connected_peer(multiplayer.multiplayer_peer, recipient):
+			continue
+		if _hero_peers.has(recipient):
+			present_pose.rpc_id(recipient, id, action)
+		elif action == &"dash":
+			present_pose.rpc_id(recipient, id, &"esquiva")
 
 @rpc("authority", "call_remote", "reliable", 2)
 func present_pose(id: int, action: StringName) -> void:
 	if players.has(id):
-		players[id].play_pose(action)
+		players[id].play_pose(action, 0.0, 1, action == &"selo")
 		combat_pose.emit(id, action)
 
 func quest_action(action: int, repaired: bool = false) -> int:
@@ -343,6 +372,7 @@ func quest_action(action: int, repaired: bool = false) -> int:
 
 func apply_quest(actor: Explorer, action: int, repaired: bool) -> int:
 	if quests.offer_or_report(actor, action, repaired):
+		broadcast_pose(roster.peer_for(actor), &"interagir")
 		mark_progress(actor)
 		if mode == Mode.SOLO:
 			quest_changed.emit(actor.quest_stage)
@@ -379,6 +409,7 @@ func register_explorer(alias: String, kit: int, credential: String) -> void:
 	actor.progression.initialize(kit)
 	actor.reset_vitals()
 	attach_progress(id, identity.slots.get(id, ""), actor)
+	_hero_styles_changed = true
 	for known: int in identity.registered:
 		receive_alias.rpc_id(id, known, players[known].alias)
 		if known != id:
@@ -402,6 +433,8 @@ func attach_progress(id: int, slot: String, actor: Explorer) -> void:
 	if progress.restore(slot, actor, quests.lessons.get(id)):
 		open_archive()
 	actor.set_class_appearance(actor.progression.definition.id)
+	if mode == Mode.SOLO:
+		appearance_changed.emit(actor.appearance, true)
 
 func mark_progress(actor: Explorer) -> void:
 	var id := roster.peer_for(actor)
@@ -481,6 +514,7 @@ func receive_phrase(index: int) -> void:
 		return
 	phrase_at[id] = now
 	show_phrase.rpc(players[id].alias, index)
+	broadcast_pose(id, &"gesto")
 
 @rpc("authority", "call_remote", "reliable", 2)
 func show_phrase(alias: String, index: int) -> void:
@@ -506,6 +540,8 @@ func receive_valve(channel: int, step: int) -> void:
 		return
 	if quests.operate_valve(id, channel, step):
 		mark_progress(actor)
+		if SessionQuests.is_test(channel, step):
+			broadcast_pose(id, &"interagir")
 	if quests.lessons[id].completed:
 		inform_repair(actor)
 		open_archive()
@@ -639,8 +675,14 @@ func receive_action(action: int) -> void:
 			if not _world_peers.has(id):
 				_world_peers[id] = true
 				_send_world_state(id, players[id])
+		Appearance.HELLO:
+			if not _hero_peers.has(id):
+				_hero_peers[id] = true
+				apply_bag.rpc_id(id, _hero_payload())
 		_:
-			if advanced_peers.has(id) and action >= StageCombat.CAST_FIRST and action <= StageCombat.PRACTICE:
+			if _hero_peers.has(id) and action >= Appearance.FIRST_STYLE:
+				apply_hero_action(id, action)
+			elif advanced_peers.has(id) and action >= StageCombat.CAST_FIRST and action <= StageCombat.PRACTICE:
 				_enqueue_advanced(id, action)
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
@@ -661,6 +703,7 @@ func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool
 		if actor == null:
 			actor = spawn(id, position_at)
 			actor.set_class_appearance(_replica_classes.get(id, ""))
+			_apply_hero_to(actor, _hero_replica.get(id, {}))
 			if actor == own_player():
 				_set_replica_vitals(actor, owner_combat_view.get("vitals"))
 				actor.restore_exploration(_world_marks)
@@ -703,6 +746,13 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 		return apply_world_command(id, actor, action, target)
 	if not expedition.command(id, actor, action, target):
 		return false
+	if action == Expedition.PICK:
+		broadcast_pose(id, &"coletar")
+	elif action in [Expedition.MIRO, Expedition.MARK, Expedition.SWITCH, Expedition.CLAIM]:
+		broadcast_pose(id, &"interagir")
+	if action == Expedition.USE:
+		actor.set_tide_charm_appearance(actor.bag.charm)
+		_hero_styles_changed = true
 	mark_progress(actor)
 	if mode == Mode.SERVER:
 		send_owner_state(id, actor)
@@ -717,6 +767,7 @@ func travel(actor: Explorer, code: int) -> bool:
 	if destination == null:
 		return false
 	advanced.cancel_owned(actor)
+	broadcast_pose(roster.peer_for(actor), &"cancelar_carga")
 	stage_combat.detach(roster.peer_for(actor))
 	actor.set_mounted(false)
 	actor.position = destination.arrival
@@ -754,6 +805,8 @@ func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> 
 	var result := World.perform(actor, lesson.learning if lesson != null else null, action, target)
 	if result.is_empty():
 		return false
+	if action == World.INTERACT:
+		broadcast_pose(id, &"coletar" if target == World.CACHE else &"interagir")
 	if result.get("changed", false):
 		mark_progress(actor)
 		if mode == Mode.SERVER:
@@ -769,13 +822,132 @@ func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> 
 func _send_world_state(id: int, actor: Explorer, result: Dictionary = {}) -> void:
 	apply_bag.rpc_id(id, {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result})
 
+func hero_available() -> bool:
+	return mode == Mode.SOLO or _hero_ready
+
+func request_appearance(slot: int, value: int) -> bool:
+	var code := Appearance.code(slot, value)
+	return code >= 0 and request_hero_action(code)
+
+func request_hero_action(code: int) -> bool:
+	if mode == Mode.SOLO:
+		return apply_hero_action(1, code)
+	if mode == Mode.CLIENT and connected and _hero_ready:
+		receive_action.rpc_id(1, code)
+		return true
+	return false
+
+func apply_hero_action(id: int, code: int) -> bool:
+	var actor: Explorer = players.get(id)
+	if actor == null or actor.health <= 0:
+		return false
+	if code >= Appearance.FIRST_STYLE and code < Appearance.END_STYLE:
+		return _apply_style_choice(id, actor, code)
+	if code not in [Appearance.INSPECT, Appearance.GESTURE, Appearance.CRAFT] or actor.mounted:
+		return false
+	var now := Time.get_ticks_msec()
+	if mode == Mode.SERVER and now - _hero_action_at.get(id, -750) < 650:
+		return false
+	_hero_action_at[id] = now
+	match code:
+		Appearance.INSPECT:
+			if not _can_inspect(actor.position):
+				return false
+			broadcast_pose(id, &"interagir")
+		Appearance.GESTURE:
+			broadcast_pose(id, &"gesto")
+		Appearance.CRAFT:
+			if not Cistern.close_to(actor.position, Appearance.WORKBENCH, 1.55):
+				return false
+			if actor.bag.count("mist_leaf") < 1:
+				expedition_message(actor, "A receita precisa de uma Folha de Bruma.")
+				return false
+			if not actor.bag.give(Appearance.DYE):
+				expedition_message(actor, "A bolsa já contém o máximo de Tinta de Bruma.")
+				return false
+			actor.bag.take("mist_leaf")
+			broadcast_pose(id, &"fabricar")
+			mark_progress(actor)
+			if mode == Mode.SERVER:
+				send_owner_state(id, actor)
+			else:
+				bag_changed.emit()
+			expedition_message(actor, "Tinta de Bruma preparada.")
+	return true
+
+func _apply_style_choice(id: int, actor: Explorer, code: int) -> bool:
+	var now := Time.get_ticks_msec()
+	if mode == Mode.SERVER and now - _hero_style_at.get(id, -100) < 55:
+		return false
+	_hero_style_at[id] = now
+	var offset := code - Appearance.FIRST_STYLE
+	var values := actor.appearance.duplicate() if not actor.appearance.is_empty() else Appearance.defaults()
+	var slot := floori(float(offset) / Appearance.VARIANTS)
+	values[slot] = offset % Appearance.VARIANTS
+	if values == actor.appearance:
+		return false
+	actor.restore_appearance(values)
+	mark_progress(actor)
+	if mode == Mode.SERVER:
+		_hero_styles_changed = true
+	else:
+		appearance_changed.emit(values, true)
+	return true
+
+static func _can_inspect(position: Vector3) -> bool:
+	return Cistern.close_to(position, Valley.GUIDE, Valley.INTERACTION_DISTANCE) \
+		or Cistern.close_to(position, Valley.VALVE, Valley.INTERACTION_DISTANCE) \
+		or Cistern.close_to(position, Cistern.MIRO, 2.15) \
+		or Cistern.close_to(position, Cistern.AYLA, 1.85)
+
+func _hero_payload() -> Dictionary:
+	var styles: Dictionary = {}
+	for id: int in identity.registered:
+		var actor := players[id]
+		if not actor.appearance.is_empty() or actor.bag.charm:
+			styles[id] = {"options": actor.appearance, "charm": actor.bag.charm}
+	return {"hero_styles": styles}
+
+func _receive_hero_styles(styles: Variant) -> void:
+	if styles is not Dictionary or styles.size() > LIMIT:
+		return
+	for id: Variant in styles:
+		if id is not int or id <= 0 or styles[id] is not Dictionary:
+			return
+		var look: Dictionary = styles[id]
+		if not Appearance.valid(look.get("options")) or look.get("charm") is not bool:
+			return
+	_hero_ready = true
+	_hero_replica = styles
+	for id: int in players:
+		_apply_hero_to(players[id], styles.get(id, {}))
+	var actor := own_player()
+	if actor != null:
+		appearance_changed.emit(actor.appearance, true)
+
+func _apply_hero_to(actor: Explorer, look: Dictionary) -> void:
+	actor.restore_appearance(look.get("options", PackedInt32Array()))
+	actor.set_tide_charm_appearance(look.get("charm", false))
+
+func _receive_hero_pose(event: Dictionary) -> void:
+	var actor: Explorer = players.get(event.get("peer", 0))
+	if actor != null:
+		var phase := float(event.get("phase", 0.0))
+		var contact := is_equal_approx(phase, 0.45)
+		actor.play_pose(StringName(event.get("pose", "")), phase, int(event.get("combo", 1)), contact)
+
 @rpc("authority", "call_remote", "reliable", 2)
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
 		return
 	if state.has("combat_events"):
 		for event: Dictionary in state.combat_events:
+			if event.get("kind") == "actor_pose":
+				_receive_hero_pose(event)
 			combat_visual.emit(event)
+		return
+	if state.has("hero_styles"):
+		_receive_hero_styles(state.hero_styles)
 		return
 	if state.has("combat_state"):
 		_apply_combat_state(state.combat_state, state.get("combat_classes", {}))
@@ -878,6 +1050,8 @@ func _on_training_sample(id: int, event: String, first: float, second: float) ->
 
 func _queue_combat_visual(event: Dictionary) -> void:
 	if mode == Mode.SOLO:
+		if event.get("kind") == "actor_pose":
+			_receive_hero_pose(event)
 		combat_visual.emit(event)
 	elif _combat_events.size() < 96:
 		_combat_events.append(event)
@@ -890,7 +1064,8 @@ func _update_combat_replication(delta: float) -> void:
 			var local_events: Array[Dictionary] = []
 			for event in _combat_events:
 				var origin: Vector3 = event.get("at", Vector3.ZERO)
-				if players[id].position.distance_squared_to(origin) <= 32.0 * 32.0:
+				var supported: bool = event.get("kind") != "actor_pose" or _hero_peers.has(id)
+				if supported and players[id].position.distance_squared_to(origin) <= 32.0 * 32.0:
 					local_events.append(event)
 			if not local_events.is_empty():
 				apply_bag.rpc_id(id, {"combat_events": local_events})
@@ -905,6 +1080,12 @@ func _update_combat_replication(delta: float) -> void:
 			owner_combat_view = view
 			combat_view_changed.emit(view)
 		return
+	if _hero_styles_changed:
+		_hero_styles_changed = false
+		var styles := _hero_payload()
+		for id: int in _hero_peers:
+			if Transport.connected_peer(multiplayer.multiplayer_peer, id):
+				apply_bag.rpc_id(id, styles)
 	var classes: Dictionary[int, String] = {}
 	for id: int in identity.registered:
 		var class_id := players[id].progression.definition.id

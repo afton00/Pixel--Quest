@@ -11,6 +11,7 @@ signal talent_requested
 signal visual_requested(profile: int, dots: bool)
 signal exp_requested(action: int, target: int)
 signal advanced_command(code: int)
+signal appearance_requested(slot: int, value: int)
 
 const Expedition = preload("res://quests/expedition.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
@@ -19,6 +20,7 @@ const ValveScene = preload("res://ui/components/irrigation_panel.tscn")
 const BagContents = preload("res://ui/components/inventory_contents.gd")
 const BagScene = preload("res://ui/components/inventory_contents.tscn")
 const CombatBook = preload("res://ui/components/combat_book.gd")
+const AppearancePanel = preload("res://ui/components/appearance_panel.gd")
 const World = preload("res://world/exploration.gd")
 
 const Vigil = preload("res://quests/bell_vigil.gd")
@@ -88,6 +90,7 @@ var session_status: String = ""
 var valve_panel: ValvePanel
 var shade: ColorRect
 var combat_book: CombatBook
+var appearance_panel: AppearancePanel
 var fieldwork_panel: PanelContainer
 var fieldwork_title: Label
 var fieldwork_observation: Label
@@ -116,6 +119,12 @@ func _ready() -> void:
 	make_overlays()
 	shade.add_child(combat_book)
 	combat_book.hide()
+	appearance_panel = AppearancePanel.new()
+	appearance_panel.name = "Aparencia"
+	appearance_panel.appearance_requested.connect(appearance_requested.emit)
+	appearance_panel.close_requested.connect(close_overlay)
+	shade.add_child(appearance_panel)
+	appearance_panel.hide()
 	show_quest(Quest.OFFERED)
 
 func make_region(root: Control) -> void:
@@ -224,6 +233,7 @@ func make_controls(root: Control) -> void:
 	quick_tool("Diário [L]", &"journal")
 	quick_tool("Bolsa [B]", &"bag")
 	quick_tool("Equip. [I]", &"gear")
+	quick_tool("Aparência [U]", &"appearance")
 	quick_tool("Talentos [T]", &"talent")
 	quick_tool("Combate [P]", &"combat")
 	quick_tool("Chat [C]", &"chat")
@@ -241,10 +251,13 @@ func quick_tool(text: String, key: StringName) -> void:
 	var action := Look.button(text)
 	action.add_theme_font_size_override("font_size", 13)
 	action.focus_mode = Control.FOCUS_NONE
-	if key == &"combat":
-		action.pressed.connect(toggle_combat_book)
-	else:
-		action.pressed.connect(overlay_requested.emit.bind(key))
+	match key:
+		&"combat":
+			action.pressed.connect(toggle_combat_book)
+		&"appearance":
+			action.pressed.connect(toggle_appearance)
+		_:
+			action.pressed.connect(overlay_requested.emit.bind(key))
 	quick_bar.add_child(action)
 
 func texture(asset: Texture2D, side: int) -> TextureRect:
@@ -329,6 +342,7 @@ func update_status() -> void:
 		status_label.text += "  ·  %d/%d" % [player_count, 12]
 
 func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
+	appearance_panel.show_actor(actor, get_physics_process_delta_time())
 	portrait_name.text = "%s  ·  NÍV. %d" % [actor.alias, 1 + floori(actor.experience / 100.0)]
 	health.max_value = actor.max_health()
 	mana_bar.max_value = actor.max_mana()
@@ -404,6 +418,9 @@ func make_overlays() -> void:
 		var kit_button := Look.button(["Vigia da Cinza · Espada e escudo", "Batedor do Musgo · Malho e broquel"][index])
 		kit_button.pressed.connect(func() -> void: equip_requested.emit(index))
 		stack.add_child(kit_button)
+	var avatar_button := Look.button("Editar aparência · U")
+	avatar_button.pressed.connect(toggle_appearance)
+	stack.add_child(avatar_button)
 	talent_panel = overlay("Talentos")
 	stack = talent_panel.get_node("Conteudo")
 	talent_text = wrapped("", 17)
@@ -464,7 +481,7 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, visual_panel, combat_book]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, visual_panel, combat_book, appearance_panel]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -476,6 +493,16 @@ func open_overlay(panel: PanelContainer) -> void:
 	shade.show()
 	panel.show()
 	prompt.hide()
+
+func set_appearance(values: PackedInt32Array, available: bool) -> void:
+	appearance_panel.receive(values, available)
+
+func toggle_appearance() -> void:
+	if appearance_panel.visible:
+		close_overlay()
+	else:
+		open_overlay(appearance_panel)
+		appearance_panel.focus_entry()
 
 func set_advanced_combat(state: Dictionary) -> void:
 	combat_book.receive(state)

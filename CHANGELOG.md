@@ -1,5 +1,12 @@
 # Histórico
 
+## Etapa 03/14 · Personagens e animações
+
+- Adiciona modelos voxel modulares originais de Guardião, Explorador e Arcanista, armas próprias, atlas compartilhado e amuleto visível.
+- Adiciona onze categorias de aparência, retrato 3D no painel, salvamento por personagem e sincronização entre clientes.
+- Anima o apoio dos pés pela distância, as poses de cada classe e ações de combate sincronizadas com eventos autoritativos.
+- Adiciona o gesto social e a preparação de Tinta de Bruma na banca do Vale.
+
 ## Etapa 05/14 · Continente e primeira expansão
 
 - Abre o Caminho dos Marcos entre o Vale e a Floresta Primordial. Acrescenta trilhas alternativas, lago, córrego, ponte, cachoeira, ruínas, trilha de encosta e uma gruta com tesouro.

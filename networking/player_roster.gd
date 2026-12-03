@@ -103,8 +103,8 @@ static func apply(actor: Explorer, state: PackedFloat32Array, position_at: Vecto
 	actor.attack_cooldown = state[7]
 	actor.magic_cooldown = state[8]
 	var next_health := int(state[9])
-	if actor.health > next_health:
-		actor.play_pose(&"dano")
+	if actor.health > next_health and not actor.react_pose_active():
+		actor.play_pose(&"derrota" if next_health == 0 else &"dano")
 	actor.health = next_health
 	actor.mana = state[10]
 	actor.energy = state[11]

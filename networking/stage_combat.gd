@@ -38,7 +38,7 @@ func run(peer: int, actor: Explorer, code: int, lesson: Irrigation) -> bool:
 		CHARGE_RELEASE:
 			return runtime.release_charge(actor, peer)
 		PARRY:
-			return runtime.parry(actor)
+			return runtime.parry(actor, peer)
 		PRACTICE:
 			return runtime.practice_projectile(actor, peer)
 	if code >= CAST_FIRST and code < CHARGE_BEGIN:
