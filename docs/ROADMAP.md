@@ -7,7 +7,8 @@
 | Fase 4 · Cisterna e Pixel Art 3D | Cartografia, inventário, primeira masmorra e três perfis gráficos. |
 | Fase 05 · Fundação para expansão | Módulos de sessão, catálogos, diário configurável, domínio pedagógico e contrato de persistência. |
 | Etapa 01/14 · Arquitetura, fundação e escalabilidade | Auditoria dos catálogos, residência por região, admissão autoritativa, pré-verificação de migração e regressões. |
-| Etapas 02–14 · Conteúdo e operação seguintes | Testar novas classes e atividades com jogadores, adicionar regiões, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
+| Etapa 02/14 · Classes, armas, habilidades e combate | Três classes, dezoito habilidades, especializações, treino e validação em rede. |
+| Etapas 03–14 · Conteúdo e operação seguintes | Testar novas classes e atividades com jogadores, adicionar regiões, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 
 Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)
 

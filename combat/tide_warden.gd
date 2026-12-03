@@ -19,6 +19,10 @@ var body: Node3D
 var circle: MeshInstance3D
 var cross: Node3D
 var label: Label3D
+var strike_actor: Callable
+var stagger_left: float = 0.0
+var slow_left: float = 0.0
+var slow_strength: float = 0.0
 
 func build(draw: bool) -> void:
 	if not draw:
@@ -55,6 +59,8 @@ func reset() -> void:
 	strike = 0
 	windup = false
 	wait = .45
+	stagger_left = 0.0
+	slow_left = 0.0
 	refresh()
 
 func hurt(damage: int) -> bool:
@@ -69,7 +75,11 @@ func hurt(damage: int) -> bool:
 func tick(delta: float, targets: Array) -> void:
 	if not active or health <= 0 or targets.is_empty():
 		return
-	wait -= delta
+	slow_left = maxf(0.0, slow_left - delta)
+	if stagger_left > 0.0:
+		stagger_left = maxf(0.0, stagger_left - delta)
+		return
+	wait -= delta * (1.0 - slow_strength if slow_left > 0.0 else 1.0)
 	if wait > 0:
 		return
 	if not windup:
@@ -83,7 +93,11 @@ func tick(delta: float, targets: Array) -> void:
 			var spans := Vector2(absf(away.x), absf(away.z))
 			var inside := maxf(spans.x, spans.y) <= CHANNEL and minf(spans.x, spans.y) <= BAND
 			if inside if cross_attack else spans.length() <= PULSE:
-				actor.take_damage(25 if health > 75 else 32)
+				var amount := 25 if health > 75 else 32
+				if strike_actor.is_valid():
+					strike_actor.call(actor, self, amount)
+				else:
+					actor.take_damage(amount)
 		windup = false
 		wait = 1.40 if health > 75 else .95
 	refresh()

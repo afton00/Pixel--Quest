@@ -4,6 +4,7 @@ const Build = preload("res://characters/progression/character_build.gd")
 const Journal = preload("res://quests/mission_journal.gd")
 const Bag = preload("res://items/bag.gd")
 const Rig = preload("res://characters/explorer_rig.gd")
+const ClassWeapon = preload("res://characters/class_weapon.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Profiles = preload("res://characters/profiles.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -46,6 +47,7 @@ var weapon_socket: Node3D
 var shield_socket: Node3D
 var weapon: MeshInstance3D
 var shield: MeshInstance3D
+var visual_class: String = ""
 var actions: AnimationPlayer
 var pose_weight: float = 0.0
 var smoothed_motion: float = 0.0
@@ -54,6 +56,8 @@ var guard_weight: float = 0.0
 var dash_left: float = 0.0
 var dash_cooldown: float = 0.0
 var attack_cooldown: float = 0.0
+var combat_dash_speed: float = 0.0
+var combat_move_factor: float = 1.0
 var dash_direction := Vector3.FORWARD
 var motion: float = 0.0
 var replica_position := Vector3.ZERO
@@ -107,7 +111,7 @@ func simulate(input: Vector2, delta: float) -> void:
 	var direction := Vector3(input.x, 0, input.y)
 	if direction.length_squared() > 0.01 and dash_left <= 0:
 		heading = direction.normalized()
-	var speed := progression.attribute("speed", SPEED)
+	var speed := progression.attribute("speed", SPEED) * combat_move_factor
 	if guarding:
 		speed *= 0.48
 	elif sprinting:
@@ -115,7 +119,9 @@ func simulate(input: Vector2, delta: float) -> void:
 	if dash_left > 0:
 		dash_left -= delta
 		direction = dash_direction
-		speed = progression.attribute("dash_speed", DASH_SPEED)
+		speed = combat_dash_speed if combat_dash_speed > 0.0 else progression.attribute("dash_speed", DASH_SPEED)
+	else:
+		combat_dash_speed = 0.0
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 24.0 * delta
@@ -130,6 +136,7 @@ func dash() -> bool:
 	if dash_cooldown > 0.0 or energy < cost:
 		return false
 	energy -= cost
+	combat_dash_speed = 0.0
 	dash_direction = heading
 	dash_left = progression.attribute("dash_duration", DASH_LENGTH)
 	dash_cooldown = skill.cooldown
@@ -157,8 +164,8 @@ func play_pose(action: StringName) -> void:
 		actions.play(action)
 		actions.seek(0.0, true)
 
-func take_damage(amount: int) -> void:
-	if guarding and energy >= 12:
+func take_damage(amount: int, use_legacy_guard: bool = true) -> void:
+	if use_legacy_guard and guarding and energy >= 12:
 		energy -= 12.0
 		amount = maxi(1, int(amount * 0.25))
 	health = maxi(0, health - amount)
@@ -236,11 +243,27 @@ func imprint(new_kit: int) -> bool:
 func accent() -> Color:
 	return Kit.SAGE if kit == 1 else Kit.AMBER
 
+func set_class_appearance(class_id: String) -> void:
+	if visual_class == class_id:
+		return
+	visual_class = class_id
+	if is_instance_valid(weapon_socket):
+		mount_equipment()
+
 func mount_equipment() -> void:
 	if is_instance_valid(weapon):
 		weapon_socket.remove_child(weapon)
 		weapon.queue_free()
+	if is_instance_valid(shield):
 		shield_socket.remove_child(shield)
 		shield.queue_free()
-	weapon = Kit.part(weapon_socket, &"Mallet" if kit == 1 else &"Blade")
-	shield = Kit.part(shield_socket, &"Ward" if kit == 1 else &"Kite")
+		shield = null
+	match visual_class:
+		"guardian":
+			weapon = Kit.part(weapon_socket, &"Blade")
+			shield = Kit.part(shield_socket, &"Kite")
+		"explorer", "arcanist":
+			weapon = ClassWeapon.make(weapon_socket, visual_class)
+		_:
+			weapon = Kit.part(weapon_socket, &"Mallet" if kit == 1 else &"Blade")
+			shield = Kit.part(shield_socket, &"Ward" if kit == 1 else &"Kite")

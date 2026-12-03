@@ -1,5 +1,13 @@
 # Histórico
 
+## Etapa 02/14 · Classes e combate
+
+- Adiciona Guardião, Explorador e Arcanista, dezoito habilidades e árvores com seis especializações.
+- Introduz combos, carga, projéteis, aparo, resistência elemental, estados e proteção cooperativa na simulação autoritativa.
+- Adiciona armas provisórias ao rig existente e efeitos Pixel Art de ataque, aviso e impacto.
+- Registra evidências independentes de XP nos exercícios de física, matemática e tática.
+- Acrescenta testes de combate, cooperação e persistência de classe e talento.
+
 ## Etapa 01/14 · Arquitetura, fundação e escalabilidade
 
 - Gerencia o carregamento de regiões conforme ocupação e prepara destinos antes da viagem, mantendo o Vale e a Cisterna residentes.

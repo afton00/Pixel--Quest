@@ -1,0 +1,195 @@
+[gd_resource type="Resource" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://characters/progression/ability.gd" id="2"]
+[ext_resource type="Script" path="res://characters/progression/talent.gd" id="3"]
+[ext_resource type="Script" path="res://characters/progression/specialization.gd" id="8"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/dash.tres" id="5"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/area_seal.tres" id="6"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/trail_step.tres" id="7"]
+
+[sub_resource type="Resource" id="class_basic"]
+script = ExtResource("2")
+id = "basic_attack"
+title = "Centelha"
+element = "arcane"
+resource = "mana"
+damage = 20
+cooldown = 0.42
+reach = 7.0
+speed = 14.0
+
+[sub_resource type="Resource" id="projetil"]
+script = ExtResource("2")
+id = "arcanist_projetil"
+title = "Projétil Arcano"
+description = "Arremessa um projétil de energia arcana em linha reta."
+mechanic = "bolt"
+element = "arcane"
+resource = "mana"
+cooldown = 1.15
+cost = 8.0
+damage = 23
+reach = 13.5
+radius = 0.42
+speed = 23.0
+
+[sub_resource type="Resource" id="explosao"]
+script = ExtResource("2")
+id = "arcanist_explosao"
+title = "Explosão Flamejante"
+description = "Explode na área visada e incendeia os inimigos atingidos."
+mechanic = "burst"
+element = "fire"
+resource = "mana"
+cooldown = 4.5
+cost = 20.0
+damage = 31
+reach = 10.0
+duration = 2.8
+radius = 3.3
+status = "burn"
+strength = 0.3
+
+[sub_resource type="Resource" id="muralha"]
+script = ExtResource("2")
+id = "arcanist_muralha"
+title = "Muralha de Gelo"
+description = "Ergue uma muralha que congela quem é atingido."
+mechanic = "wall"
+element = "ice"
+resource = "mana"
+cooldown = 7.8
+cost = 21.0
+damage = 12
+reach = 8.0
+duration = 4.0
+radius = 2.5
+status = "freeze"
+
+[sub_resource type="Resource" id="corrente"]
+script = ExtResource("2")
+id = "arcanist_corrente"
+title = "Corrente Elétrica"
+description = "Faz um raio saltar entre até três inimigos próximos."
+mechanic = "chain"
+element = "lightning"
+resource = "mana"
+cooldown = 5.0
+cost = 21.0
+damage = 26
+reach = 10.5
+duration = 0.55
+radius = 5.0
+status = "stun"
+count = 3
+
+[sub_resource type="Resource" id="barreira"]
+script = ExtResource("2")
+id = "arcanist_barreira"
+title = "Barreira Arcana"
+description = "Envolve o arcanista em um escudo que reduz o dano recebido."
+mechanic = "barrier"
+element = "arcane"
+resource = "mana"
+cooldown = 9.0
+cost = 22.0
+duration = 3.0
+strength = 0.5
+radius = 5.0
+
+[sub_resource type="Resource" id="tempestade"]
+script = ExtResource("2")
+id = "arcanist_tempestade"
+title = "Tempestade Elemental"
+description = "Conjura quatro pulsos elétricos na área visada."
+mechanic = "storm"
+element = "lightning"
+resource = "mana"
+cooldown = 14.0
+cost = 34.0
+damage = 14
+reach = 11.0
+duration = 3.6
+radius = 4.5
+count = 4
+
+[sub_resource type="Resource" id="catalisador"]
+script = ExtResource("3")
+id = "arcanist_catalisador"
+title = "Catalisador"
+description = "Aumenta em 5 o dano do Projétil Arcano."
+modifiers = Dictionary[String, float]({"arcanist_projetil_damage": 5.0})
+
+[sub_resource type="Resource" id="fluxo_caldeado"]
+script = ExtResource("3")
+id = "arcanist_fluxo_caldeado"
+title = "Fluxo Caldeado"
+description = "Reduz em 3 o custo de mana da Barreira Arcana."
+modifiers = Dictionary[String, float]({"arcanist_barreira_cost": -3.0})
+
+[sub_resource type="Resource" id="fagulha"]
+script = ExtResource("3")
+id = "arcanist_fagulha"
+title = "Fagulha"
+description = "Aumenta em 0,5 m o raio da Explosão Flamejante e abre a trilha de Elementalista."
+required_talents = PackedStringArray("arcanist_catalisador")
+required_experience = 80
+modifiers = Dictionary[String, float]({"arcanist_explosao_radius": 0.5})
+
+[sub_resource type="Resource" id="trama_protetora"]
+script = ExtResource("3")
+id = "arcanist_trama_protetora"
+title = "Trama Protetora"
+description = "Prolonga a Barreira Arcana em 0,5 s e abre a trilha de Tecelão Arcano."
+required_talents = PackedStringArray("arcanist_fluxo_caldeado")
+required_experience = 80
+modifiers = Dictionary[String, float]({"arcanist_barreira_duration": 0.5})
+
+[sub_resource type="Resource" id="olho_da_tempestade"]
+script = ExtResource("3")
+id = "arcanist_olho_da_tempestade"
+title = "Olho da Tempestade"
+description = "Acrescenta 1 pulso à Tempestade Elemental."
+required_talents = PackedStringArray("arcanist_fagulha")
+required_experience = 160
+modifiers = Dictionary[String, float]({"arcanist_tempestade_count": 1.0})
+
+[sub_resource type="Resource" id="barreira_refratada"]
+script = ExtResource("3")
+id = "arcanist_barreira_refratada"
+title = "Barreira Refratada"
+description = "Aumenta a redução de dano da Barreira Arcana em 10 pontos percentuais."
+required_talents = PackedStringArray("arcanist_trama_protetora")
+required_experience = 160
+modifiers = Dictionary[String, float]({"arcanist_barreira_strength": 0.1})
+
+[sub_resource type="Resource" id="elementalista"]
+script = ExtResource("8")
+id = "arcanist_elementalista"
+title = "Elementalista"
+description = "Sustenta feitiços de área com mais mana e chance de crítico."
+required_talent = "arcanist_fagulha"
+attributes = Dictionary[String, float]({"max_mana": 14.0, "crit_chance": 0.04})
+talents = Array[ExtResource("3")]([SubResource("olho_da_tempestade")])
+
+[sub_resource type="Resource" id="tecelao"]
+script = ExtResource("8")
+id = "arcanist_tecelao"
+title = "Tecelão Arcano"
+description = "Ganha vida e regenera mana mais rápido para sustentar a defesa."
+required_talent = "arcanist_trama_protetora"
+attributes = Dictionary[String, float]({"max_health": 10.0, "mana_regen": 2.0})
+talents = Array[ExtResource("3")]([SubResource("barreira_refratada")])
+
+[resource]
+script = ExtResource("1")
+id = "arcanist"
+title = "Arcanista"
+role = "Magia ofensiva e controle de área"
+weapon_style = "Cajado"
+attributes = Dictionary[String, float]({"max_health": 84.0, "max_mana": 115.0, "max_energy": 95.0, "speed": 5.15, "mana_regen": 10.5, "energy_regen": 19.0, "dash_speed": 11.0, "dash_duration": 0.18, "crit_chance": 0.12, "crit_multiplier": 1.6})
+abilities = Array[ExtResource("2")]([SubResource("class_basic"), ExtResource("5"), ExtResource("6")])
+active_abilities = Array[ExtResource("2")]([SubResource("projetil"), SubResource("explosao"), SubResource("muralha"), SubResource("corrente"), SubResource("barreira"), SubResource("tempestade")])
+talents = Array[ExtResource("3")]([ExtResource("7"), SubResource("catalisador"), SubResource("fluxo_caldeado"), SubResource("fagulha"), SubResource("trama_protetora")])
+specializations = Array[ExtResource("8")]([SubResource("elementalista"), SubResource("tecelao")])

@@ -117,10 +117,26 @@ func hit(id: int, actor: CharacterBody3D, range: float, damage: int, directed: b
 	var amount: int = damage + actor.bag.equipment_attribute("cistern_damage")
 	if phase == Phase.GUARDS:
 		for guard in guards:
-			if guard.health > 0 and can_hit(actor, guard.position, range, directed) and guard.hurt(amount):
-				contributors[id] = true
+			if guard.health > 0 and can_hit(actor, guard.position, range, directed) and damage_target(id, guard, amount):
 				return true
-	if phase == Phase.WARDEN and can_hit(actor, boss.position, range + .28, directed) and boss.hurt(amount):
+	return phase == Phase.WARDEN and can_hit(actor, boss.position, range + .28, directed) and damage_target(id, boss, amount)
+
+func contribute_support(id: int, caster_at: Vector3, ally_at: Vector3) -> void:
+	if id <= 0 or not Coast.in_cistern(caster_at) or not Coast.in_cistern(ally_at):
+		return
+	if phase == Phase.GUARDS:
+		for guard in guards:
+			if guard.health > 0 and ally_at.distance_squared_to(guard.global_position) <= 6.0 * 6.0:
+				contributors[id] = true
+				return
+	elif phase == Phase.WARDEN and boss.active and boss.health > 0 and ally_at.distance_squared_to(boss.global_position) <= 8.0 * 8.0:
+		contributors[id] = true
+
+func damage_target(id: int, target: Node3D, amount: int) -> bool:
+	if phase == Phase.GUARDS and target in guards and target.hurt(amount):
+		contributors[id] = true
+		return true
+	if phase == Phase.WARDEN and target == boss and boss.hurt(amount):
 		contributors[id] = true
 		if boss.health == 0:
 			set_phase(Phase.TREASURE, mask)
@@ -175,6 +191,7 @@ func reset() -> void:
 		guard.position = guard.home
 		guard.health = Guard.MAX_HEALTH
 		guard.phase = Guard.REST
+		guard.clear_combat_effects()
 		guard.refresh()
 	boss.reset()
 	contributors.clear()

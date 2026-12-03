@@ -1,6 +1,6 @@
 # Skills disponíveis
 
-Catálogo Cloud redescoberto na Fase 05 em 2 de dezembro de 2026, com 104 entradas. Os nomes abaixo correspondem às Skills expostas na sessão.
+Catálogo Cloud redescoberto na Etapa 02/14 em 3 de dezembro de 2026, com 104 entradas. Os nomes abaixo correspondem às Skills expostas na sessão.
 
 Nesta fase foram consultadas instruções de Superpowers para descoberta, desenho incremental, planejamento, isolamento do checkout, testes, diagnóstico e verificação, além das Skills de Cloud Runtime e Plugin Management. O projeto usa as instruções locais de `AGENTS.md` para manter responsabilidades, arte e testes de integração.
 

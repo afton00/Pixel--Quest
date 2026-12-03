@@ -10,6 +10,7 @@ signal phrase_requested(index: int)
 signal talent_requested
 signal visual_requested(profile: int, dots: bool)
 signal exp_requested(action: int, target: int)
+signal advanced_command(code: int)
 
 const Expedition = preload("res://quests/expedition.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
@@ -17,6 +18,7 @@ const ValvePanel = preload("res://ui/components/irrigation_panel.gd")
 const ValveScene = preload("res://ui/components/irrigation_panel.tscn")
 const BagContents = preload("res://ui/components/inventory_contents.gd")
 const BagScene = preload("res://ui/components/inventory_contents.tscn")
+const CombatBook = preload("res://ui/components/combat_book.gd")
 
 const Vigil = preload("res://quests/bell_vigil.gd")
 const Quest = preload("res://quests/valley_quest.gd")
@@ -82,6 +84,7 @@ var player_count: int = 0
 var session_status: String = ""
 var valve_panel: ValvePanel
 var shade: ColorRect
+var combat_book: CombatBook
 var adjust_buttons: Array[Array]:
 	get:
 		return valve_panel.adjust_buttons
@@ -93,11 +96,16 @@ func _ready() -> void:
 	root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	combat_book = CombatBook.new()
+	combat_book.command_requested.connect(advanced_command.emit)
+	combat_book.close_requested.connect(close_overlay)
 	make_region(root)
 	make_objective(root)
 	make_controls(root)
 	make_valve(root)
 	make_overlays()
+	shade.add_child(combat_book)
+	combat_book.hide()
 	show_quest(Quest.OFFERED)
 
 func make_region(root: Control) -> void:
@@ -194,6 +202,7 @@ func make_controls(root: Control) -> void:
 	guard_label = input_tile(line, SHIELD, "RMB / K", "Defesa")
 	dash_label = input_tile(line, DASH, "ESPAÇO", "Esquiva")
 	magic_label = input_tile(line, MAGIC, "F", "Selo")
+	combat_book.make_hotbar(bottom)
 
 	quick_bar = HBoxContainer.new()
 	quick_bar.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -203,6 +212,7 @@ func make_controls(root: Control) -> void:
 	quick_tool("Bolsa [B]", &"bag")
 	quick_tool("Equip. [I]", &"gear")
 	quick_tool("Talentos [T]", &"talent")
+	quick_tool("Combate [P]", &"combat")
 	quick_tool("Chat [C]", &"chat")
 	quick_tool("Visual [V]", &"visual")
 	quick_tool("Menu", &"menu")
@@ -218,7 +228,10 @@ func quick_tool(text: String, key: StringName) -> void:
 	var action := Look.button(text)
 	action.add_theme_font_size_override("font_size", 13)
 	action.focus_mode = Control.FOCUS_NONE
-	action.pressed.connect(func() -> void: overlay_requested.emit(key))
+	if key == &"combat":
+		action.pressed.connect(toggle_combat_book)
+	else:
+		action.pressed.connect(overlay_requested.emit.bind(key))
 	quick_bar.add_child(action)
 
 func texture(asset: Texture2D, side: int) -> TextureRect:
@@ -435,7 +448,7 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, visual_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, visual_panel, combat_book]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -447,6 +460,16 @@ func open_overlay(panel: PanelContainer) -> void:
 	shade.show()
 	panel.show()
 	prompt.hide()
+
+func set_advanced_combat(state: Dictionary) -> void:
+	combat_book.receive(state)
+
+func toggle_combat_book() -> void:
+	if combat_book.visible:
+		close_overlay()
+	else:
+		open_overlay(combat_book)
+		combat_book.focus_entry()
 
 func show_quest(stage: int) -> void:
 	var steps := ["Missão disponível", "Em andamento", "Pronta para entregar", "Concluída"]

@@ -34,12 +34,22 @@ func check_classes(catalog: ClassCatalog, missions: MissionCatalog) -> PackedStr
 	for id in catalog.starter_classes:
 		if not class_ids.has(id):
 			issues.append("Classe inicial %s ausente do catálogo." % id)
+	var selectable_ids: Dictionary[String, bool] = {}
+	for id in catalog.selectable_classes:
+		if selectable_ids.has(id) or not class_ids.has(id):
+			issues.append("Classe selecionável ausente ou repetida: %s." % id)
+		selectable_ids[id] = true
+	if catalog.selectable_classes.size() > 20:
+		issues.append("O intervalo de seleção de classe comporta até 20 entradas.")
 	for definition in catalog.definitions:
 		if definition == null:
 			continue
 		if definition.title.is_empty():
 			issues.append("Classe %s sem título." % definition.id)
 		_check_abilities(definition.abilities, definition.id, issues)
+		_check_abilities(definition.active_abilities, definition.id, issues)
+		if not definition.active_abilities.is_empty() and definition.active_abilities.size() != 6:
+			issues.append("Classe %s precisa de seis habilidades para a barra atual." % definition.id)
 		_check_talents(definition.talents, missions, definition.id, issues)
 		_unique_ids(definition.specializations, "especialização de " + definition.id, issues)
 		for specialization in definition.specializations:
@@ -123,7 +133,7 @@ func _check_abilities(definitions: Array, owner: String, issues: PackedStringArr
 	for ability: Resource in definitions:
 		if ability == null:
 			continue
-		if not is_finite(ability.cost) or not is_finite(ability.cooldown) or not is_finite(ability.reach) or minf(ability.cost, minf(ability.cooldown, ability.reach)) < 0.0 or ability.damage < 0:
+		if not is_finite(ability.cost) or not is_finite(ability.cooldown) or not is_finite(ability.reach) or minf(ability.cost, minf(ability.cooldown, ability.reach)) < 0.0 or ability.damage < 0 or ability.healing < 0:
 			issues.append("Habilidade %s de %s tem custo, recarga, alcance ou dano inválido." % [ability.id, owner])
 
 func _check_talents(definitions: Array, missions: MissionCatalog, owner: String, issues: PackedStringArray) -> void:

@@ -11,6 +11,8 @@ const Session = preload("res://networking/session.gd")
 const CameraRig = preload("res://client/follow_camera.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const PixelRender = preload("res://art/pixel_render.gd")
+const AdvancedFX = preload("res://art/advanced_combat_fx.gd")
+const StageCombat = preload("res://networking/stage_combat.gd")
 const PixelFX = preload("res://art/combat_fx.gd")
 const HUD = preload("res://ui/hud.gd")
 
@@ -113,6 +115,9 @@ func _ready() -> void:
 		session.player_count_changed.connect(hud.set_player_count)
 		session.own_player_changed.connect(camera.track)
 		session.own_player_changed.connect(on_player_change)
+		session.combat_view_changed.connect(hud.set_advanced_combat)
+		session.combat_visual.connect(show_advanced_effect)
+		hud.advanced_command.connect(session.request_advanced)
 		session.attack_fx.connect(show_strike)
 		session.combat_pose.connect(show_pose_effect)
 		session.quest_changed.connect(update_quest)
@@ -154,6 +159,12 @@ func configure_input() -> void:
 	bind_keys("bag", [KEY_B])
 	bind_keys("talent", [KEY_T])
 	bind_keys("chat", [KEY_C])
+	bind_keys("combat_book", [KEY_P])
+	bind_keys("charged_attack", [KEY_G])
+	bind_keys("parry", [KEY_H])
+	bind_keys("practice_projectile", [KEY_X])
+	for index in range(6):
+		bind_keys("class_skill_%d" % index, [KEY_1 + index])
 	if InputMap.action_get_events("guard").size() == 1:
 		var input := InputEventMouseButton.new()
 		input.button_index = MOUSE_BUTTON_RIGHT
@@ -212,6 +223,12 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if hud == null:
 		return
+	if event.is_action_pressed("combat_book"):
+		hud.toggle_combat_book()
+		return
+	if event.is_action_released("charged_attack"):
+		session.request_advanced(StageCombat.CHARGE_RELEASE)
+		return
 	for key: StringName in [&"journal", &"gear", &"bag", &"talent", &"chat", &"visual"]:
 		if event.is_action_pressed(key):
 			toggle_overlay(key)
@@ -220,7 +237,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
 			hud.close_overlay()
 		return
-	if event.is_action_pressed("interact"):
+	for index in range(6):
+		if event.is_action_pressed("class_skill_%d" % index):
+			session.request_advanced(StageCombat.CAST_FIRST + index)
+			return
+	if event.is_action_pressed("charged_attack"):
+		session.request_advanced(StageCombat.CHARGE_BEGIN)
+	elif event.is_action_pressed("parry"):
+		session.request_advanced(StageCombat.PARRY)
+	elif event.is_action_pressed("practice_projectile"):
+		session.request_advanced(StageCombat.PRACTICE)
+	elif event.is_action_pressed("interact"):
 		var actor := session.own_player()
 		if actor != null and not talk_to_guide() and not interact():
 			campaign_interaction(actor, true)
@@ -353,6 +380,22 @@ func chat(index: int) -> void:
 			hud.add_phrase(actor.alias, Session.PHRASES[index])
 		else:
 			session.quick_phrase(index)
+
+func show_advanced_effect(event: Dictionary) -> void:
+	AdvancedFX.show(self, event)
+	var actor: CharacterBody3D = session.players.get(event.get("peer", 0))
+	if actor == null:
+		return
+	match event.get("kind"):
+		"swing", "riposte":
+			actor.play_pose(&"golpe")
+		"dash":
+			actor.play_pose(&"esquiva")
+		"launch":
+			if event.get("mechanic") != "volley":
+				actor.play_pose(&"selo")
+		"buff", "summon":
+			actor.play_pose(&"selo")
 
 func show_pose_effect(id: int, action: StringName) -> void:
 	var actor: Node3D = session.players.get(id)

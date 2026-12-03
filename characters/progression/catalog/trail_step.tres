@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "trail_step"
 title = "Passo da Trilha"
+description = "Reduz em 6 o custo de energia da esquiva comum."
 mission_id = "archive_water"
 mission_stage = 3
 modifiers = Dictionary[String, float]({"dash_cost": -6.0})

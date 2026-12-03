@@ -1,0 +1,182 @@
+[gd_resource type="Resource" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://characters/progression/ability.gd" id="2"]
+[ext_resource type="Script" path="res://characters/progression/talent.gd" id="3"]
+[ext_resource type="Script" path="res://characters/progression/specialization.gd" id="8"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/basic_attack.tres" id="4"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/dash.tres" id="5"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/area_seal.tres" id="6"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/trail_step.tres" id="7"]
+
+[sub_resource type="Resource" id="corte"]
+script = ExtResource("2")
+id = "guardian_corte"
+title = "Corte Ascendente"
+description = "Arremete com a espada contra um alvo à frente."
+mechanic = "melee"
+element = "physical"
+resource = "energy"
+cooldown = 1.2
+cost = 9.0
+damage = 28
+reach = 2.5
+
+[sub_resource type="Resource" id="impacto"]
+script = ExtResource("2")
+id = "guardian_impacto"
+title = "Impacto de Escudo"
+description = "Atordoa o alvo à frente e reduz o dano recebido brevemente."
+mechanic = "shield"
+element = "physical"
+resource = "energy"
+cooldown = 4.2
+cost = 15.0
+damage = 16
+reach = 2.2
+duration = 0.8
+status = "stun"
+strength = 0.35
+
+[sub_resource type="Resource" id="investida"]
+script = ExtResource("2")
+id = "guardian_investida"
+title = "Investida"
+description = "Avança em linha reta e atinge um inimigo no percurso."
+mechanic = "dash_hit"
+element = "physical"
+resource = "energy"
+cooldown = 5.0
+cost = 17.0
+damage = 26
+reach = 5.0
+duration = 0.32
+radius = 1.2
+speed = 15.0
+
+[sub_resource type="Resource" id="contra_ataque"]
+script = ExtResource("2")
+id = "guardian_contra_ataque"
+title = "Contra-Ataque"
+description = "Prepara uma resposta armada ao próximo golpe inimigo."
+mechanic = "counter"
+element = "physical"
+resource = "energy"
+cooldown = 5.8
+cost = 13.0
+damage = 34
+reach = 3.2
+duration = 1.3
+strength = 0.4
+
+[sub_resource type="Resource" id="sismico"]
+script = ExtResource("2")
+id = "guardian_sismico"
+title = "Golpe Sísmico"
+description = "Golpeia o chão e desacelera os inimigos na área."
+mechanic = "quake"
+element = "physical"
+resource = "energy"
+cooldown = 7.0
+cost = 23.0
+damage = 33
+duration = 1.8
+radius = 3.8
+status = "slow"
+strength = 0.35
+
+[sub_resource type="Resource" id="fortaleza"]
+script = ExtResource("2")
+id = "guardian_fortaleza"
+title = "Fortaleza Ancestral"
+description = "Invoca um selo ancestral que cura e protege aliados próximos."
+mechanic = "fortress"
+element = "physical"
+resource = "energy"
+cooldown = 15.0
+cost = 28.0
+healing = 7
+duration = 4.0
+radius = 4.5
+strength = 0.6
+count = 4
+
+[sub_resource type="Resource" id="aco_temperado"]
+script = ExtResource("3")
+id = "guardian_aco_temperado"
+title = "Aço Temperado"
+description = "Aumenta em 5 o dano do Corte Ascendente."
+modifiers = Dictionary[String, float]({"guardian_corte_damage": 5.0})
+
+[sub_resource type="Resource" id="passada_marcial"]
+script = ExtResource("3")
+id = "guardian_passada_marcial"
+title = "Passada Marcial"
+description = "Reduz em 3 o custo de energia da Investida."
+modifiers = Dictionary[String, float]({"guardian_investida_cost": -3.0})
+
+[sub_resource type="Resource" id="guarda_firme"]
+script = ExtResource("3")
+id = "guardian_guarda_firme"
+title = "Guarda Firme"
+description = "Prolonga o Impacto de Escudo em 0,2 s e abre a trilha de Bastião."
+required_talents = PackedStringArray("guardian_aco_temperado")
+required_experience = 80
+modifiers = Dictionary[String, float]({"guardian_impacto_duration": 0.2})
+
+[sub_resource type="Resource" id="pressao_de_frente"]
+script = ExtResource("3")
+id = "guardian_pressao_de_frente"
+title = "Pressão de Frente"
+description = "Reduz a recarga da Investida em 0,6 s e abre a trilha de Vanguarda."
+required_talents = PackedStringArray("guardian_passada_marcial")
+required_experience = 80
+modifiers = Dictionary[String, float]({"guardian_investida_cooldown": -0.6})
+
+[sub_resource type="Resource" id="muralha_viva"]
+script = ExtResource("3")
+id = "guardian_muralha_viva"
+title = "Muralha Viva"
+description = "Prolonga a Fortaleza Ancestral em 1 s."
+required_talents = PackedStringArray("guardian_guarda_firme")
+required_experience = 160
+modifiers = Dictionary[String, float]({"guardian_fortaleza_duration": 1.0})
+
+[sub_resource type="Resource" id="linha_rompida"]
+script = ExtResource("3")
+id = "guardian_linha_rompida"
+title = "Linha Rompida"
+description = "Aumenta em 8 o dano do Golpe Sísmico."
+required_talents = PackedStringArray("guardian_pressao_de_frente")
+required_experience = 160
+modifiers = Dictionary[String, float]({"guardian_sismico_damage": 8.0})
+
+[sub_resource type="Resource" id="bastiao"]
+script = ExtResource("8")
+id = "guardian_bastiao"
+title = "Bastião"
+description = "Protege a linha de frente com mais vida e bloqueio."
+required_talent = "guardian_guarda_firme"
+attributes = Dictionary[String, float]({"max_health": 14.0, "block_strength": 0.08})
+talents = Array[ExtResource("3")]([SubResource("muralha_viva")])
+
+[sub_resource type="Resource" id="vanguarda"]
+script = ExtResource("8")
+id = "guardian_vanguarda"
+title = "Vanguarda"
+description = "Abre caminho com mobilidade e ataques críticos."
+required_talent = "guardian_pressao_de_frente"
+attributes = Dictionary[String, float]({"speed": 0.35, "crit_chance": 0.04})
+talents = Array[ExtResource("3")]([SubResource("linha_rompida")])
+
+[resource]
+script = ExtResource("1")
+id = "guardian"
+title = "Guardião"
+role = "Defesa e combate corpo a corpo"
+weapon_style = "Espada e escudo"
+attributes = Dictionary[String, float]({"max_health": 142.0, "max_mana": 55.0, "max_energy": 110.0, "speed": 4.9, "mana_regen": 5.0, "energy_regen": 19.0, "dash_speed": 10.8, "dash_duration": 0.18, "crit_chance": 0.08, "crit_multiplier": 1.55, "block_strength": 0.7, "block_arc": 110.0})
+abilities = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
+active_abilities = Array[ExtResource("2")]([SubResource("corte"), SubResource("impacto"), SubResource("investida"), SubResource("contra_ataque"), SubResource("sismico"), SubResource("fortaleza")])
+talents = Array[ExtResource("3")]([ExtResource("7"), SubResource("aco_temperado"), SubResource("passada_marcial"), SubResource("guarda_firme"), SubResource("pressao_de_frente")])
+specializations = Array[ExtResource("8")]([SubResource("bastiao"), SubResource("vanguarda")])

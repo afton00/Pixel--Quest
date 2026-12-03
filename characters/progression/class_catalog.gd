@@ -5,6 +5,8 @@ const Definition = preload("res://characters/progression/class_definition.gd")
 @export var definitions: Array[Definition] = []
 # The protocol's equipment integer remains an adapter for initial class selection.
 @export var starter_classes: PackedStringArray
+# Append only. List order is the travel-independent class selection code.
+@export var selectable_classes: PackedStringArray
 
 var _classes: Dictionary[String, Definition] = {}
 

@@ -14,8 +14,12 @@ signal saved_status(message: String)
 signal expedition_changed(phase: int, mask: int)
 signal bag_changed
 signal expedition_note(message: String)
+signal combat_view_changed(state: Dictionary)
+signal combat_visual(event: Dictionary)
 
 const Expedition = preload("res://quests/expedition.gd")
+const Advanced = preload("res://combat/advanced_combat.gd")
+const StageCombat = preload("res://networking/stage_combat.gd")
 const Combat = preload("res://combat/session_combat.gd")
 const Roster = preload("res://networking/player_roster.gd")
 
@@ -76,6 +80,15 @@ var connected: bool = false
 var outgoing_direction := Vector2.ZERO
 var to_send: float = 0.0
 var to_snapshot: float = 0.0
+var advanced: Advanced
+var stage_combat := StageCombat.new()
+var advanced_peers: Dictionary[int, bool] = {}
+var owner_combat_view: Dictionary = {}
+var _sent_combat: Dictionary[int, Dictionary] = {}
+var _advanced_queue: Dictionary[int, Array] = {}
+var _combat_events: Array[Dictionary] = []
+var _combat_state_elapsed: float = 0.0
+var _replica_classes: Dictionary = {}
 
 func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	mode = requested_mode
@@ -99,6 +112,16 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	expedition.setup(draw)
 	expedition.changed.connect(expedition_changed.emit)
 	expedition.journal.connect(expedition_message)
+	if mode != Mode.CLIENT:
+		advanced = Advanced.new()
+		add_child(advanced)
+		advanced.setup(dummy, sentinel, expedition)
+		roster.respawning.connect(_on_respawn)
+		advanced.effect.connect(_queue_combat_visual)
+		advanced.training_sample.connect(_on_training_sample)
+		stage_combat.runtime = advanced
+		stage_combat.practice_at = dummy.position
+		stage_combat.progress_changed.connect(mark_progress)
 	match mode:
 		Mode.SOLO:
 			var actor := spawn(1, spawn_position(0))
@@ -147,6 +170,7 @@ func on_connected() -> void:
 	var credential := String(profile.get("credential", ""))
 	var scoped_key := Identity.scoped_credential(credential, transport.registration_scope)
 	register_explorer.rpc_id(1, String(profile.alias), int(profile.kit), scoped_key)
+	receive_action.rpc_id(1, StageCombat.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -157,6 +181,9 @@ func on_connection_lost() -> void:
 func disconnected(message: String) -> void:
 	connected = false
 	multiplayer.multiplayer_peer = null
+	owner_combat_view = {}
+	_replica_classes = {}
+	combat_view_changed.emit(owner_combat_view)
 	for peer_id: int in players.keys():
 		despawn(peer_id)
 	if region_runtime != null:
@@ -211,10 +238,16 @@ func spawn(id: int, at: Vector3) -> Explorer:
 
 func despawn(id: int) -> void:
 	identity.release(id)
+	advanced_peers.erase(id)
+	_sent_combat.erase(id)
+	_advanced_queue.erase(id)
+	stage_combat.detach(id)
 	var actor: Explorer = players.get(id)
 	if actor == null:
 		return
 	roster.remove(id)
+	if advanced != null:
+		advanced.forget(actor)
 	phrase_at.erase(id)
 	quests.detach(id)
 	actor.queue_free()
@@ -240,7 +273,11 @@ func set_input(id: int, direction: Vector2, guard: bool = false, run: bool = fal
 
 func request_attack() -> void:
 	if mode == Mode.SOLO:
-		attack(1)
+		var actor := own_player()
+		if actor != null and actor.progression.definition.id in StageCombat.Catalog.selectable_classes:
+			_enqueue_advanced(1, 0)
+		else:
+			attack(1)
 	elif connected:
 		receive_action.rpc_id(1, 0)
 
@@ -346,6 +383,7 @@ func profile_rejected(message: String) -> void:
 func attach_progress(id: int, slot: String, actor: Explorer) -> void:
 	if progress.restore(slot, actor, quests.lessons.get(id)):
 		open_archive()
+	actor.set_class_appearance(actor.progression.definition.id)
 
 func mark_progress(actor: Explorer) -> void:
 	var id := roster.peer_for(actor)
@@ -464,6 +502,8 @@ func attack(id: int) -> bool:
 	var actor: Explorer = players.get(id)
 	if actor == null or actor.health <= 0 or actor.attack_cooldown > 0:
 		return false
+	if advanced != null and actor.progression.definition.id in StageCombat.Catalog.selectable_classes:
+		return advanced.basic(actor, id)
 	var hit := Combat.attack(id, actor, dummy, sentinel, expedition)
 	show_attack(id, hit)
 	if mode == Mode.SERVER:
@@ -481,6 +521,8 @@ func _physics_process(delta: float) -> void:
 		next_save = 0.0
 		flush_progress()
 	roster.simulate(delta, mode == Mode.SOLO)
+	advanced.tick(players, delta)
+	_run_advanced_queue()
 	if region_runtime != null:
 		var positions: Array[Vector3] = []
 		for actor: Explorer in players.values():
@@ -489,6 +531,7 @@ func _physics_process(delta: float) -> void:
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
 	expedition.tick(players, delta)
+	_update_combat_replication(delta)
 	if mode == Mode.SERVER and archive_open:
 		update_vigil(delta)
 	if mode == Mode.SERVER and not players.is_empty():
@@ -555,9 +598,18 @@ func receive_action(action: int) -> void:
 	if not identity.registered.has(id):
 		return
 	match action:
-		0: attack(id)
+		0:
+			if players[id].progression.definition.id in StageCombat.Catalog.selectable_classes:
+				_enqueue_advanced(id, action)
+			else:
+				attack(id)
 		1: dash(id)
 		2: cast_seal(id)
+		StageCombat.HELLO:
+			advanced_peers[id] = true
+		_:
+			if advanced_peers.has(id) and action >= StageCombat.CAST_FIRST and action <= StageCombat.PRACTICE:
+				_enqueue_advanced(id, action)
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
 func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool, sentinel_hp: int, sentinel_phase: int, sentinel_at: Vector3, sentinel_direction: Vector3, pad_mask: int, pad_progress: float, raid: PackedFloat32Array) -> void:
@@ -576,6 +628,9 @@ func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool
 		var actor: Explorer = players.get(id)
 		if actor == null:
 			actor = spawn(id, position_at)
+			actor.set_class_appearance(_replica_classes.get(id, ""))
+			if actor == own_player():
+				_set_replica_vitals(actor, owner_combat_view.get("vitals"))
 			if roster.aliases.has(id):
 				actor.alias = roster.aliases[id]
 				actor.set_tag(actor.alias, actor == own_player())
@@ -626,6 +681,8 @@ func travel(actor: Explorer, code: int) -> bool:
 	var destination := region_runtime.prepare_travel(code, actor.position, Expedition.travel_facts(actor, archive_open))
 	if destination == null:
 		return false
+	advanced.cancel_owned(actor)
+	stage_combat.detach(roster.peer_for(actor))
 	actor.position = destination.arrival
 	actor.velocity = Vector3.ZERO
 	actor.dash_left = 0.0
@@ -647,16 +704,25 @@ func send_owner_state(id: int, actor: Explorer) -> void:
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
 		return
+	if state.has("combat_events"):
+		for event: Dictionary in state.combat_events:
+			combat_visual.emit(event)
+		return
+	if state.has("combat_state"):
+		_apply_combat_state(state.combat_state, state.get("combat_classes", {}))
+		return
 	var actor := own_player()
 	if actor == null:
 		queued_bag = state
 		return
 	queued_bag = {}
 	actor.restore_bag(state)
-	var vitals: Variant = state.get("vitals")
-	if vitals is Vector3 and vitals.is_finite():
-		actor.replica_vitals = vitals
+	_set_replica_vitals(actor, owner_combat_view.get("vitals", state.get("vitals")))
 	bag_changed.emit()
+
+func _set_replica_vitals(actor: Explorer, vitals: Variant) -> void:
+	if actor != null and vitals is Vector3 and vitals.is_finite():
+		actor.replica_vitals = vitals
 
 func expedition_message(actor: CharacterBody3D, message: String) -> void:
 	if mode == Mode.SOLO:
@@ -686,3 +752,88 @@ func leave_server() -> void:
 	if multiplayer.multiplayer_peer == active_peer:
 		active_peer.close()
 		multiplayer.multiplayer_peer = null
+
+func request_advanced(code: int) -> void:
+	if mode == Mode.SOLO:
+		_enqueue_advanced(1, code)
+	elif mode == Mode.CLIENT and connected and owner_combat_view.get("available", false):
+		receive_action.rpc_id(1, code)
+
+func perform_advanced(id: int, code: int) -> bool:
+	if mode == Mode.CLIENT or (mode == Mode.SERVER and not identity.registered.has(id)):
+		return false
+	if code == 0:
+		return attack(id)
+	return stage_combat.run(id, players.get(id), code, quests.lessons.get(id))
+
+func advanced_view(id: int) -> Dictionary:
+	var actor: Explorer = players.get(id)
+	return stage_combat.view(id, actor, quests.lessons.get(id)) if actor != null else {}
+
+func _enqueue_advanced(id: int, code: int) -> void:
+	var pending: Array = _advanced_queue.get_or_add(id, [])
+	if pending.size() < 6:
+		pending.append(code)
+
+func _run_advanced_queue() -> void:
+	for id: int in _advanced_queue:
+		for code: int in _advanced_queue[id]:
+			perform_advanced(id, code)
+	_advanced_queue.clear()
+
+func _on_respawn(actor: Explorer) -> void:
+	advanced.cancel_owned(actor)
+	stage_combat.detach(roster.peer_for(actor))
+
+func _on_training_sample(id: int, event: String, first: float, second: float) -> void:
+	stage_combat.observe(id, players.get(id), event, first, second, quests.lessons.get(id))
+
+func _queue_combat_visual(event: Dictionary) -> void:
+	if mode == Mode.SOLO:
+		combat_visual.emit(event)
+	elif _combat_events.size() < 96:
+		_combat_events.append(event)
+
+func _update_combat_replication(delta: float) -> void:
+	if mode == Mode.SERVER and not _combat_events.is_empty():
+		for id: int in advanced_peers:
+			if not Transport.connected_peer(multiplayer.multiplayer_peer, id):
+				continue
+			var local_events: Array[Dictionary] = []
+			for event in _combat_events:
+				var origin: Vector3 = event.get("at", Vector3.ZERO)
+				if players[id].position.distance_squared_to(origin) <= 32.0 * 32.0:
+					local_events.append(event)
+			if not local_events.is_empty():
+				apply_bag.rpc_id(id, {"combat_events": local_events})
+		_combat_events.clear()
+	_combat_state_elapsed += delta
+	if _combat_state_elapsed < 0.15:
+		return
+	_combat_state_elapsed = 0.0
+	if mode == Mode.SOLO:
+		var view := advanced_view(1)
+		if owner_combat_view != view:
+			owner_combat_view = view
+			combat_view_changed.emit(view)
+		return
+	var classes: Dictionary[int, String] = {}
+	for id: int in identity.registered:
+		var class_id := players[id].progression.definition.id
+		if class_id in StageCombat.Catalog.selectable_classes:
+			classes[id] = class_id
+	for id: int in advanced_peers:
+		if not Transport.connected_peer(multiplayer.multiplayer_peer, id):
+			continue
+		var payload := {"combat_state": advanced_view(id), "combat_classes": classes}
+		if _sent_combat.get(id) != payload:
+			_sent_combat[id] = payload
+			apply_bag.rpc_id(id, payload)
+
+func _apply_combat_state(view: Dictionary, classes: Dictionary) -> void:
+	owner_combat_view = view
+	_replica_classes = classes
+	for id: int in players:
+		players[id].set_class_appearance(classes.get(id, ""))
+	_set_replica_vitals(own_player(), view.get("vitals"))
+	combat_view_changed.emit(view)

@@ -1,4 +1,4 @@
-# Estado do projeto · Etapa 01/14 sobre a Fase 05
+# Estado do projeto · Etapa 02/14
 
 ## Jogável
 
@@ -8,6 +8,35 @@
 - Bolsa por ID, slots, atributos de equipamento e compatibilidade com os saves da 0.5.0. O menu mantém a cópia e recuperação criptografadas.
 - ENet em loopback e WSS/TLS privado com autoridade de servidor. O limite da sessão permanece em 12 clientes.
 - Pixel Art 3D do Vale e da Cisterna, 24 famílias de textura, três perfis gráficos e HUD nativa com cenas reutilizáveis.
+
+## Etapa 02/14 · Classes e combate
+
+- Guardião, Explorador e Arcanista têm seis habilidades cada, árvores com duas trilhas e especializações. O livro de combate permite confirmar a classe e ver habilidades, talentos e treinos.
+- Ataque primário de classe, combos, ataques carregados, projéteis, golpes em área, guarda direcional e aparo passam pela simulação autoritativa. Resistências, estados, cura e proteção cooperativa alteram o resultado do combate. Cura ou mitigação efetiva de aliados na Cisterna conta como contribuição ao encontro.
+- O pátio mede velocidade, redução percentual do dano e janela de aparo. Os exercícios aceitam personagens legados e as três classes. As evidências de treino são gravadas no histórico educacional.
+- Os modelos e o rig existentes foram reaproveitados. Arco e cajado provisórios e os efeitos desta etapa são de autoria do projeto. A reformulação artística completa segue para a etapa visual.
+
+[Desenho das classes](CLASS_DESIGN.md) · [Catálogo de habilidades](ABILITY_CATALOG.md) · [Combate](COMBAT_DESIGN.md) · [Treino](COMBAT_TRAINING.md)
+
+### Verificação da Etapa 02
+
+Execução no Godot 4.7.2 em Linux, em 3 de dezembro de 2026.
+
+| Ensaio | Resultado |
+| --- | --- |
+| Catálogo | Validação dos recursos das três classes e das árvores, sem falhas |
+| Combate autoritativo | 81/81, incluindo as 18 habilidades executadas, custo, recarga, projéteis, aparo e suporte da Cisterna |
+| Treino | 19/19 verificações de objetivos, tentativas e salvamento |
+| Cena e sessão | 17/17 verificações, incluindo os comandos normais, renascimento e evidência pedagógica obtida no pátio |
+| Dois clientes e reinício | 21/21, com Guardião e Arcanista no mesmo encontro e recuperação de classe e talento |
+| Regressões locais das fases anteriores | 95/95 de jogabilidade, 60/60 da Fase 05 e 44/44 da Etapa 01 |
+| Pixel Art 3D | 24 famílias de textura e zero falhas. Capturas das três classes, do Vale, da Cisterna e dos três perfis gráficos em 1280 × 800 com OpenGL Compatibility e Mesa llvmpipe |
+| ENet e WSS | 37/37 verificações em cada transporte |
+| Cisterna por WSS | 21/21 verificações com dois clientes |
+| Interoperabilidade ENet com a 0.5.0 | 37/37 em cada direção, alternando a versão do servidor e dos clientes |
+| Carga ENet | 12 clientes nas duas rodadas. Primeira execução com 70/72 amostras de movimento. Repetição isolada com 72/72 e convergência de 264 a 1.096 ms |
+
+A revisão encontrou que o botão de ataque primário ainda usava uma ramificação legada e que o renascimento podia conservar uma carga. A rodada final inclui regressões para as duas correções. O teste de rede da etapa usou dois processos cliente e um servidor local. O Explorador e suas seis habilidades foram exercitados na simulação local. Na primeira rodada de carga, um cliente deixou de confirmar duas amostras de movimento, ocorrência intermitente já observada na 0.5.0.
 
 ## Etapa 01/14
 

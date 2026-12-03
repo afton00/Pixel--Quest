@@ -22,10 +22,11 @@ func restore(slot: String, actor: Explorer, lesson: Irrigation) -> bool:
 	actor.bells_completed = data.bells
 	var expansion: Variant = data.get("expansion", {})
 	actor.restore_bag(expansion if expansion is Dictionary else {})
-	actor.progression.restore(data.get("progression"), actor.missions, data.talent)
-	actor.reset_vitals()
 	var saved_experience: Variant = data.get("experience")
 	actor.experience = saved_experience if saved_experience is int and saved_experience >= 0 else actor.missions.completed_experience()
+	actor.progression.restore(data.get("progression"), actor.missions, data.talent, actor.experience)
+	actor.reset_vitals()
+	actor.set_class_appearance(actor.progression.definition.id)
 	if lesson != null:
 		lesson.restore_learning(data.get("learning"), data.irrigation_stage, data.repaired)
 		lesson.receive_state(data.irrigation_stage, data.flow, data.repaired,

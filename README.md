@@ -28,6 +28,10 @@ O menu salva os personagens nesta instalação. Missões, calibração e histór
 
 Na sessão com dois jogadores, restaurem a irrigação para liberar **A Vigília dos Dois Sinos**. Cada explorador fica em uma placa junto à trilha do Arquivo. Quando os dois mantêm as placas por três segundos, ambos ganham 40 XP pela primeira conclusão.
 
+## Classes e treino de combate
+
+Pressione **P** perto do alvo de treino para escolher Guardião, Explorador ou Arcanista. Confirme a classe para o personagem e use **1–6** para as habilidades. Pressione e solte **G** para carregar o ataque, use **H** para aparar e **K** para manter a guarda. No mesmo livro, abra a aba Treino. **X** dispara o projétil usado no exercício de física. [Classes](docs/CLASS_DESIGN.md) · [Habilidades](docs/ABILITY_CATALOG.md)
+
 ## A Cisterna das Marés
 
 Além de restaurar a irrigação, faça o percurso de cartografia com Miro. A carta libera a entrada da Cisterna junto ao Arquivo. Lá, os guardiões protegem duas válvulas. Em dupla, cada jogador abre uma e permanece perto dela até a outra ativar. Em solo, acione uma de cada vez. O chefe avisa os ataques no chão. Ao vencer, abra o tesouro, pressione **B** e equipe o amuleto.
@@ -76,6 +80,11 @@ godot --headless --path . --script tests/phase_four.gd
 godot --headless --path . --script tests/pixel_art.gd
 godot --headless --path . --script tests/phase_five.gd
 godot --headless --path . --script tests/step_one.gd
+godot --headless --path . --script tests/class_catalog_02.gd
+godot --headless --path . --script tests/combat_runtime_02.gd
+godot --headless --path . --script tests/combat_training_02.gd
+godot --headless --path . --script tests/stage_two.gd
+bash tests/run_stage_two.sh
 bash tests/run_network.sh
 NEXORIA_TRANSPORT=wss bash tests/run_network.sh
 bash tests/run_load.sh

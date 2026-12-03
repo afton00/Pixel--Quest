@@ -1,9 +1,9 @@
-# Interfaces e ferramentas disponíveis na Fase 05
+# Interfaces e ferramentas disponíveis na Etapa 02/14
 
-Snapshot do ambiente em 2 de dezembro de 2026. A lista registra o que o executor expôs para descoberta, independentemente das permissões de conta. O catálogo de plugins pode apresentar integrações adicionais.
+Snapshot do ambiente em 3 de dezembro de 2026. A lista registra o que o executor expôs para descoberta, independentemente das permissões de conta. O catálogo de plugins pode apresentar integrações adicionais.
 
 <details>
-<summary>625 operações MCP por descoberta dinâmica e duas operações diretas de interface</summary>
+<summary>624 operações MCP por descoberta dinâmica e duas operações diretas de interface</summary>
 
 ```text
 mcp__codex_apps__adobe_adobe_mandatory_init
@@ -64,7 +64,6 @@ mcp__codex_apps__adobe_image_remove_blemishes
 mcp__codex_apps__adobe_image_select_by_prompt
 mcp__codex_apps__adobe_image_select_subject
 mcp__codex_apps__adobe_image_vectorize
-mcp__codex_apps__adobe_import_claude_board_from_url
 mcp__codex_apps__adobe_interactive_image_apply_adjustments_app
 mcp__codex_apps__adobe_interactive_image_apply_effects_app
 mcp__codex_apps__adobe_interactive_image_blur_background_app

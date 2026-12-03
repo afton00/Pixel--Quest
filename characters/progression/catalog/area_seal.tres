@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = "area_seal"
 title = "Selo"
+resource = "mana"
 cooldown = 2.8
 cost = 20.0
 damage = 32

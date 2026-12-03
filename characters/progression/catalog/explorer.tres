@@ -1,0 +1,196 @@
+[gd_resource type="Resource" load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://characters/progression/ability.gd" id="2"]
+[ext_resource type="Script" path="res://characters/progression/talent.gd" id="3"]
+[ext_resource type="Script" path="res://characters/progression/specialization.gd" id="8"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/dash.tres" id="5"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/area_seal.tres" id="6"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/trail_step.tres" id="7"]
+
+[sub_resource type="Resource" id="class_basic"]
+script = ExtResource("2")
+id = "basic_attack"
+title = "Tiro Rápido"
+element = "physical"
+resource = "energy"
+damage = 20
+cooldown = 0.42
+reach = 8.0
+speed = 18.0
+
+[sub_resource type="Resource" id="disparo"]
+script = ExtResource("2")
+id = "explorer_disparo"
+title = "Disparo Preciso"
+description = "Lança uma flecha rápida em linha reta."
+mechanic = "projectile"
+element = "physical"
+resource = "energy"
+cooldown = 1.1
+cost = 8.0
+damage = 22
+reach = 13.0
+radius = 0.35
+speed = 25.0
+
+[sub_resource type="Resource" id="perfurante"]
+script = ExtResource("2")
+id = "explorer_perfurante"
+title = "Flecha Perfurante"
+description = "A flecha atravessa até três inimigos em linha."
+mechanic = "pierce"
+element = "physical"
+resource = "energy"
+cooldown = 3.8
+cost = 15.0
+damage = 25
+reach = 15.0
+radius = 0.52
+speed = 24.0
+count = 3
+
+[sub_resource type="Resource" id="chuva"]
+script = ExtResource("2")
+id = "explorer_chuva"
+title = "Chuva de Flechas"
+description = "Dispara três salvas sobre a área marcada."
+mechanic = "volley"
+element = "physical"
+resource = "energy"
+cooldown = 7.0
+cost = 25.0
+damage = 14
+reach = 12.0
+duration = 2.4
+radius = 3.2
+count = 3
+
+[sub_resource type="Resource" id="armadilha"]
+script = ExtResource("2")
+id = "explorer_armadilha"
+title = "Armadilha Espinhosa"
+description = "Coloca uma armadilha que fere e desacelera os inimigos próximos."
+mechanic = "trap"
+element = "physical"
+resource = "energy"
+cooldown = 6.0
+cost = 17.0
+damage = 22
+reach = 5.0
+duration = 8.0
+radius = 2.2
+status = "slow"
+strength = 0.45
+
+[sub_resource type="Resource" id="salto"]
+script = ExtResource("2")
+id = "explorer_salto"
+title = "Salto Evasivo"
+description = "Salta rapidamente para fora do alcance inimigo."
+mechanic = "evade"
+element = "physical"
+resource = "energy"
+cooldown = 4.0
+cost = 14.0
+reach = 3.8
+duration = 0.26
+speed = 15.0
+
+[sub_resource type="Resource" id="elemental"]
+script = ExtResource("2")
+id = "explorer_elemental"
+title = "Disparo Elemental"
+description = "Dispara uma flecha de fogo que incendeia o alvo."
+mechanic = "elemental_arrow"
+element = "fire"
+resource = "energy"
+cooldown = 5.5
+cost = 19.0
+damage = 28
+reach = 14.0
+duration = 2.5
+radius = 0.4
+speed = 22.0
+status = "burn"
+strength = 0.3
+
+[sub_resource type="Resource" id="pontaria"]
+script = ExtResource("3")
+id = "explorer_pontaria"
+title = "Pontaria"
+description = "Aumenta em 2 m o alcance do Disparo Preciso."
+modifiers = Dictionary[String, float]({"explorer_disparo_reach": 2.0})
+
+[sub_resource type="Resource" id="trilha_oculta"]
+script = ExtResource("3")
+id = "explorer_trilha_oculta"
+title = "Trilha Oculta"
+description = "Reduz em 3 o custo de energia da Armadilha Espinhosa."
+modifiers = Dictionary[String, float]({"explorer_armadilha_cost": -3.0})
+
+[sub_resource type="Resource" id="mira_estavel"]
+script = ExtResource("3")
+id = "explorer_mira_estavel"
+title = "Mira Estável"
+description = "Aumenta em 5 o dano da Flecha Perfurante e abre a trilha de Atirador."
+required_talents = PackedStringArray("explorer_pontaria")
+required_experience = 80
+modifiers = Dictionary[String, float]({"explorer_perfurante_damage": 5.0})
+
+[sub_resource type="Resource" id="laco_espinhoso"]
+script = ExtResource("3")
+id = "explorer_laco_espinhoso"
+title = "Laço Espinhoso"
+description = "Aumenta em 0,6 m o raio da Armadilha Espinhosa e abre a trilha de Rastreador."
+required_talents = PackedStringArray("explorer_trilha_oculta")
+required_experience = 80
+modifiers = Dictionary[String, float]({"explorer_armadilha_radius": 0.6})
+
+[sub_resource type="Resource" id="flecha_certeira"]
+script = ExtResource("3")
+id = "explorer_flecha_certeira"
+title = "Flecha Certeira"
+description = "Aumenta em 7 o dano do Disparo Preciso."
+required_talents = PackedStringArray("explorer_mira_estavel")
+required_experience = 160
+modifiers = Dictionary[String, float]({"explorer_disparo_damage": 7.0})
+
+[sub_resource type="Resource" id="rota_secreta"]
+script = ExtResource("3")
+id = "explorer_rota_secreta"
+title = "Rota Secreta"
+description = "Reduz a recarga do Salto Evasivo em 0,8 s."
+required_talents = PackedStringArray("explorer_laco_espinhoso")
+required_experience = 160
+modifiers = Dictionary[String, float]({"explorer_salto_cooldown": -0.8})
+
+[sub_resource type="Resource" id="atirador"]
+script = ExtResource("8")
+id = "explorer_atirador"
+title = "Atirador"
+description = "Aumenta a chance e o dano de ataques críticos."
+required_talent = "explorer_mira_estavel"
+attributes = Dictionary[String, float]({"crit_chance": 0.06, "crit_multiplier": 0.12})
+talents = Array[ExtResource("3")]([SubResource("flecha_certeira")])
+
+[sub_resource type="Resource" id="rastreador"]
+script = ExtResource("8")
+id = "explorer_rastreador"
+title = "Rastreador"
+description = "Percorre o terreno mais rápido e recupera mais energia."
+required_talent = "explorer_laco_espinhoso"
+attributes = Dictionary[String, float]({"speed": 0.35, "energy_regen": 3.0})
+talents = Array[ExtResource("3")]([SubResource("rota_secreta")])
+
+[resource]
+script = ExtResource("1")
+id = "explorer"
+title = "Explorador"
+role = "Precisão à distância e controle de terreno"
+weapon_style = "Arco longo"
+attributes = Dictionary[String, float]({"max_health": 100.0, "max_mana": 65.0, "max_energy": 108.0, "speed": 5.75, "mana_regen": 6.0, "energy_regen": 22.0, "dash_speed": 12.0, "dash_duration": 0.19, "crit_chance": 0.18, "crit_multiplier": 1.65})
+abilities = Array[ExtResource("2")]([SubResource("class_basic"), ExtResource("5"), ExtResource("6")])
+active_abilities = Array[ExtResource("2")]([SubResource("disparo"), SubResource("perfurante"), SubResource("chuva"), SubResource("armadilha"), SubResource("salto"), SubResource("elemental")])
+talents = Array[ExtResource("3")]([ExtResource("7"), SubResource("pontaria"), SubResource("trilha_oculta"), SubResource("mira_estavel"), SubResource("laco_espinhoso")])
+specializations = Array[ExtResource("8")]([SubResource("atirador"), SubResource("rastreador")])

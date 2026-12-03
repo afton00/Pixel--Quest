@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal respawning(actor: CharacterBody3D)
+
 const Explorer = preload("res://characters/explorer.gd")
 const Regions = preload("res://world/regions/catalog.tres")
 const INPUT_TIMEOUT_MS := 300
@@ -49,7 +51,12 @@ func simulate(delta: float, solo: bool) -> void:
 		actor.guarding = has_input and guards.get(id, false)
 		actor.sprinting = has_input and running.get(id, false)
 		if actor.health == 0:
+			respawning.emit(actor)
 			actor.position = Regions.find(Regions.fallback_id).spawn
+			actor.velocity = Vector3.ZERO
+			actor.dash_left = 0.0
+			actor.combat_dash_speed = 0.0
+			actor.reset_physics_interpolation()
 			actor.health = actor.max_health()
 			actor.guard_weight = 0.0
 		actor.simulate(direction if has_input else Vector2.ZERO, delta)

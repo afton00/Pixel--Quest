@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://education/learning_objective.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "combat_flight"
+title = "Física do disparo"
+description = "Observar a relação entre distância e tempo ao atingir o boneco de perto e de longe com o mesmo disparo de treino."
+required_evidence = PackedStringArray("near_hit", "far_hit")

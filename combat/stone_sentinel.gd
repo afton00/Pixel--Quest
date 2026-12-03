@@ -32,6 +32,11 @@ var ring: MeshInstance3D
 var display: Node3D
 var warning: MeshInstance3D
 var tag: Label3D
+var strike_actor: Callable
+var threat: Dictionary[int, float] = {}
+var stagger_left: float = 0.0
+var slow_left: float = 0.0
+var slow_strength: float = 0.0
 
 func build(draw: bool) -> void:
 	home = position
@@ -75,8 +80,16 @@ func build(draw: bool) -> void:
 	refresh()
 
 func tick(delta: float, players: Array) -> void:
-	timer -= delta
 	travel = Vector3.ZERO
+	slow_left = maxf(0.0, slow_left - delta)
+	for id: int in threat.keys():
+		threat[id] -= delta * 3.0
+		if threat[id] <= 0.0:
+			threat.erase(id)
+	if stagger_left > 0.0:
+		stagger_left = maxf(0.0, stagger_left - delta)
+		return
+	timer -= delta
 	match phase:
 		REST:
 			var target := closest(players)
@@ -108,7 +121,10 @@ func tick(delta: float, players: Array) -> void:
 						var line := PhysicsRayQueryParameters3D.create(
 							position + Vector3.UP * .7, actor.position + Vector3.UP * .7, 1)
 						if get_world_3d().direct_space_state.intersect_ray(line).is_empty():
-							actor.take_damage(26)
+							if strike_actor.is_valid():
+								strike_actor.call(actor, self, 26)
+							else:
+								actor.take_damage(26)
 				phase = RECOVER
 				timer = 1.65
 		RECOVER:
@@ -131,13 +147,23 @@ func leash_contains(at: Vector3) -> bool:
 
 func closest(players: Array) -> CharacterBody3D:
 	var winner: CharacterBody3D
-	var best := DETECTION
+	var best := -INF
 	for actor: CharacterBody3D in players:
 		var distance := flat_distance(position, actor.position)
-		if actor.health > 0 and distance < best and leash_contains(actor.position):
-			best = distance
+		var priority := float(threat.get(actor.get_instance_id(), 0.0)) - distance
+		if actor.health > 0 and distance < DETECTION and priority > best and leash_contains(actor.position):
+			best = priority
 			winner = actor
 	return winner
+
+func add_threat(actor: CharacterBody3D, amount: float) -> void:
+	var id := actor.get_instance_id()
+	threat[id] = minf(120.0, threat.get(id, 0.0) + amount)
+
+func clear_combat_effects() -> void:
+	threat.clear()
+	stagger_left = 0.0
+	slow_left = 0.0
 
 func move_toward_destination(speed: float) -> void:
 	var vector := destination - position
@@ -145,7 +171,7 @@ func move_toward_destination(speed: float) -> void:
 	if vector.length_squared() < .004:
 		return
 	heading = vector.normalized()
-	velocity = heading * speed
+	velocity = heading * speed * (1.0 - slow_strength if slow_left > 0.0 else 1.0)
 	move_and_slide()
 	travel = get_real_velocity()
 
@@ -154,6 +180,7 @@ func hurt(amount: int) -> bool:
 		return false
 	health = maxi(0, health - amount)
 	if health == 0:
+		clear_combat_effects()
 		phase = DORMANT
 		timer = 8.0
 	refresh()
