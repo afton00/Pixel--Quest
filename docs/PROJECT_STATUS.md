@@ -1,4 +1,36 @@
-# Estado do projeto · Civilizações da Etapa 06
+# Estado do projeto · Moradores da Etapa 07
+
+## Etapa 07/15 · NPCs vivos
+
+- O Vale recebe 27 moradores com rotinas próprias no Bairro do Canal. Doze assentamentos recebem dois moradores cada. A Patrulheira das Nascentes recebe retrato e conversa.
+- A agenda usa o relógio e o clima da sessão. Os percursos usam NavigationAgent3D, NavigationRegion3D e cápsulas contra o cenário.
+- O catálogo implementa 51 investigações, seis bancadas com duas medições, quatro recados de amizade e 52 retratos novos. Os cadernos dos educadores cobrem as doze áreas da etapa.
+- O servidor preserva as assinaturas de RPC existentes e confirma etapas, observações, respostas e recompensas. Cada personagem salva confiança, reputação derivada, cadernos e evidências.
+- Iara Vidal, Miro e Ayla mantêm a sequência da campanha e seus pontos de interação. As entregas das Etapas 06 e 07 estão na cópia local do projeto.
+
+[Catálogo de NPCs](NPC_CATALOG.md) · [IA e rotinas](NPC_AI_SYSTEM.md) · [Diálogo](DIALOGUE_SYSTEM.md)
+
+### Verificação da Etapa 07/15
+
+| Ensaio | Resultado |
+| --- | --- |
+| Solo | 238/238 verificações. Catálogo, retratos, dez estados de agenda diurna, turno noturno, abrigo, colisões, movimento simultâneo, diálogo, relações, observações e salvamento. |
+| ENet e WSS | 24/24 em cada transporte. Dois clientes, posição e rotina replicadas, cadernos e recompensas privadas, validação de alcance e restauração após reiniciar o servidor. |
+| Regressões | Etapa 01 44/44, Fase 5 60/60 com contrato de RPC, jogabilidade 25/25, interfaces 32/32, clima 22/22, Fronteiras 94/94, personalização 34/34 e cidades 1.138/1.138. |
+| Execução gráfica | 13 capturas em 1280 × 720, incluindo a praça, diálogo e histórico, ensaio de duas medições, turno noturno, Galeria Cristalina, Patrulheira, perfis do Vale e Cisterna. |
+
+Godot 4.7.2 em Linux com OpenGL Compatibility e Mesa 25.0.7 llvmpipe. A amostra de 36 quadros na praça, com 16 moradores visíveis, registrou 4,73 FPS, p95 de 286,50 ms e 683 chamadas de desenho. A medição é de renderização por software. A validação de FPS em GPU física e a carga sustentada estão pendentes.
+
+Execute os comandos abaixo na raiz do projeto para repetir a verificação.
+
+```sh
+godot --headless --path . --script tests/residents_07.gd
+bash tests/run_residents_07.sh
+NEXORIA_TRANSPORT=wss bash tests/run_residents_07.sh
+godot --path . --script tools/capture_residents_07.gd -- --output=/caminho/para/capturas
+```
+
+[Praça habitada](capturas/etapa-07/01-vida-na-praca.png) · [Histórico](capturas/etapa-07/03-dialogo-historico.png) · [Ensaio concluído](capturas/etapa-07/05-ensaio-completo.png) · [Turno noturno](capturas/etapa-07/08-jonas-turno-da-noite.png)
 
 ## Etapa 06/15 · Cidades, vilas e civilizações
 

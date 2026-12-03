@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=14 format=3]
+[gd_resource type="Resource" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://items/item_definition.gd" id="2"]
@@ -15,6 +15,8 @@
 [ext_resource type="Resource" path="res://items/catalog/reed_fiber.tres" id="reed_fiber"]
 [ext_resource type="Resource" path="res://items/catalog/ochre_sample.tres" id="ochre_sample"]
 
+[ext_resource type="Resource" path="res://items/catalog/community_seal.tres" id="community_seal"]
+
 [resource]
 script = ExtResource("1")
-definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("mill_grain"), ExtResource("seed_capsule"), ExtResource("mica_sample"), ExtResource("reed_fiber"), ExtResource("ochre_sample")])
+definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("mill_grain"), ExtResource("seed_capsule"), ExtResource("mica_sample"), ExtResource("reed_fiber"), ExtResource("ochre_sample"), ExtResource("community_seal")])

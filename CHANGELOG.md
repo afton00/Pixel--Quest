@@ -1,5 +1,12 @@
 # Histórico
 
+## Etapa 07/15 · Moradores, rotinas e diálogos
+
+- Adiciona 27 moradores ao Bairro do Canal e 24 aos outros assentamentos.
+- Adiciona agenda, navegação de rua, animação articulada, retratos e conversa individual com relações e reputação.
+- Adiciona 51 cadernos, seis bancadas de dois ensaios e quatro recados de amizade.
+- Replica os estados próximos e valida missão, evidência e recompensa por jogador.
+
 ## Etapa 06/15 · Cidades, vilas e civilizações
 
 - Abre o Bairro do Canal por caminhada a leste do Vale e doze destinos pela Estação Cívica.

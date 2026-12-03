@@ -5,6 +5,8 @@ extends RefCounted
 const Art = preload("res://art/surfaces.gd")
 const MASONRY = preload("res://world/cities/masonry.gdshader")
 static var _material: ShaderMaterial
+static var _actor_material: ShaderMaterial
+var use_world_coordinates := true
 static var _box: Array
 static var _drums: Dictionary[int, Array] = {}
 
@@ -57,7 +59,7 @@ func finish(parent: Node3D, range_end: float = 0.0, shadows: bool = true) -> voi
 	arrays[Mesh.ARRAY_INDEX] = _indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, _shared_material())
+	mesh.surface_set_material(0, _shared_material(use_world_coordinates))
 	var scenery := MeshInstance3D.new()
 	scenery.mesh = mesh
 	scenery.visibility_range_end = range_end
@@ -70,7 +72,7 @@ func finish(parent: Node3D, range_end: float = 0.0, shadows: bool = true) -> voi
 	_finishes.clear()
 	_indices.clear()
 
-static func _shared_material() -> ShaderMaterial:
+static func _shared_material(use_world: bool) -> ShaderMaterial:
 	if _material == null:
 		var layers: Array[Image] = []
 		for family: String in Art.FAMILIES:
@@ -87,4 +89,9 @@ static func _shared_material() -> ShaderMaterial:
 		_material = ShaderMaterial.new()
 		_material.shader = MASONRY
 		_material.set_shader_parameter("surfaces", atlas)
-	return _material
+	if use_world:
+		return _material
+	if _actor_material == null:
+		_actor_material = _material.duplicate()
+		_actor_material.set_shader_parameter("world_coordinates", false)
+	return _actor_material

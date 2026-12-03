@@ -6,6 +6,8 @@ const RegionRuntime = preload("res://world/region_runtime.gd")
 const Campaign = preload("res://world/cistern.gd")
 const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
+const Residents = preload("res://characters/npcs/resident_dialogue.gd")
+const Ranger = preload("res://world/forest_ambient_actors.gd")
 const Cities = preload("res://world/cities/city_commands.gd")
 const Settlement = preload("res://world/cities/settlement.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -176,6 +178,7 @@ func configure_input() -> void:
 	bind_keys("move_left", [KEY_A, KEY_LEFT])
 	bind_keys("move_right", [KEY_D, KEY_RIGHT])
 	bind_keys("interact", [KEY_E])
+	bind_keys("talk_resident", [KEY_R])
 	bind_keys("dash", [KEY_SPACE])
 	bind_keys("attack", [KEY_J])
 	bind_keys("guard", [KEY_K])
@@ -211,7 +214,7 @@ func configure_input() -> void:
 
 	var pad := {&"interact": JOY_BUTTON_A, &"dash": JOY_BUTTON_B, &"attack": JOY_BUTTON_X,
 		&"magic": JOY_BUTTON_Y, &"guard": JOY_BUTTON_LEFT_SHOULDER, &"charged_attack": JOY_BUTTON_RIGHT_SHOULDER,
-		&"journal": JOY_BUTTON_BACK, &"combat_book": JOY_BUTTON_START}
+		&"talk_resident": JOY_BUTTON_RIGHT_STICK, &"journal": JOY_BUTTON_BACK, &"combat_book": JOY_BUTTON_START}
 	for action: StringName in pad:
 		Preferences.bind_button(action, pad[action])
 	bind_stick(&"move_left", JOY_AXIS_LEFT_X, -1.0)
@@ -256,6 +259,7 @@ func _physics_process(delta: float) -> void:
 	last_guard = actor.guarding
 	hud.show_actor(actor, camera)
 	var region := Regions.region_at(actor.position)
+	session.population.target_observer = actor.position
 	var in_forest := region.id == World.FOREST
 	var in_cistern := region.id == "tide_cistern"
 	var frontier := region.landscape
@@ -267,9 +271,17 @@ func _physics_process(delta: float) -> void:
 	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest and frontier == null and region.city == null, session.archive_open, actor.bells_completed,
 		session.vigil_mask, session.vigil_progress)
 	var epoch := session.world_epoch()
-	if in_forest or frontier != null:
+	var weather_region := region.id
+	var climate := {}
+	if region.city != null:
+		if session.mode == Session.Mode.SOLO and session.resident_clock.is_valid():
+			epoch = float(session.resident_clock.call())
+		climate = Weather.sample_urban(region.city, epoch)
+		if region.city.room_at(actor.position) >= 0:
+			weather_region = ""
+	if in_forest or frontier != null or region.city != null:
 		world.update_biome(false)
-	update_regional_weather(region.id, actor.position, epoch, delta)
+	update_regional_weather(weather_region, actor.position, epoch, delta, climate if not weather_region.is_empty() else {})
 	world.update_biome(in_cistern)
 	if world.valley_scenery != null:
 		world.valley_scenery.visible = not in_cistern and (region.city == null or
@@ -279,9 +291,12 @@ func _physics_process(delta: float) -> void:
 	hud.map_view.companions = companion_positions(actor)
 	update_target(actor, in_cistern)
 	hud.show_frontier(actor, frontier)
-	hud.show_region_context(region.title, in_forest, Weather.sample_for(region.id, epoch, actor.position.y))
+	var conditions := Weather.sample_for(region.id, epoch, actor.position.y)
 	if region.city != null:
-		hud.show_city_context(region.city, actor.position)
+		conditions = climate
+	hud.show_region_context(region.title, in_forest, conditions)
+	if region.city != null:
+		hud.show_city_context(region.city, actor, session.population)
 	campaign.show_profile(actor.bag, session.archive_open and actor.bag.map_stage == 5)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
@@ -289,6 +304,13 @@ func _physics_process(delta: float) -> void:
 		hud.prompt.text = "[ E ]  Ajustar comporta"
 	else:
 		hud.prompt.text = campaign_interaction(actor, false)
+		if region.city != null and session.residents_available():
+			var residents := session.population.nearby(actor.position, region.id)
+			if not residents.is_empty():
+				var hint: String = "[ R ] Falar · " + residents[0].citizen.name
+				hud.prompt.text = hint if hud.prompt.text.is_empty() else hint + "    " + hud.prompt.text
+		elif in_forest and _ranger_near(actor.position):
+			hud.prompt.text = "[ R ] Falar com a Patrulheira    " + hud.prompt.text
 
 func _update_city_view(region: Resource, at: Vector3) -> void:
 	var city := session.region_runtime.get_scene(region.id) as Settlement
@@ -316,6 +338,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_overlay(key)
 			return
 	if hud.shade.visible:
+		if event.is_action_pressed("interact") and hud.resident_panel.visible and hud.resident_view.show_entire_line():
+			return
 		if event.is_action_pressed("interact") and hud.dialogue_panel.visible and hud.dialogue_text.visible_ratio < 1.0:
 			hud.dialogue_text.visible_ratio = 1.0
 		elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
@@ -343,10 +367,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			session.exp_action(World.MOUNT, 0)
 		else:
 			hud.show_toast("Chame o Cedrilho no Caminho dos Marcos ou em uma trilha aberta da Floresta.")
+	elif event.is_action_pressed("talk_resident"):
+		var resident_viewer := session.own_player()
+		if resident_viewer != null:
+			talk_to_residents(resident_viewer)
 	elif event.is_action_pressed("interact"):
 		var actor := session.own_player()
 		if actor != null and not talk_to_guide() and not interact():
-			campaign_interaction(actor, true)
+			if campaign_interaction(actor, true).is_empty():
+				talk_to_residents(actor)
 	elif event.is_action_pressed("dash"):
 		session.request_dash()
 	elif event.is_action_pressed("attack"):
@@ -408,6 +437,7 @@ func update_world_irrigation() -> void:
 
 func on_player_change(body: CharacterBody3D) -> void:
 	if body == null:
+		session.population.target_observer = Vector3.INF
 		hud.close_overlay()
 		hud.prompt.text = ""
 		hud.set_appearance(PackedInt32Array(), false)
@@ -415,8 +445,8 @@ func on_player_change(body: CharacterBody3D) -> void:
 	else:
 		hud.set_appearance(body.appearance, session.hero_available())
 
-func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float) -> void:
-	regional_weather.update_view(region_id, focus, epoch, delta)
+func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float, climate: Dictionary = {}) -> void:
+	regional_weather.update_view(region_id, focus, epoch, delta, climate)
 	var habitat := session.region_runtime.get_scene(region_id)
 	if is_instance_valid(habitat) and habitat.has_method("atmosphere"):
 		habitat.call("atmosphere", focus, epoch, Weather.sample_for(region_id, epoch, focus.y))
@@ -614,6 +644,15 @@ func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 	var at := actor.position
 	var city := Regions.region_at(at).city
 	if city != null and session.cities_available():
+		if session.residents_available():
+			var samples := resident_samples(actor, city.id)
+			if not samples.is_empty():
+				if activate:
+					if samples.size() == 1:
+						session.exp_action(Residents.OBSERVE, samples[0].code)
+					else:
+						hud.show_resident_samples(samples)
+				return "[ E ] Registrar observação do caderno"
 		var place := Cities.interaction(city, at)
 		if place.is_empty():
 			return ""
@@ -672,3 +711,33 @@ func exp_prompt(activate: bool, action: int, target: int, label: String) -> Stri
 	if activate:
 		session.exp_action(action, target)
 	return "[ E ] " + label
+
+func resident_samples(actor: CharacterBody3D, region_id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for citizen: Dictionary in Residents.Catalog.in_region(region_id):
+		if actor.missions.stage(Residents.Catalog.mission_id(citizen)) != Residents.Quest.FIELD:
+			continue
+		if actor.position.distance_squared_to(Residents.station_point(citizen)) <= 3.4:
+			result.append(citizen)
+	return result
+
+func talk_to_residents(actor: CharacterBody3D) -> void:
+	if not session.residents_available():
+		return
+	var city := Regions.region_at(actor.position).city
+	if city == null:
+		if _ranger_near(actor.position):
+			var state := Weather.sample(session.world_epoch())
+			hud.show_forest_ranger(state.hour, state.shelter >= .76, actor.bag.count(World.SADDLE) > 0)
+		return
+	var nearby := session.population.nearby(actor.position, city.id)
+	if nearby.size() == 1:
+		session.exp_action(Residents.OPEN, nearby[0].citizen.code)
+	elif not nearby.is_empty():
+		hud.show_resident_picker(nearby)
+	else:
+		hud.show_resident_directory(city, session.population.stages.get(city.id, []))
+
+func _ranger_near(at: Vector3) -> bool:
+	var state := Weather.sample(session.world_epoch())
+	return at.distance_squared_to(Ranger.STATION.lerp(Ranger.STATION_SHELTER, state.shelter)) <= 2.15 * 2.15

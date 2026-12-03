@@ -5,7 +5,6 @@ const Buildings = preload("res://world/cities/buildings.gd")
 const Geometry = preload("res://world/cities/mesh_builder.gd")
 const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
-const People = preload("res://world/cities/townsfolk.gd")
 const WARM := Color("#f1c482")
 const WOOD := Color("#765640")
 const BLOCK := .5
@@ -43,11 +42,6 @@ func build(draw: bool) -> void:
 	local_landmark()
 	_meshes.finish(exterior)
 	make_navigation()
-	if draw:
-		var citizens := People.new()
-		citizens.name = "PercursosDeMoradores"
-		exterior.add_child(citizens)
-		citizens.configure(self, plan)
 
 func stream_at(positions: Array[Vector3]) -> void:
 	var needed: Dictionary[int, bool] = {}

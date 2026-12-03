@@ -45,6 +45,8 @@ const Survey = preload("res://education/field/regional_survey.gd")
 const World = preload("res://world/exploration.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Cistern = preload("res://world/cistern.gd")
+const Residents = preload("res://characters/npcs/resident_dialogue.gd")
+const Population = preload("res://characters/npcs/resident_population.gd")
 const City = preload("res://world/cities/city_commands.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Irrigation = preload("res://education/irrigation.gd")
@@ -102,6 +104,17 @@ var _frontier_peers: Dictionary[int, bool] = {}
 var _frontier_ready: bool = false
 var _city_peers: Dictionary[int, bool] = {}
 var _city_ready := false
+var population: Population
+var resident_dialogue := Residents.new()
+var _resident_peers: Dictionary[int, bool] = {}
+var _resident_available := false
+var _resident_action_at: Dictionary[int, int] = {}
+var _resident_packets: Dictionary[int, PackedFloat32Array] = {}
+var _resident_elapsed := 0.0
+var _resident_round := 0
+var _resident_time := 0.0
+var resident_clock: Callable
+var _queued_resident_journal: Dictionary = {}
 var _city_station_at: Dictionary[Vector2i, int] = {}
 var _world_peers: Dictionary[int, bool] = {}
 var _world_clock_origin: float = -1.0
@@ -121,6 +134,10 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 		var folder := SOLO_SAVE if mode == Mode.SOLO else SERVER_SAVE
 		progress.repository = ProgressStore.new(save_dir_override if not save_dir_override.is_empty() else folder)
 	draw = render_models and mode != Mode.SERVER
+	population = Population.new()
+	population.name = "Moradores"
+	add_child(population)
+	population.configure(region_runtime, mode == Mode.CLIENT, draw)
 	dummy = Dummy.new()
 	dummy.position = Valley.DUMMY
 	add_child(dummy)
@@ -200,6 +217,7 @@ func on_connected() -> void:
 	receive_action.rpc_id(1, Survey.HELLO)
 	receive_action.rpc_id(1, Appearance.HELLO)
 	receive_action.rpc_id(1, City.HELLO)
+	receive_action.rpc_id(1, Residents.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -214,6 +232,8 @@ func disconnected(message: String) -> void:
 	_world_clock_origin = -1.0
 	_frontier_ready = false
 	_city_ready = false
+	_resident_available = false
+	_queued_resident_journal.clear()
 	_world_marks = {}
 	_hero_replica.clear()
 	_hero_ready = false
@@ -274,6 +294,9 @@ func spawn(id: int, at: Vector3) -> Explorer:
 	roster.add(id, actor)
 	actor.set_tag(actor.alias, own)
 	if own:
+		if not _queued_resident_journal.is_empty():
+			_apply_resident_journal(actor, _queued_resident_journal)
+			_queued_resident_journal.clear()
 		own_player_changed.emit(actor)
 	player_count_changed.emit(players.size())
 	return actor
@@ -284,6 +307,10 @@ func despawn(id: int) -> void:
 	_world_peers.erase(id)
 	_frontier_peers.erase(id)
 	_city_peers.erase(id)
+	_resident_peers.erase(id)
+	_resident_packets.erase(id)
+	_resident_action_at.erase(id)
+	resident_dialogue.close(id)
 	_city_station_at.erase(Vector2i(id, City.ANSWER))
 	_city_station_at.erase(Vector2i(id, City.SERVICE))
 	_world_command_at.erase(id)
@@ -631,6 +658,7 @@ func _physics_process(delta: float) -> void:
 				if mode == Mode.SERVER:
 					_send_world_state(roster.peer_for(actor), actor)
 		region_runtime.refresh(positions)
+	_tick_residents(delta)
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
 	expedition.tick(players, delta)
@@ -724,6 +752,10 @@ func receive_action(action: int) -> void:
 			if _world_peers.has(id):
 				_frontier_peers[id] = true
 				_send_world_state(id, players[id])
+		Residents.HELLO:
+			_resident_peers[id] = true
+			apply_bag.rpc_id(id, {"resident_capability": true})
+			_send_world_state(id, players[id])
 		City.HELLO:
 			_city_peers[id] = true
 			_send_world_state(id, players[id])
@@ -796,6 +828,8 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 		if target >= 30 and mode == Mode.SERVER and not _frontier_peers.has(id):
 			return false
 		return travel(actor, target)
+	if action in Residents.COMMANDS:
+		return _apply_resident_command(id, actor, action, target)
 	if action in City.ACTIONS:
 		return _apply_city_command(id, actor, action, target)
 	if action in [World.INTERACT, World.ANSWER, World.MOUNT, Survey.OBSERVE]:
@@ -826,6 +860,7 @@ func travel(actor: Explorer, code: int) -> bool:
 	return true
 
 func _relocate(actor: Explorer, at: Vector3) -> void:
+	resident_dialogue.close(roster.peer_for(actor))
 	advanced.cancel_owned(actor)
 	broadcast_pose(roster.peer_for(actor), &"cancelar_carga")
 	stage_combat.detach(roster.peer_for(actor))
@@ -890,8 +925,15 @@ func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> 
 	return true
 
 func _send_world_state(id: int, actor: Explorer, result: Dictionary = {}) -> void:
-	apply_bag.rpc_id(id, {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result,
-		"frontier_ready": _frontier_peers.has(id), "city_ready": _city_peers.has(id)})
+	var payload := {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result,
+		"frontier_ready": _frontier_peers.has(id), "city_ready": _city_peers.has(id)}
+	if _resident_peers.has(id):
+		var journal := {}
+		for key: String in actor.missions.encode():
+			if key.begins_with("resident_"):
+				journal[key] = actor.missions.stage(key)
+		payload["resident_journal"] = journal
+	apply_bag.rpc_id(id, payload)
 
 func hero_available() -> bool:
 	return mode == Mode.SOLO or _hero_ready
@@ -1000,6 +1042,13 @@ func _receive_hero_pose(event: Dictionary) -> void:
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
 		return
+	if state.has("resident_capability"):
+		_resident_available = state.resident_capability == true
+		return
+	if state.has("residents"):
+		if population != null and _resident_available:
+			population.receive(state.residents)
+		return
 	if state.has("combat_events"):
 		for event: Dictionary in state.combat_events:
 			if event.get("kind") == "actor_pose":
@@ -1025,6 +1074,13 @@ func apply_bag(state: Dictionary) -> void:
 			var owner := own_player()
 			if owner != null:
 				owner.restore_exploration(marks)
+		var owner := own_player()
+		var resident_journal: Variant = state.get("resident_journal")
+		if _resident_available and resident_journal is Dictionary:
+			if owner == null:
+				_queued_resident_journal = resident_journal.duplicate()
+			else:
+				_apply_resident_journal(owner, resident_journal)
 		var result: Variant = state.get("world_result")
 		if result is Dictionary and not result.is_empty():
 			exploration_feedback.emit(result)
@@ -1111,6 +1167,10 @@ func _on_training_sample(id: int, event: String, first: float, second: float) ->
 	stage_combat.observe(id, players.get(id), event, first, second, quests.lessons.get(id))
 
 func _queue_combat_visual(event: Dictionary) -> void:
+	if population != null and event.get("kind") in ["swing", "launch", "telegraph", "impact"]:
+		var position: Variant = event.get("at")
+		if position is Vector3:
+			population.report_stress(position)
 	if mode == Mode.SOLO:
 		if event.get("kind") == "actor_pose":
 			_receive_hero_pose(event)
@@ -1279,3 +1339,106 @@ func _city_service(id: int, actor: Explorer, kind: String) -> String:
 		"market":
 			return _brew_dye(id, actor, 2).message
 	return ""
+
+func residents_available() -> bool:
+	return mode == Mode.SOLO or _resident_available
+
+func _tick_residents(delta: float) -> void:
+	if population == null or region_runtime == null:
+		return
+	_resident_time += delta
+	var by_city: Dictionary = {}
+	var speakers: Dictionary = {}
+	for id in players:
+		var walker: Explorer = players[id]
+		var region := region_runtime.catalog.region_at(walker.position)
+		if region.city == null:
+			resident_dialogue.close(id)
+			continue
+		var anchors: Array = by_city.get_or_add(region.id, [])
+		anchors.append(walker.position)
+		if not resident_dialogue.is_open(id, _resident_time):
+			resident_dialogue.close(id)
+			continue
+		var code := resident_dialogue.current(id)
+		if population.can_speak(code, walker.position, region.id):
+			if not speakers.has(code):
+				speakers[code] = walker.position
+		else:
+			resident_dialogue.close(id)
+	var epoch := float(resident_clock.call()) if resident_clock.is_valid() else world_epoch()
+	population.tick(delta, epoch, by_city, speakers, archive_open)
+	if mode != Mode.SERVER:
+		return
+	_resident_elapsed += delta
+	if _resident_elapsed < Population.SEND_INTERVAL:
+		return
+	_resident_elapsed = 0.0
+	_resident_round = (_resident_round + 1) % 8
+	for id in _resident_peers:
+		if not Transport.connected_peer(multiplayer.multiplayer_peer, id) or not players.has(id):
+			continue
+		var walker: Explorer = players[id]
+		var city := region_runtime.catalog.region_at(walker.position).id
+		var frame := population.snapshot(walker.position, city)
+		if _resident_round == 0 or _resident_packets.get(id, PackedFloat32Array()) != frame:
+			_resident_packets[id] = frame
+			apply_bag.rpc_id(id, {"residents": frame})
+
+func _apply_resident_command(id: int, actor: Explorer, action: int, target: int) -> bool:
+	if region_runtime == null or population == null or target < 0 or target > 2048 		or (mode == Mode.SERVER and not _resident_peers.has(id)):
+		return false
+	if action == Residents.CLOSE:
+		resident_dialogue.close(id)
+		return true
+	var now := Time.get_ticks_msec()
+	if mode == Mode.SERVER and now - _resident_action_at.get(id, -1000) < 130:
+		return false
+	var code := target
+	if action == Residents.CHOOSE:
+		code = target / Residents.CHOICES
+	elif action == Residents.TRIAL:
+		code = target / 2
+	var citizen := Residents.Catalog.find(code)
+	var region := region_runtime.catalog.region_at(actor.position)
+	if citizen.is_empty() or citizen.region != region.id:
+		return false
+	if action not in [Residents.OBSERVE, Residents.TRIAL] and not population.can_speak(code, actor.position, region.id):
+		resident_dialogue.close(id)
+		return false
+	var lesson: Irrigation = quests.lessons.get(id)
+	var result: Dictionary
+	match action:
+		Residents.OPEN:
+			var climate := population.climate_for(region.city)
+			result = resident_dialogue.open(id, citizen, actor, float(climate.get("hour", 12.0)), climate,
+				archive_open, _resident_time)
+		Residents.CHOOSE:
+			if lesson == null:
+				return false
+			result = resident_dialogue.select(id, target % Residents.CHOICES, citizen, actor, lesson.learning,
+				archive_open, _resident_time)
+		Residents.OBSERVE, Residents.TRIAL:
+			if lesson == null:
+				return false
+			result = Residents.observe(actor, lesson.learning, citizen, target % 2 if action == Residents.TRIAL else -1)
+	if result.is_empty():
+		return false
+	_resident_action_at[id] = now
+	if result.get("changed", false):
+		mark_progress(actor)
+		if mode == Mode.SERVER:
+			send_owner_state(id, actor)
+		else:
+			bag_changed.emit()
+	if mode == Mode.SERVER:
+		_send_world_state(id, actor, result)
+	else:
+		exploration_feedback.emit(result)
+	return true
+
+
+func _apply_resident_journal(owner: Explorer, journal: Dictionary) -> void:
+	for key: Variant in journal:
+		if key is String and key.begins_with("resident_") and journal[key] is int:
+			owner.missions.set_stage(key, journal[key])

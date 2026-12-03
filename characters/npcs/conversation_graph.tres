@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://characters/npcs/conversation_graph.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+choices = Array[Dictionary]([
+{"code": 0, "label": "Conhecer a sua história", "when": "greeting", "effect": "bio"},
+{"code": 1, "label": "Ouvir a proposta de investigação", "when": "offer", "effect": "briefing"},
+{"code": 2, "label": "Anotar a tarefa no Diário", "when": "briefing", "effect": "accept"},
+{"code": 3, "label": "Relembrar onde observar", "when": "field", "effect": "briefing"},
+{"code": 4, "label": "Comparar com o que observei", "when": "review", "effect": "question"},
+{"code": 5, "label": "Rever os dados", "when": "results", "effect": "question"},
+{"code": 6, "label": "Prefiro conferir de novo com você.", "when": "opinion", "effect": "careful"},
+{"code": 7, "label": "Já tenho certeza, sem conferir.", "when": "opinion", "effect": "rash"},
+{"code": 8, "label": "Quando o Arquivo reabrir, posso ajudar?", "when": "archive_closed", "effect": "archive"},
+{"code": 9, "label": "Há algo que você só conta a amigos?", "when": "friend", "effect": "confidence"},
+{"code": 10, "label": "Levar o recado", "when": "confidence", "effect": "favor_start"},
+{"code": 11, "label": "Entregar o recado de {from}", "when": "receiving", "effect": "favor_finish"},
+{"code": 12, "label": "Rever nossa conclusão", "when": "done", "effect": "conclusion"},
+{"code": 13, "label": "{answer1}", "when": "answer", "effect": "first"},
+{"code": 14, "label": "{answer2}", "when": "answer", "effect": "second"},
+{"code": 15, "label": "{answer3}", "when": "answer", "effect": "third"}
+])

@@ -25,6 +25,8 @@ const BagContents = preload("res://ui/components/inventory_contents.gd")
 const BagScene = preload("res://ui/components/inventory_contents.tscn")
 const CombatBook = preload("res://ui/components/combat_book.gd")
 const AppearancePanel = preload("res://ui/components/appearance_panel.gd")
+const Residents = preload("res://characters/npcs/resident_dialogue.gd")
+const ResidentPanel = preload("res://ui/components/resident_dialogue_panel.gd")
 const City = preload("res://world/cities/city_commands.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Frontier = preload("res://world/frontier/layout.gd")
@@ -101,6 +103,9 @@ var field_action: Button
 var expedition_text: Label
 var expedition_objective: Label
 var infobox := ""
+var resident_waypoint := 0
+var resident_panel: PanelContainer
+var resident_view: ResidentPanel
 var city_panel: PanelContainer
 var city_contents: VBoxContainer
 var city_activity: PanelContainer
@@ -651,6 +656,15 @@ func make_overlays() -> void:
 	field.add_child(field_action)
 	make_fieldwork_overlay()
 	make_city_overlays()
+	resident_panel = overlay("Conversas do bairro")
+	resident_view = ResidentPanel.new()
+	resident_panel.get_node("Conteudo").add_child(resident_view)
+	resident_view.choice.connect(exp_requested.emit)
+	resident_view.locate.connect(func(code: int) -> void:
+		resident_waypoint = code
+		close_overlay()
+		var person := Residents.Catalog.find(code)
+		show_toast("Morador marcado · " + String(person.name)))
 	survey_panel = overlay("Caderno de expedição")
 	var survey_column := survey_panel.get_node("Conteudo") as VBoxContainer
 	survey_heading = Look.copy("", 22, Look.GOLD)
@@ -701,7 +715,9 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity]:
+	if resident_panel != null and resident_panel.visible and resident_view.code > 0:
+		exp_requested.emit(Residents.CLOSE, resident_view.code)
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -817,6 +833,9 @@ func make_fieldwork_overlay() -> void:
 	column.add_child(fieldwork_result)
 
 func show_exploration_feedback(result: Dictionary) -> void:
+	if result.has("npc"):
+		show_resident(result)
+		return
 	if result.has("city"):
 		show_city_activity(result)
 		return
@@ -877,7 +896,7 @@ func show_region_context(title: String, forest: bool, weather: Dictionary) -> vo
 	map_view.forest = forest
 	if weather.is_empty():
 		return
-	var names := {"clear": "Céu aberto", "breeze": "Vento no dossel", "rain": "Chuva", "mist": "Neblina", "storm": "Tempestade", "snow": "Neve", "dust": "Vento e poeira", "frost": "Geada"}
+	var names := {"clear": "Céu aberto", "breeze": "Vento no dossel", "rain": "Chuva", "mist": "Neblina", "storm": "Tempestade", "snow": "Neve", "dust": "Vento e poeira", "frost": "Geada", "cave": "Galerias"}
 	var minutes := int(float(weather.get("hour", 0.0)) * 60.0)
 	weather_label.text = "%02d:%02d  ·  %s" % [floori(minutes / 60.0), minutes % 60, names.get(weather.get("weather", ""), "")]
 
@@ -1074,6 +1093,8 @@ func update_mission_book(actor: CharacterBody3D, phase: int, switches: int, onli
 			map_view.quest_marker = goals[phase]
 	if id != "archive_water" and not underground:
 		var mission := MissionCatalog.find(id)
+		if mission == null:
+			return
 		objective_title.text = mission.title
 		objective.text = mission.objectives[stages.get(id, 0)]
 		objective.visible = true
@@ -1171,12 +1192,55 @@ func show_city_activity(result: Dictionary) -> void:
 			for button in city_buttons:
 				button.disabled = true
 
-func show_city_context(city: City.Plan, at: Vector3) -> void:
-	var room := city.room_at(at)
+func show_city_context(city: City.Plan, actor: CharacterBody3D, population: Node) -> void:
+	var room := city.room_at(actor.position)
 	if room >= 0:
 		region_title.text = String(city.lots[room].name).to_upper()
 	objective_title.text = "Exploração urbana"
-	objective.text = "Use a bancada ou a porta para retornar à rua." if room >= 0 else "Explore os estabelecimentos e visite a Estação Cívica."
+	objective.text = "Use a bancada ou a porta para retornar à rua." if room >= 0 else "Procure os moradores. Use R para conversar."
+	var selected: Node3D = population.residents.get(resident_waypoint)
+	if is_instance_valid(selected) and selected.initialized and selected.city.id == city.id:
+		map_view.quest_marker = city.doorstep(selected.indoor_lot) if selected.indoor_lot >= 0 else selected.position
+	var tracked := Residents.Catalog.named(mission_book.tracking.trim_prefix("resident_"))
+	if not tracked.is_empty() and mission_book.tracking == Residents.Catalog.mission_id(tracked):
+		var step: int = actor.missions.stage(mission_book.tracking)
+		if step in [Residents.Quest.FIELD, Residents.Quest.REVIEW]:
+			var mission := MissionCatalog.find(mission_book.tracking)
+			objective_title.text = mission.title
+			objective.text = mission.objectives[step]
+			if tracked.region == city.id:
+				var worker: Node3D = population.residents.get(tracked.code)
+				if step == Residents.Quest.FIELD:
+					map_view.quest_marker = Residents.station_point(tracked)
+				elif is_instance_valid(worker) and worker.initialized:
+					map_view.quest_marker = city.doorstep(worker.indoor_lot) if worker.indoor_lot >= 0 else worker.position
 	expedition_objective.hide()
 	objective.visible = true
 	vigil_objective.hide()
+
+func show_resident_picker(candidates: Array) -> void:
+	open_overlay(resident_panel)
+	resident_view.layout_picker(candidates)
+
+func show_resident_samples(samples: Array[Dictionary]) -> void:
+	open_overlay(resident_panel)
+	resident_view.layout_picker([])
+	resident_view.identity.text = "Fichas da bancada"
+	resident_view.line.text = "Que observação você quer registrar?"
+	for citizen in samples:
+		resident_view.add_option(citizen.title, Residents.OBSERVE, citizen.code)
+	resident_view.focus_answer()
+
+func show_resident(page: Dictionary) -> void:
+	if not resident_panel.visible:
+		open_overlay(resident_panel)
+	resident_view.show_page(page, preferences.motion)
+
+
+func show_resident_directory(city: City.Plan, people: Array) -> void:
+	open_overlay(resident_panel)
+	resident_view.show_directory(city, people)
+
+func show_forest_ranger(hour: float, wet: bool, known: bool) -> void:
+	open_overlay(resident_panel)
+	resident_view.show_ranger(hour, wet, known, preferences.motion)

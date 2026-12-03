@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const ResidentLessons = preload("res://education/residents/resident_lessons.gd")
 const Civics = preload("res://education/civics/establishments.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
@@ -55,6 +56,12 @@ func _ready() -> void:
 		review.append(objective.description)
 		record.register(objective)
 		options.add_item(objective.title)
+	for citizen: Dictionary in ResidentLessons.Catalog.residents:
+		var objective := ResidentLessons.objective_for(citizen)
+		objectives.append(objective)
+		review.append(objective.description)
+		record.register(objective)
+		options.add_item(objective.title)
 	add_child(options)
 	options.select(0)
 	options.item_selected.connect(select)
@@ -86,7 +93,9 @@ func show_record() -> void:
 	for task: String in data.evidence:
 		var field_index := Survey.TASKS.find(task)
 		evidence.append(["Observação inicial", "Medição comparativa", "Conclusão em campo"][field_index]
-			if field_index >= 0 else TASKS.get(task, "Decisão no estabelecimento" if task == Civics.EVIDENCE else task))
+			if field_index >= 0 else TASKS.get(task, {
+				Civics.EVIDENCE: "Decisão no estabelecimento", ResidentLessons.FIELD: "Observação local",
+				ResidentLessons.REVIEW: "Interpretação dos dados"}.get(task, task)))
 	var text := "%s\n%s · %d/%d evidências · %d tentativas" % [objective.title,
 		"Domínio demonstrado" if book.mastered(objective.id) else "Em descoberta",
 		evidence.size(), objective.required_evidence.size(), data.attempt_count]

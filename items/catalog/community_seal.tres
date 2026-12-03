@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "community_seal"
+title = "Selo da Comunidade"
+description = "Registro físico de uma investigação concluída com um morador de Nexoria."
+category = "material"
+stack_limit = 64

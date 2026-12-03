@@ -3,6 +3,7 @@ extends VBoxContainer
 signal tracked(id: String)
 
 const Look = preload("res://ui/components/hud_theme.gd")
+const Residents = preload("res://characters/npcs/resident_dialogue.gd")
 const Catalog = preload("res://quests/catalog.tres")
 const LOCATIONS := {"archive_water": "Vale do Despertar · Iara Vidal e a comporta",
 	"valley_cartography": "Vale do Despertar · Miro e os três marcos",
@@ -15,6 +16,7 @@ var sheet: Label
 var current := 0
 var tracking := "archive_water"
 var track_button: Button
+var entries: Array[Resource] = []
 
 func _ready() -> void:
 	list = ItemList.new()
@@ -27,7 +29,7 @@ func _ready() -> void:
 	add_child(sheet)
 	track_button = Look.button("Acompanhar na HUD e no mapa", true)
 	track_button.pressed.connect(func() -> void:
-		tracking = Catalog.definitions[current].id
+		tracking = entries[current].id
 		tracked.emit(tracking)
 		render())
 	add_child(track_button)
@@ -40,15 +42,31 @@ func receive(next: Dictionary) -> void:
 			render()
 
 func render() -> void:
+	var selected := "" if entries.is_empty() else String(entries[current].id)
+	entries.clear()
+	for mission in Catalog.entries():
+		if mission.id.begins_with("resident_") and not stages.has(mission.id):
+			continue
+		entries.append(mission)
+	current = 0
 	list.clear()
-	for mission in Catalog.definitions:
+	for index in entries.size():
+		var mission := entries[index]
 		var step := int(stages.get(mission.id, 0))
 		var category := "Concluída" if step >= mission.objectives.size() - 1 else String(TYPES[mission.category])
 		list.add_item("%s · %s" % [category, mission.title])
+		if mission.id == selected:
+			current = index
 	list.select(current)
-	var mission: Resource = Catalog.definitions[current]
+	var mission := entries[current]
 	var step := clampi(stages.get(mission.id, 0), 0, mission.objectives.size() - 1)
-	sheet.text = "%s\n%s\n\n%s\nEtapa %d de %d · Recompensa de %d XP" % [mission.title,
-		LOCATIONS[mission.id], mission.objectives[step], step + 1, mission.objectives.size(), mission.reward_xp]
+	var citizen := Residents.Catalog.named(mission.id.trim_prefix("resident_"))
+	var location: String = LOCATIONS.get(mission.id, "")
+	var prize := "Recompensa de %d XP" % mission.reward_xp
+	if not citizen.is_empty():
+		location = Residents.station_name(citizen)
+		prize = "Selo da Comunidade e evidência"
+	sheet.text = "%s\n%s\n\n%s\nEtapa %d de %d · %s" % [
+		mission.title, location, mission.objectives[step], step + 1, mission.objectives.size(), prize]
 	track_button.disabled = tracking == mission.id
 	track_button.text = "Acompanhando missão" if track_button.disabled else "Acompanhar na HUD e no mapa"

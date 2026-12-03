@@ -44,3 +44,9 @@
 - As cidades são definidas por plantas Resource no catálogo de regiões. Os interiores montam somente na presença de jogadores e retornam à rua pelo lote de origem.
 - A estação usa os comandos existentes de interação da sessão. Alcance, sala e capacidade negociada são avaliados antes de alterar posição, bolsa ou aprendizagem.
 - Cada malha urbana reúne peças por lote e preserva o acabamento Pixel Art em cor, camada de textura e emissão por vértice.
+
+## Etapa 07/15 · Moradores
+
+- Os moradores com identidade substituem os percursos anônimos das cidades. Cada cidadão reutiliza os lotes e a malha de ruas da Etapa 06. A posição começa na parada do turno corrente quando a cidade é carregada.
+- A autoridade decide agenda e percorre ruas. O cliente interpola as réplicas e anima os modelos próximos. Missões, diálogos ativos e confiança são tratados por personagem.
+- Os cadernos registram observação e interpretação como evidências distintas. Os seis ensaios interativos calculam ou reproduzem medições configuradas em GDScript.

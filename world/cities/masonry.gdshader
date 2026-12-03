@@ -1,14 +1,15 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 
+uniform bool world_coordinates = true;
 uniform sampler2DArray surfaces : repeat_enable, filter_nearest_mipmap;
 varying vec3 world_point;
 varying vec3 world_normal;
 varying vec2 finish;
 
 void vertex() {
-	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	world_point = world_coordinates ? (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz : VERTEX;
+	world_normal = world_coordinates ? normalize(MODEL_NORMAL_MATRIX * NORMAL) : NORMAL;
 	finish = UV2;
 }
 

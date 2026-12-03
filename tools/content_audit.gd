@@ -68,8 +68,8 @@ func check_classes(catalog: ClassCatalog, missions: MissionCatalog) -> PackedStr
 
 func check_missions(catalog: MissionCatalog) -> PackedStringArray:
 	var issues := PackedStringArray()
-	_unique_ids(catalog.definitions, "missão", issues)
-	for mission in catalog.definitions:
+	_unique_ids(catalog.entries(), "missão", issues)
+	for mission in catalog.entries():
 		if mission == null:
 			continue
 		if not mission.valid() or mission.title.is_empty():

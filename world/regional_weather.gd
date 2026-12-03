@@ -108,8 +108,20 @@ static func sample_for(region_id: String, epoch: float, elevation: float = 0.0) 
 				state.shelter = .94
 	return state
 
-func update_view(region_id: String, focus: Vector3, epoch: float, _delta: float) -> void:
-	var state := sample_for(region_id, epoch, focus.y)
+static func sample_urban(plan: Resource, epoch: float) -> Dictionary:
+	var state := sample(epoch)
+	state["sky"] = plan.earth.lerp(Color("#859ab2"), .51)
+	if plan.style == "cave":
+		state.weather = "cave"
+		state.rain = 0.0
+		state.wind = .0
+		state.shelter = 0.0
+		state.fog = .017
+		state["vault"] = true
+	return state
+
+func update_view(region_id: String, focus: Vector3, epoch: float, _delta: float, override: Dictionary = {}) -> void:
+	var state := override if not override.is_empty() else sample_for(region_id, epoch, focus.y)
 	if state.is_empty():
 		_deactivate()
 		return
@@ -178,6 +190,16 @@ func _restore_lighting() -> void:
 		_sun.light_energy = _original_sun_energy
 
 func _update_lighting(state: Dictionary) -> void:
+	if state.get("vault", false):
+		_atmosphere.background_color = Color("#202036")
+		_atmosphere.ambient_light_color = Color("#969bbb")
+		_atmosphere.ambient_light_energy = .60
+		_atmosphere.fog_density = state.fog
+		_atmosphere.fog_light_color = Color("#342748")
+		_sun.light_color = Color("#bec5f4")
+		_sun.light_energy = .39
+		_sun.rotation_degrees = Vector3(-55.0, -36.0, 0.0)
+		return
 	var solar_angle := (float(state.hour) - 6.0) * TAU / 24.0
 	var altitude := sin(solar_angle)
 	var daylight := smoothstep(-0.20, 0.46, altitude)
