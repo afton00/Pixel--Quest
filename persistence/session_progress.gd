@@ -18,6 +18,7 @@ func restore(slot: String, actor: Explorer, lesson: Irrigation) -> bool:
 		return false
 	actor.imprint(data.kit)
 	actor.missions.restore(data.get("missions"))
+	actor.restore_exploration(data.get("exploration"))
 	actor.quest_stage = data.quest
 	actor.bells_completed = data.bells
 	var expansion: Variant = data.get("expansion", {})
@@ -43,6 +44,7 @@ func capture(id: int, slot: String, actor: Explorer, lesson: Irrigation) -> void
 	_dirty.erase(id)
 	_pending[slot] = {"kit": actor.kit, "quest": actor.quest_stage, "talent": actor.trail_step, "progression": actor.progression.encode(),
 		"bells": actor.bells_completed, "experience": actor.experience, "missions": actor.missions.encode(), "expansion": actor.bag.encode(),
+		"exploration": actor.exploration.duplicate(),
 		"learning": lesson.learning.encode(), "irrigation_stage": lesson.stage, "flow": lesson.flow, "repaired": lesson.completed}
 
 func flush() -> Error:

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=8 format=3]
+[gd_resource type="Resource" load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://world/region_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://world/region_definition.gd" id="2"]
@@ -25,6 +25,18 @@ min_xz = Vector2(35, -13)
 max_xz = Vector2(55, 13)
 priority = 10
 
+[sub_resource type="Resource" id="Forest"]
+script = ExtResource("2")
+id = "primordial_forest"
+title = "Floresta Primordial"
+node_name = "Floresta"
+scene_path = "res://world/forest/primordial_forest.tscn"
+spawn = Vector3(0, 0.06, 39)
+min_xz = Vector2(-38, 36)
+max_xz = Vector2(38, 116)
+priority = 5
+approach_margin = 5
+
 [sub_resource type="Resource" id="EnterCistern"]
 script = ExtResource("3")
 id = "enter_cistern"
@@ -48,8 +60,32 @@ destination_region = "awakening_valley"
 entrance = Vector3(46, 0, 10.60)
 arrival = Vector3(0, 0, -9.37)
 
+[sub_resource type="Resource" id="ToForest"]
+script = ExtResource("3")
+id = "waystone_to_forest"
+travel_code = 20
+prompt = "Viajar à Floresta Primordial"
+source_region = "awakening_valley"
+destination_region = "primordial_forest"
+entrance = Vector3(0, 0, 28)
+arrival = Vector3(0, 0.06, 45)
+radius = 1.9
+requirements = PackedStringArray("vale_waystone", "forest_waystone")
+
+[sub_resource type="Resource" id="ToValley"]
+script = ExtResource("3")
+id = "waystone_to_vale"
+travel_code = 21
+prompt = "Viajar ao Vale do Despertar"
+source_region = "primordial_forest"
+destination_region = "awakening_valley"
+entrance = Vector3(0, 0, 43)
+arrival = Vector3(0, 0.06, 30)
+radius = 1.9
+requirements = PackedStringArray("vale_waystone", "forest_waystone")
+
 [resource]
 script = ExtResource("1")
 fallback_id = "awakening_valley"
-definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern")])
-portals = Array[ExtResource("3")]([SubResource("EnterCistern"), SubResource("LeaveCistern")])
+definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern"), SubResource("Forest")])
+portals = Array[ExtResource("3")]([SubResource("EnterCistern"), SubResource("LeaveCistern"), SubResource("ToForest"), SubResource("ToValley")])

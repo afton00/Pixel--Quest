@@ -100,7 +100,7 @@ func check_regions(catalog: RegionCatalog) -> PackedStringArray:
 		node_names[region.node_name] = true
 		if not region.spawn.is_finite() or not region.contains(region.spawn) or not (region.min_xz.x < region.max_xz.x and region.min_xz.y < region.max_xz.y):
 			issues.append("Região %s tem limites ou entrada inválidos." % region.id)
-		if region.scene == null and not ResourceLoader.exists(region.geometry_path, "Script"):
+		if not region.has_geometry():
 			issues.append("Geometria ausente para %s." % region.id)
 	var codes: Dictionary[int, bool] = {}
 	for portal in catalog.portals:

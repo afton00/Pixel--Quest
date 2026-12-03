@@ -4,6 +4,7 @@ signal changed
 
 const LearningRecord = preload("res://education/learning_record.gd")
 const CombatTraining = preload("res://education/combat_training.gd")
+const FOREST_FIELDWORK = preload("res://education/objectives/forest_fieldwork.tres")
 const OBJECTIVE = preload("res://education/objectives/direct_proportion.tres")
 const DEMAND := Vector2i(1, 2)
 
@@ -16,6 +17,7 @@ var learning := LearningRecord.new()
 func _init() -> void:
 	learning.register(OBJECTIVE)
 	CombatTraining.register(learning)
+	learning.register(FOREST_FIELDWORK)
 
 func budget() -> int:
 	return 12 if stage == 0 else 18

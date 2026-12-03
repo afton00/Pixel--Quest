@@ -88,7 +88,7 @@ func validate_snapshot(snapshot: Dictionary, limit: int) -> bool:
 	return true
 
 static func encode(actor: Explorer) -> PackedFloat32Array:
-	var flags := int(actor.guarding) | (int(actor.trail_step) << 1) | (int(actor.bells_completed) << 2)
+	var flags := int(actor.guarding) | (int(actor.trail_step) << 1) | (int(actor.bells_completed) << 2) | (int(actor.mounted) << 3)
 	return PackedFloat32Array([
 		actor.position.x, actor.position.y, actor.position.z, actor.heading.x, actor.heading.z,
 		actor.motion, actor.dash_cooldown, actor.attack_cooldown, actor.magic_cooldown,
@@ -114,6 +114,7 @@ static func apply(actor: Explorer, state: PackedFloat32Array, position_at: Vecto
 	actor.guarding = (flags & 1) != 0
 	actor.trail_step = (flags & 2) != 0
 	actor.bells_completed = (flags & 4) != 0
+	actor.set_mounted((flags & 8) != 0)
 	var next_stage := int(state[13])
 	if actor.quest_stage == next_stage:
 		return false

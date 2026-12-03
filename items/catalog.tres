@@ -1,11 +1,13 @@
-[gd_resource type="Resource" load_steps=6 format=3]
+[gd_resource type="Resource" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://items/item_definition.gd" id="2"]
 [ext_resource type="Resource" path="res://items/catalog/mist_leaf.tres" id="3"]
 [ext_resource type="Resource" path="res://items/catalog/valley_chart.tres" id="4"]
 [ext_resource type="Resource" path="res://items/catalog/tide_charm.tres" id="5"]
+[ext_resource type="Resource" path="res://items/catalog/cedar_trail_saddle.tres" id="6"]
+[ext_resource type="Resource" path="res://items/catalog/canopy_amber.tres" id="7"]
 
 [resource]
 script = ExtResource("1")
-definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5")])
+definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])

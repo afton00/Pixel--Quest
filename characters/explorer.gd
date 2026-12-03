@@ -5,6 +5,7 @@ const Journal = preload("res://quests/mission_journal.gd")
 const Bag = preload("res://items/bag.gd")
 const Rig = preload("res://characters/explorer_rig.gd")
 const ClassWeapon = preload("res://characters/class_weapon.gd")
+const TrailMount = preload("res://characters/trail_mount.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Profiles = preload("res://characters/profiles.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -35,6 +36,9 @@ var bells_completed: bool:
 	set(value):
 		missions.set_stage("bell_vigil", 2 if value else 0)
 var bag := Bag.new()
+var exploration: Dictionary[String, int] = {}
+var mounted: bool = false
+var mount_model: TrailMount
 var energy: float = 100.0
 var mana: float = 80.0
 var replica_vitals := Vector3.ZERO
@@ -74,6 +78,31 @@ func restore_bag(state: Dictionary) -> void:
 	missions.set_stage(Bag.CARTOGRAPHY.id, bag.map_stage)
 	missions.set_stage(Bag.CISTERN_MISSION.id, int(bag.cleared))
 
+func restore_exploration(raw: Variant) -> void:
+	exploration.clear()
+	if raw is Dictionary:
+		for key: Variant in raw:
+			if key is String and not key.is_empty() and raw[key] is int and raw[key] > 0:
+				exploration[key] = raw[key]
+
+func set_mounted(enabled: bool) -> void:
+	if mounted == enabled:
+		return
+	mounted = enabled
+	if visuals == null:
+		return
+	if enabled and mount_model == null:
+		mount_model = TrailMount.new()
+		visuals.add_child(mount_model)
+		mount_model.build()
+	if mount_model != null:
+		mount_model.visible = enabled
+	skeleton.position.y = .53 if enabled else 0.0
+	weapon_socket.visible = not enabled
+	shield_socket.visible = not enabled
+	if label != null:
+		label.position.y = 3.07 if enabled else 2.19
+
 func max_health() -> int:
 	return maxi(1, roundi(replica_vitals.x if replica_vitals.x > 0.0 else progression.attribute("max_health", 100.0)))
 
@@ -112,7 +141,9 @@ func simulate(input: Vector2, delta: float) -> void:
 	if direction.length_squared() > 0.01 and dash_left <= 0:
 		heading = direction.normalized()
 	var speed := progression.attribute("speed", SPEED) * combat_move_factor
-	if guarding:
+	if mounted:
+		speed *= 1.65
+	elif guarding:
 		speed *= 0.48
 	elif sprinting:
 		speed *= 1.32
@@ -151,7 +182,10 @@ func _process(delta: float) -> void:
 	stride += delta * SPEED * smoothed_motion
 	var pose := actions.current_animation
 	guard_weight = lerpf(guard_weight, 1.0 if guarding else 0.0, 1.0 - exp(-16.0 * delta))
-	skeleton.locomotion(stride, smoothed_motion, idle_time, pose, pose_weight, guard_weight)
+	skeleton.locomotion(stride, 0.0 if mounted else smoothed_motion, idle_time, pose, pose_weight, guard_weight)
+	if mounted and mount_model != null:
+		mount_model.animate(delta, smoothed_motion)
+		skeleton.riding_pose(stride, smoothed_motion)
 	if ring != null:
 		ring.scale.x = 1.0 + pose_weight * 0.10 + guard_weight * 0.13
 		ring.scale.z = ring.scale.x
@@ -175,7 +209,7 @@ func set_tag(title: String, own: bool) -> void:
 	if visuals == null:
 		return
 	if label == null:
-		label = Geo.marker(self, Vector3(0, 2.19, 0), title, Color("#fff1bc"))
+		label = Geo.marker(self, Vector3(0, 3.07 if mounted else 2.19, 0), title, Color("#fff1bc"))
 	label.text = title
 	label.visible = not own
 	if own and ring == null:

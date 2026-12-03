@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/exploration_site.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "clearing"
+title = "Clareira em Regeneração"
+position = Vector3(12, 0, 69)
+observation = "No espaço aberto entre árvores adultas, a luz chega ao solo. Há brotos, arbustos e troncos em decomposição."
+question = "O que pode ocorrer aqui ao longo de muitos anos?"
+answers = PackedStringArray("As espécies podem mudar gradualmente à medida que luz, solo e abrigo mudam.", "A clareira perde toda a vida assim que as árvores mais altas voltam.", "Os mesmos tipos de plantas permanecem para sempre.")
+correct = 0
+explanation = "Na sucessão ecológica, as comunidades mudam com o tempo. Em uma clareira, plantas que toleram mais luz podem chegar cedo e mudar as condições para quem vem depois."

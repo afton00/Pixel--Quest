@@ -1,0 +1,18 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://world/forest/primordial_forest.gd" id="1"]
+[ext_resource type="Script" path="res://world/forest/primordial_terrain.gd" id="2"]
+[ext_resource type="Script" path="res://world/forest/primordial_flora.gd" id="3"]
+[ext_resource type="Script" path="res://world/forest/primordial_landmarks.gd" id="4"]
+
+[node name="FlorestaPrimordial" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Terrain" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Flora" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Landmarks" type="Node3D" parent="."]
+script = ExtResource("4")

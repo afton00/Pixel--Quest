@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://items/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "canopy_amber"
+title = "Âmbar do Dossel"
+description = "Resina antiga do tesouro atrás do rochedo. A resina pode aprisionar partículas e pequenos organismos."
+category = "collectible"
+rarity = "rare"
+stack_limit = 1

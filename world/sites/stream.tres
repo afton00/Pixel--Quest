@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/exploration_site.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "stream"
+title = "Leito do Córrego"
+position = Vector3(-11, 0, 61)
+observation = "A água passa entre pedras altas antes de terminar no lago. Compare a altura do leito com a margem."
+question = "O que explica o sentido da água neste córrego?"
+answers = PackedStringArray("A água corre em direção ao trecho mais frio.", "A gravidade leva a água das partes mais altas às mais baixas.", "A água procura ficar longe das árvores.")
+correct = 1
+explanation = "A gravidade move a água em direção às cotas mais baixas. Depressões no relevo podem acumular a água e formar lagos."

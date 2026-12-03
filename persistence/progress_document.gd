@@ -25,7 +25,7 @@ static func validate(raw: Variant) -> Dictionary:
 	if (stage >= Quest.RETURN and not repaired) or (talent and stage != Quest.DONE):
 		return {}
 	var xp: Variant = raw.get("experience", 0)
-	if xp is not int or xp < 0 or not _valid_id_map(raw.get("missions", {}), false):
+	if xp is not int or xp < 0 or not _valid_id_map(raw.get("missions", {}), false) or not _valid_id_map(raw.get("exploration", {}), false):
 		return {}
 	if not _valid_expansion(raw.get("expansion", {})) or not _valid_progression(raw.get("progression", {})) or not _valid_learning(raw.get("learning", {})):
 		return {}

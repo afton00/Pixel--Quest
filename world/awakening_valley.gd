@@ -4,6 +4,7 @@ const Vigil = preload("res://quests/bell_vigil.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
+const SouthernRoad = preload("res://world/valley_south/route.tscn")
 const INTERACTION_DISTANCE: float = 2.15
 const VALVE := Vector3(-3.5, 0, -3.7)
 const GUIDE := Vector3(-2.75, 0, 0.30)
@@ -44,7 +45,8 @@ func build(draw: bool) -> void:
 	Geo.obstacle(self, Vector3(0, -0.4, 0), Vector3(34, 0.8, 28))
 	for edge: float in [-1.0, 1.0]:
 		Geo.obstacle(self, Vector3(16.3 * edge, 1.2, 0), Vector3(1, 2.6, 28))
-		Geo.obstacle(self, Vector3(0, 1.2, 13.6 * edge), Vector3(34, 2.6, 1))
+		Geo.obstacle(self, Vector3(9.65 * edge, 1.2, 13.6), Vector3(14.7, 2.6, 1))
+	Geo.obstacle(self, Vector3(0, 1.2, -13.6), Vector3(34, 2.6, 1))
 	Geo.obstacle(self, Vector3(-10.1, 0.5, -5.45), Vector3(3.2, 1.5, 17.1))
 	Geo.obstacle(self, Vector3(-10.1, 0.5, 9.4), Vector3(3.2, 1.5, 9.2))
 	for rail_z in [3.02, 4.92]:
@@ -60,6 +62,9 @@ func build(draw: bool) -> void:
 	gate_body = Geo.obstacle(self, GATE + Vector3(0, 0.65, 0), Vector3(2.55, 1.3, 0.42))
 	for side: float in [-1.0, 1.0]:
 		Geo.obstacle(self, Vector3(1.57 * side, 1.4, GATE.z), Vector3(0.54, 2.8, 0.75))
+	var southern_road := SouthernRoad.instantiate()
+	add_child(southern_road)
+	southern_road.build(draw)
 	if not draw:
 		return
 	add_lighting()

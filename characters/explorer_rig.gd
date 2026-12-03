@@ -98,6 +98,18 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 			turn(shoulders[side], Vector3(-swing * .36 - strike * 1.40 - spell * .78 + dodge * .47, strike * 1.42, -.09 - strike * .57))
 			turn(elbows[side], Vector3(-.19 - strike * .54 - spell * .52, strike * .20, 0))
 
+func riding_pose(distance: float, movement: float) -> void:
+	set_bone_pose_position(hips, Vector3(0, sin(distance * 7.0) * movement * .023, .12))
+	turn(spine, Vector3(.11, 0, 0))
+	for side in range(2):
+		var direction := -1.0 if side == 0 else 1.0
+		var leg := legs[side]
+		turn(leg.x, Vector3(.61, 0, direction * .53))
+		turn(leg.y, Vector3(-.89, 0, -direction * .26))
+		turn(leg.z, Vector3(.23, 0, 0))
+		turn(shoulders[side], Vector3(.52, 0, 0))
+		turn(elbows[side], Vector3(.48, 0, 0))
+
 func place_foot(chain: Vector3i, z: float, y: float, pitch: float) -> void:
 	var span := clampf(Vector2(z, y).length(), .06, UPPER_LEG + LOWER_LEG - .004)
 	var hip_angle := atan2(-z, -y) + acos(clampf((UPPER_LEG * UPPER_LEG + span * span - LOWER_LEG * LOWER_LEG) / (2 * UPPER_LEG * span), -1, 1))

@@ -13,6 +13,8 @@ const Irrigation = preload("res://education/irrigation.gd")
 const PixelRender = preload("res://art/pixel_render.gd")
 const AdvancedFX = preload("res://art/advanced_combat_fx.gd")
 const StageCombat = preload("res://networking/stage_combat.gd")
+const World = preload("res://world/exploration.gd")
+const Weather = preload("res://world/regional_weather.gd")
 const PixelFX = preload("res://art/combat_fx.gd")
 const HUD = preload("res://ui/hud.gd")
 
@@ -28,6 +30,8 @@ var irrigation: Irrigation
 var quest_stage: int = 0
 var departing: bool = false
 var save_dir_override: String = ""
+var regional_weather: Weather
+var _forest_wind: float = -1.0
 
 func _ready() -> void:
 	var from_menu := get_tree().has_meta("nexoria_profile")
@@ -93,6 +97,9 @@ func _ready() -> void:
 	session.archive_opened.connect(update_world_irrigation)
 	if not dedicated:
 		configure_input()
+		regional_weather = Weather.new()
+		regional_weather.configure(world.valley_light, world.key_light)
+		add_child(regional_weather)
 		camera = CameraRig.new()
 		add_child(camera)
 		pixel_render = PixelRender.new()
@@ -124,6 +131,7 @@ func _ready() -> void:
 		session.vigil_changed.connect(world.show_vigil)
 		session.saved_status.connect(hud.show_toast)
 		session.expedition_note.connect(hud.show_toast)
+		session.exploration_feedback.connect(hud.show_exploration_feedback)
 		hud.exp_requested.connect(session.exp_action)
 		session.phrase_received.connect(hud.add_phrase)
 		hud.quest_requested.connect(advance_quest)
@@ -163,6 +171,7 @@ func configure_input() -> void:
 	bind_keys("charged_attack", [KEY_G])
 	bind_keys("parry", [KEY_H])
 	bind_keys("practice_projectile", [KEY_X])
+	bind_keys("trail_mount", [KEY_M])
 	for index in range(6):
 		bind_keys("class_skill_%d" % index, [KEY_1 + index])
 	if InputMap.action_get_events("guard").size() == 1:
@@ -185,7 +194,7 @@ func bind_keys(action: StringName, keys: Array[int]) -> void:
 		input.physical_keycode = key as Key
 		InputMap.action_add_event(action, input)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if hud == null:
 		return
 	var actor := session.own_player()
@@ -205,13 +214,19 @@ func _physics_process(_delta: float) -> void:
 		PixelFX.emit_at(self, actor.position + Vector3.UP * .16, &"escudo", 1.78, .36)
 	last_guard = actor.guarding
 	hud.show_actor(actor, camera)
+	var region := Regions.region_at(actor.position)
+	var in_forest := region.id == World.FOREST
 	var in_cistern := Campaign.in_cistern(actor.position)
-	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern, session.archive_open, actor.bells_completed,
+	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest, session.archive_open, actor.bells_completed,
 		session.vigil_mask, session.vigil_progress)
+	var epoch := session.world_epoch()
+	if in_forest:
+		world.update_biome(false)
+	update_regional_weather(region.id, actor.position, epoch, delta)
 	world.update_biome(in_cistern)
 	campaign.show_region(in_cistern)
-	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online)
-	hud.region_title.text = Regions.region_at(actor.position).title.to_upper()
+	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online, in_forest)
+	hud.show_region_context(region.title, in_forest, Weather.sample(epoch) if in_forest else {})
 	campaign.show_profile(actor.bag, session.archive_open and actor.bag.map_stage == 5)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
@@ -247,6 +262,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		session.request_advanced(StageCombat.PARRY)
 	elif event.is_action_pressed("practice_projectile"):
 		session.request_advanced(StageCombat.PRACTICE)
+	elif event.is_action_pressed("trail_mount") and session.world_available():
+		var actor := session.own_player()
+		if actor == null:
+			return
+		if actor.bag.count(World.SADDLE) == 0:
+			hud.show_toast("Obtenha a sela na Estação dos Rastros.")
+		elif actor.mounted or World.in_mount_range(actor.position):
+			session.exp_action(World.MOUNT, 0)
+		else:
+			hud.show_toast("Chame o Cedrilho no Caminho dos Marcos ou em uma trilha aberta da Floresta.")
 	elif event.is_action_pressed("interact"):
 		var actor := session.own_player()
 		if actor != null and not talk_to_guide() and not interact():
@@ -311,6 +336,16 @@ func on_player_change(body: CharacterBody3D) -> void:
 	if body == null:
 		hud.close_overlay()
 		hud.prompt.text = ""
+		update_regional_weather("", Vector3.ZERO, session.world_epoch(), 0.0)
+
+func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float) -> void:
+	regional_weather.update_view(region_id, focus, epoch, delta)
+	var forest := session.region_runtime.get_scene(World.FOREST)
+	if region_id != World.FOREST or forest == null:
+		_forest_wind = -1.0
+	elif not is_equal_approx(_forest_wind, regional_weather.wind_strength) and forest.has_method("set_wind"):
+		_forest_wind = regional_weather.wind_strength
+		forest.call("set_wind", _forest_wind)
 
 func close_valve() -> void:
 	hud.set_valve_open(false)
@@ -426,10 +461,14 @@ func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 		return exp_prompt(activate, Expansion.MARK, mark, "Registrar " + Campaign.TITLES[mark])
 	var route := Regions.nearby_portal(at)
 	if route != null:
-		if Regions.can_travel(route.id, at, Expansion.travel_facts(actor, session.archive_open)):
+		if Regions.can_travel(route.id, at, World.facts(actor, Expansion.travel_facts(actor, session.archive_open))):
 			return exp_prompt(activate, Expansion.TRAVEL, route.travel_code, route.prompt)
-		if route.id != "enter_cistern" or session.archive_open:
+		if not route.blocked_prompt.is_empty() and (route.id != "enter_cistern" or session.archive_open):
 			return route.blocked_prompt
+	if session.world_available():
+		var point := World.nearby(actor)
+		if point >= 0:
+			return exp_prompt(activate, World.INTERACT, point, World.title(actor, point))
 	if session.expedition.phase == 1:
 		for index in range(2):
 			if Campaign.close_to(at, Campaign.SWITCHES[index]):

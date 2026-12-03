@@ -8,8 +8,9 @@
 | Fase 05 · Fundação para expansão | Módulos de sessão, catálogos, diário configurável, domínio pedagógico e contrato de persistência. |
 | Etapa 01/14 · Arquitetura, fundação e escalabilidade | Auditoria dos catálogos, residência por região, admissão autoritativa, pré-verificação de migração e regressões. |
 | Etapa 02/14 · Classes, armas, habilidades e combate | Três classes, dezoito habilidades, especializações, treino e validação em rede. |
-| Etapas 03–14 · Conteúdo e operação seguintes | Testar novas classes e atividades com jogadores, adicionar regiões, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
+| Etapa 05/14 · Mundo aberto | Primeira expansão jogável no eixo Vale–Floresta. A implantação das demais regiões segue as ondas do mapa continental. |
+| Demais etapas · Conteúdo e operação | Testar classes e atividades com jogadores, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 
 Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)
 
-A Etapa 01 é a base da sequência de 14 etapas. Os escopos das próximas etapas serão incorporados ao roadmap à medida que forem definidos. [Entrega da Etapa 01](ETAPA_01.md)
+A Etapa 01 é a base da sequência de 14 etapas. O mapa prevê Reino das Montanhas, Pântano Ancestral e Desfiladeiro dos Gigantes no próximo circuito do continente. [Entrega da Etapa 01](ETAPA_01.md) · [Mapa do continente](WORLD_MAP.md)

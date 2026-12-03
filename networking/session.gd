@@ -16,6 +16,7 @@ signal bag_changed
 signal expedition_note(message: String)
 signal combat_view_changed(state: Dictionary)
 signal combat_visual(event: Dictionary)
+signal exploration_feedback(result: Dictionary)
 
 const Expedition = preload("res://quests/expedition.gd")
 const Advanced = preload("res://combat/advanced_combat.gd")
@@ -38,6 +39,7 @@ const Profiles = preload("res://characters/profiles.gd")
 const PHRASES: Array[String] = ["Olá!", "Vamos à comporta.", "Boa partida!", "Preciso de ajuda no pátio."]
 const Dummy = preload("res://combat/training_dummy.gd")
 const RegionRuntime = preload("res://world/region_runtime.gd")
+const World = preload("res://world/exploration.gd")
 const Valley = preload("res://world/awakening_valley.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const DEFAULT_PORT: int = 7450
@@ -89,6 +91,12 @@ var _advanced_queue: Dictionary[int, Array] = {}
 var _combat_events: Array[Dictionary] = []
 var _combat_state_elapsed: float = 0.0
 var _replica_classes: Dictionary = {}
+var _world_command_at: Dictionary[int, int] = {}
+var _world_peers: Dictionary[int, bool] = {}
+var _world_clock_origin: float = -1.0
+var _world_clock_received: int
+var _world_clock_elapsed: float = 0.0
+var _world_marks: Dictionary = {}
 
 func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	mode = requested_mode
@@ -171,6 +179,7 @@ func on_connected() -> void:
 	var scoped_key := Identity.scoped_credential(credential, transport.registration_scope)
 	register_explorer.rpc_id(1, String(profile.alias), int(profile.kit), scoped_key)
 	receive_action.rpc_id(1, StageCombat.HELLO)
+	receive_action.rpc_id(1, World.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -182,6 +191,8 @@ func disconnected(message: String) -> void:
 	connected = false
 	multiplayer.multiplayer_peer = null
 	owner_combat_view = {}
+	_world_clock_origin = -1.0
+	_world_marks = {}
 	_replica_classes = {}
 	combat_view_changed.emit(owner_combat_view)
 	for peer_id: int in players.keys():
@@ -239,6 +250,8 @@ func spawn(id: int, at: Vector3) -> Explorer:
 func despawn(id: int) -> void:
 	identity.release(id)
 	advanced_peers.erase(id)
+	_world_peers.erase(id)
+	_world_command_at.erase(id)
 	_sent_combat.erase(id)
 	_advanced_queue.erase(id)
 	stage_combat.detach(id)
@@ -289,8 +302,10 @@ func request_dash() -> void:
 
 func dash(id: int) -> void:
 	var actor: Explorer = players.get(id)
-	if actor != null and actor.health > 0 and actor.dash():
-		broadcast_pose(id, &"esquiva")
+	if actor != null and actor.health > 0:
+		actor.set_mounted(false)
+		if actor.dash():
+			broadcast_pose(id, &"esquiva")
 
 func request_magic() -> void:
 	if mode == Mode.SOLO:
@@ -299,7 +314,10 @@ func request_magic() -> void:
 		receive_action.rpc_id(1, 2)
 
 func cast_seal(id: int) -> void:
-	if Combat.cast_seal(id, players.get(id), dummy, sentinel, expedition):
+	var actor: Explorer = players.get(id)
+	if actor != null:
+		actor.set_mounted(false)
+	if Combat.cast_seal(id, actor, dummy, sentinel, expedition):
 		broadcast_pose(id, &"selo")
 
 func broadcast_pose(id: int, action: StringName) -> void:
@@ -502,6 +520,7 @@ func attack(id: int) -> bool:
 	var actor: Explorer = players.get(id)
 	if actor == null or actor.health <= 0 or actor.attack_cooldown > 0:
 		return false
+	actor.set_mounted(false)
 	if advanced != null and actor.progression.definition.id in StageCombat.Catalog.selectable_classes:
 		return advanced.basic(actor, id)
 	var hit := Combat.attack(id, actor, dummy, sentinel, expedition)
@@ -521,6 +540,9 @@ func _physics_process(delta: float) -> void:
 		next_save = 0.0
 		flush_progress()
 	roster.simulate(delta, mode == Mode.SOLO)
+	for actor: Explorer in players.values():
+		if actor.mounted and (actor.guarding or not World.in_mount_range(actor.position)):
+			actor.set_mounted(false)
 	advanced.tick(players, delta)
 	_run_advanced_queue()
 	if region_runtime != null:
@@ -535,6 +557,12 @@ func _physics_process(delta: float) -> void:
 	if mode == Mode.SERVER and archive_open:
 		update_vigil(delta)
 	if mode == Mode.SERVER and not players.is_empty():
+		_world_clock_elapsed += delta
+		if _world_clock_elapsed >= 15.0:
+			_world_clock_elapsed = 0.0
+			for id: int in _world_peers:
+				if Transport.connected_peer(multiplayer.multiplayer_peer, id):
+					_send_world_state(id, players[id])
 		to_snapshot += delta
 		if to_snapshot >= 0.065:
 			to_snapshot = 0.0
@@ -607,6 +635,10 @@ func receive_action(action: int) -> void:
 		2: cast_seal(id)
 		StageCombat.HELLO:
 			advanced_peers[id] = true
+		World.HELLO:
+			if not _world_peers.has(id):
+				_world_peers[id] = true
+				_send_world_state(id, players[id])
 		_:
 			if advanced_peers.has(id) and action >= StageCombat.CAST_FIRST and action <= StageCombat.PRACTICE:
 				_enqueue_advanced(id, action)
@@ -631,6 +663,7 @@ func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool
 			actor.set_class_appearance(_replica_classes.get(id, ""))
 			if actor == own_player():
 				_set_replica_vitals(actor, owner_combat_view.get("vitals"))
+				actor.restore_exploration(_world_marks)
 			if roster.aliases.has(id):
 				actor.alias = roster.aliases[id]
 				actor.set_tag(actor.alias, actor == own_player())
@@ -666,6 +699,8 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 		return false
 	if action == Expedition.TRAVEL:
 		return travel(actor, target)
+	if action in [World.INTERACT, World.ANSWER, World.MOUNT]:
+		return apply_world_command(id, actor, action, target)
 	if not expedition.command(id, actor, action, target):
 		return false
 	mark_progress(actor)
@@ -678,11 +713,12 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 func travel(actor: Explorer, code: int) -> bool:
 	if region_runtime == null:
 		return false
-	var destination := region_runtime.prepare_travel(code, actor.position, Expedition.travel_facts(actor, archive_open))
+	var destination := region_runtime.prepare_travel(code, actor.position, World.facts(actor, Expedition.travel_facts(actor, archive_open)))
 	if destination == null:
 		return false
 	advanced.cancel_owned(actor)
 	stage_combat.detach(roster.peer_for(actor))
+	actor.set_mounted(false)
 	actor.position = destination.arrival
 	actor.velocity = Vector3.ZERO
 	actor.dash_left = 0.0
@@ -700,6 +736,39 @@ func send_owner_state(id: int, actor: Explorer) -> void:
 	state["vitals"] = Vector3(actor.max_health(), actor.max_mana(), actor.max_energy())
 	apply_bag.rpc_id(id, state)
 
+func world_available() -> bool:
+	return mode == Mode.SOLO or _world_clock_origin >= 0.0
+
+func world_epoch() -> float:
+	if mode == Mode.CLIENT and _world_clock_origin >= 0.0:
+		return _world_clock_origin + float(Time.get_ticks_msec() - _world_clock_received) / 1000.0
+	return Time.get_unix_time_from_system()
+
+func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> bool:
+	if mode == Mode.SERVER:
+		var now := Time.get_ticks_msec()
+		if not _world_peers.has(id) or now - _world_command_at.get(id, -1000) < 220:
+			return false
+		_world_command_at[id] = now
+	var lesson: Irrigation = quests.lessons.get(id)
+	var result := World.perform(actor, lesson.learning if lesson != null else null, action, target)
+	if result.is_empty():
+		return false
+	if result.get("changed", false):
+		mark_progress(actor)
+		if mode == Mode.SERVER:
+			send_owner_state(id, actor)
+		else:
+			bag_changed.emit()
+	if mode == Mode.SERVER:
+		_send_world_state(id, actor, result)
+	else:
+		exploration_feedback.emit(result)
+	return true
+
+func _send_world_state(id: int, actor: Explorer, result: Dictionary = {}) -> void:
+	apply_bag.rpc_id(id, {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result})
+
 @rpc("authority", "call_remote", "reliable", 2)
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
@@ -710,6 +779,21 @@ func apply_bag(state: Dictionary) -> void:
 		return
 	if state.has("combat_state"):
 		_apply_combat_state(state.combat_state, state.get("combat_classes", {}))
+		return
+	if state.has("world_clock"):
+		var clock: Variant = state.world_clock
+		if clock is float and is_finite(clock) and clock >= 0.0:
+			_world_clock_origin = clock
+			_world_clock_received = Time.get_ticks_msec()
+		var marks: Variant = state.get("world_marks")
+		if marks is Dictionary:
+			_world_marks = marks
+			var owner := own_player()
+			if owner != null:
+				owner.restore_exploration(marks)
+		var result: Variant = state.get("world_result")
+		if result is Dictionary and not result.is_empty():
+			exploration_feedback.emit(result)
 		return
 	var actor := own_player()
 	if actor == null:
@@ -764,7 +848,10 @@ func perform_advanced(id: int, code: int) -> bool:
 		return false
 	if code == 0:
 		return attack(id)
-	return stage_combat.run(id, players.get(id), code, quests.lessons.get(id))
+	var actor: Explorer = players.get(id)
+	if actor != null and code >= StageCombat.CAST_FIRST and code <= StageCombat.PARRY:
+		actor.set_mounted(false)
+	return stage_combat.run(id, actor, code, quests.lessons.get(id))
 
 func advanced_view(id: int) -> Dictionary:
 	var actor: Explorer = players.get(id)
@@ -784,6 +871,7 @@ func _run_advanced_queue() -> void:
 func _on_respawn(actor: Explorer) -> void:
 	advanced.cancel_owned(actor)
 	stage_combat.detach(roster.peer_for(actor))
+	actor.set_mounted(false)
 
 func _on_training_sample(id: int, event: String, first: float, second: float) -> void:
 	stage_combat.observe(id, players.get(id), event, first, second, quests.lessons.get(id))

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://education/learning_objective.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "forest_fieldwork"
+title = "Ler a paisagem da Floresta"
+description = "Use observações do córrego, da clareira e da crista para interpretar escoamento, sucessão ecológica e curvas de nível."
+required_evidence = PackedStringArray("stream", "clearing", "ridge")

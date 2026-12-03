@@ -32,6 +32,10 @@ Na sessão com dois jogadores, restaurem a irrigação para liberar **A Vigília
 
 Pressione **P** perto do alvo de treino para escolher Guardião, Explorador ou Arcanista. Confirme a classe para o personagem e use **1–6** para as habilidades. Pressione e solte **G** para carregar o ataque, use **H** para aparar e **K** para manter a guarda. No mesmo livro, abra a aba Treino. **X** dispara o projétil usado no exercício de física. [Classes](docs/CLASS_DESIGN.md) · [Habilidades](docs/ABILITY_CATALOG.md)
 
+## Caminho dos Marcos e Floresta Primordial
+
+Siga a estrada para o sul do Vale. Visite os dois marcos e pressione **E** para sintonizá-los e liberar a viagem rápida. Use **E** também nas descobertas do córrego, da clareira e da crista. Passe pela Estação dos Rastros para obter a sela do Cedrilho e use **M** para montar nos trechos externos. [Mapa e coordenadas](docs/WORLD_MAP.md)
+
 ## A Cisterna das Marés
 
 Além de restaurar a irrigação, faça o percurso de cartografia com Miro. A carta libera a entrada da Cisterna junto ao Arquivo. Lá, os guardiões protegem duas válvulas. Em dupla, cada jogador abre uma e permanece perto dela até a outra ativar. Em solo, acione uma de cada vez. O chefe avisa os ataques no chão. Ao vencer, abra o tesouro, pressione **B** e equipe o amuleto.
@@ -84,6 +88,11 @@ godot --headless --path . --script tests/class_catalog_02.gd
 godot --headless --path . --script tests/combat_runtime_02.gd
 godot --headless --path . --script tests/combat_training_02.gd
 godot --headless --path . --script tests/stage_two.gd
+godot --headless --path . --script tests/world_exploration_05.gd
+godot --headless --path . --script tests/regional_weather_05.gd
+godot --headless --path . --fixed-fps 120 --script tests/forest_geometry_05.gd
+bash tests/run_world_05.sh
+NEXORIA_TRANSPORT=wss bash tests/run_world_05.sh
 bash tests/run_stage_two.sh
 bash tests/run_network.sh
 NEXORIA_TRANSPORT=wss bash tests/run_network.sh
@@ -92,6 +101,12 @@ bash tests/run_cistern.sh
 ```
 
 Os testes WSS usam OpenSSL para gerar certificados temporários. Para verificar interoperabilidade, importe os recursos de cada checkout e use `NEXORIA_TEST_SERVER_PROJECT` ou `NEXORIA_TEST_CLIENT_PROJECT` com o caminho absoluto da outra versão em `tests/run_network.sh`. O teste da Cisterna aceita `NEXORIA_TEST_HOST` para trocar o loopback por um endereço da máquina. Para medir fluidez em uma máquina com GPU física, rode o benchmark em uma janela.
+
+Para reproduzir as imagens da expansão, abra o jogo com o script de captura e indique um diretório de saída.
+
+```sh
+godot --path . --resolution 1280x800 --script tools/capture_world_05.gd -- --output=/tmp/nexoria-capturas
+```
 
 ```sh
 godot --path . --resolution 1280x800 --script tools/benchmark.gd -- --cistern --profile=1 --require-hardware

@@ -12,11 +12,15 @@ var _parent: Node
 var _draw: bool
 var _scenes: Dictionary[String, Node3D] = {}
 var _resident: Dictionary[String, bool] = {}
+var _approaches: Array[Region] = []
 
 func _init(source: Catalog, parent: Node, draw: bool) -> void:
 	catalog = source
 	_parent = parent
 	_draw = draw
+	for definition in catalog.definitions:
+		if definition != null and definition.approach_margin > 0:
+			_approaches.append(definition)
 
 func mount_initial() -> Error:
 	if catalog.find(catalog.fallback_id) == null:
@@ -54,6 +58,9 @@ func prepare_position(position: Vector3) -> void:
 	var definition := catalog.region_at(position)
 	if definition != null:
 		ensure_mounted(definition.id)
+	for approach in _approaches:
+		if approach.within_approach(position):
+			ensure_mounted(approach.id)
 
 func refresh(positions: Array) -> void:
 	var occupied: Dictionary[String, bool] = {}
@@ -62,6 +69,10 @@ func refresh(positions: Array) -> void:
 		if definition != null and not occupied.has(definition.id):
 			occupied[definition.id] = true
 			ensure_mounted(definition.id)
+		for approach in _approaches:
+			if not occupied.has(approach.id) and approach.within_approach(position):
+				occupied[approach.id] = true
+				ensure_mounted(approach.id)
 	for id: String in _scenes.keys():
 		if _resident.has(id) or occupied.has(id):
 			continue

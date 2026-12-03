@@ -46,10 +46,10 @@ func run() -> void:
 	Input.parse_input_event(wheel)
 	await ticks(30)
 	verify(game.camera.size < zoom_before - 0.4, "roda do mouse aproxima a câmera")
-	player.position = Vector3(0, 0, 12.6)
+	player.position = Vector3(5, 0, 12.6)
 	Input.action_press("move_down")
 	await ticks(25)
-	verify(player.global_position.z < 13.1, "colisão impede sair pelo limite sul")
+	verify(player.global_position.z < 13.1, "colisão preserva o limite sul fora da nova passagem")
 	Input.action_release("move_down")
 	var dummy: Node3D = game.session.dummy
 	player.position = dummy.position + Vector3(0, 0, 5)

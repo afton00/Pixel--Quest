@@ -13,3 +13,7 @@ Os modelos do pátio são originais. `tools/build_voxel_kit.py` gera o GLB em Bl
 Os PNGs de `assets/textures/` são gerados pelo código original em `tools/build_pixel_textures.py`. Doze máscaras combinam os padrões definidos no gerador com recortes filtrados em escala de cinza de um estudo original feito com GPT Image Generator. O estudo está identificado como conceito e as demais capturas em `docs/capturas/pixel-3d/` vieram da execução do Godot. [Conceito de materiais](capturas/pixel-3d/conceito-materiais.png)
 
 O GLB mantém malhas originais produzidas em Blender pelo script do projeto. As peças de Miro, Ayla, Guardião e protagonista foram desenhadas por coordenadas e volumes. Shaders, ícones PNG, molduras, texturas e código são ativos produzidos para esta versão. Nenhuma textura, modelo ou captura do PixShard foi incluída nos recursos do jogo.
+
+## Etapa 05/14 · Floresta Primordial
+
+O kit de cinco malhas de vegetação e rochas foi produzido em Blender por `world/forest/build_meshes.py`. As duas máscaras de 16 × 16, os shaders de superfície e água, a geografia, a montaria e as criaturas são originais de Nexoria. `world/forest/build_patterns.py` reproduz as máscaras do bioma.

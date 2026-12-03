@@ -1,5 +1,13 @@
 # Histórico
 
+## Etapa 05/14 · Continente e primeira expansão
+
+- Abre o Caminho dos Marcos entre o Vale e a Floresta Primordial. Acrescenta trilhas alternativas, lago, córrego, ponte, cachoeira, ruínas, trilha de encosta e uma gruta com tesouro.
+- Carrega a Floresta por aproximação e libera a cena quando a área fica vazia. Agrupa vegetação em lotes de 16 m com níveis de detalhe e alcance de visibilidade.
+- Acrescenta ciclo de iluminação, chuva, neblina e vento a partir de um relógio comum. A patrulheira, a fauna e o lume-de-resina têm comportamentos locais que variam com o ciclo.
+- Registra os marcos de viagem, o tesouro e a sela de montaria por personagem. A autoridade valida interações, viagem e respostas de campo junto aos pontos de descoberta.
+- Desenha vinte regiões em seis ondas no catálogo do continente e mantém jogáveis o Vale, a Floresta e a Cisterna.
+
 ## Etapa 02/14 · Classes e combate
 
 - Adiciona Guardião, Explorador e Arcanista, dezoito habilidades e árvores com seis especializações.

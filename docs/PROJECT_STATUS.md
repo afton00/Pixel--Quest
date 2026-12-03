@@ -1,4 +1,4 @@
-# Estado do projeto · Etapa 02/14
+# Estado do projeto · Etapa 05/14
 
 ## Jogável
 
@@ -8,6 +8,36 @@
 - Bolsa por ID, slots, atributos de equipamento e compatibilidade com os saves da 0.5.0. O menu mantém a cópia e recuperação criptografadas.
 - ENet em loopback e WSS/TLS privado com autoridade de servidor. O limite da sessão permanece em 12 clientes.
 - Pixel Art 3D do Vale e da Cisterna, 24 famílias de textura, três perfis gráficos e HUD nativa com cenas reutilizáveis.
+- Caminho dos Marcos no Vale, com travessia a pé para a Floresta Primordial, três descobertas, tesouro, montaria e viagem rápida descoberta em jogo.
+
+## Etapa 05/14 · Primeira expansão do mundo
+
+O Caminho dos Marcos prolonga o Vale ao sul e cruza fisicamente a fronteira com a Floresta. A estrada principal leva à Estação dos Rastros e à encosta. Os desvios levam ao lago, à clareira, às ruínas, ao córrego, à cachoeira e a um esconderijo na gruta. O portal do Arquivo mantém o acesso à Cisterna.
+
+A Floresta carrega a cena quando alguém se aproxima pela estrada e libera seus nós quando a área e a faixa de aproximação ficam vazias. O terreno e a vegetação são agrupados em lotes de 16 m. Há copas em dois níveis de detalhe e descarregamento por distância da fauna. A geração de detalhe respeita as rotas, os marcos e os pontos de interesse desenhados à mão. O servidor dedicado constrói as colisões e usa os mesmos limites de travessia.
+
+O relógio compartilhado dá o mesmo ciclo de dia e noite e os mesmos períodos de chuva, neblina e vento aos clientes. Rita, aves, cervo e lume-de-resina mudam de comportamento durante os eventos. Os marcos de viagem, a sela, o tesouro e o caderno de campo persistem por personagem. As descobertas de escoamento, sucessão ecológica e curvas de nível têm feedback e histórico de tentativas separado do XP.
+
+Os arquivos desta entrega partem da Etapa 02 no histórico local. Das vinte regiões do continente, Vale e Floresta estão jogáveis. As dezoito restantes têm identidade e conexões descritas no catálogo e no mapa. A Cisterna é uma masmorra da campanha.
+
+[Desenho do mundo](WORLD_DESIGN.md) · [Mapa e progressão continental](WORLD_MAP.md) · [Catálogo das vinte regiões](REGION_CATALOG.md)
+
+### Verificação da primeira expansão
+
+Godot 4.7.2 em Linux. Sessões de rede com servidor e clientes independentes em loopback.
+
+| Ensaio | Resultado |
+| --- | --- |
+| Exploração e progresso em solo | 34/34. Travessia física, marcos, três descobertas, bolsa, montaria, descarregamento, gravação e compatibilidade de salvamentos. |
+| Colisão e geometria da Floresta | 29/29. Estrada, bifurcações, pontes, gruta, margem, patamar e subida física da crista. |
+| Ciclo regional | 22/22. Relógio, chuva, neblina, vento, troca de luz, comportamento dos atores e descarregamento. |
+| Expansão com dois clientes e reinício | 32/32 em ENet e 32/32 em WSS. Travessia compartilhada, rejeição do tesouro à distância, montaria, viagem rápida e recuperação dos marcos e da sela. |
+| Regressões locais anteriores | 95/95 em jogabilidade e Fases 2 a 4, 60/60 da Fase 05, 44/44 da Etapa 01, 81/81 de combate, 19/19 de treino, 17/17 de cena e 24 famílias de textura verificadas. |
+| Rede anterior | 37/37 em ENet e WSS, 21/21 na Cisterna por WSS e 21/21 no combate cooperativo da Etapa 02. |
+| Carga ENet no Vale | Os 12 clientes se conectaram nas duas rodadas. A primeira confirmou 70/72 amostras de movimento, e a repetição isolada confirmou 72/72, com convergência de 142 a 1.518 ms. |
+| Execução gráfica | 13 capturas novas em 1280 × 800 e sete capturas de regressão, incluindo os três perfis gráficos, o Vale e a Cisterna. OpenGL Compatibility em Mesa llvmpipe. |
+
+A primeira montagem gráfica da Floresta levou 193 ms no ensaio anterior à reutilização das amostras do terreno e 114 ms na captura posterior, no mesmo executor. As capturas fixam o relógio em horários reproduzíveis. Desempenho sustentado e GPU física seguem sem medição nesta etapa.
 
 ## Etapa 02/14 · Classes e combate
 
@@ -79,6 +109,6 @@ Na Fase 05, o teste de carga da linha de base 0.5.0 teve uma execução com 70/7
 
 ## Limites atuais
 
-O catálogo de missões foi exercitado com 500 definições sintéticas. As regiões jogáveis são o Vale e a Cisterna. A seleção de novas classes e especializações pelo cliente, a replicação por área de interesse e a distribuição por vários processos são evoluções posteriores. O jogo ainda grava em arquivos. A proposta PostgreSQL inclui contrato, pré-verificação de arquivos, documento JSON portátil e DDL. A execução em PostgreSQL e a integração com um banco real permanecem pendentes.
+O catálogo de missões foi exercitado com 500 definições sintéticas. A replicação de jogadores por área de interesse e a distribuição por vários processos permanecem no planejamento. O jogo grava em arquivos. A proposta PostgreSQL inclui contrato, pré-verificação de arquivos, documento JSON portátil e DDL. A execução em PostgreSQL e a integração com um banco real permanecem pendentes.
 
 [Detalhes da Etapa 01](ETAPA_01.md) · [Detalhes da Fase 05](FASE_5.md) · [Arquitetura](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Auditoria visual da 0.5.0](ART_AUDIT_PIXEL_STYLE.md)

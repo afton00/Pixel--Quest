@@ -19,6 +19,7 @@ const ValveScene = preload("res://ui/components/irrigation_panel.tscn")
 const BagContents = preload("res://ui/components/inventory_contents.gd")
 const BagScene = preload("res://ui/components/inventory_contents.tscn")
 const CombatBook = preload("res://ui/components/combat_book.gd")
+const World = preload("res://world/exploration.gd")
 
 const Vigil = preload("res://quests/bell_vigil.gd")
 const Quest = preload("res://quests/valley_quest.gd")
@@ -37,6 +38,7 @@ var video_tiers: OptionButton
 var video_dither: CheckBox
 var effect_status: Label
 var region_title: Label
+var weather_label: Label
 var bag_panel: PanelContainer
 var bag_contents: BagContents
 var field_panel: PanelContainer
@@ -70,6 +72,7 @@ var chat_text: Array[String] = []
 var quick_bar: HBoxContainer
 var actor_locus: Control
 var objective: Label
+var current_objective: String = ""
 var objective_title: Label
 var vigil_text: Label
 var vigil_objective: Label
@@ -85,6 +88,13 @@ var session_status: String = ""
 var valve_panel: ValvePanel
 var shade: ColorRect
 var combat_book: CombatBook
+var fieldwork_panel: PanelContainer
+var fieldwork_title: Label
+var fieldwork_observation: Label
+var fieldwork_question: Label
+var fieldwork_result: Label
+var fieldwork_buttons: Array[Button] = []
+var fieldwork_site: int = -1
 var adjust_buttons: Array[Array]:
 	get:
 		return valve_panel.adjust_buttons
@@ -118,6 +128,9 @@ func make_region(root: Control) -> void:
 	block.add_child(stack)
 	region_title = Look.title("VALE DO DESPERTAR", 13, Look.GOLD)
 	stack.add_child(region_title)
+	weather_label = Look.title("", 11, Look.MINT)
+	weather_label.hide()
+	stack.add_child(weather_label)
 	map_view = MapView.new()
 	stack.add_child(map_view)
 	status_label = Look.title("", 11, Look.MUTED)
@@ -333,6 +346,8 @@ func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
 	var status := "Defesa ativa" if actor.guarding else ""
 	if actor.bag.charm:
 		status = "Amuleto equipado" if status.is_empty() else status + "  ·  Amuleto equipado"
+	if actor.mounted:
+		status = "Cedrilho de Trilha  ·  M desmontar"
 	if actor.health <= 30:
 		status = "PV críticos" if status.is_empty() else status + "  ·  PV críticos"
 	effect_status.visible = not status.is_empty()
@@ -407,6 +422,7 @@ func make_overlays() -> void:
 		exp_requested.emit(Expedition.MIRO, 0)
 		close_overlay())
 	field.add_child(field_action)
+	make_fieldwork_overlay()
 	chat_panel = overlay("Chat da sessão")
 	stack = chat_panel.get_node("Conteudo")
 	chat_history = wrapped("Mensagens rápidas entre exploradores na sessão local.", 15)
@@ -448,7 +464,7 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, visual_panel, combat_book]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, visual_panel, combat_book]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -473,7 +489,8 @@ func toggle_combat_book() -> void:
 
 func show_quest(stage: int) -> void:
 	var steps := ["Missão disponível", "Em andamento", "Pronta para entregar", "Concluída"]
-	objective.text = Quest.DEFINITION.objectives[stage]
+	current_objective = Quest.DEFINITION.objectives[stage]
+	objective.text = current_objective
 	journal_text.text = "%s\n\n%s" % [steps[stage], Quest.DEFINITION.objectives[stage]]
 
 func open_dialogue(stage: int) -> void:
@@ -495,6 +512,61 @@ func add_phrase(alias: String, line: String) -> void:
 func show_toast(message: String) -> void:
 	toast.text = message
 	toast_left = 2.0
+
+func make_fieldwork_overlay() -> void:
+	fieldwork_panel = overlay("Caderno de campo")
+	var column := fieldwork_panel.get_node("Conteudo") as VBoxContainer
+	fieldwork_title = Look.title("", 20, Look.GOLD)
+	column.add_child(fieldwork_title)
+	fieldwork_observation = wrapped("", 15)
+	column.add_child(fieldwork_observation)
+	fieldwork_question = wrapped("", 16)
+	column.add_child(fieldwork_question)
+	for index in range(3):
+		var answer := Look.button("")
+		answer.clip_text = true
+		answer.pressed.connect(func() -> void:
+			exp_requested.emit(World.ANSWER, World.answer_target(fieldwork_site, index)))
+		column.add_child(answer)
+		fieldwork_buttons.append(answer)
+	fieldwork_result = wrapped("", 15)
+	fieldwork_result.add_theme_color_override("font_color", Look.MINT)
+	column.add_child(fieldwork_result)
+
+func show_exploration_feedback(result: Dictionary) -> void:
+	var site_index: Variant = result.get("site")
+	var message := String(result.get("message", ""))
+	if site_index is not int or site_index < 0 or site_index >= World.SITES.size():
+		show_toast(message)
+		return
+	if message.is_empty():
+		var site := World.SITES[site_index]
+		fieldwork_site = site_index
+		fieldwork_title.text = site.title
+		fieldwork_observation.text = site.observation
+		fieldwork_question.text = site.question
+		fieldwork_result.text = ""
+		for index in fieldwork_buttons.size():
+			var button := fieldwork_buttons[index]
+			button.visible = index < site.answers.size()
+			button.disabled = false
+			if button.visible:
+				button.text = site.answers[index]
+		open_overlay(fieldwork_panel)
+	elif fieldwork_panel.visible and fieldwork_site == site_index:
+		fieldwork_result.text = message + ("\nDomínio registrado no caderno." if result.get("mastered", false) else "")
+		for button in fieldwork_buttons:
+			button.disabled = result.get("passed", false)
+
+func show_region_context(title: String, forest: bool, weather: Dictionary) -> void:
+	region_title.text = title.to_upper()
+	weather_label.visible = forest
+	map_view.forest = forest
+	if not forest:
+		return
+	var names := {"clear": "Céu aberto", "breeze": "Vento no dossel", "rain": "Chuva", "mist": "Neblina"}
+	var minutes := int(float(weather.get("hour", 0.0)) * 60.0)
+	weather_label.text = "%02d:%02d  ·  %s" % [floori(minutes / 60.0), minutes % 60, names.get(weather.get("weather", ""), "")]
 
 func _process(delta: float) -> void:
 	if toast_left > 0:
@@ -542,7 +614,7 @@ func open_herbalist() -> void:
 	field_text.text = "Sou Ayla. As folhas claras ao redor das barracas são Folhas de Bruma. Colha com E e use na bolsa quando precisar recuperar vida."
 	field_action.hide()
 
-func show_campaign(actor: CharacterBody3D, underground: bool, phase: int, switches: int, online: bool) -> void:
+func show_campaign(actor: CharacterBody3D, underground: bool, phase: int, switches: int, online: bool, forest: bool = false) -> void:
 	var state: RefCounted = actor.bag
 	var line := ""
 	if underground:
@@ -558,10 +630,16 @@ func show_campaign(actor: CharacterBody3D, underground: bool, phase: int, switch
 		line = "Cisterna das Marés · Concluída"
 	if line != infobox:
 		infobox = line
-		expedition_objective.text = line.trim_prefix("Cisterna · ") if underground else line
 		expedition_text.text = line
+	var region_note := line.trim_prefix("Cisterna · ") if underground else line
+	expedition_objective.text = "Marcos de viagem · E para interagir" if forest else region_note
 	objective.visible = not underground
-	objective_title.text = "Cisterna das Marés" if underground else "Água para o Arquivo"
+	if forest:
+		objective_title.text = "Caderno de campo"
+		objective.text = "Siga a trilha até a estação e examine o córrego, a clareira e a crista."
+	else:
+		objective_title.text = "Cisterna das Marés" if underground else "Água para o Arquivo"
+		objective.text = current_objective
 	map_view.underground = underground
 	map_view.cartography = state.map_stage
 	if bag_panel.visible:

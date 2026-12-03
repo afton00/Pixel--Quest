@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/exploration_site.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ridge"
+title = "Mirante da Crista"
+position = Vector3(17, 0, 92)
+observation = "O caminho sobe pouco no fundo do vale e ganha altura rapidamente na encosta. Imagine linhas desenhadas a cada metro de altitude."
+question = "Onde essas linhas apareceriam mais próximas em um mapa?"
+answers = PackedStringArray("No solo plano do vale.", "Sempre à mesma distância.", "Na encosta mais íngreme.")
+correct = 2
+explanation = "Curvas de nível ligam pontos da mesma altitude. Se uma encosta ganha a mesma altura em menos distância no chão, as curvas aparecem mais próximas."
