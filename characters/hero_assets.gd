@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Build = preload("res://world/cities/mesh_builder.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const SOURCE := "res://assets/heroes/hero_kit.glb"
 const ATLAS_PATH := "res://assets/heroes/hero_atlas.png"
@@ -15,6 +16,7 @@ const FRAME_WIDTHS := [1.0, .88, 1.13]
 static var _geometry: Dictionary[String, Mesh] = {}
 static var _assembly_cache: Dictionary[String, Mesh] = {}
 static var _shade: ShaderMaterial
+static var _fittings: Dictionary[String, Mesh] = {}
 
 static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array) -> void:
 	if class_id not in KITS:
@@ -67,6 +69,8 @@ static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array)
 		var item := _place(point, PIECE_NODE, _assemble(parts), skin, eyes, key in OUTLINES)
 		if item != null and key != "head" and key not in HANDS:
 			item.scale.x = float(FRAME_WIDTHS[form])
+		if item != null and key == "torso":
+			_fit_class_badge(item, class_id, clothes)
 	# Tips rest beside the head. The arm controls attack and cast arcs.
 	var right: Node3D = slots.get("right_hand")
 	if right != null:
@@ -147,6 +151,33 @@ static func _place(point: Node3D, id: String, mesh: Mesh, skin: int, eyes: int, 
 		Kit.outline(component)
 	point.add_child(component)
 	return component
+
+static func _fit_class_badge(part: MeshInstance3D, class_id: String, clothes: int) -> void:
+	var key := class_id + str(clothes)
+	if _fittings.has(key):
+		var detail := MeshInstance3D.new()
+		detail.mesh = _fittings[key]
+		detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.add_child(detail)
+		return
+	var adornment := Build.new()
+	adornment.use_world_coordinates = false
+	var at := Vector3(.108, .074, -.379 - clothes * .007)
+	match class_id:
+		"guardian":
+			adornment.bevel(at, Vector3(.145, .143, .034), Color("#af8c51"), "metal", Basis(Vector3.BACK, PI * .25))
+			adornment.bevel(at + Vector3(0, 0, -.017), Vector3(.094, .093, .031), Color("#1f5355"), "metal", Basis(Vector3.BACK, PI * .25))
+		"explorer":
+			adornment.bevel(at, Vector3(.12, .145, .044), Color("#b49a6e"), "leather", Basis(Vector3.BACK, -.31))
+			for vein in 3:
+				adornment.bevel(at + Vector3(.015 * vein, .016 * vein - .022, -.026), Vector3(.063, .032, .026),
+					Color("#62804b").lightened(vein * .08), "linen", Basis(Vector3.BACK, -.51))
+		"arcanist":
+			adornment.drum(at, Vector3(.16, .038, .16), Color("#c8a477"), "metal", 8, Basis(Vector3.RIGHT, PI * .5))
+			adornment.bevel(at + Vector3(0, .003, -.030), Vector3(.084, .124, .052), Color("#858ed2"), "crystal")
+	adornment.finish(part, 0, false)
+	var detail := part.get_child(-1) as MeshInstance3D
+	_fittings[key] = detail.mesh
 
 static func _remove_piece(point: Node3D, id: String) -> void:
 	if point == null:

@@ -38,6 +38,7 @@ const World = preload("res://world/exploration.gd")
 
 const Vigil = preload("res://quests/bell_vigil.gd")
 const Quest = preload("res://quests/valley_quest.gd")
+const FollowCamera = preload("res://client/follow_camera.gd")
 const MapView = preload("res://ui/valley_map.gd")
 const Preferences = preload("res://ui/settings/preferences.gd")
 const Settings = preload("res://ui/settings/settings_panel.gd")
@@ -332,7 +333,7 @@ func make_controls(root: Control) -> void:
 
 	var strip := PanelContainer.new()
 	strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	strip.add_theme_stylebox_override("panel", Look.pixel_frame(7.0))
+	strip.add_theme_stylebox_override("panel", Look.pixel_frame(4.0))
 	bottom.add_child(strip)
 	var slots := HBoxContainer.new()
 	slots.add_theme_constant_override("separation", 5)
@@ -352,17 +353,28 @@ func make_controls(root: Control) -> void:
 	bottom.add_child(quick_bar)
 	quick_tool("Diário [L]", &"journal")
 	quick_tool("Bolsa [B]", &"bag")
-	quick_tool("Equip. [I]", &"gear")
-	quick_tool("Aparência [U]", &"appearance")
-	quick_tool("Talentos [T]", &"talent")
+	quick_tool("Mapa [N]", &"atlas")
 	quick_tool("Combate [P]", &"combat")
-	quick_tool("Chat [C]", &"chat")
-	quick_tool("Biblioteca", &"knowledge")
-	quick_tool("Bestiário", &"bestiary")
-	quick_tool("Oficina", &"professions")
-	quick_tool("Opções [V]", &"visual")
 	quick_tool("Menu", &"menu")
-	bottom.add_child(world_label("WASD / setas  mover     ·     E  interagir     ·     rolagem  zoom", 13))
+	var more := MenuButton.new()
+	more.text = "Mais"
+	more.theme = quick_bar.theme
+	more.add_theme_font_size_override("font_size", 13)
+	more.tooltip_text = "Equipamento, aparência, opções e outros painéis"
+	more.add_theme_stylebox_override("normal", Look.pixel_frame(4))
+	more.add_theme_stylebox_override("hover", Look.pixel_frame(4))
+	quick_bar.add_child(more)
+	var popup := more.get_popup()
+	var menus: Array[StringName] = [&"gear", &"appearance", &"talent", &"chat", &"knowledge", &"bestiary", &"professions", &"visual"]
+	var labels := ["Equipamento [I]", "Aparência [U]", "Talentos [T]", "Chat [C]", "Biblioteca", "Bestiário", "Oficina", "Opções [V]"]
+	for index in labels.size():
+		popup.add_item(labels[index], index)
+	popup.id_pressed.connect(func(index: int) -> void:
+		if index >= 0 and index < menus.size():
+			open_quick_tool(menus[index]))
+	popup.add_separator()
+	popup.add_item("WASD mover · E interagir · rolagem zoom", labels.size())
+	popup.set_item_disabled(popup.item_count - 1, true)
 
 func world_label(text: String, size: int = 16) -> Label:
 	var label := Look.title(text, size, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
@@ -374,14 +386,17 @@ func quick_tool(text: String, key: StringName) -> void:
 	var action := Look.button(text)
 	action.add_theme_font_size_override("font_size", 13)
 	action.focus_mode = Control.FOCUS_NONE
+	action.pressed.connect(open_quick_tool.bind(key))
+	quick_bar.add_child(action)
+
+func open_quick_tool(key: StringName) -> void:
 	match key:
 		&"combat":
-			action.pressed.connect(toggle_combat_book)
+			toggle_combat_book()
 		&"appearance":
-			action.pressed.connect(toggle_appearance)
+			toggle_appearance()
 		_:
-			action.pressed.connect(overlay_requested.emit.bind(key))
-	quick_bar.add_child(action)
+			overlay_requested.emit(key)
 
 func texture(asset: Texture2D, side: int) -> TextureRect:
 	var image := TextureRect.new()
@@ -422,14 +437,14 @@ func input_tile(parent: Control, icon: Texture2D, key: String, name_text: String
 	column.add_theme_constant_override("separation", 0)
 	parent.add_child(column)
 	var button := Look.button(key)
-	button.custom_minimum_size = Vector2(72, 35)
+	button.custom_minimum_size = Vector2(64, 28)
 	button.focus_mode = Control.FOCUS_NONE
 	button.icon = icon
 	button.expand_icon = true
 	button.tooltip_text = "%s · %s" % [name_text, key]
 	button.accessibility_name = name_text
 	column.add_child(button)
-	var action := Look.title(name_text, 12, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
+	var action := Look.title(name_text, 11, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
 	column.add_child(action)
 	match command:
 		&"guard":
@@ -522,7 +537,20 @@ func update_status() -> void:
 	if session_status in ["SESSÃO MULTIPLAYER LOCAL", "SESSÃO PRIVADA TLS"]:
 		status_label.text += "  ·  %d/%d" % [player_count, 12]
 
+var obscured_player: Label
+
 func show_actor(actor: CharacterBody3D, camera: Camera3D) -> void:
+	if camera is FollowCamera and camera.obscured:
+		if obscured_player == null:
+			obscured_player = world_label("◆", 22)
+			obscured_player.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			obscured_player.add_theme_color_override("font_color", Look.MINT)
+			add_child(obscured_player)
+		obscured_player.visible = true
+		var center := camera.unproject_position(actor.global_position + Vector3.UP * .89)
+		obscured_player.position = center - obscured_player.size * .5
+	elif is_instance_valid(obscured_player):
+		obscured_player.hide()
 	appearance_panel.show_actor(actor, get_physics_process_delta_time())
 	var class_id := String(combat_book.state.get("class", actor.progression.definition.id))
 	var class_title := String(combat_book.state.get("class_title", actor.progression.definition.title))

@@ -17,6 +17,7 @@ var _meshes := Geometry.new()
 var _blocks: Array[Rect2] = []
 var _rooms: Dictionary[int, Node3D] = {}
 var _visible_room := -1
+var _plaza_lights: Array[OmniLight3D] = []
 
 func configure(source: Plan) -> void:
 	plan = source
@@ -38,6 +39,7 @@ func build(draw: bool) -> void:
 			structure = Vector3(2.15, 1.0, 1.65)
 		_exclude(at, structure)
 	civic_square()
+	light_plaza()
 	landscape()
 	local_landmark()
 	_meshes.finish(exterior)
@@ -109,6 +111,29 @@ func ground() -> void:
 	for x: float in [-22.15, -11.7, 11.7, 22.15]:
 		for z: float in [-19.25, -2.23, 2.23, 19.25]:
 			lamp(Vector3(x, 0, z))
+
+func light_plaza() -> void:
+	if not _drawing:
+		return
+	for sign: float in [-1.0, 1.0]:
+		var at := Vector3(sign * 3.75, 0, 2.35)
+		lamp(at)
+		var light := OmniLight3D.new()
+		light.position = at + Vector3.UP * 1.73
+		light.omni_range = 6.2
+		light.omni_attenuation = 1.4
+		light.light_color = Color("#ffd5a4") if plan.style != "cave" else Color("#9ecced")
+		light.light_energy = 0
+		exterior.add_child(light)
+		_plaza_lights.append(light)
+
+func atmosphere(_focus: Vector3, _epoch: float, state: Dictionary) -> void:
+	var hour := float(state.get("hour", 13.0))
+	var altitude := sin((hour - 6.0) * TAU / 24.0)
+	var dusk := 1.0 - smoothstep(-.11, .24, altitude)
+	for light in _plaza_lights:
+		light.light_energy = .73 if plan.style == "cave" else dusk * .77
+		light.visible = light.light_energy > .015
 
 func _slab(x: float, z: float, width: float, length: float) -> void:
 	var at := Vector3(x, -.49, z)
@@ -207,7 +232,7 @@ func water(at: Vector3, size: Vector3) -> void:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = at
-	node.material_override = Art.water(plan.center.x, maxf(size.x * .5, 1.0), Color("#294957"), Color("#577f84"))
+	node.material_override = Art.water(plan.center.x + at.x, maxf(size.x * .5, 1.0), Color("#264454"), Color("#528d87"))
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	exterior.add_child(node)
 

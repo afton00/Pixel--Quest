@@ -51,3 +51,9 @@ O Bairro do Canal usa pedra quente, telha ferrugem e ferragens turquesa. A Capit
 As construções usam malhas originais no Godot e as máscaras Pixel Art já presentes no projeto. A malha agrupa as peças de um lote em uma superfície indexada. Cada vértice indica cor, camada de textura e emissão. O shader usa projeção por face dominante, amostragem nearest e iluminação em faixas. Telhados inclinados, colunatas, chaminés, cúpulas, terraços e serrilhas mudam a silhueta antes da aplicação de textura.
 
 Nos interiores, as paredes do fundo e da esquerda permanecem altas. As paredes do primeiro plano aparecem em corte para a câmera oblíqua, com limites físicos. Luminárias locais assinalam bancada e saída. A referência pública de PixShard forneceu contexto de leitura em vista oblíqua para o gênero. As plantas, geometrias e ocupações do novo bairro foram desenhadas para Nexoria. [Referência](https://pixshard.com/?lang=pt) · [Bairro do Canal em execução](capturas/etapa-06/01-vale_bairro.png)
+
+## Etapa 08.1 · Pedra, água e vegetação
+
+O Vale usa oliveira e musgo com calcário, barro e luz de mel. Os caminhos principais têm menos variação cromática que as margens. O Bairro do Canal combina madeira escura, telhas queimadas, tecido claro e lanternas de cobre. A Capital usa colunas claras, pano azul e latão nas entradas públicas. Na Academia, as pedras têm tons quentes, o canal usa verde mineral e azul profundo, e o Observatório usa metal fosco e anéis de latão. A Cisterna trabalha com ardósia fria e pátina verde para separar mecanismo, água e cristais.
+
+A câmera permanece ortográfica. O tamanho e os encaixes dos personagens seguem as proporções da Etapa 03. Insígnias e ferragens chanfradas mudam a leitura dos volumes sem exigir outro rig. Os moradores mantêm os retratos originais enquanto os modelos ganham mandíbula, peito e mangas em camadas. [Pranchas técnicas originais](arte/etapa-08-1/)

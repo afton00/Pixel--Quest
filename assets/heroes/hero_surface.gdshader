@@ -15,9 +15,10 @@ void fragment() {
 	float pigment = tile.y * 8.0 + tile.x;
 	vec3 color = texture(atlas, palette_uv).rgb;
 	bool forged = (pigment >= 1.0 && pigment <= 6.0) || pigment == 38.0;
-	ALBEDO = color;
-	METALLIC = forged ? 0.23 : 0.0;
-	ROUGHNESS = forged ? 0.64 : 0.91;
+	float trim = smoothstep(.48, .90, max(max(color.r, color.g), color.b));
+	ALBEDO = color * mix(.95, 1.035, trim);
+	METALLIC = forged ? 0.31 : 0.0;
+	ROUGHNESS = forged ? 0.49 : 0.88;
 	if (pigment == 26.0 || pigment == 27.0) {
 		EMISSION = color * 0.27;
 	}

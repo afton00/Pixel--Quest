@@ -14,8 +14,13 @@ void fragment() {
 	float grit = texture(motes, point * 1.6 + vec2(progress * .93, -progress * .24)).r;
 	float wave = abs(radius - (.20 + progress * .68));
 	float circle = 1.0 - step(.055 + grit * .068, wave);
-	float slash = (1.0 - step(.085, abs(radius - .63 + progress * .23))) *
-		step(abs(turn - progress * .87), 1.09);
+	float angle = abs(turn - progress * .87);
+	float slip = abs(radius - .67 + progress * .23);
+	float blade_width = .019 + .081 * (1.0 - smoothstep(.36, 1.19, angle));
+	float blade = (1.0 - step(blade_width, slip)) * step(angle, 1.19);
+	float wake = (1.0 - step(.065, abs(radius - .52 + progress * .20))) * step(angle, .96);
+	float sparks = step(.78, cos(turn * 22.0)) * step(.72, grit) * step(.55, radius) * step(radius, .86);
+	float slash = max(blade, max(wake * .43, sparks * .62));
 	float spikes = step(.77, cos(turn * 6.0 + progress * 3.0)) * step(progress * .47, radius) *
 		(1.0 - step(.84 + grit * .09, radius));
 	float lines = (1.0 - step(.10, abs(point.x) + sin(point.y * 8.8) * .067)) *
@@ -35,6 +40,7 @@ void fragment() {
 	if (symbol == 12) { mask = max(circle, (1.0 - step(.88, radius)) * .22); }
 	if (symbol == 13) { mask = slash * step(.49, grit); }
 	float highlight = step(.78, grit) * .58;
+	if (symbol == 1) { highlight = max(blade * .72, sparks); }
 	if (symbol == 14) {
 		float tip = abs(point.x + sin(8.0 * point.y - 12.0 * progress) * .14);
 		float rise = clamp((point.y + .62) / 1.4, 0.0, 1.0);

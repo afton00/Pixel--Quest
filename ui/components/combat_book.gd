@@ -102,7 +102,7 @@ func make_hotbar(parent: Control) -> void:
 	hotbar_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	hotbar.add_child(hotbar_status)
 	ability_strip = PanelContainer.new()
-	ability_strip.add_theme_stylebox_override("panel", Look.pixel_frame(7))
+	ability_strip.add_theme_stylebox_override("panel", Look.pixel_frame(4))
 	hotbar.add_child(ability_strip)
 	var slots := HBoxContainer.new()
 	slots.add_theme_constant_override("separation", 5)
@@ -110,7 +110,7 @@ func make_hotbar(parent: Control) -> void:
 	for index in ABILITY_COUNT:
 		var slot := Look.button("")
 		slot.name = "Ability%d" % index
-		slot.custom_minimum_size = Vector2(132, 48)
+		slot.custom_minimum_size = Vector2(112, 34)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

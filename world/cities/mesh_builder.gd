@@ -8,6 +8,8 @@ static var _material: ShaderMaterial
 static var _actor_material: ShaderMaterial
 var use_world_coordinates := true
 static var _box: Array
+static var _bevel: Array
+static var _canopy: Array
 static var _drums: Dictionary[int, Array] = {}
 
 var _vertices := PackedVector3Array()
@@ -20,6 +22,43 @@ func box(at: Vector3, size: Vector3, tint: Color, family: String, turn: Basis = 
 	if _box.is_empty():
 		_box = BoxMesh.new().get_mesh_arrays()
 	_add(_box, Transform3D(turn.scaled_local(size), at), tint, family, glow)
+
+func bevel(at: Vector3, size: Vector3, tint: Color, family: String, turn := Basis.IDENTITY) -> void:
+	if _bevel.is_empty():
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tool.set_smooth_group(-1)
+		var perimeter := PackedVector2Array([Vector2(-.32, -.50), Vector2(.32, -.50),
+			Vector2(.5, -.32), Vector2(.50, .32), Vector2(.32, .50), Vector2(-.32, .50),
+			Vector2(-.50, .32), Vector2(-.50, -.32)])
+		for index in perimeter.size():
+			var first := perimeter[index]
+			var next := perimeter[(index + 1) % perimeter.size()]
+			var a := Vector3(first.x, -.40, first.y)
+			var b := Vector3(next.x, -.40, next.y)
+			var c := Vector3(first.x, .40, first.y)
+			var d := Vector3(next.x, .40, next.y)
+			var e := Vector3(first.x * .78, .50, first.y * .78)
+			var f := Vector3(next.x * .78, .50, next.y * .78)
+			var g := Vector3(first.x * .82, -.50, first.y * .82)
+			var h := Vector3(next.x * .82, -.50, next.y * .82)
+			for vertex: Vector3 in [a, b, c, b, d, c, c, d, e, d, f, e, e, f, Vector3(0, .5, 0),
+					g, h, a, h, b, a, h, g, Vector3(0, -.5, 0)]:
+				tool.add_vertex(vertex)
+		tool.generate_normals()
+		tool.index()
+		_bevel = tool.commit_to_arrays()
+	_add(_bevel, Transform3D(turn.scaled_local(size), at), tint, family, 0)
+
+func canopy(at: Vector3, size: Vector3, tint: Color, turn := Basis.IDENTITY) -> void:
+	if _canopy.is_empty():
+		var form := SphereMesh.new()
+		form.radius = .5
+		form.height = 1.0
+		form.radial_segments = 7
+		form.rings = 2
+		_canopy = form.get_mesh_arrays()
+	_add(_canopy, Transform3D(turn.scaled_local(size), at), tint, "leaves", 0)
 
 func drum(at: Vector3, size: Vector3, tint: Color, family: String, sides: int = 8, turn: Basis = Basis.IDENTITY) -> void:
 	if not _drums.has(sides):
@@ -75,20 +114,25 @@ func finish(parent: Node3D, range_end: float = 0.0, shadows: bool = true) -> voi
 static func _shared_material(use_world: bool) -> ShaderMaterial:
 	if _material == null:
 		var layers: Array[Image] = []
+		var densities := PackedFloat32Array()
 		for family: String in Art.FAMILIES:
 			var texture := Art.texture(family)
 			var pixels := texture.get_image()
 			if pixels.is_compressed():
 				pixels.decompress()
 			pixels.convert(Image.FORMAT_RGBA8)
-			pixels.resize(64, 64, Image.INTERPOLATE_NEAREST)
+			pixels.resize(128, 128, Image.INTERPOLATE_NEAREST)
 			pixels.generate_mipmaps()
 			layers.append(pixels)
+			densities.append(float(Art.TILE_DENSITY.get(family, .92)))
 		var atlas := Texture2DArray.new()
 		atlas.create_from_images(layers)
 		_material = ShaderMaterial.new()
 		_material.shader = MASONRY
 		_material.set_shader_parameter("surfaces", atlas)
+		_material.set_shader_parameter("densities", densities)
+		_material.set_shader_parameter("grass_layer", Art.FAMILIES.find("moss"))
+		_material.set_shader_parameter("leaf_layer", Art.FAMILIES.find("leaves"))
 	if use_world:
 		return _material
 	if _actor_material == null:

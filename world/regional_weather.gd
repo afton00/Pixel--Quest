@@ -4,6 +4,8 @@ const Survey = preload("res://education/field/regional_survey.gd")
 const Layout = preload("res://world/frontier/layout.gd")
 const AmbientActors = preload("res://world/forest_ambient_actors.gd")
 const FOREST := "primordial_forest"
+const VALLEY := "awakening_valley"
+const ACADEMY := "knowledge_academy"
 const DAY_SECONDS := 720.0
 const WEATHER_SECONDS := 180.0
 const WEATHER_TRANSITION := 14.0
@@ -130,7 +132,7 @@ func update_view(region_id: String, focus: Vector3, epoch: float, _delta: float,
 	if not is_finite(epoch):
 		epoch = 0.0
 	wind_strength = state.wind
-	_update_lighting(state)
+	_update_lighting(region_id, state)
 	_update_rain(focus, epoch, state)
 	_update_motes(focus, epoch, state)
 	_actors.visible = region_id == FOREST
@@ -189,36 +191,45 @@ func _restore_lighting() -> void:
 		_sun.light_color = _original_sun_color
 		_sun.light_energy = _original_sun_energy
 
-func _update_lighting(state: Dictionary) -> void:
+func _update_lighting(region_id: String, state: Dictionary) -> void:
 	if state.get("vault", false):
-		_atmosphere.background_color = Color("#202036")
-		_atmosphere.ambient_light_color = Color("#969bbb")
-		_atmosphere.ambient_light_energy = .60
-		_atmosphere.fog_density = state.fog
-		_atmosphere.fog_light_color = Color("#342748")
-		_sun.light_color = Color("#bec5f4")
+		_atmosphere.background_color = Color("#171b35")
+		_atmosphere.ambient_light_color = Color("#8e9ac5")
+		_atmosphere.ambient_light_energy = .54
+		_atmosphere.fog_density = float(state.fog) * .46
+		_atmosphere.fog_light_color = Color("#30304d")
+		_sun.light_color = Color("#bacbf7")
 		_sun.light_energy = .39
-		_sun.rotation_degrees = Vector3(-55.0, -36.0, 0.0)
+		_sun.rotation_degrees = Vector3(-55, -36, 0)
 		return
 	var solar_angle := (float(state.hour) - 6.0) * TAU / 24.0
 	var altitude := sin(solar_angle)
-	var daylight := smoothstep(-0.20, 0.46, altitude)
-	var twilight := 1.0 - smoothstep(0.08, 0.43, absf(altitude))
+	var daylight := smoothstep(-.18, .48, altitude)
+	var twilight := 1.0 - smoothstep(.05, .39, absf(altitude))
 	var precipitation := float(state.rain)
-	var obscurance := clampf((float(state.fog) - 0.02) / 0.031, 0.0, 1.0)
-	var overcast := maxf(precipitation * 0.64, obscurance * 0.43)
-	_atmosphere.background_color = Color("#17243b").lerp(state.get("sky", Color("#698b86")), daylight).lerp(Color("#b87d63"), twilight * 0.46)
-	_atmosphere.ambient_light_color = Color("#839dcc").lerp(Color("#b4caaa"), daylight).lerp(Color("#91a9b8"), overcast)
-	_atmosphere.ambient_light_energy = lerpf(0.57, 0.84, daylight)
-	if state.has("sky"):
-		var fog_day: Color = state.sky
-		_atmosphere.ambient_light_color = Color("#8597bb").lerp(fog_day.lerp(Color("#adbdb0"), .52), daylight)
-		_atmosphere.ambient_light_energy = lerpf(.46, .59, daylight)
-	_atmosphere.fog_density = state.fog
-	_atmosphere.fog_light_color = Color("#283958").lerp(Color("#8ba991"), daylight).lerp(Color("#7c979c"), overcast)
-	_sun.light_color = Color("#9fb8f0").lerp(Color("#ffe1ac"), daylight).lerp(Color("#ffc08d"), twilight * 0.5)
-	_sun.light_energy = lerpf(0.26, 0.84 if state.has("sky") else .98, daylight) * (1.0 - overcast * 0.55)
-	_sun.rotation_degrees = Vector3(lerpf(-30.0, -63.0, maxf(0.0, altitude)), -66.0 + float(state.hour) * 3.0, 0.0)
+	var fog := float(state.fog)
+	var overcast := maxf(precipitation * .59, smoothstep(.013, .037, fog) * .29)
+	var sky: Color = state.get("sky", Color("#749b9e"))
+	var daylight_fill := Color("#c3d1bc") if region_id == FOREST else Color("#b1c8e0")
+	var sunlight := Color("#fff0cb")
+	if region_id == VALLEY:
+		daylight_fill = Color("#b3c8c0")
+		sunlight = Color("#ffe0ab")
+	elif region_id == ACADEMY:
+		daylight_fill = Color("#b5ced6")
+		sky = Color("#86a9b0")
+		sunlight = Color("#fff1ce")
+	else:
+		daylight_fill = daylight_fill.lerp(sky, .18)
+	_atmosphere.background_color = Color("#14223c").lerp(sky, daylight).lerp(Color("#bb7e67"), twilight * .32)
+	_atmosphere.ambient_light_color = Color("#819ac8").lerp(daylight_fill, daylight).lerp(Color("#a2b2c7"), overcast)
+	var fill := .43 if region_id == ACADEMY else .45
+	_atmosphere.ambient_light_energy = lerpf(.35, fill, daylight) + overcast * .045
+	_atmosphere.fog_density = fog * (.47 if region_id == FOREST else .49)
+	_atmosphere.fog_light_color = Color("#283b5a").lerp(sky.darkened(.27), daylight).lerp(Color("#8999a6"), overcast)
+	_sun.light_color = Color("#9aafeb").lerp(sunlight, daylight).lerp(Color("#ffc188"), twilight * .44)
+	_sun.light_energy = lerpf(.21, .83 if region_id == ACADEMY else .99, daylight) * (1.0 - overcast * .40)
+	_sun.rotation_degrees = Vector3(lerpf(-26.0, -58.0, maxf(0.0, altitude)), -72.0 + float(state.hour) * 3.1, 0.0)
 
 func _update_rain(focus: Vector3, epoch: float, state: Dictionary) -> void:
 	var count := floori(DROP_COUNT * float(state.rain))

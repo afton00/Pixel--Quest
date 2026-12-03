@@ -1,5 +1,6 @@
 extends CharacterBody3D
 
+const Build = preload("res://world/cities/mesh_builder.gd")
 const FX = preload("res://art/combat_fx.gd")
 const Geo = preload("res://world/geometry.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
@@ -55,6 +56,16 @@ func build(draw: bool) -> void:
 	display = Node3D.new()
 	add_child(display)
 	Kit.part(display, &"Sentinel")
+	var shell := Build.new()
+	shell.use_world_coordinates = false
+	for sign: float in [-1, 1]:
+		shell.bevel(Vector3(sign * .48, .97, .03), Vector3(.37, .27, .46), Color("#687260"), "cliff",
+			Basis(Vector3.BACK, -.34 * sign))
+		for growth in range(3):
+			var at := Vector3(sign * (.22 + growth * .089), 1.14 - growth * .033, .23)
+			shell.canopy(at, Vector3(.23, .15, .25), Color("#637c44").lightened(growth * .044))
+			shell.bevel(at + Vector3(0, .10, .04), Vector3(.077, .084, .079), Color("#dca574"), "petals")
+	shell.finish(display, 0, false)
 	display.rotation.y = PI
 	tag = Geo.marker(self, Vector3(0, 1.78, 0), display_name, Color("#dfcdb4"))
 	var shape := CylinderMesh.new()

@@ -1,5 +1,6 @@
 extends Node3D
 
+const Build = preload("res://world/cities/mesh_builder.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
 const DEER_GLADE := Vector3(14.8, 0.0, 69.7)
@@ -136,10 +137,16 @@ func _build_deer(body: Node3D) -> void:
 	var fur := Color("#aa6d45")
 	var muzzle := Color("#593b34")
 	var pale := Color("#eac594")
-	_box(body, Vector3(0, 0.63, -0.09), Vector3(0.45, 0.40, 0.83), fur, "petals")
+	var hide := Build.new()
+	hide.use_world_coordinates = false
+	hide.bevel(Vector3(0, .63, -.08), Vector3(.46, .42, .85), fur, "petals")
+	hide.bevel(Vector3(0, .95, .39), Vector3(.30, .31, .48), fur.lightened(.11), "petals")
+	for side: float in [-1, 1]:
+		hide.bevel(Vector3(side * .172, 1.19, .22), Vector3(.062, .35, .07), muzzle.lightened(.20), "wood", Basis(Vector3.BACK, -.25 * side))
+		hide.bevel(Vector3(side * .232, 1.29, .21), Vector3(.053, .19, .055), pale.darkened(.28), "wood", Basis(Vector3.BACK, -.56 * side))
+	hide.finish(body, 0, false)
 	_box(body, Vector3(0, 0.54, 0.08), Vector3(0.37, 0.16, 0.49), pale, "petals")
 	_box(body, Vector3(0, 0.79, 0.24), Vector3(0.25, 0.42, 0.29), fur, "petals").rotation.x = 0.24
-	_box(body, Vector3(0, 1.0, 0.36), Vector3(0.29, 0.26, 0.38), fur, "petals")
 	_box(body, Vector3(0, 0.943, 0.56), Vector3(0.20, 0.13, 0.16), pale, "petals")
 	_box(body, Vector3(0, 0.971, 0.65), Vector3(0.17, 0.08, 0.06), muzzle, "leather")
 	_box(body, Vector3(0, 0.69, -0.54), Vector3(0.17, 0.095, 0.19), pale, "petals").rotation.x = 0.4

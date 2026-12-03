@@ -1,6 +1,7 @@
 extends Node3D
 
 const Regions = preload("res://world/regions/catalog.tres")
+const Build = preload("res://world/cities/mesh_builder.gd")
 const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
@@ -168,7 +169,7 @@ func draw_rooms() -> void:
 					index += 1
 		var blend := MultiMeshInstance3D.new()
 		blend.multimesh = tiles
-		blend.material_override = Art.material(STONE.lightened(.10 * row_pattern), "paving" if row_pattern == 0 else "road", false, 0, .96, .98)
+		blend.material_override = Art.material(Color("#4f5c67").lightened(.077 * row_pattern), "paving" if row_pattern == 0 else "road", false, 0, .96, .98)
 		blend.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(blend)
 	shutter = Node3D.new()
@@ -219,6 +220,35 @@ func show_profile(state: RefCounted, unlocked: bool) -> void:
 		portal.visible = unlocked
 
 func decorate_cistern() -> void:
+	var relief := Build.new()
+	var brass := Color("#9a754c")
+	var slate := Color("#546977")
+	var bright := Color("#78c3b8")
+	for sign: float in [-1, 1]:
+		var wall_x := 46 + sign * 7.48
+		for bay in range(8):
+			var z := (bay - 3.5) * 2.92
+			var at := Vector3(wall_x, 0, z)
+			relief.bevel(at + Vector3(0, .23, 0), Vector3(.79, .49, .77), slate.darkened(.27), "brick")
+			relief.drum(at + Vector3(0, .86, 0), Vector3(.61, 1.36, .57), slate, "brick", 8)
+			relief.bevel(at + Vector3(0, 1.53, 0), Vector3(.74, .18, .72), slate.lightened(.27), "brick")
+			for link in range(3):
+				relief.bevel(at + Vector3(-sign * .46, 1.05 + link * .151, .46), Vector3(.108, .20, .10),
+					brass.darkened(.15), "metal", Basis(Vector3.BACK, (-1.0 if link % 2 else 1.0) * .36))
+			relief.bevel(at + Vector3(-sign * .46, .84, .46), Vector3(.19, .34, .25), Color("#2d776f"), "crystal",
+				Basis(Vector3.BACK, sign * .32))
+		for section in range(5):
+			var seam := -10.20 + section * 4.32
+			relief.box(Vector3(46 + sign * 4.97, .026, seam), Vector3(.21, .026, 3.43), slate.lightened(.21), "brick")
+			relief.box(Vector3(46 + sign * 4.75, .039, seam), Vector3(.09, .012, 2.97), brass, "metal")
+	for center: Vector3 in SWITCHES:
+		relief.bevel(center + Vector3.UP * .18, Vector3(.96, .35, .96), slate, "brick")
+		relief.drum(center + Vector3.UP * .43, Vector3(.86, .132, .86), brass, "metal", 8)
+		for spoke in range(6):
+			var direction := Basis(Vector3.UP, spoke * TAU / 6.0)
+			relief.bevel(center + direction * Vector3(0, .53, .17), Vector3(.122, .032, .35), brass.lightened(.14), "metal", direction)
+		relief.box(center + Vector3(0, .351, .445), Vector3(.42, .095, .020), bright, "crystal", Basis.IDENTITY, .17)
+	relief.finish(self, 0, false)
 	for side in [-1.0, 1.0]:
 		for z in [-9.8, -6.2, -1.55, 3.96, 7.15]:
 			var at := Vector3(46 + side * 6.57, 0, z)

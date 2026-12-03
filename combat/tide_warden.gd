@@ -1,5 +1,6 @@
 extends Node3D
 
+const Build = preload("res://world/cities/mesh_builder.gd")
 const FX = preload("res://art/combat_fx.gd")
 const Geo = preload("res://world/geometry.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
@@ -33,6 +34,19 @@ func build(draw: bool) -> void:
 	body.scale = Vector3(1.25, 1.34, 1.25)
 	body.rotation.y = PI
 	Kit.part(body, &"Guardian")
+	var tidal := Build.new()
+	tidal.use_world_coordinates = false
+	for sign: float in [-1, 1]:
+		for segment in range(3):
+			var at := Vector3(sign * (.44 + segment * .071), 1.14 + segment * .17, -.26 + segment * .022)
+			tidal.bevel(at, Vector3(.33, .18, .38), Color("#477375").lightened(segment * .069), "cliff",
+				Basis(Vector3.BACK, sign * (.22 + segment * .19)))
+		tidal.bevel(Vector3(sign * .29, 1.70, -.08), Vector3(.16, .38, .19), Color("#719ea6"), "crystal",
+			Basis(Vector3.BACK, -.17 * sign))
+		for line in range(3):
+			tidal.box(Vector3(sign * (.11 + line * .128), .92 + line * .039, -.591),
+				Vector3(.083, .032, .021), Color("#71c6ba"), "crystal", Basis(Vector3.BACK, sign * .39), .40)
+	tidal.finish(body, 0, false)
 	label = Geo.marker(self, Vector3(0, 3.18, 0), "", Color("#ffe3bc"))
 	label.outline_size = 14
 

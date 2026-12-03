@@ -33,6 +33,9 @@ func _init(source: Plan, index: int) -> void:
 	stone = plan.stone.lightened(tone)
 	roof = plan.roof.lightened(-tone)
 	trim = plan.trim
+	if plan.style in ["capital", "academic"]:
+		stone = stone.lerp(Color("#a59c84"), .24)
+		roof = roof.lerp(Color("#3c5069"), .33)
 
 func outside(parent: Node3D, index: int, draw: bool) -> Node3D:
 	var lot := Node3D.new()
@@ -115,11 +118,37 @@ func outside(parent: Node3D, index: int, draw: bool) -> Node3D:
 				awning()
 			if kind == "house":
 				planter(Vector3(width * .31, .33, depth * .5 + .22), 1.13)
+	dress_facade()
 	model.finish(lot, 60.0)
 	var plaque := Geo.marker(lot, Vector3(0, 2.59, depth * .5 + .36), display_name, PAPER)
 	plaque.pixel_size = .0036
 	plaque.visibility_range_end = 11
 	return lot
+
+func dress_facade() -> void:
+	var public_lot := kind in ["library", "school", "museum", "academy", "castle", "research", "observatory"]
+	var frontage := depth * .5
+	for side: float in [-1, 1]:
+		var x := (width * .5 - .21) * side
+		if plan.style in ["capital", "academic", "ancient"] or public_lot:
+			var pedestal := Vector3(x, .32, frontage + .19)
+			model.bevel(pedestal, Vector3(.63, .44, .52), stone.darkened(.16), "brick")
+			model.drum(Vector3(x, height * .51, frontage + .22), Vector3(.39, height - .32, .42),
+				stone.lightened(.08), "plaster", 8)
+			model.bevel(Vector3(x, height - .34, frontage + .22), Vector3(.61, .25, .56), trim.darkened(.18), "brick")
+			model.bevel(Vector3(x * .54, height - .40, frontage + .23), Vector3(.28, .58, .13),
+				trim.darkened(.24), "linen")
+		else:
+			var end := Vector3(x, height - .48, frontage + .15)
+			for direction: float in [-1, 1]:
+				model.bevel(end + Vector3(-side * .29, -.23 - direction * .16, 0),
+					Vector3(.13, .65, .107), OAK.darkened(.19), "wood", Basis(Vector3.BACK, side * .63 * direction))
+			model.bevel(Vector3(x, .49, frontage + .21), Vector3(.47, .22, .35), stone.lightened(.14), "brick")
+		if kind in ["market", "inn", "workshop", "smithy"]:
+			var sign_at := Vector3(side * 1.42, 2.50, frontage + .47)
+			model.bevel(sign_at, Vector3(.49, .45, .13), OAK.darkened(.25), "wood")
+			model.bevel(sign_at + Vector3(0, .02, .083), Vector3(.30, .23, .06), trim, "metal", Basis(Vector3.BACK, PI * .25))
+	model.bevel(Vector3(0, 2.31, frontage + .23), Vector3(1.79, .18, .24), stone.lightened(.27), "brick")
 
 func window(at: Vector3, angle: float) -> void:
 	var axis := Basis(Vector3.UP, angle)
@@ -127,7 +156,12 @@ func window(at: Vector3, angle: float) -> void:
 	model.box(at + axis.z * .10, Vector3(.59, .74, .05), WARM, "crystal", axis, .17)
 	model.box(at + axis.z * .14, Vector3(.067, .76, .07), OAK, "wood", axis)
 	model.box(at + axis.z * .14, Vector3(.65, .063, .07), OAK, "wood", axis)
-	model.box(at + Vector3(0, -.50, 0), Vector3(.94, .11, .34), stone.lightened(.12), "brick", axis)
+	model.bevel(at + Vector3(0, -.50, 0), Vector3(.94, .15, .34), stone.lightened(.12), "brick", axis)
+	model.bevel(at + Vector3.UP * .48 + axis.z * .075, Vector3(.93, .16, .26), trim.darkened(.22), "wood", axis)
+	if plan.style in ["riverside", "forest", "farm", "port", "island"]:
+		for side: float in [-1, 1]:
+			model.box(at + axis * Vector3(.54 * side, -.04, .12), Vector3(.19, .68, .11),
+				trim.darkened(.32), "wood", axis * Basis(Vector3.UP, -.24 * side))
 
 func gabled(rise: float, across: bool) -> void:
 	var span := (depth if across else width) + .67
@@ -145,7 +179,14 @@ func gabled(rise: float, across: bool) -> void:
 			var layer_width := span * (1.0 - band / 4.0) - .65
 			model.box(rotation * Vector3(0, height + rise * (band + .45) / 4.0, side * (ridge - .63) * .5),
 				Vector3(layer_width, rise * .255, .25), stone, "plaster", rotation)
-	model.box(Vector3(0, height + rise + .08, 0), Vector3(.24, .16, ridge + .08), roof.darkened(.24), "roof", rotation)
+	model.bevel(Vector3(0, height + rise + .09, 0), Vector3(.28, .19, ridge + .14), roof.darkened(.23), "roof", rotation)
+	for side: float in [-1, 1]:
+		model.bevel(rotation * Vector3(side * span * .492, height + .018, 0),
+			Vector3(.19, .18, ridge + .14), OAK.darkened(.15), "wood", rotation)
+		for anchor in 4:
+			model.box(rotation * Vector3(side * (span * .5 - .088), height - .12, (anchor - 1.5) * ridge / 4.0),
+				Vector3(.30, .18, .16), OAK, "wood", rotation)
+
 
 func hip(at: Vector3, x: float, z: float, rise: float, tile: Color) -> void:
 	for row in 6:
@@ -222,10 +263,10 @@ func lantern(at: Vector3) -> void:
 		model.box(at + Vector3.UP * height_shift, Vector3(.27, .09, .29), IRON, "metal")
 
 func planter(at: Vector3, span: float) -> void:
-	model.box(at, Vector3(span, .30, .34), OAK, "wood")
+	model.bevel(at, Vector3(span, .30, .34), OAK, "wood")
 	for index in 4:
-		model.box(at + Vector3(span * (-.35 + index * .23), .25, 0), Vector3(.19, .25 + (index % 2) * .11, .27),
-			plan.green.lightened(index * .045), "leaves")
+		model.canopy(at + Vector3(span * (-.35 + index * .23), .25, 0), Vector3(.28, .29 + (index % 2) * .11, .33),
+			plan.green.lightened(index * .045))
 		model.box(at + Vector3(span * (-.35 + index * .23), .41 + (index % 2) * .05, 0), Vector3(.11, .08, .11), trim, "petals")
 
 func civic_object(lot: Node3D, draw: bool) -> void:
@@ -274,6 +315,11 @@ func inside(parent: Node3D, index: int, draw: bool) -> Node3D:
 		model.box(Vector3(0, .013, d - .44), Vector3(1.72, .021, .59), trim, "linen")
 		model.box(Vector3(0, -.43, 0), Vector3(23, .14, 21), Color("#222631"), "cliff")
 		model.box(Vector3(0, .014, .14), Vector3(1.58, .024, depth - 1.25), roof.lightened(.16), "linen")
+		for side: float in [-1, 1]:
+			model.box(Vector3(side * .71, .029, .14), Vector3(.065, .011, depth - 1.37), PAPER.darkened(.19), "linen")
+		for row in range(5):
+			model.box(Vector3(0, .031, .14 + (row - 2) * (depth - 1.5) / 5.0), Vector3(.35, .013, .35),
+				trim.darkened(.17), "linen", Basis(Vector3.UP, PI * .25))
 		for x: float in [-w + .24, w - .24]:
 			model.box(Vector3(x, .085, 0), Vector3(.20, .14, depth - .35), trim.darkened(.22), "wood")
 		lantern(Vector3(-w + .28, 1.85, -.17))

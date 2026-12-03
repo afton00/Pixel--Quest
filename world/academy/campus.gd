@@ -51,6 +51,7 @@ func build(draw: bool) -> void:
 	for index in Plan.STATIONS.size():
 		station(index)
 	plaza()
+	monumental_portico()
 	furnish()
 	set_bridge(false)
 
@@ -108,7 +109,7 @@ func river() -> void:
 		shape.size = Vector3(138, .12, 7.41)
 		surface.mesh = shape
 		surface.position = Vector3(0, -.36, 0)
-		surface.material_override = Art.water(Plan.ORIGIN.x, .69, Color("#213f49"), Color("#4e8c83"))
+		surface.material_override = Art.water(Plan.ORIGIN.z, 3.70, Color("#14364f"), Color("#508e82"), Vector2.DOWN)
 		surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(surface)
 	bridge_deck = Node3D.new()
@@ -164,7 +165,10 @@ func hall(spec: Array) -> void:
 		for quarter: float in [-6.1, -.7, 5.9]:
 			box(model, center + Vector3(side * 9.05, 1.55, quarter), Vector3(.68, 3.10, .64), wall.lightened(.09), "brick", true)
 			if campus_draw:
-				model.box(center + Vector3(side * 9.07, 3.10, quarter), Vector3(.95, .29, .92), GOLD, "brick")
+				model.bevel(center + Vector3(side * 9.07, 3.10, quarter), Vector3(.99, .32, .96), GOLD, "brick")
+				model.drum(center + Vector3(side * 9.06, 1.62, quarter), Vector3(.81, 2.67, .79),
+					wall.lightened(.15), "plaster", 8)
+				model.bevel(center + Vector3(side * 9.06, .15, quarter), Vector3(.96, .28, .89), MORTAR, "brick")
 		box(model, center + Vector3(side * 6.2, .65, -front * 6.66), Vector3(6.10, 1.30, .24), wall, "brick", true)
 		for sign: float in [-1, 1]:
 			box(model, center + Vector3(side * (1.72 if sign < 0.0 else 8.46), 1.53, -front * 6.65),
@@ -178,7 +182,11 @@ func hall(spec: Array) -> void:
 	box(model, center + Vector3(0, 1.31, front * 6.65), Vector3(18.45, 2.63, .26), wall, "brick", true)
 	if campus_draw:
 		model.box(center + Vector3(0, 3.47, -front * 6.65), Vector3(18.74, .56, .63), tile, "roof")
-		model.box(center + Vector3(0, 3.44, front * 6.65), Vector3(18.75, .41, .65), tile, "roof")
+		model.bevel(center + Vector3(0, 3.44, front * 6.65), Vector3(18.75, .41, .65), tile, "roof")
+		for side: float in [-1, 1]:
+			for block_index in 12:
+				model.box(center + Vector3((block_index - 5.5) * 1.47, 3.15, side * 6.77),
+					Vector3(.32, .17, .32), wall.lightened(.21), "brick")
 		for bay in 5:
 			var x := (bay - 2) * 2.92
 			model.box(center + Vector3(x, 1.06, front * 6.49), Vector3(.85, .89, .08), tile, "wood")
@@ -207,8 +215,11 @@ func gardens() -> void:
 				model.box(at + Vector3.UP * .18, Vector3(2.25, .06, 1.57), Color("#73604d"), "dirt")
 				for plant in 5:
 					var cell := at + Vector3((plant - 2) * .41, .38, (plant % 2 - .50) * .74)
-					model.box(cell, Vector3(.35, .41, .35), GRASS.lightened(plant * .07), "leaves")
-					model.box(cell + Vector3.UP * .28, Vector3(.19, .15, .18), [GOLD, TEAL, Color("#c7867a")][index % 3], "petals")
+					model.canopy(cell, Vector3(.42, .41, .42), GRASS.lightened(plant * .07))
+					for bloom in range(3):
+						var offset := Vector2.from_angle(bloom * TAU / 3.0) * .128
+						model.bevel(cell + Vector3(offset.x, .24 + bloom * .022, offset.y), Vector3(.11, .14, .11),
+							[GOLD, TEAL, Color("#c7867a")][index % 3], "petals")
 	if campus_draw:
 		var label := Geo.marker(self, Vector3(-52, 2.25, 18.85), "JARDIM BOTÂNICO E CARTOGRÁFICO", GOLD)
 		label.visibility_range_end = 31.0
@@ -224,6 +235,13 @@ func observatory() -> void:
 			var spin := index * TAU / 12
 			var foot := at + Vector3(sin(spin) * 3.78, .43, cos(spin) * 3.78)
 			model.box(foot, Vector3(.24, .082, .22), GOLD, "metal")
+		for index in range(12):
+			var arc := index * TAU / 12.0
+			var x := cos(arc) * 2.6
+			var y := sin(arc) * 2.6
+			model.bevel(at + Vector3(x, 2.93 + y, -2.86), Vector3(.24, 1.38, .24), GOLD, "metal", Basis(Vector3.BACK, arc))
+			model.bevel(at + Vector3(-2.5, 2.93 + y, .85 + x), Vector3(.25, 1.38, .24),
+				Color("#586c8d"), "metal", Basis(Vector3.RIGHT, -arc))
 		model.drum(at + Vector3.UP * .95, Vector3(.52, 1.23, .53), WOOD, "wood", 8)
 		model.drum(at + Vector3.UP * 1.77, Vector3(.65, 2.46, .66), Color("#6c7d94"), "metal", 8, Basis(Vector3.RIGHT, .83))
 		model.drum(at + Vector3(.0, 2.51, .78), Vector3(.77, .26, .78), GOLD, "metal", 8, Basis(Vector3.RIGHT, .83))
@@ -274,6 +292,31 @@ func plaza() -> void:
 			var title := Geo.marker(self, at + Vector3(-.4, 1.78, -.83), landmark[1], GOLD)
 			title.visibility_range_end = 21.0
 	model.finish(self, 69.0)
+
+func monumental_portico() -> void:
+	if not campus_draw:
+		return
+	var model := Build.new()
+	var color := Color("#b6a381")
+	var arch_z := 31.40
+	for side: float in [-1, 1]:
+		model.bevel(Vector3(side * 4.15, .24, arch_z), Vector3(1.29, .46, 1.28), MORTAR, "brick")
+		model.drum(Vector3(side * 4.15, 1.9, arch_z), Vector3(.92, 3.75, .93), color, "plaster", 9)
+		model.bevel(Vector3(side * 4.15, 3.78, arch_z), Vector3(1.33, .33, 1.24), STONE, "brick")
+		for piece in range(9):
+			var start := float(piece) * PI / 18.0
+			var end := float(piece + 1) * PI / 18.0
+			var base := Vector3(side * cos(start) * 4.15, 3.78 + sin(start) * 1.87, arch_z)
+			var tip := Vector3(side * cos(end) * 4.15, 3.78 + sin(end) * 1.87, arch_z)
+			var direction := (tip - base).normalized()
+			model.box((base + tip) * .5, Vector3(base.distance_to(tip) + .069, .55, .97),
+				color.lightened((piece % 3) * .055), "brick", Basis(Vector3.BACK, atan2(direction.y, direction.x)))
+
+		model.bevel(Vector3(side * 4.13, 2.71, arch_z + .48), Vector3(.55, 1.27, .13), TEAL, "linen")
+	model.bevel(Vector3(0, 5.66, arch_z), Vector3(.73, .66, 1.14), GOLD, "metal")
+	model.finish(self, 84.0)
+	var notice := Geo.marker(self, Vector3(0, 6.18, arch_z), "ACADEMIA DO CONHECIMENTO", GOLD)
+	notice.visibility_range_end = 37.0
 
 func show_near(at: Vector3) -> void:
 	_near = at

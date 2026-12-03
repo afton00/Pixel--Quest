@@ -4,7 +4,7 @@ const SCREEN = preload("res://shaders/post_processing/pixel_screen.gdshader")
 const LABELS: Array[String] = ["Econômico", "Equilibrado", "Detalhado"]
 const SCALES: Array[float] = [.65, .82, 1.0]
 const PIXELS: Array[float] = [3.0, 2.0, 1.0]
-const TONES: Array[float] = [16.0, 22.0, 32.0]
+const TONES: Array[float] = [28.0, 42.0, 54.0]
 
 var surface := ShaderMaterial.new()
 var profile: int = 1

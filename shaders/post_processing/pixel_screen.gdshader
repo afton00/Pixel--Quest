@@ -3,7 +3,7 @@ render_mode unshaded, blend_disabled;
 
 uniform sampler2D screen_world : hint_screen_texture, repeat_disable, filter_nearest;
 uniform float pixel_size : hint_range(1, 5, 1) = 2.0;
-uniform float tonal_steps : hint_range(4, 64, 1) = 20.0;
+uniform float tonal_steps : hint_range(4, 64, 1) = 42.0;
 uniform bool dithering = false;
 
 float bayer(vec2 point) {
@@ -15,7 +15,8 @@ void fragment() {
 	vec2 cell = floor(SCREEN_UV / SCREEN_PIXEL_SIZE / pixel_size);
 	vec2 sample_uv = (cell * pixel_size + max(floor(pixel_size * 0.5), 0.5)) * SCREEN_PIXEL_SIZE;
 	vec3 source = textureLod(screen_world, sample_uv, 0.0).rgb;
-	float noise = dithering ? bayer(cell) * 0.65 : 0.0;
-	vec3 bands = floor(source * tonal_steps + 0.5 + noise) / tonal_steps;
-	COLOR = vec4(mix(source, clamp(bands, 0.0, 1.0), 0.66), 1.0);
+	float luminance = dot(source, vec3(.2126, .7152, .0722));
+	float noise = dithering ? bayer(cell) * .36 * smoothstep(.16, .38, luminance) : 0.0;
+	float band = floor(luminance * tonal_steps + 0.5 + noise) / tonal_steps;
+	COLOR = vec4(clamp(source + vec3((band - luminance) * .48), 0.0, 1.0), 1.0);
 }

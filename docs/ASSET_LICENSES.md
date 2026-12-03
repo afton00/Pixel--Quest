@@ -29,3 +29,7 @@ As três pranchas foram produzidas para Nexoria Online com GPT Image Generator e
 ## Etapa 05/15 · Materiais das fronteiras
 
 A prancha de grama aluvial, granito, turfa e arenito foi criada para Nexoria Online com o GPT Image Generator. O recorte com `Image` do Godot produziu quatro texturas de 128 × 128 pixels em `assets/frontier/`. Os shaders amostram os materiais em superfícies tridimensionais. Copas, troncos, samambaias e componentes de pedra reaproveitam recursos originais do projeto. A geometria das regiões, as cenas, as animações e os percursos são autorais do projeto.
+
+## Etapa 08.1 · Reformulação gráfica
+
+Quatro composições produzidas com GPT Image Generator originaram treze pranchas de referência. Os PNGs originais e os recortes WebP permanecem na documentação e fora da importação do jogo. Os modelos preexistentes mantêm a origem descrita acima. As novas peças são geradas em GDScript e as 14 máscaras de material são desenhadas localmente com `Image` do Godot. [Pranchas e origem](arte/etapa-08-1/)

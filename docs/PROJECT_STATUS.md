@@ -1,4 +1,21 @@
-# Estado do projeto · Academia do Conhecimento
+# Estado do projeto · Nexoria Online
+
+## Etapa complementar 08.1 · Reformulação gráfica
+
+O trecho demonstrativo parte do Vale e aplica o padrão a materiais das cidades, fachadas, interiores, Academia, Floresta e Cisterna. Há 14 máscaras novas, 13 pranchas de produção e 23 pares de capturas. O código usa Godot Compatibility e mantém a HUD em resolução nativa.
+
+| Verificação | Resultado |
+| --- | --- |
+| Campanha e personagens | Etapa 01 44/44, gameplay 25/25, fases 2, 4 e 5 com 25/25, 33/33 e 60/60, Pixel 3D sem falhas, malhas 49/49, personalização 34/34 e animação 66/66. |
+| Mundo | Geometria da Floresta 29/29, clima 22/22, fronteiras 94/94, cidades 1.138/1.138 e moradores 238/238. O teste urbano espera o relógio monotônico usado pelo limite de interações do servidor. |
+| Ensino | Academia 348/348 em solo, 14/14 em ENet e 14/14 em WSS com dois clientes e reconexão. As 19 disciplinas e 76 situações permanecem nos Resources originais. |
+| Multiplayer urbano | Cidades 31/31 e moradores 24/24 em sessões com dois clientes. |
+| Aparência em execução | 23 quadros antes e 23 depois, com os três perfis do Vale, Cisterna, Guardião das Marés e cenas noturnas. Interface em janela 44/44, incluindo seis resoluções. |
+| Distribuição | ZIPs x86-64 para Linux e Windows com recursos incorporados. No Linux, o executável extraído criou personagem e respondeu ao movimento no Vale em modo Solo. |
+
+As duas revisões registram aviso de objetos remanescentes ao encerrar o roteiro gráfico. Os números de desempenho usam llvmpipe. A revisão geométrica completa de todas as opções de heróis, novos retratos do elenco e as variações sazonais seguem pendentes.
+
+[Auditoria](GRAPHICS_OVERHAUL.md) · [Capturas](capturas/etapa-08-1/) · [Pranchas](arte/etapa-08-1/) · [Benchmark](GRAPHICS_BENCHMARK.md)
 
 ## Etapa 08/15 · Aprendizagem e Academia
 

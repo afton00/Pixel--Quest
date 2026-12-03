@@ -1,5 +1,13 @@
 # Histórico
 
+## Etapa complementar 08.1 · Reformulação gráfica
+
+- Adiciona 14 máscaras de material, densidade por superfície, sombras estilizadas e posterização de luminância.
+- Reformula o Vale com quatro tipos de copa, flora rasteira, margem e arco do Arquivo.
+- Detalha fachadas, interiores, pórtico da Academia, canal, Observatório e mecanismos da Cisterna.
+- Refina as três classes, moradores, Sentinela e Guardião, mantendo encaixes e atividades.
+- Compacta a HUD e indica o jogador atrás de obstáculos. Documenta 13 pranchas e comparativos do Godot.
+
 ## Etapa 08/15 · Academia do Conhecimento
 
 - Amplia as trilhas de irrigação e cartografia do Vale com novas situações práticas.

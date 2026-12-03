@@ -265,6 +265,7 @@ func _physics_process(delta: float) -> void:
 	if actor.guarding and not last_guard:
 		PixelFX.emit_at(self, actor.position + Vector3.UP * .16, &"escudo", 1.78, .36)
 	last_guard = actor.guarding
+	camera.sample_obstruction(actor, delta)
 	hud.show_actor(actor, camera)
 	var region := Regions.region_at(actor.position)
 	session.population.target_observer = actor.position
@@ -273,6 +274,9 @@ func _physics_process(delta: float) -> void:
 	var in_academy := region.id == AcademyMap.ID
 	hud.academy_allowed = session.academy_available()
 	var frontier := region.landscape
+	camera.framing_target = Vector3(-.1, .73, -.55) if in_cistern else Vector3(-.10, .84, -.66)
+	if region.city != null and region.city.room_at(actor.position) < 0:
+		camera.framing_target = Vector3(-.12, .92, -.58)
 	_update_city_view(region, actor.position)
 	match region.id:
 		"giants_canyon": camera.height_target = 29.5
@@ -464,10 +468,12 @@ func on_player_change(body: CharacterBody3D) -> void:
 		hud.academy_journal.account(fingerprint)
 
 func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float, climate: Dictionary = {}) -> void:
+	if climate.is_empty() and region_id in [Weather.VALLEY, Weather.ACADEMY]:
+		climate = Weather.sample(epoch)
 	regional_weather.update_view(region_id, focus, epoch, delta, climate)
 	var habitat := session.region_runtime.get_scene(region_id)
 	if is_instance_valid(habitat) and habitat.has_method("atmosphere"):
-		habitat.call("atmosphere", focus, epoch, Weather.sample_for(region_id, epoch, focus.y))
+		habitat.call("atmosphere", focus, epoch, climate if not climate.is_empty() else Weather.sample_for(region_id, epoch, focus.y))
 	if get_viewport().use_occlusion_culling != (region_id == "giants_canyon"):
 		get_viewport().use_occlusion_culling = region_id == "giants_canyon"
 	var forest := session.region_runtime.get_scene(World.FOREST)

@@ -3,6 +3,8 @@ extends Node3D
 const Vigil = preload("res://quests/bell_vigil.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Art = preload("res://art/surfaces.gd")
+const Build = preload("res://world/cities/mesh_builder.gd")
+const Flora = preload("res://world/valley_flora_081.gd")
 const Geo = preload("res://world/geometry.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const AcademyPlan = preload("res://world/academy/layout.gd")
@@ -91,6 +93,7 @@ func build(draw: bool) -> void:
 	add_market()
 	add_forest_detail()
 	add_field_surveys()
+	add_archive_masonry()
 	batch_static_geometry()
 	valley_scenery = Node3D.new()
 	valley_scenery.name = "Cenario"
@@ -122,7 +125,8 @@ func add_lighting() -> void:
 	sun.light_energy = 0.88
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 26
-	sun.shadow_blur = 0.6
+	sun.shadow_blur = 1.12
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
 	key_light = sun
 
@@ -173,48 +177,13 @@ func add_terrain() -> void:
 			Vector3(rng.randf_range(1.4, 2.8), rng.randf_range(1.7, 4.2), rng.randf_range(1.5, 3.7)),
 			Color("#546865").lightened(rng.randf_range(0, 0.18)))
 	g.family_override = ""
-	for spot in TREE_SPOTS:
-		add_tree(Vector3(spot.x, 0, spot.y), rng.randf_range(0.75, 1.20))
-	var tuft := BoxMesh.new()
-	tuft.size = Vector3(0.057, 0.21, 0.052)
-	for step in range(174):
-		var x := rng.randf_range(-8.3, 14.0)
-		var z := rng.randf_range(-11.9, 12.0)
-		if absf(x) < 1.7 or absf(z - 1.85) < 1.38 or (z < -2.2 and z > -6.3 and x < -1.5 and x > -6.8):
-			continue
-		var clump := g.put(self, Vector3(x, 0.105, z), tuft, Color("#4a6752"))
-		clump.rotation.z = rng.randf_range(-0.45, 0.45)
-		clump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if step % 7 == 0:
-			g.box(self, Vector3(x, 0.22, z), Vector3(0.12, 0.05, 0.11), GOLD if step % 2 == 0 else Color("#ebcfb1"))
+	var grove := Flora.new()
+	add_child(grove)
+	for index in TREE_SPOTS.size():
+		var spot := TREE_SPOTS[index]
+		grove.tree(Vector3(spot.x, 0, spot.y), rng.randf_range(.83, 1.17), index)
+	grove.understory()
 
-func add_tree(center: Vector3, height: float) -> void:
-	var tree := Node3D.new()
-	tree.position = center
-	tree.scale = Vector3.ONE * height
-	tree.rotation.y = rng.randf_range(-PI, PI)
-	add_child(tree)
-	g.family_override = "bark"
-	g.box(tree, Vector3(0, 0.87, 0), Vector3(0.33, 1.74, 0.37), Color("#5d5140"))
-	g.box(tree, Vector3(0.11, 0.54, 0.14), Vector3(0.13, 1.08, 0.16), Color("#7d6549"))
-	g.family_override = "leaves"
-	g.rock(tree, Vector3(0, 1.91, 0), Vector3(2.1, 1.1, 1.9), Color("#344e50"))
-	g.rock(tree, Vector3(0.35, 2.37, -0.13), Vector3(1.75, 1.15, 1.6), Color("#4a5f53"))
-	g.rock(tree, Vector3(-0.27, 2.74, 0.07), Vector3(1.55, 1.0, 1.5), Color("#6b7854"))
-	for branch in range(4):
-		var branch_at := Vector3(cos(branch * PI / 2.0) * .69, 1.96 + sin(branch * 1.9) * .29, sin(branch * PI / 2.0) * .68)
-		var leaf := g.rock(tree, branch_at, Vector3(.88, .62, .74), Color("#4e6556").lightened(branch * .048))
-		leaf.rotation.y = branch * .29
-		leaf.material_override = Art.foliage(Color("#536f4d").lightened(branch * .057))
-	g.family_override = "bark"
-	var bark := g.box(tree, Vector3(-.08, .84, -.19), Vector3(.052, 1.38, .033), Color("#372e37"))
-	bark.rotation.z = 0.10
-	for side in [-1.0, 1.0]:
-		var root := g.box(tree, Vector3(.21 * side, .11, .031), Vector3(.58, .16, .17), Color("#5e443c"))
-		root.rotation.z = -.17 * side
-		var crown := g.box(tree, Vector3(.60 * side, 2.05, .33), Vector3(.49, .24, .39), Color("#68814f"))
-		crown.material_override = Art.foliage(Color("#526948").lightened(.08 if side > 0 else .0))
-	g.family_override = ""
 
 func add_arch() -> void:
 	g.family_override = "brick"
@@ -245,6 +214,37 @@ func add_arch() -> void:
 	g.box(folio, Vector3(0, 0.056, 0), Vector3(0.042, 0.026, 0.37), Color("#476460"))
 	g.family_override = ""
 	Geo.marker(self, GATE + Vector3(0, 3.36, 0), "TRILHA DO ARQUIVO", IVORY)
+
+func add_archive_masonry() -> void:
+	var detail := Build.new()
+	var limestone := Color("#a19d79")
+	var mortar := Color("#655f51")
+	var trim := Color("#cbc09a")
+	for sign: float in [-1, 1]:
+		var pier := GATE + Vector3(1.57 * sign, 0, .22)
+		detail.bevel(pier + Vector3(0, .19, 0), Vector3(.88, .27, 1.18), mortar, "brick")
+		detail.bevel(pier + Vector3(0, 1.47, .30), Vector3(.44, 2.21, .34), limestone, "brick")
+		detail.bevel(pier + Vector3(0, 2.51, .30), Vector3(.58, .16, .43), trim, "plaster")
+		for voussoir in range(5):
+			var angle := (float(voussoir) + .5) * PI / 10.0
+			var slope := Vector3(cos(angle) * sign, sin(angle), 0)
+			var at := GATE + Vector3(0, 1.39, .52) + slope * 1.35
+			detail.bevel(at, Vector3(.49, .34, .26), trim.lerp(limestone, float(voussoir % 3) / 3.0),
+				"brick", Basis(Vector3.BACK, angle * sign))
+		detail.bevel(pier + Vector3(0, 1.93, .59), Vector3(.22, .35, .24), Color("#266458"), "crystal")
+	add_bank_stones()
+	detail.finish(self, 38.0)
+
+func add_bank_stones() -> void:
+	var trim := Build.new()
+	for index in range(24):
+		var z := -7.8 + index * .64
+		if z > 2.8 and z < 5.1:
+			continue
+		var x := -8.66 + cos(index * 2.8) * .14
+		trim.bevel(Vector3(x, .13, z), Vector3(.51, .32, .56),
+			Color("#7f806b").darkened((index % 4) * .069), "cliff", Basis(Vector3.UP, index * .82))
+	trim.finish(self, 30.0, false)
 
 func add_cottage() -> void:
 	var at := Vector3(-5.6, 0, -7.85)
@@ -567,11 +567,11 @@ func update_biome(in_cistern: bool) -> void:
 	valley_scenery.visible = not underground
 	var env := valley_light.environment
 	env.background_color = Color("#14162b") if underground else Color("#1c2335")
-	env.ambient_light_color = Color("#728bbd") if underground else Color("#879abb")
-	env.ambient_light_energy = .43 if underground else .52
+	env.ambient_light_color = Color("#899dbd") if underground else Color("#879abb")
+	env.ambient_light_energy = .45 if underground else .52
 	env.fog_light_color = Color("#293354") if underground else Color("#394860")
-	key_light.light_color = Color("#a9b9ff") if underground else Color("#ffd1a2")
-	key_light.light_energy = .81 if underground else .88
+	key_light.light_color = Color("#b2c8f0") if underground else Color("#ffd1a2")
+	key_light.light_energy = .63 if underground else .88
 
 
 func add_field_surveys() -> void:

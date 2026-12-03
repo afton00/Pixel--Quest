@@ -45,6 +45,11 @@ func until(predicate: Callable, duration: float = 5.0) -> bool:
 		await process_frame
 	return false
 
+func wait_for_station() -> void:
+	var ready_at := Time.get_ticks_msec() + 220
+	while Time.get_ticks_msec() < ready_at:
+		await process_frame
+
 func start(alias: String, online: bool) -> Node:
 	set_meta("nexoria_profile", {"alias": alias, "kit": 0, "credential": alias.sha256_text()})
 	set_meta("nexoria_join", online)
@@ -158,7 +163,7 @@ func check_solo() -> void:
 	var market_exercise: Array = City.Lessons.ACTIVITIES.market
 	check(session.exp_action(City.ANSWER, market * City.OPTIONS + 1) and not record.mastered("city_market"),
 		"resposta incorreta registra tentativa e não concede evidência")
-	await create_timer(.22, true, false, true).timeout
+	await wait_for_station()
 	game.hud.city_buttons[market_exercise[4]].pressed.emit()
 	check(record.mastered("city_market") and actor.experience == 0 and game.hud.city_buttons[0].disabled,
 		"resposta da HUD gera evidência e preserva XP de combate")
@@ -259,16 +264,16 @@ func check_services(hub: City.Plan, game: Node) -> void:
 	game.hud.city_service.pressed.emit()
 	check(actor.bag.count("mist_leaf") == 0 and actor.bag.count("mist_dye") == previous + 1,
 		"troca confirmada por botão consome dois ingredientes e entrega o item")
-	await create_timer(.22, true, false, true).timeout
+	await wait_for_station()
 	check(session.exp_action(City.SERVICE, market) and actor.bag.count("mist_dye") == previous + 1,
 		"estoque insuficiente conserva a bolsa")
-	await create_timer(.22, true, false, true).timeout
+	await wait_for_station()
 	actor.position = hub.station(1)
 	actor.health = 13
 	actor.energy = 18
 	session.exp_action(City.SERVICE, 1)
 	check(actor.health == actor.max_health() and actor.energy == actor.max_energy(), "pousada recupera os recursos")
-	await create_timer(.22, true, false, true).timeout
+	await wait_for_station()
 	actor.position = hub.station(7)
 	actor.health = 13
 	session.exp_action(City.SERVICE, 7)
