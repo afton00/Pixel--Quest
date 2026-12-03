@@ -1,0 +1,102 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_01"
+chapter = 1
+title = "A margem que sobrou"
+region = "awakening_valley"
+prerequisite = ""
+condition = ""
+topic = "Matemática e história oral"
+note = "Calcule vazão por canteiro, transfira a regra e compare marcas de manutenção sem confundir indício com prova."
+academy = "waters"
+reward_item = ""
+reward_xp = 95
+category = "educational"
+objectives = PackedStringArray("Mesa de Iara no Pátio da Vigília · Iara Vidal", "Borda do canal central · Iara Vidal", "Mesa de vazão no pátio · Iara Vidal", "Boca de ensaio junto à estrada · Iara Vidal", "Arquivo de marcas do pátio · Iara Vidal", "Mesa de Iara no Pátio da Vigília · Iara Vidal", "Cópia registrada. Procure a mesa de Miro junto ao caminho norte para começar A carta pelo avesso.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(0, 0, 0.2),
+		"label": "Mesa de Iara no Pátio da Vigília",
+		"speaker": "Iara Vidal",
+		"kind": "dialogue",
+		"line": "Quando a água voltou, ouvi o sino da escola dentro do canal. Eu era menina quando ele tocou pela última vez. Minha mãe saiu para conferir o reservatório e voltou sem saber ler a própria assinatura. Se encontrar o nome dela neste papel, primeiro descubra o que o papel é.",
+		"options": ["Abrir o caderno encharcado"],
+		"success": "As páginas repetem uma distribuição de água; as assinaturas dos turnos foram raspadas.",
+		"scene": true,
+		"requires": "archive_water",
+		"blocked": "Conclua Água para o Arquivo com Iara e registre o reparo. Ela está junto à banca do pátio."
+	},
+	{
+		"point": Vector3(-0.3, 0, -4.0),
+		"label": "Borda do canal central",
+		"speaker": "Iara Vidal",
+		"kind": "collect",
+		"line": "Aqui está o que ficou gravado na pedra: uma horta com dois canteiros, outra com quatro. Ao lado de cada horta, um nome parcialmente apagado. Quando alguém copia uma cota, a água não muda de caminho. Quando muda uma comporta, muda.",
+		"options": ["Copiar as marcas da água"],
+		"success": "O caderno agora contém a quantidade de canteiros e o desenho das raspagens."
+	},
+	{
+		"point": Vector3(1.5, 0, -1.85),
+		"label": "Mesa de vazão no pátio",
+		"speaker": "Iara Vidal",
+		"kind": "experiment",
+		"line": "A oficina mede 18 L/min ao todo. O registro atribui seis litros à horta de dois canteiros e doze à de quatro. Se fosse a mesma água por canteiro, o que o medidor mostraria?",
+		"options": ["6 L/min por canteiro", "3 L/min por canteiro", "9 L/min por canteiro"],
+		"answer": 1,
+		"success": "As duas hortas recebem 3 L/min em cada canteiro. O registro descreve a comporta em funcionamento.",
+		"retry": "Divida a vazão de cada horta pelo próprio número de canteiros. Somar as duas divisões contaria a água duas vezes.",
+		"hint": "Compare 6 ÷ 2 com 12 ÷ 4.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(2.55, 0, 4.35),
+		"label": "Boca de ensaio junto à estrada",
+		"speaker": "Iara Vidal",
+		"kind": "build",
+		"line": "O Arquivo precisa de uma réplica simples. Agora há 12 L/min para leitos com um e três canteiros. Posicione os limitadores antes de liberar a água de ensaio.",
+		"options": ["Instalar 6 e 6 L/min", "Instalar 4 e 8 L/min", "Instalar 3 e 9 L/min"],
+		"answer": 2,
+		"success": "Os quatro canteiros do modelo recebem 3 L/min. Os limitadores estabilizam a réplica.",
+		"retry": "Observe o leito de três canteiros. Com a sua regulagem, a água por canteiro difere entre os dois lados.",
+		"hint": "Divida 12 L/min em quatro partes iguais e dê três partes ao segundo leito.",
+		"evidence": "transferir",
+		"model": "water_pair",
+		"params": [12, 1, 3, 1],
+		"inputs": [[6, 6, 0], [4, 8, 0], [3, 9, 0]]
+	},
+	{
+		"point": Vector3(2.3, 0, -4.4),
+		"label": "Arquivo de marcas do pátio",
+		"speaker": "Iara Vidal",
+		"kind": "investigate",
+		"line": "A réplica confirmou os números. No registro antigo, o turno inteiro está raspado, mas as quotas de água estão intactas. Que conclusão podemos assinar?",
+		"options": ["As raspagens justificam procurar outra fonte sobre os nomes", "A proporção identifica quem apagou os nomes", "A água prova que o turno nunca existiu"],
+		"answer": 0,
+		"success": "Há uma questão de autoria que a hidráulica não resolve. Miro pode verificar o carimbo original no mapa.",
+		"retry": "A matemática testa a distribuição. Para atribuir uma ação a alguém, a investigação precisa de evidência independente.",
+		"hint": "Que dado identifica pessoas? As vazões são mudas sobre isso.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(0.1, 0, 0.3),
+		"label": "Mesa de Iara no Pátio da Vigília",
+		"speaker": "Iara Vidal",
+		"kind": "choice",
+		"line": "O nome sob a raspagem é Amara Vidal. Minha mãe manteve o registro vivo quando pararam de ensinar a lê-lo. Se entregarmos o papel à praça, a Comissão ouvirá a acusação e verá o nome. Se protegermos o nome, a cópia ainda pode circular, mas teremos de convencer quem pedir o original.",
+		"key": "testemunho",
+		"options": ["Circular a cópia com o nome", "Velar o nome e entregar cópia anotada"],
+		"branches": [{"id": "publicar", "text": "Iara assina com a mão trêmula. “Deixe o papel na praça. Quando perguntarem, diga que sou filha dela.”", "item": "ochre_sample"}, {"id": "velar", "text": "Iara dobra o original debaixo do avental. “Eu levo a cópia sem o nome. Se houver audiência, eu mesma decido quando falar.”", "item": "mist_dye"}],
+		"scene": true
+	}
+])

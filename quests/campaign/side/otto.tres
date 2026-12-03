@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_otto"
+chapter = 0
+title = "A gaveta que emperra"
+region = "cidade_inventores"
+prerequisite = "field_06"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mica_sample"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Ferragens de Otto · Otto Barroluz", "Armário de reparos · Yara Treze Dentes", "Os mecânicos recuperaram a lembrança da oficina.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(613, 0, -100),
+		"label": "Ferragens de Otto",
+		"speaker": "Otto Barroluz",
+		"kind": "investigate",
+		"line": "Dizem que meu pai escondeu cartas numa gaveta. Achei os parafusos diferentes primeiro. A madeira incha toda vez que chove.",
+		"options": ["Medir a folga sem arrombar"],
+		"success": ""
+	},
+	{
+		"point": Vector3(601, 0, -86),
+		"label": "Armário de reparos",
+		"speaker": "Yara Treze Dentes",
+		"kind": "build",
+		"line": "Otto secou a madeira e remarcou o trilho. O que saiu foi um retrato em cinco cópias. Ele distribuiu quatro pela oficina.",
+		"options": ["Entregar uma moldura"],
+		"success": ""
+	}
+])

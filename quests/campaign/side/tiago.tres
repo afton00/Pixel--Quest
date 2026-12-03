@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_tiago"
+chapter = 0
+title = "O pão de uma mesa vazia"
+region = "vila_moinhos"
+prerequisite = "field_05"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mill_grain"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Cesto de Tiago · Tiago Madressilva", "Banco das receitas · Gilda Centeio", "A receita da família ganhou uma cópia no abrigo.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(340, 0, -100),
+		"label": "Cesto de Tiago",
+		"speaker": "Tiago Madressilva",
+		"kind": "collect",
+		"line": "A mãe sem lembrança media sal com a mão. Sobrou uma concha com o nome anterior dela e uma marca de farinha.",
+		"options": ["Limpar a concha sem apagar a marca"],
+		"success": ""
+	},
+	{
+		"point": Vector3(328, 0, -86),
+		"label": "Banco das receitas",
+		"speaker": "Gilda Centeio",
+		"kind": "dialogue",
+		"line": "Ela reconheceu a medida antes do nome. Fizemos um pão devagar e anotamos suas correções. Quebra duas fatias e leva uma.",
+		"options": ["Compartilhar o pão"],
+		"success": ""
+	}
+])

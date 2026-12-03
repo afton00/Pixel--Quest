@@ -1,0 +1,96 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_13"
+chapter = 13
+title = "O farol que conta janelas"
+region = "tres_correntes"
+prerequisite = "field_12"
+condition = ""
+topic = "Marés e previsões"
+note = "Use uma tabela de marés e profundidade mínima. Aplique margens de segurança e reconheça limites das previsões."
+academy = "harbor"
+reward_item = ""
+reward_xp = 155
+category = "educational"
+objectives = PackedStringArray("Descida sul do farol · Penha das Três Velas", "Livro de janelas a oeste · Caio Recife", "Régua do corredor norte · Penha das Três Velas", "Passadiço leste das lanternas · Caio Recife", "Posto sul do caderno de ventos · Rute Sarga", "Porta norte do livro do farol · Penha das Três Velas", "Vá ao Colégio das Planícies Celestiais e reconcilie os dois relógios.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(965, 0, -92),
+		"label": "Descida sul do farol",
+		"speaker": "Penha das Três Velas",
+		"kind": "dialogue",
+		"line": "Se veio atrás da barca, espere a hora certa antes de pensar em partir. Há quem olhe para a luz e ache que o mar obedece. Caio marca as alturas de meia em meia hora. Vou abrir o livro do dia em que Miro escreveu na margem.",
+		"options": ["Fixar a régua e ouvir Penha"],
+		"success": ""
+	},
+	{
+		"point": Vector3(953, 0, -100),
+		"label": "Livro de janelas a oeste",
+		"speaker": "Caio Recife",
+		"kind": "collect",
+		"line": "O canal tem soleira rasa. A tabela dá a profundidade medida nessa soleira, não na praia. O sinal antigo tinha duas lanternas, uma para a altura e outra para a confirmação da embarcação.",
+		"options": ["Reunir a tabela e a legenda"],
+		"success": ""
+	},
+	{
+		"point": Vector3(965, 0, -107),
+		"label": "Régua do corredor norte",
+		"speaker": "Penha das Três Velas",
+		"kind": "solve",
+		"line": "Barco exige 1,2 m na soleira e a tripulação reserva 0,3 m de margem. A soleira tem 1,3 m às 7h, 1,6 m às 8h e 1,4 m às 9h. Qual medição satisfaz a regra?",
+		"options": ["7h", "9h", "8h"],
+		"answer": 2,
+		"success": "1,6 m às 8h supera os 1,5 m exigidos. Penha sinaliza a janela de teste.",
+		"retry": "Some o calado à margem antes de decidir.",
+		"hint": "A profundidade mínima é 1,5 m.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(977, 0, -100),
+		"label": "Passadiço leste das lanternas",
+		"speaker": "Caio Recife",
+		"kind": "solve",
+		"line": "Outro barco exige 1,8 m, já com margem. Das mesmas observações, qual permite a passagem?",
+		"options": ["Nenhuma das três", "A das 8h", "As das 7h e 9h"],
+		"answer": 0,
+		"success": "A equipe espera outra janela, pois o maior valor observado foi 1,6 m.",
+		"retry": "O melhor horário da tabela só serve se alcançar o limite pedido.",
+		"hint": "Compare 1,8 m com a maior profundidade medida.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(965, 0, -86),
+		"label": "Posto sul do caderno de ventos",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "O vento forçou água para fora do canal e a régua está mais baixa que a previsão. O que deve orientar a saída agora?",
+		"options": ["A previsão, porque saiu impressa", "Conferir a régua local e reavaliar as condições", "Manter a hora e desligar a segunda lanterna"],
+		"answer": 1,
+		"success": "A tripulação confirma as condições locais e adia a saída. O registro antigo mostra uma ordem para desligar a confirmação.",
+		"retry": "Previsão astronômica e nível observado podem divergir com vento e pressão.",
+		"hint": "A decisão depende da água disponível de fato.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(965, 0, -113),
+		"label": "Porta norte do livro do farol",
+		"speaker": "Penha das Três Velas",
+		"kind": "dialogue",
+		"line": "A ordem traz o selo de Serafina Vértice, a Curadora que reabriu as rotas este ano. Diz que só ela pode liberar partidas quando a central cair. O relógio do farol parou nessa noite. Heloísa mede a sombra dos mesmos dias no Colégio das Planícies Celestiais.",
+		"options": ["Copiar a hora das lanternas"],
+		"success": "Vá ao Colégio das Planícies Celestiais e reconcilie os dois relógios.",
+		"scene": true,
+		"reactions": {"miro": {"asilo": "Miro está no abrigo da ilha. A barca trouxe o depoimento que ele prometeu à Rede.", "custodia": "Janaína enviou a cópia certificada da custódia. Miro continua vivo e aguarda a audiência no Porto."}}
+	}
+])

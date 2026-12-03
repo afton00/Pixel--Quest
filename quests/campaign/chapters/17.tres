@@ -1,0 +1,99 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_17"
+chapter = 17
+title = "A cópia que discorda"
+region = "vale_bairro"
+prerequisite = "field_16"
+condition = ""
+topic = "Programação e redundância"
+note = "Reconheça verificações independentes, trate versões como evidência e ensaie uma rota de autômato na grade."
+academy = "code"
+reward_item = ""
+reward_xp = 175
+category = "educational"
+objectives = PackedStringArray("Mesa de Nico na rua leste · Nico Bell", "Trilha da grade ao norte · Rafa Tábua Nova", "Bancada de programação a oeste · Nico Bell", "Visor da cópia no lado sul · Nico Bell", "Mesa de revisão de versões · Rafa Tábua Nova", "Mapa de destino junto ao canal · Nico Bell", "Use a Estação Cívica para viajar à Capital da Sabedoria.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(63, 0, -43),
+		"label": "Mesa de Nico na rua leste",
+		"speaker": "Nico Bell",
+		"kind": "dialogue",
+		"line": "Meu autômato repetiu a mesma frase três vezes. A guarda contou três confirmações. Fui olhar o rastro, e parecia o mesmo carimbo andando em círculos. Percebi que eu podia testar antes de acreditar. Vem ver a grade.",
+		"options": ["Abrir o ensaio de procedência"],
+		"success": ""
+	},
+	{
+		"point": Vector3(51, 0, -50),
+		"label": "Trilha da grade ao norte",
+		"speaker": "Rafa Tábua Nova",
+		"kind": "collect",
+		"line": "O esquema usa coluna x e linha y crescentes à direita e para cima. O robô começa em (0,0) e tem um caixote em (1,0). Nico nos pede chegar em (2,1) com três instruções.",
+		"options": ["Recolher a grade do autômato"],
+		"success": ""
+	},
+	{
+		"point": Vector3(39, 0, -43),
+		"label": "Bancada de programação a oeste",
+		"speaker": "Nico Bell",
+		"kind": "experiment",
+		"line": "Com uma caixa em (1,0), que sequência chega de (0,0) a (2,1) sem colisão?",
+		"options": ["Direita, cima, direita", "Cima, direita, direita", "Direita, direita, cima"],
+		"answer": 1,
+		"success": "O autômato sobe e contorna a caixa. Os passos podem ser reproduzidos a partir da lista.",
+		"retry": "A primeira coluna à direita está bloqueada na origem. O autômato executa na ordem escrita.",
+		"hint": "A primeira instrução precisa evitar (1,0).",
+		"evidence": "aplicar",
+		"model": "robot",
+		"params": [2, 1, 1, 0],
+		"inputs": [[1, 0, 1], [0, 1, 1], [1, 1, 0]]
+	},
+	{
+		"point": Vector3(51, 0, -35),
+		"label": "Visor da cópia no lado sul",
+		"speaker": "Nico Bell",
+		"kind": "solve",
+		"line": "Três relatórios foram copiados do mesmo manuscrito e têm o mesmo erro. Duas medições vieram de postos que registram sem se consultar. Que conjunto dá melhores condições de detectar a falha do manuscrito?",
+		"options": ["As duas medições independentes", "As três cópias pelo número de folhas", "Apenas o carimbo oficial"],
+		"answer": 0,
+		"success": "As medições independentes permitem comparar erros de origem. Uma única fonte multiplicada transmite o mesmo defeito.",
+		"retry": "Replicar uma fonte original não cria observações independentes.",
+		"hint": "Procure o conjunto com origens distintas.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(51, 0, -56),
+		"label": "Mesa de revisão de versões",
+		"speaker": "Rafa Tábua Nova",
+		"kind": "build",
+		"line": "Uma atualização corrige uma linha, mas uma testemunha contesta a nova versão. Como montar o histórico?",
+		"options": ["Apagar todas as versões anteriores", "Apagar toda versão que discorde da última", "Guardar versões, motivo da mudança e a contestação"],
+		"answer": 2,
+		"success": "A contestação fica vinculada à alteração. Nico localiza o comando que substituiu as cinco confirmações por uma.",
+		"retry": "Excluir versões pode destruir a evidência de como e por que o texto mudou.",
+		"hint": "Um leitor futuro precisa reconstruir o caminho de cada revisão.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(51, 0, -29),
+		"label": "Mapa de destino junto ao canal",
+		"speaker": "Nico Bell",
+		"kind": "dialogue",
+		"line": "Foi Nadir quem escreveu o comando, e Serafina pediu para religá-lo. “Dados reconciliados” quer dizer que a versão de quem fechou a central substitui a de todos. Se quiser ver de onde vem a ordem nova, vá à Capital. Ela está preparando uma cópia grande o suficiente para cobrir a praça.",
+		"options": ["Copiar a cadeia de alterações"],
+		"success": "Use a Estação Cívica para viajar à Capital da Sabedoria.",
+		"scene": true,
+		"reactions": {"testemunho": {"publicar": "Noemi trouxe a ata da leitura pública. A praça vai cobrar resposta pelo nome de Amara.", "velar": "Celina trouxe um envelope selado. A cópia circula; Iara conserva o direito de abrir o envelope."}}
+	}
+])

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_15"
+chapter = 15
+title = "Quando a margem recebe água"
+region = "ancestral_marsh"
+prerequisite = "field_14"
+condition = ""
+topic = "Hidrologia de cheias"
+note = "Compare cotas, conexão hidráulica e armazenamento temporário e use os dados para escolher rotas de resgate."
+academy = "habitat"
+reward_item = ""
+reward_xp = 165
+category = "educational"
+objectives = PackedStringArray("Régua baixa das Palafitas · Yuna", "Ponto de encontro da escolta · Yuna", "Travessa de nível no meio da bacia · Yuna", "Margem do viveiro a leste · Yuna", "Régua superior das Palafitas · Rute Sarga", "Estaca de saída do caderno · Yuna", "Volte pelo Bosque e pelo Vale. A Estação Cívica leva ao Santuário dos Quatro Solos.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(-221, 0, 163),
+		"label": "Régua baixa das Palafitas",
+		"speaker": "Yuna",
+		"kind": "dialogue",
+		"line": "A Comissão marcou a cheia como passada. Eu ainda carregava minha avó num estrado; cada degrau que subíamos desaparecia. Fiz a régua duas vezes para que alguém pudesse provar o que a água estava fazendo.",
+		"options": ["Aceitar a leitura acompanhada"],
+		"success": ""
+	},
+	{
+		"point": Vector3(-228, 0, 178),
+		"label": "Ponto de encontro da escolta",
+		"speaker": "Yuna",
+		"kind": "escort",
+		"line": "Subimos pelo patamar seco. Se eu repetir “tá perto”, olhe a marca, não a minha pressa. Quero que as crianças consigam encontrar o caminho quando a vila estiver sem luz.",
+		"options": ["Confirmar a travessia de Yuna"],
+		"success": ""
+	},
+	{
+		"point": Vector3(-227, 0, 196),
+		"label": "Travessa de nível no meio da bacia",
+		"speaker": "Yuna",
+		"kind": "rescue",
+		"line": "O caminho A está à cota 0,8 m e ligado ao rio. B está a 1,5 m e tem saída confirmada. A cheia chegou a 1,0 m. Qual rota fica acima da água no cenário?",
+		"options": ["B, pela saída confirmada", "A, porque o caminho está mais perto", "As duas rotas, porque a água parou"],
+		"answer": 0,
+		"success": "B permanece 0,5 m acima do nível medido. As marcas agora sinalizam a subida.",
+		"retry": "Compare cotas no mesmo referencial. As rotas abaixo do nível e conectadas podem inundar.",
+		"hint": "1,5 > 1,0; 0,8 < 1,0.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(-213, 0, 212),
+		"label": "Margem do viveiro a leste",
+		"speaker": "Yuna",
+		"kind": "experiment",
+		"line": "Uma depressão conectada recebe 40 m³ durante o pico. O volume disponível nela é de 25 m³. Até quanto pode armazenar temporariamente no modelo?",
+		"options": ["40 m³", "25 m³", "65 m³"],
+		"answer": 1,
+		"success": "O espaço comporta 25 m³; o excedente de 15 m³ precisa de outro caminho.",
+		"retry": "A água disponível supera o volume livre. O limite é o menor dos dois valores.",
+		"hint": "Compare 40 com 25, sem somá-los.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(-221, 0, 225),
+		"label": "Régua superior das Palafitas",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "Um banco baixo ficou seco enquanto uma cota semelhante inundou. Que dado pode explicar as duas situações?",
+		"options": ["A cor das casas", "A idade de quem anotou", "A presença de ligação com o rio e o nível medido"],
+		"answer": 2,
+		"success": "Os pontos têm cotas parecidas, mas um está protegido da água corrente. O mapa da central confundia cota e conexão.",
+		"retry": "A cota não diz se existe um caminho por onde a água chegaria.",
+		"hint": "Trace a ligação de cada lugar ao rio.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(-227, 0, 241),
+		"label": "Estaca de saída do caderno",
+		"speaker": "Yuna",
+		"kind": "dialogue",
+		"line": "Amara escolheu cortar a ligação da central no minuto em que a cota atingiu a segunda estaca. Pensou que salvaria as cópias locais. Alguns bairros perderam o caminho de uma vez. O outro caderno de campo está com Íris, no Santuário dos Quatro Solos.",
+		"options": ["Guardar as duas marcas de cheia"],
+		"success": "Volte pelo Bosque e pelo Vale. A Estação Cívica leva ao Santuário dos Quatro Solos.",
+		"scene": true
+	}
+])

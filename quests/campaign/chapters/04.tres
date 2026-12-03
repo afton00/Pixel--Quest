@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_04"
+chapter = 4
+title = "A árvore das cópias"
+region = "aldeia_nascentes"
+prerequisite = "field_03"
+condition = ""
+topic = "Ecologia florestal"
+note = "Compare a cobertura de solo, reconheça fatores de confusão e use a sucessão para planejar restauração."
+academy = "habitat"
+reward_item = ""
+reward_xp = 110
+category = "educational"
+objectives = PackedStringArray("Posto de Dina na avenida sul · Dina Folha Larga", "Registro de folhas no pátio oeste · Rute Sarga", "Canteiro do corredor norte · Dina Folha Larga", "Viveiro da passagem leste · Dina Folha Larga", "Prancheta junto ao caminho sul · Rute Sarga", "Porta dos coletores ao norte · Dina Folha Larga", "A primeira cópia segue para Gilda, na Vila Alta dos Moinhos. Vá pela Estação Cívica.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(419, 0, -92),
+		"label": "Posto de Dina na avenida sul",
+		"speaker": "Dina Folha Larga",
+		"kind": "dialogue",
+		"line": "Miro desenhou a aldeia abaixo da marca da cheia. Nós morávamos acima. Rute, a moça com a pasta encerada, chegou com a mesma folha que você. Pedi que esperasse. Agora quero ouvir o que cada uma viu.",
+		"options": ["Apresentar a cópia da Cisterna"],
+		"success": "Rute Sarga aceita dividir o levantamento com você."
+	},
+	{
+		"point": Vector3(407, 0, -100),
+		"label": "Registro de folhas no pátio oeste",
+		"speaker": "Rute Sarga",
+		"kind": "collect",
+		"line": "A avó me ensinou a plantar estacas em parcelas pareadas. Aqui, folhas retêm água e protegem o barro. Na parcela sem cobertura, alguém enterrou uma placa. Dina marcou o primeiro sulco para que a gente possa comparar.",
+		"options": ["Reunir as fichas das parcelas"],
+		"success": "Uma ficha leva o selo de uma margem que recusou a confirmação."
+	},
+	{
+		"point": Vector3(419, 0, -107),
+		"label": "Canteiro do corredor norte",
+		"speaker": "Dina Folha Larga",
+		"kind": "experiment",
+		"line": "As parcelas têm solo, declive e chuva iguais. Uma está coberta de folhas, a outra está nua. Onde a chuva tende a desprender mais sedimento?",
+		"options": ["Sob a cobertura de folhas", "No chão exposto", "Na mesma quantidade, em qualquer chuva"],
+		"answer": 1,
+		"success": "A cobertura amortece o impacto das gotas. A trilha desnuda perdeu o material da superfície.",
+		"retry": "Uma camada de folhas intercepta a chuva e cobre o solo.",
+		"hint": "Observe qual parcela recebe diretamente as gotas.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(431, 0, -100),
+		"label": "Viveiro da passagem leste",
+		"speaker": "Dina Folha Larga",
+		"kind": "build",
+		"line": "A enxurrada deixou apenas sedimento exposto. Onde costuma começar a recuperação de raízes e cobertura?",
+		"options": ["Com árvores adultas transplantadas repetidamente", "Com pavimento liso entre as raízes", "Com plantas pioneiras e proteção do solo"],
+		"answer": 2,
+		"success": "A parcela piloto recebe pioneiras locais. A primeira camada de proteção permanece após a próxima chuva.",
+		"retry": "O local precisa de cobertura que se estabeleça na condição atual.",
+		"hint": "Pense no papel de espécies pioneiras.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(419, 0, -86),
+		"label": "Prancheta junto ao caminho sul",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "A parcela coberta também recebe mais sombra. Para medir quanto da umidade veio das folhas, qual comparação você montaria?",
+		"options": ["Duas parcelas sob a mesma sombra, variando a cobertura", "Qualquer par com árvores diferentes", "Uma parcela só, depois de duas chuvas diferentes"],
+		"answer": 0,
+		"success": "O teste separa o efeito das folhas do efeito da sombra. Dina usa a mesma cautela para ler a placa enterrada.",
+		"retry": "Se sombra e cobertura mudam juntas, o efeito de cada uma fica misturado.",
+		"hint": "Fixe a sombra e varie apenas a cobertura.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(419, 0, -113),
+		"label": "Porta dos coletores ao norte",
+		"speaker": "Dina Folha Larga",
+		"kind": "dialogue",
+		"line": "A placa diz que a Aldeia recusou enviar as listas de moradores a uma única central. Na noite seguinte, perderam os nomes dos semeadores. Conservaram as sementes em cinco viveiros. Rute, leve a ficha da entrega a Gilda. Ela lembra dos sacos que faltaram.",
+		"options": ["Jurar manter duas cópias"],
+		"success": "A primeira cópia segue para Gilda, na Vila Alta dos Moinhos. Vá pela Estação Cívica.",
+		"scene": true
+	}
+])

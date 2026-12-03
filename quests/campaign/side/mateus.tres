@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_mateus"
+chapter = 0
+title = "O passo da volta"
+region = "sete_lajes"
+prerequisite = "field_07"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mica_sample"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Marco de Mateus · Mateus Crista", "Banco da primeira curva · Mateus Crista", "Mateus acrescentou descansos à carta.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(704, 7, -100),
+		"label": "Marco de Mateus",
+		"speaker": "Mateus Crista",
+		"kind": "explore",
+		"line": "Para ir rápido a escola mede a linha reta. Para voltar com a avó, preciso marcar os bancos de descanso.",
+		"options": ["Registrar o pouso de pedra"],
+		"success": ""
+	},
+	{
+		"point": Vector3(692, 7, -86),
+		"label": "Banco da primeira curva",
+		"speaker": "Mateus Crista",
+		"kind": "dialogue",
+		"line": "Ela me fez atravessar a curva de olhos no chão. Desenhei o banco maior para que ocupe o espaço que merece no meu mapa.",
+		"options": ["Entregar o traçado acessível"],
+		"success": ""
+	}
+])

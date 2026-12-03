@@ -1,0 +1,98 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_14"
+chapter = 14
+title = "A hora sem ponteiros"
+region = "planicies_celestiais"
+prerequisite = "field_13"
+condition = ""
+topic = "Astronomia e tempo solar"
+note = "Compare comprimentos de sombra, aponte o meio-dia solar local e reconheça a diferença para o relógio civil."
+academy = "sky"
+reward_item = ""
+reward_xp = 160
+category = "educational"
+objectives = PackedStringArray("Gnomon de Heloísa ao sul · Heloísa do Meridiano", "Traçado de Ivan a oeste · Ivan das Lentes", "Régua de sombras ao norte · Heloísa do Meridiano", "Pátio leste de comparação · Ivan das Lentes", "Relógio do caminho sul · Rute Sarga", "Mirante norte do colégio · Heloísa do Meridiano", "Procure Yuna no Pântano Ancestral. Do Vale, atravesse a Floresta até o portal das Palafitas, no Bosque das Nascentes.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(1147, 0, -92),
+		"label": "Gnomon de Heloísa ao sul",
+		"speaker": "Heloísa do Meridiano",
+		"kind": "dialogue",
+		"line": "O farol diz que a barca partiu depois do sinal. A central registrou o evento antes. Quem segura um relógio também pode escolher o dia anterior. Ivan achou três marcas de sombra no livro. Quero medir o mesmo que os vigias mediram.",
+		"options": ["Erguer a haste no pátio"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1135, 0, -100),
+		"label": "Traçado de Ivan a oeste",
+		"speaker": "Ivan das Lentes",
+		"kind": "collect",
+		"line": "As três marcas de uma haste vertical estão datadas da mesma manhã. O chão está nivelado. No verso do livro, outra página tem uma haste mais curta. Anote o instrumento junto do comprimento.",
+		"options": ["Recolher as três sombras"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1147, 0, -107),
+		"label": "Régua de sombras ao norte",
+		"speaker": "Heloísa do Meridiano",
+		"kind": "experiment",
+		"line": "Na mesma haste e no mesmo dia, foram registrados 78, 42 e 61 cm, em ordem de observação. Qual registro está mais perto do meio-dia solar local entre esses três?",
+		"options": ["61 cm", "42 cm", "78 cm"],
+		"answer": 1,
+		"success": "A sombra de 42 cm é a menor amostrada. Ela coincide com a testemunha que viu o puxador da barca.",
+		"retry": "Quando o Sol está mais alto, uma haste vertical lança sombra mais curta.",
+		"hint": "Escolha a menor medida.",
+		"evidence": "aplicar",
+		"model": "shadow",
+		"params": [78, 42, 61],
+		"inputs": [[2], [1], [0]]
+	},
+	{
+		"point": Vector3(1159, 0, -100),
+		"label": "Pátio leste de comparação",
+		"speaker": "Ivan das Lentes",
+		"kind": "experiment",
+		"line": "O primeiro instrumento tem 1 m e sombra de 50 cm. O segundo tem 2 m e sombra de 1 m. Em piso nivelado, compare os ângulos do Sol.",
+		"options": ["O segundo ângulo é necessariamente o dobro", "O segundo ângulo é sempre menor", "As razões sombra/altura coincidem"],
+		"answer": 2,
+		"success": "0,5 e 0,5 dão o mesmo ângulo no modelo. Calibre a haste antes de comparar medidas de outro registro.",
+		"retry": "O comprimento bruto muda com a altura da haste.",
+		"hint": "Compare 50 cm/100 cm com 100 cm/200 cm.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(1147, 0, -86),
+		"label": "Relógio do caminho sul",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "A sombra mínima ocorreu às 12h29 no relógio atual. Que interpretação é defensável?",
+		"options": ["Meio-dia solar pode diferir de 12h no relógio civil", "O Sol se atrasou fisicamente 29 minutos por causa da barca", "Todo registro que não mostre 12h deve ser descartado"],
+		"answer": 0,
+		"success": "A equipe distingue tempo solar, horário civil e a marca local da barca. A central retrodatou a ordem.",
+		"retry": "Fuso, longitude e eq. do tempo podem separar os dois meios-dias.",
+		"hint": "Ângulo solar e convenção de relógio são medidas distintas.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(1147, 0, -113),
+		"label": "Mirante norte do colégio",
+		"speaker": "Heloísa do Meridiano",
+		"kind": "dialogue",
+		"line": "O dia da Fragmentação foi informado à central três vezes. Na terceira, veio escrito que a cheia já tinha passado. Na margem de Yuna a água subia naquele instante. Leve duas cópias da tabela, uma para Yuna e outra para quem discordar.",
+		"options": ["Levar o horário reconciliado"],
+		"success": "Procure Yuna no Pântano Ancestral. Do Vale, atravesse a Floresta até o portal das Palafitas, no Bosque das Nascentes.",
+		"scene": false
+	}
+])

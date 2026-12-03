@@ -1,15 +1,106 @@
-[gd_resource type="Resource" load_steps=8 format=3]
-
+[gd_resource type="Resource" load_steps=52 format=3]
 [ext_resource type="Script" path="res://quests/mission_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://quests/mission_definition.gd" id="2"]
 [ext_resource type="Resource" path="res://quests/catalog/archive_water.tres" id="3"]
 [ext_resource type="Resource" path="res://quests/catalog/bell_vigil.tres" id="4"]
 [ext_resource type="Resource" path="res://quests/catalog/valley_cartography.tres" id="5"]
 [ext_resource type="Resource" path="res://quests/catalog/tide_cistern.tres" id="6"]
-
 [ext_resource type="Resource" path="res://characters/npcs/residents.tres" id="people"]
+
+[ext_resource type="Resource" path="res://quests/campaign/chapters/01.tres" id="field_01"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/02.tres" id="field_02"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/03.tres" id="field_03"]
+[ext_resource type="Resource" path="res://quests/campaign/side/ayla.tres" id="field_ayla"]
+[ext_resource type="Resource" path="res://quests/campaign/side/celina.tres" id="field_celina"]
+[ext_resource type="Resource" path="res://quests/campaign/side/noemi.tres" id="field_noemi"]
+[ext_resource type="Resource" path="res://quests/campaign/side/duet.tres" id="field_duet"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/04.tres" id="field_04"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/05.tres" id="field_05"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/06.tres" id="field_06"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/07.tres" id="field_07"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/08.tres" id="field_08"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/09.tres" id="field_09"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/10.tres" id="field_10"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/11.tres" id="field_11"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/12.tres" id="field_12"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/13.tres" id="field_13"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/14.tres" id="field_14"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/15.tres" id="field_15"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/16.tres" id="field_16"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/17.tres" id="field_17"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/18.tres" id="field_18"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/19.tres" id="field_19"]
+[ext_resource type="Resource" path="res://quests/campaign/chapters/20.tres" id="field_20"]
+[ext_resource type="Resource" path="res://quests/campaign/side/breno.tres" id="field_breno"]
+[ext_resource type="Resource" path="res://quests/campaign/side/tiago.tres" id="field_tiago"]
+[ext_resource type="Resource" path="res://quests/campaign/side/otto.tres" id="field_otto"]
+[ext_resource type="Resource" path="res://quests/campaign/side/mateus.tres" id="field_mateus"]
+[ext_resource type="Resource" path="res://quests/campaign/side/ravi.tres" id="field_ravi"]
+[ext_resource type="Resource" path="res://quests/campaign/side/odete.tres" id="field_odete"]
+[ext_resource type="Resource" path="res://quests/campaign/side/amir.tres" id="field_amir"]
+[ext_resource type="Resource" path="res://quests/campaign/side/amina.tres" id="field_amina"]
+[ext_resource type="Resource" path="res://quests/campaign/side/asilo.tres" id="field_asilo"]
+[ext_resource type="Resource" path="res://quests/campaign/side/custodia.tres" id="field_custodia"]
+[ext_resource type="Resource" path="res://quests/campaign/side/caio.tres" id="field_caio"]
+[ext_resource type="Resource" path="res://quests/campaign/side/ivan.tres" id="field_ivan"]
+[ext_resource type="Resource" path="res://quests/campaign/side/yuna.tres" id="field_yuna"]
+[ext_resource type="Resource" path="res://quests/campaign/side/ramon.tres" id="field_ramon"]
+[ext_resource type="Resource" path="res://quests/campaign/side/rafa.tres" id="field_rafa"]
+[ext_resource type="Resource" path="res://quests/campaign/side/caetano.tres" id="field_caetano"]
+[ext_resource type="Resource" path="res://quests/campaign/side/academia_dupla.tres" id="field_academia_dupla"]
+[ext_resource type="Resource" path="res://quests/campaign/side/epilogo_rede.tres" id="field_epilogo_rede"]
+[ext_resource type="Resource" path="res://quests/campaign/side/epilogo_custodia.tres" id="field_epilogo_custodia"]
+[ext_resource type="Resource" path="res://quests/campaign/side/epilogo_reparacao.tres" id="field_epilogo_reparacao"]
 
 [resource]
 script = ExtResource("1")
 community = ExtResource("people")
-definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6")])
+definitions = Array[ExtResource("2")]([
+ExtResource("3"),
+ExtResource("4"),
+ExtResource("5"),
+ExtResource("6"),
+ExtResource("field_01"),
+ExtResource("field_02"),
+ExtResource("field_03"),
+ExtResource("field_ayla"),
+ExtResource("field_celina"),
+ExtResource("field_noemi"),
+ExtResource("field_duet"),
+ExtResource("field_04"),
+ExtResource("field_05"),
+ExtResource("field_06"),
+ExtResource("field_07"),
+ExtResource("field_08"),
+ExtResource("field_09"),
+ExtResource("field_10"),
+ExtResource("field_11"),
+ExtResource("field_12"),
+ExtResource("field_13"),
+ExtResource("field_14"),
+ExtResource("field_15"),
+ExtResource("field_16"),
+ExtResource("field_17"),
+ExtResource("field_18"),
+ExtResource("field_19"),
+ExtResource("field_20"),
+ExtResource("field_breno"),
+ExtResource("field_tiago"),
+ExtResource("field_otto"),
+ExtResource("field_mateus"),
+ExtResource("field_ravi"),
+ExtResource("field_odete"),
+ExtResource("field_amir"),
+ExtResource("field_amina"),
+ExtResource("field_asilo"),
+ExtResource("field_custodia"),
+ExtResource("field_caio"),
+ExtResource("field_ivan"),
+ExtResource("field_yuna"),
+ExtResource("field_ramon"),
+ExtResource("field_rafa"),
+ExtResource("field_caetano"),
+ExtResource("field_academia_dupla"),
+ExtResource("field_epilogo_rede"),
+ExtResource("field_epilogo_custodia"),
+ExtResource("field_epilogo_reparacao")])

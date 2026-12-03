@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_epilogo_rede"
+chapter = 0
+title = "Primeira cópia da manhã"
+region = "awakening_valley"
+prerequisite = "field_20"
+condition = "arquivo_final=rede"
+topic = ""
+note = ""
+academy = ""
+reward_item = ""
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Folha pública da rede · Rute Sarga", "Pátio das novas cópias · Iara Vidal", "Epílogo da Rede. O Vale abre mesas de cópias públicas.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(0, 0, 4.6),
+		"label": "Folha pública da rede",
+		"speaker": "Rute Sarga",
+		"kind": "dialogue",
+		"line": "A turma da manhã achou duas versões do relato. Uma vinha da margem alta. Hoje o menino decidiu que sua primeira cópia teria as duas datas, com espaço para a terceira.",
+		"options": ["Assinar o primeiro termo de circulação"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1, 0, 6.7),
+		"label": "Pátio das novas cópias",
+		"speaker": "Iara Vidal",
+		"kind": "dialogue",
+		"line": "Deixei uma mesa junto da água. Se você estiver longe, alguém pode ver a vazão e conferir o que escreveram.",
+		"options": ["Ouvir a primeira leitura"],
+		"success": ""
+	}
+])

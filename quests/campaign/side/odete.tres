@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_odete"
+chapter = 0
+title = "O preço de um erro"
+region = "entreposto_gigantes"
+prerequisite = "field_09"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mill_grain"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Caixa de contrapesos · Odete dos Contrapesos", "Caderno de aferição · Odete dos Contrapesos", "Odete registrou e corrigiu a falha de aferição.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(249, 0, -100),
+		"label": "Caixa de contrapesos",
+		"speaker": "Odete dos Contrapesos",
+		"kind": "investigate",
+		"line": "O peso de referência está marcado com tinta, só que perderam um canto. Uma balança bem cuidada ainda compara contra uma referência ruim.",
+		"options": ["Separar o peso danificado"],
+		"success": ""
+	},
+	{
+		"point": Vector3(237, 0, -86),
+		"label": "Caderno de aferição",
+		"speaker": "Odete dos Contrapesos",
+		"kind": "dialogue",
+		"line": "A feira vai recontar as vendas. Uns pagarão menos, outros receberão de volta. Meu carimbo fica na folha com o dia da falha.",
+		"options": ["Entregar o termo de devolução"],
+		"success": ""
+	}
+])

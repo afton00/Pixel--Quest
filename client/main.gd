@@ -6,6 +6,9 @@ const RegionRuntime = preload("res://world/region_runtime.gd")
 const Campaign = preload("res://world/cistern.gd")
 const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
+const Saga = preload("res://quests/campaign/runtime.gd")
+const SagaStations = preload("res://world/campaign/stations.gd")
+const SagaCinematic = preload("res://world/campaign/cinematic.gd")
 const Academy = preload("res://education/academy/workshop.gd")
 const AcademyMap = preload("res://world/academy/layout.gd")
 const Campus = preload("res://world/academy/campus.gd")
@@ -29,6 +32,8 @@ const Transfer = preload("res://ui/loading/scene_transfer.gd")
 const Preferences = preload("res://ui/settings/preferences.gd")
 const HUD = preload("res://ui/hud.gd")
 
+var saga_stations: SagaStations
+var saga_cinematic: SagaCinematic
 var world: Valley
 var campaign: Campaign
 var session: Session
@@ -118,9 +123,18 @@ func _ready() -> void:
 		pixel_render = PixelRender.new()
 		pixel_render.name = "MundoPixel3D"
 		add_child(pixel_render)
+		saga_stations = SagaStations.new()
+		add_child(saga_stations)
+		saga_cinematic = SagaCinematic.new()
+		add_child(saga_cinematic)
 		hud = HUD.new()
 		add_child(hud)
 		hud.set_visual_settings(pixel_render.profile, pixel_render.dithering)
+		hud.saga_panel.visibility_changed.connect(func() -> void:
+			if not hud.saga_panel.visible:
+				saga_cinematic.stop())
+		session.campaign_page.connect(show_saga_page)
+		session.campaign_learning.connect(hud.library.receive_campaign)
 		hud.visual_requested.connect(pixel_render.store_profile)
 		irrigation = Irrigation.new()
 		irrigation.name = "Irrigacao"
@@ -272,6 +286,13 @@ func _physics_process(delta: float) -> void:
 	var in_cistern := region.id == "tide_cistern"
 	var in_academy := region.id == AcademyMap.ID
 	hud.academy_allowed = session.academy_available()
+	hud.saga_allowed = session.campaign_available()
+	if hud.saga_allowed:
+		saga_stations.update_view(actor, session.mode == Session.Mode.CLIENT, delta)
+	if hud.saga_allowed and actor.quest_stage == Quest.DONE and hud.mission_book.tracking == "archive_water":
+		var next := Saga.select_main(actor)
+		if not next.is_empty():
+			hud.mission_book.tracking = next
 	var frontier := region.landscape
 	_update_city_view(region, actor.position)
 	match region.id:
@@ -456,6 +477,7 @@ func on_player_change(body: CharacterBody3D) -> void:
 		hud.close_overlay()
 		hud.prompt.text = ""
 		hud.set_appearance(PackedInt32Array(), false)
+		saga_stations.clear_view()
 		update_regional_weather("", Vector3.ZERO, session.world_epoch(), 0.0)
 	else:
 		hud.set_appearance(body.appearance, session.hero_available())
@@ -661,6 +683,10 @@ func show_pose_effect(id: int, action: StringName) -> void:
 func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 	var at := actor.position
 	var region := Regions.region_at(at)
+	if session.campaign_available():
+		var site := Saga.nearby(actor, session.mode == Session.Mode.CLIENT, hud.mission_book.tracking)
+		if not site.is_empty():
+			return exp_prompt(activate, Saga.OPEN, site.code, site.label)
 	if session.academy_available():
 		var academy_prompt := academy_interaction(actor, region.id, activate)
 		if not academy_prompt.is_empty():
@@ -789,3 +815,31 @@ func academy_interaction(actor: CharacterBody3D, region: String, activate: bool)
 	if code < 0:
 		return ""
 	return exp_prompt(activate, Academy.OPEN, code, Academy.Curriculum.find(code).title)
+
+func show_saga_page(page: Dictionary) -> void:
+	if page.has("notice"):
+		hud.close_overlay()
+		hud.show_toast(page.notice)
+		if page.get("completed", false):
+			hud.show_toast("%s · +%d XP" % [page.notice, page.reward])
+		return
+	var actor := session.own_player()
+	if actor == null:
+		return
+	if not hud.saga_panel.visible:
+		hud.open_overlay(hud.saga_panel)
+		if page.scene and hud.preferences.motion:
+			hud.saga_panel.offset_top = -46.0
+			saga_cinematic.play(camera, page.point, actor)
+		else:
+			hud.saga_panel.offset_top = -230.0
+	if page.has("readings") or page.get("advanced", false):
+		saga_stations.show_result(page, hud.preferences.motion)
+	if page.get("advanced", false):
+		if page.get("completed", false):
+			var next := Saga.select_main(actor)
+			if not next.is_empty():
+				hud.mission_book.tracking = next
+	elif page.get("blocked", "").is_empty():
+		hud.mission_book.tracking = page.id
+	hud.saga_dialogue.display(page, hud.preferences.text_size)

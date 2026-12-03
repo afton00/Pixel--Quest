@@ -1,0 +1,101 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_20"
+chapter = 20
+title = "As muitas cópias da manhã"
+region = "awakening_valley"
+prerequisite = "field_19"
+condition = ""
+topic = "Síntese e gestão de bacias"
+note = "Integre vazão, incerteza de medições e crítica de fontes para justificar um plano de contingência verificável."
+academy = "council"
+reward_item = ""
+reward_xp = 190
+category = "educational"
+objectives = PackedStringArray("Mesa de retorno no pátio · Iara Vidal", "Marco de emergência no canal · Rute Sarga", "Réplica de vazão no pátio · Iara Vidal", "Prancheta de cheia na saída sul · Yuna", "Arquivo de fontes no pátio alto · Rute Sarga", "Átrio externo do Arquivo · Serafina Vértice", "O Vale mantém três bacias com fontes verificáveis. Consulte o diário para ler o epílogo liberado pela sua decisão.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(0, 0, 0.2),
+		"label": "Mesa de retorno no pátio",
+		"speaker": "Iara Vidal",
+		"kind": "dialogue",
+		"line": "A água veio pelo mesmo sulco de ontem. Hoje entrou luz na janela antes de gente na fila. Rute trouxe Serafina e as duas leram o nome do menino. Amara não voltou a lembrar todas as letras, mas o registro da água tinha espaço para uma mão que sabia outras coisas.",
+		"options": ["Convocar as três bacias à mesa"],
+		"success": "As bacias enviam medidas e uma ata de autoria local."
+	},
+	{
+		"point": Vector3(-0.3, 0, -4),
+		"label": "Marco de emergência no canal",
+		"speaker": "Rute Sarga",
+		"kind": "collect",
+		"line": "A bacia alta tem lotes de 2, 3 e 5 canteiros. A do meio tem depressão inundável ligada ao rio. A baixa envia uma data no horário do farol. Fecho minha pasta quando você me disser o que vamos deixar disponível para a próxima criança que chegar.",
+		"options": ["Reunir as três medições e os relatos"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1.5, 0, -1.85),
+		"label": "Réplica de vazão no pátio",
+		"speaker": "Iara Vidal",
+		"kind": "build",
+		"line": "Há 20 L/min para 2, 3 e 5 canteiros, com a mesma cota por canteiro. Que distribuição atende todas as hortas?",
+		"options": ["4, 6 e 10 L/min", "5, 5 e 10 L/min", "6, 6 e 8 L/min"],
+		"answer": 0,
+		"success": "Cada canteiro recebe 2 L/min e o total é preservado. A réplica ajuda as bacias a reproduzir o ensaio.",
+		"retry": "Uma distribuição justa no modelo depende da vazão por canteiro.",
+		"hint": "Divida por 10 e multiplique cada parte pelos canteiros de sua horta.",
+		"evidence": "aplicar",
+		"model": "water",
+		"params": [20, 2, 3, 5],
+		"inputs": [[4, 6, 10], [5, 5, 10], [6, 6, 8]]
+	},
+	{
+		"point": Vector3(2.55, 0, 4.35),
+		"label": "Prancheta de cheia na saída sul",
+		"speaker": "Yuna",
+		"kind": "rescue",
+		"line": "A cheia prevista é 2,0 m com incerteza de 0,3 m. Há uma rota a 2,1 m e outra a 2,6 m, com saída conhecida. Qual aceita a margem indicada?",
+		"options": ["A de 2,1 m, porque supera a previsão pontual", "A de 2,6 m, acima de 2,3 m", "Ambas, porque a régua ainda não subiu"],
+		"answer": 1,
+		"success": "A travessia de 2,6 m fica acima do limite considerado. A aldeia registra os horários e mantém observação.",
+		"retry": "Compare a rota com 2,3 m, o extremo alto do intervalo informado.",
+		"hint": "Some a incerteza à previsão antes de selecionar a rota.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(2.3, 0, -4.4),
+		"label": "Arquivo de fontes no pátio alto",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "O farol registra a saída às 8h locais, o relógio oficial aparece como 7h44, e o quadro histórico tem um nome velado. Como arquivar o caso?",
+		"options": ["Fundir os horários pela média e publicar todas as identidades", "Guardar só o quadro do Conselho", "Manter as fontes com origem, referência de horário, divergências e acesso consentido"],
+		"answer": 2,
+		"success": "A chave central fica desmontada. Os três registros podem ser verificados sem apagar quem os produziu.",
+		"retry": "Misturar horários sem reconciliar a referência perde a comparação; divulgar um nome exige permissão.",
+		"hint": "Preserve a divergência e documente a conversão sem presumir o que falta.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(0.9, 0, -7.5),
+		"label": "Átrio externo do Arquivo",
+		"speaker": "Serafina Vértice",
+		"kind": "choice",
+		"line": "Meu filho deixou a última confirmação em um papel dobrado. Rute conservou a voz dele. Hoje eu entrego a chave e a ordem que assinei. Decida quem guarda as cópias verificadas. Eu vou cumprir a consequência que tiver meu nome.",
+		"key": "arquivo_final",
+		"options": ["Criar arquivos locais ligados por cópias públicas", "Entregar a custódia a bibliotecas sob auditoria das margens", "Dar anistia aos copistas com depoimento independente"],
+		"branches": [{"id": "rede", "text": "A rede abre três mesas de cópia. Serafina perde a chave e passa a distribuir as fichas de revisão que a praça lhe confia.", "item": "seed_capsule"}, {"id": "custodia", "text": "As bibliotecas guardam os originais e rotacionam a auditoria. Serafina entrega as chaves e presta contas perante as margens.", "item": "canopy_amber"}, {"id": "anistia", "text": "Os copistas devolvem as fontes em audiências de reparação. Serafina testemunha e não pode decidir o destino das cópias.", "item": "ochre_sample"}],
+		"scene": true,
+		"next_note": "O Vale mantém três bacias com fontes verificáveis. Consulte o diário para ler o epílogo liberado pela sua decisão.",
+		"reactions": {"miro": {"asilo": "Miro compareceu da ilha, sabendo que a sua assinatura seria lida inteira.", "custodia": "Miro entregou o depoimento da sala de guarda. A irmã confirmou o recebimento da carta."}}
+	}
+])

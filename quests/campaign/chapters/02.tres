@@ -1,0 +1,97 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_02"
+chapter = 2
+title = "A carta pelo avesso"
+region = "awakening_valley"
+prerequisite = "field_01"
+condition = ""
+topic = "Cartografia"
+note = "Use escala, coordenadas e orientação para cotejar uma carta de campo com um carimbo de serviço."
+academy = "survey"
+reward_item = ""
+reward_xp = 100
+category = "educational"
+objectives = PackedStringArray("Mesa de conferência perto do Arquivo · Miro", "Marco de jusante · caminho oeste · Miro", "Prancheta na estrada sul · Miro", "Caderno de rumos na estrada sul · Miro", "Estante cartográfica do alto do pátio · Miro", "Mesa de conferência perto do Arquivo · Miro", "Carta conferida. Entre na Cisterna pelo Arquivo para iniciar A voz da câmara.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(1.1, 0, -5.3),
+		"label": "Mesa de conferência perto do Arquivo",
+		"speaker": "Miro",
+		"kind": "dialogue",
+		"line": "Reconheço este selo. Fiz o primeiro contorno à mão, copiando um mapa que meu mestre tinha de memória. O Conselho disse que certas aldeias eram erros de perspectiva. Antes de lermos a assinatura, leve a Carta do Vale até os próprios marcos.",
+		"options": ["Conferir a Carta do Vale"],
+		"success": "Miro empresta uma matriz transparente para comparar a carta com o terreno.",
+		"requires": "valley_cartography",
+		"blocked": "Complete Mapa do Vale com Miro no caminho norte. Registre a ponte oeste, a colina leste e o marco norte e volte a ele."
+	},
+	{
+		"point": Vector3(-7.30, 0, 2.15),
+		"label": "Marco de jusante · caminho oeste",
+		"speaker": "Miro",
+		"kind": "explore",
+		"line": "Uma casa na carta antiga aparece onde hoje há apenas o encaixe de uma soleira. Dois riscos medem a distância da soleira à ponte. O vento levantou a areia e expôs: “Estação oito, margem chamada Prainha”.",
+		"options": ["Registrar a coordenada e o nome"],
+		"success": "A antiga estação Prainha reaparece no mapa de campo."
+	},
+	{
+		"point": Vector3(3.0, 0, 6.95),
+		"label": "Prancheta na estrada sul",
+		"speaker": "Miro",
+		"kind": "solve",
+		"line": "Na carta com escala 1:1.000, o símbolo da comporta fica a 4 cm da soleira. Que distância a régua de campo deve confirmar?",
+		"options": ["4 m", "400 m", "40 m"],
+		"answer": 2,
+		"success": "Quarenta metros. A soleira coincide com a folha de serviço, que teve a legenda cortada.",
+		"retry": "Multiplique centímetros na carta por 1.000 e converta os centímetros de campo em metros.",
+		"hint": "4 × 1.000 cm equivalem a quantos metros?",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(5.4, 0, 7.9),
+		"label": "Caderno de rumos na estrada sul",
+		"speaker": "Miro",
+		"kind": "solve",
+		"line": "Chegou uma carta de outra oficina, em 1:2.000. Quatro centímetros nela ainda cobrem quarenta metros?",
+		"options": ["Cobrem 80 m", "Cobrem 20 m", "Cobrem 40 m"],
+		"answer": 0,
+		"success": "Na escala 1:2.000, os mesmos 4 cm cobrem 80 m. A carta da oficina abrange mais terreno.",
+		"retry": "Use a escala escrita nesta carta. O comprimento no papel é o mesmo, a distância representada mudou.",
+		"hint": "4 × 2.000 cm equivalem a 8.000 cm.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(4.2, 0, -6.48),
+		"label": "Estante cartográfica do alto do pátio",
+		"speaker": "Miro",
+		"kind": "investigate",
+		"line": "Um mapa copiado põe o norte à direita. O marco original foi desenhado com o norte para cima. Uma aldeia parece ter mudado de lado. Que teste deve vir primeiro?",
+		"options": ["Dobrar a escala da carta original", "Alinhar os dois nortes e um marco comum", "Apagar a aldeia ausente"],
+		"answer": 1,
+		"success": "As bordas coincidem depois da rotação. Só a legenda segue ausente. O corte foi deliberado.",
+		"retry": "A direção mudou entre as folhas. Compare os mapas no mesmo referencial antes de atribuir deslocamento.",
+		"hint": "Gire a folha e use a ponte para alinhar as posições.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(1.25, 0, -5.46),
+		"label": "Mesa de conferência perto do Arquivo",
+		"speaker": "Miro",
+		"kind": "dialogue",
+		"line": "A borda que falta foi vedada com a cera da Cisterna. O Guardião das Marés guarda o contrapeso que libera o fundo do baú. Já tentei conversar com ele. Respondeu com a voz do meu mestre e perguntou quem me autorizou a desenhar gente.",
+		"options": ["Anotar o acesso pela Carta do Vale"],
+		"success": "Acesso pelo Arquivo. Derrote os guardiões, regule as válvulas e recupere o registro do baú.",
+		"scene": true
+	}
+])

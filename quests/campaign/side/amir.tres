@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_amir"
+chapter = 0
+title = "O fundo da bilha"
+region = "duas_aguas"
+prerequisite = "field_10"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "ochre_sample"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Banco das bilhas · Amir das Cisternas", "Prateleira de doações · Amir das Cisternas", "Amir recuperou a autoria de um objeto cotidiano.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(886, 0, -100),
+		"label": "Banco das bilhas",
+		"speaker": "Amir das Cisternas",
+		"kind": "secret",
+		"line": "A bilha mais velha guarda os riscos de quem fazia sopa no acampamento. A que está no museu é uma réplica excelente. O rótulo conta uma história bonita que ninguém daqui já ouviu.",
+		"options": ["Copiar as marcas da alça"],
+		"success": ""
+	},
+	{
+		"point": Vector3(874, 0, -86),
+		"label": "Prateleira de doações",
+		"speaker": "Amir das Cisternas",
+		"kind": "dialogue",
+		"line": "O museu pediu as duas. A réplica vai poder ficar na mão da turma. O rótulo agora conta quem se lembrou da sopa.",
+		"options": ["Deixar a segunda etiqueta"],
+		"success": ""
+	}
+])

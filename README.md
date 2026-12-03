@@ -28,6 +28,12 @@ O menu salva os personagens nesta instalação. Missões, calibração e histór
 
 Na sessão com dois jogadores, restaurem a irrigação para liberar **A Vigília dos Dois Sinos**. Cada explorador fica em uma placa junto à trilha do Arquivo. Quando os dois mantêm as placas por três segundos, ambos ganham 40 XP pela primeira conclusão.
 
+## Registros da Fragmentação
+
+Depois de registrar o reparo da irrigação com Iara, examine a **Mesa de Iara** no Pátio da Vigília com **E**. O diário (**L**) acompanha os vinte capítulos, as ações nos postos e os caminhos entre as regiões. Escolha **Biblioteca** no diário para consultar as evidências da campanha. As missões opcionais **Sinais sobre a pedra** e **O ensaio das duas margens** usam dois clientes na mesma sessão.
+
+[Campanha](docs/CAMPAIGN_DESIGN.md) · [Catálogo de missões](docs/QUEST_CATALOG.md)
+
 ## Classes e treino de combate
 
 Pressione **P** perto do alvo de treino para escolher Guardião, Explorador ou Arcanista. Confirme a classe para o personagem e use **1–6** para as habilidades. Pressione e solte **G** para carregar o ataque, use **H** para aparar e **K** para manter a guarda. No mesmo livro, abra a aba Treino. **X** dispara o projétil usado no exercício de física. [Classes](docs/CLASS_DESIGN.md) · [Habilidades](docs/ABILITY_CATALOG.md)

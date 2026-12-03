@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_ramon"
+chapter = 0
+title = "A cor que volta"
+region = "bosque_elementos"
+prerequisite = "field_16"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mist_dye"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Bacia de pigmentos · Ramon das Fibras", "Varal das amostras · Íris das Porosidades", "O horto preservou o padrão de cor e sua autoria.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(1068, 0, -100),
+		"label": "Bacia de pigmentos",
+		"speaker": "Ramon das Fibras",
+		"kind": "collect",
+		"line": "Tingiram o nome de uma aprendiz com corante que sai com a primeira chuva. Ela refez a placa três vezes. Quero guardar a cor e o nome juntos.",
+		"options": ["Etiquetar o lote da fibra"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1056, 0, -86),
+		"label": "Varal das amostras",
+		"speaker": "Íris das Porosidades",
+		"kind": "experiment",
+		"line": "Ramon dividiu a fibra em duas. Uma fica exposta, outra guarda o tom inicial. Agora a turma consegue discutir mudando uma condição por vez.",
+		"options": ["Preparar a amostra de controle"],
+		"success": ""
+	}
+])

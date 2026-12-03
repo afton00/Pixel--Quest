@@ -38,6 +38,7 @@ var bells_completed: bool:
 	set(value):
 		missions.set_stage("bell_vigil", 2 if value else 0)
 var bag := Bag.new()
+var campaign_choices: Dictionary = {}
 var exploration: Dictionary[String, int] = {}
 var appearance := PackedInt32Array()
 var _show_tide_charm: bool

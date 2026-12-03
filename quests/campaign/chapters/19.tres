@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_19"
+chapter = 19
+title = "O ensaio das cinco margens"
+region = "knowledge_academy"
+prerequisite = "field_18"
+condition = ""
+topic = "Engenharia e tolerância a falhas"
+note = "Teste, em um modelo de cinco participantes, a diferença entre quórum e confirmação de origem. Use a Academia para revisar a montagem."
+academy = "logic"
+reward_item = ""
+reward_xp = 185
+category = "educational"
+objectives = PackedStringArray("Átrio da Academia · Serafina Vértice", "Estação oeste das cinco margens · Rute Sarga", "Bancada leste de quórum · Nico Bell", "Estação norte de falha injetada · use uma ponte lateral permanente da Academia", "Pátio sul de recuperação · Serafina Vértice", "Mesa de saída do átrio · Rute Sarga", "Volte ao Vale do Despertar pelo Bairro do Canal. As três bacias do Vale vão receber a decisão final.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(1250, 0, -81),
+		"label": "Átrio da Academia",
+		"speaker": "Serafina Vértice",
+		"kind": "dialogue",
+		"line": "Se o Conselho tivesse separado comida de nome, eu teria passado a infância com duas mães: uma na ficha e outra em casa. Quando trouxe a central para cá, pensei que nenhum aluno precisaria escolher. Rute, a quinta estação devolveu o endereço antigo do seu irmão.",
+		"options": ["Propor ensaiar a rede antes do acionamento"],
+		"success": "A Curadora concede um intervalo entre dois turnos de ativação."
+	},
+	{
+		"point": Vector3(1233, 0, -93),
+		"label": "Estação oeste das cinco margens",
+		"speaker": "Rute Sarga",
+		"kind": "collect",
+		"line": "O modelo usa cinco postos, três sinais independentes para autorizar uma revisão e validade por turno. Se qualquer posto só repetir outro, sua folha carrega a origem de quem mediu. A Academia preservou as regras e podemos experimentar um turno com duas falhas.",
+		"options": ["Copiar as cinco procedências"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1266, 0, -92),
+		"label": "Bancada leste de quórum",
+		"speaker": "Nico Bell",
+		"kind": "build",
+		"line": "Cinco postos, quórum de três, dois postos indisponíveis. Cada um dos outros três fornece uma confirmação de origem distinta no turno correto. Pode autorizar a revisão?",
+		"options": ["Sim, há três origens válidas no turno", "Não, há sempre exigência de unanimidade", "Somente se uma das três apagar as demais"],
+		"answer": 0,
+		"success": "Os três postos ativos atingem o quórum do modelo. As duas ausências permanecem na ata.",
+		"retry": "Conte confirmações distintas no turno e compare com o número exigido.",
+		"hint": "Quórum é o limite do protocolo descrito.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(1250, 0, -116),
+		"label": "Estação norte de falha injetada",
+		"speaker": "Rute Sarga",
+		"kind": "experiment",
+		"line": "Três folhas chegam, mas duas são reenvios de um mesmo posto. As três folhas representam duas origens. Qual resultado o controlador deve mostrar?",
+		"options": ["Autorização porque chegou o número de folhas", "Rejeição até chegar uma terceira origem distinta", "Autorização porque o posto repetiu o sinal"],
+		"answer": 1,
+		"success": "O ensaio rejeita duas origens mesmo com três folhas. O piloto registra a origem repetida como pista.",
+		"retry": "Reenvios ajudam a entregar uma mensagem; a regra de decisão conta origens distintas.",
+		"hint": "Compare duas origens confirmadas com quórum três.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(1222, 0, -82),
+		"label": "Pátio sul de recuperação",
+		"speaker": "Serafina Vértice",
+		"kind": "solve",
+		"line": "A rede cai antes da confirmação. Escolha o procedimento que preserva mais opções na próxima tentativa.",
+		"options": ["Sinal autoritário para apagar cópias divergentes", "A última mensagem substitui todas as demais", "Preservar registros locais e retomar a verificação com o turno identificado"],
+		"answer": 2,
+		"success": "Os operadores podem retomar depois da falha sem perder as fontes. Serafina pede que Rute desligue a chave central.",
+		"retry": "Apagar por falha de comunicação destrói o material de recuperação.",
+		"hint": "Uma falha temporária pede preservar versões e o ponto de retomada.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(1259, 0, -84),
+		"label": "Mesa de saída do átrio",
+		"speaker": "Rute Sarga",
+		"kind": "dialogue",
+		"line": "A estação retornou uma voz, era o menino pedindo que o nome da mãe ficasse no caderno de casa. A mãe era Serafina. Ela vai levar a chave ao Arquivo do Vale. Diz que nunca conseguiu guardar os dois nomes juntos e hoje quer que alguém pergunte primeiro.",
+		"options": ["Levar o termo de desligamento"],
+		"success": "Volte ao Vale do Despertar pelo Bairro do Canal. As três bacias do Vale vão receber a decisão final.",
+		"scene": true
+	}
+])

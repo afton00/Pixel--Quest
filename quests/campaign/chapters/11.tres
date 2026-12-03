@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_11"
+chapter = 11
+title = "O corredor de calcita"
+region = "galeria_cristalina"
+prerequisite = "field_10"
+condition = ""
+topic = "Geologia e segurança de campo"
+note = "Explique deposição de calcita em cavernas e use marcas de fluxo para avaliar rotas sem perturbar formações."
+academy = "strata"
+reward_item = ""
+reward_xp = 145
+category = "educational"
+objectives = PackedStringArray("Ponte de entrada da galeria · Luz da Calcita", "Armário de registro a oeste · Amina dos Veios", "Modelo de goteira ao norte · Luz da Calcita", "Régua do escoamento a leste · Luz da Calcita", "Painel das marcas antigas · Amina dos Veios", "Balcão de saída ao norte · Eno Sete-Quedas", "Vá ao Porto do Estuário. Eno segue em segurança com a equipe da galeria.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(783, -11, -92),
+		"label": "Ponte de entrada da galeria",
+		"speaker": "Luz da Calcita",
+		"kind": "dialogue",
+		"line": "Eno Sete-Quedas seguiu as pancadas para achar a casa do bisavô. O corredor que usou ganhou água. As portas do setor viraram o rótulo das trilhas: há um caminho baixo, um alto e um bloqueado por calcita.",
+		"options": ["Buscar Eno com Luz"],
+		"success": "Amina desenha as indicações de fluxo no caderno."
+	},
+	{
+		"point": Vector3(771, -11, -100),
+		"label": "Armário de registro a oeste",
+		"speaker": "Amina dos Veios",
+		"kind": "investigate",
+		"line": "No teto, cai uma gota de água rica em minerais dissolvidos. O depósito claro cresce devagar. A passarela tem uma faixa lisa e outra marcada pela água recente. Eno responde com duas pancadas do balcão alto.",
+		"options": ["Registrar a direção das gotas e do sinal"],
+		"success": ""
+	},
+	{
+		"point": Vector3(783, -11, -107),
+		"label": "Modelo de goteira ao norte",
+		"speaker": "Luz da Calcita",
+		"kind": "experiment",
+		"line": "Quando água com cálcio e bicarbonato dissolvidos perde parte do CO₂ ao entrar na caverna, o que pode acontecer?",
+		"options": ["O teto produz sal por ferver", "A calcita pode precipitar e formar depósito", "O quartzo vira água a temperatura ambiente"],
+		"answer": 1,
+		"success": "A mudança no equilíbrio químico pode precipitar calcita. O gotejamento forma depósitos ao longo do tempo.",
+		"retry": "A rocha não está derretendo. Considere o efeito da perda de gás sobre o equilíbrio da solução.",
+		"hint": "A água carrega substâncias dissolvidas e pode deixar parte delas no percurso.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(795, -11, -100),
+		"label": "Régua do escoamento a leste",
+		"speaker": "Luz da Calcita",
+		"kind": "rescue",
+		"line": "A régua baixa começou a subir. O mapa mostra um balcão alto ligado à saída, uma passagem inundada e uma formação frágil. Como conduzir Eno?",
+		"options": ["Cortar a formação frágil com a ferramenta", "Atravessar o conduto abaixo da marca", "Guiar pelo balcão alto ligado à saída"],
+		"answer": 2,
+		"success": "Eno alcança a luz e Luz fecha a rota baixa até nova inspeção.",
+		"retry": "Com a água subindo, a rota deve ficar acima da inundação e ter saída conhecida.",
+		"hint": "Compare altura e continuidade no mapa ao mesmo tempo.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(783, -11, -86),
+		"label": "Painel das marcas antigas",
+		"speaker": "Amina dos Veios",
+		"kind": "investigate",
+		"line": "Uma mancha clara aparece acima da rota antiga. Ela prova sozinha que a cheia da Fragmentação chegou já naquela altura?",
+		"options": ["Exija relação com outros indícios datados e uma causa para a marca", "Sim, toda marca clara é uma linha de cheia", "Sim, toda formação clara tem a idade do último alagamento"],
+		"answer": 0,
+		"success": "A altura é uma observação; data e causa pedem evidência independente. Eno traz uma etiqueta com destino ao Porto.",
+		"retry": "Manchas podem ter mais de uma origem. A posição isolada não fornece data.",
+		"hint": "Pense nas deposições por gotejamento e nas deixadas por água parada.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(783, -11, -113),
+		"label": "Balcão de saída ao norte",
+		"speaker": "Eno Sete-Quedas",
+		"kind": "dialogue",
+		"line": "A luz de fora parece vento. No nicho vi uma lista de nomes deixados para trás. O meu estava escrito ali, mas a idade era a do meu bisavô. As caixas iam para Janaína no Porto do Estuário. Quero ir junto até a luz bater na água.",
+		"options": ["Encaminhar Eno ao abrigo"],
+		"success": "Vá ao Porto do Estuário. Eno segue em segurança com a equipe da galeria.",
+		"scene": true
+	}
+])

@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_06"
+chapter = 6
+title = "Os dentes da autorização"
+region = "cidade_inventores"
+prerequisite = "field_05"
+condition = ""
+topic = "Mecânica"
+note = "Use a razão entre dentes para comparar rotação e torque. Separe defeito mecânico de alteração de comando."
+academy = "forces"
+reward_item = ""
+reward_xp = 120
+category = "educational"
+objectives = PackedStringArray("Pátio de Yara na entrada sul · Yara Treze Dentes", "Bancada de dentes a oeste · Otto Barroluz", "Mesa de redução no corredor norte · Yara Treze Dentes", "Manivela de carga na praça leste · Otto Barroluz", "Leitor de matrizes no sul · Rute Sarga", "Cavalete de carga ao norte · Yara Treze Dentes", "Vá à Vila das Sete Lajes buscar o gabarito de Ilda.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(601, 0, -92),
+		"label": "Pátio de Yara na entrada sul",
+		"speaker": "Yara Treze Dentes",
+		"kind": "dialogue",
+		"line": "Meu mestre dizia que as máquinas esquecem apenas quando quebram. Minha oficina devolveu três rodas perfeitas. Mesmo assim a central deixou de perguntar quem escrevia. Otto guarda o mecanismo antigo atrás da porta que emperra.",
+		"options": ["Pedir uma prova mecânica"],
+		"success": "Yara aceita mostrar o aparelho que o supervisor mandou desmontar."
+	},
+	{
+		"point": Vector3(589, 0, -100),
+		"label": "Bancada de dentes a oeste",
+		"speaker": "Otto Barroluz",
+		"kind": "collect",
+		"line": "A roda motora tem dez dentes. A caixa tem rodas de dez, vinte e trinta. Para a leitura do selo, a saída precisa ser mais lenta que a manivela. A etiqueta de estoque menciona também “substituir a unanimidade”.",
+		"options": ["Reunir as rodas de ensaio"],
+		"success": ""
+	},
+	{
+		"point": Vector3(601, 0, -107),
+		"label": "Mesa de redução no corredor norte",
+		"speaker": "Yara Treze Dentes",
+		"kind": "build",
+		"line": "A roda de 10 dentes aciona uma de 20 diretamente. Qual é a velocidade da segunda?",
+		"options": ["O dobro, no mesmo sentido", "Metade, no sentido oposto", "Igual, no sentido oposto"],
+		"answer": 1,
+		"success": "A cada duas voltas da motora, a movida gira uma volta em sentido oposto. O leitor passa a ler os encaixes.",
+		"retry": "O mesmo número de dentes cruza a linha de contato nas duas rodas.",
+		"hint": "Dez dentes por volta da motora e vinte por volta da movida.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(613, 0, -100),
+		"label": "Manivela de carga na praça leste",
+		"speaker": "Otto Barroluz",
+		"kind": "experiment",
+		"line": "Troque a movida por 30 dentes. No modelo ideal, sem perdas, qual troca você espera?",
+		"options": ["Um terço da velocidade e três vezes o torque na saída", "Três vezes a velocidade e três vezes o torque", "A mesma velocidade e o mesmo torque"],
+		"answer": 0,
+		"success": "A saída fornece mais torque girando mais devagar. O registro é impresso com a prensa manual.",
+		"retry": "A transmissão ideal mantém a potência. Aumentar o torque cobra velocidade.",
+		"hint": "30 ÷ 10 dá a vantagem de torque.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(601, 0, -86),
+		"label": "Leitor de matrizes no sul",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "As peças passam no teste. Um papel de autorização manda trocar cinco selos por um. Qual registro sustenta melhor a hipótese de intervenção?",
+		"options": ["Anotar que o bronze parece antigo", "Descartar o papel porque a máquina funciona", "Preservar a ordem assinada e os resultados do ensaio"],
+		"answer": 2,
+		"success": "A ordem se combina com uma máquina que opera como reconfigurada. Rute identifica a assinatura de Nadir.",
+		"retry": "A aparência da máquina pouco revela sobre quem mudou o procedimento.",
+		"hint": "Procure uma fonte escrita que explique a alteração observada.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(601, 0, -113),
+		"label": "Cavalete de carga ao norte",
+		"speaker": "Yara Treze Dentes",
+		"kind": "dialogue",
+		"line": "Meu mestre foi obrigado a instalar isto. Deixou os cinco dentes de marcação do lado de dentro e foi dormir sem contar à filha. Os gabaritos de teste seguiram para Ilda Talhapedra. Se eu ficar, posso impedir que joguem fora o resto.",
+		"options": ["Entregar a Yara uma cópia"],
+		"success": "Vá à Vila das Sete Lajes buscar o gabarito de Ilda.",
+		"scene": true
+	}
+])

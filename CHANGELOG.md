@@ -1,5 +1,12 @@
 # Histórico
 
+## Etapa 09/15 · Os Registros da Fragmentação
+
+- Adiciona vinte capítulos jogáveis, vinte e quatro missões opcionais e três epílogos.
+- Integra o Vale, a Cisterna, as Estações Cívicas, as fronteiras e a Academia na mesma investigação.
+- Adiciona depoimentos e consequências pessoais, dois ensaios em dupla, estações de campo 3D e cinemáticas nativas.
+- Registra 60 evidências pedagógicas no formato da Academia. Salva decisões e objetivos por personagem e replica esses dados ao proprietário.
+
 ## Etapa 08/15 · Academia do Conhecimento
 
 - Amplia as trilhas de irrigação e cartografia do Vale com novas situações práticas.

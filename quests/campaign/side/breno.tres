@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_breno"
+chapter = 0
+title = "A gaveta de sementes"
+region = "aldeia_nascentes"
+prerequisite = "field_04"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "seed_capsule"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Banca de Breno · Breno Resina", "Mesa do viveiro · Breno Resina", "Breno reabriu a troca de sementes.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(431, 0, -100),
+		"label": "Banca de Breno",
+		"speaker": "Breno Resina",
+		"kind": "dialogue",
+		"line": "Meu avô misturava sementes de safras diferentes. Algumas ficaram úmidas no fundo da gaveta. Estou tentando refazer o acervo sem repetir o erro.",
+		"options": ["Separar os envelopes secos"],
+		"success": ""
+	},
+	{
+		"point": Vector3(419, 0, -86),
+		"label": "Mesa do viveiro",
+		"speaker": "Breno Resina",
+		"kind": "build",
+		"line": "As bandejas agora têm uma divisória de madeira e um cartão com a safra. Dina vai testar a germinação de cada lote.",
+		"options": ["Etiquetar as bandejas"],
+		"success": "O viveiro pode comparar lotes de idades conhecidas."
+	}
+])

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_asilo"
+chapter = 0
+title = "O nome no casco"
+region = "porto_estuario"
+prerequisite = "field_12"
+condition = "miro=asilo"
+topic = ""
+note = ""
+academy = ""
+reward_item = "reed_fiber"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Popa do barco da Rede · Miro", "Marcação de partida · Janaína do Cais", "Miro seguiu para a ilha sob compromisso de depoimento.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(522, 0, -100),
+		"label": "Popa do barco da Rede",
+		"speaker": "Miro",
+		"kind": "secret",
+		"line": "Rute me trouxe uma lista com as estações. Deixei meu próprio nome descoberto. Só risquei a borda onde a lista molhou.",
+		"options": ["Guardar o depoimento selado"],
+		"success": ""
+	},
+	{
+		"point": Vector3(510, 0, -86),
+		"label": "Marcação de partida",
+		"speaker": "Janaína do Cais",
+		"kind": "dialogue",
+		"line": "Ele terá um lugar na ilha enquanto durar a audiência. Guarde a hora da partida com o motivo do abrigo.",
+		"options": ["Anotar o destino de Miro"],
+		"success": ""
+	}
+])

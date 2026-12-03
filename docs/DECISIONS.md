@@ -56,3 +56,10 @@
 - A Academia é uma região montada pelo carregador existente. Bancadas da irrigação e da cartografia podem ser visitadas no Vale antes da viagem ao campus.
 - Cada habilidade exige três desempenhos observados em situações distintas. O ensaio alternativo usa os mesmos conceitos com outros dados e preserva as evidências.
 - O servidor aceita as montagens pelo canal de sessão existente. As contribuições cooperativas têm duração limitada e verificam a presença nos dois apoios. As anotações ficam no dispositivo.
+
+
+## Etapa 09/15 · Campanha
+
+- Os capítulos são Resources do catálogo de missões. Eles reutilizam diário, XP, inventário e transições persistidas da campanha original. O sistema de aprendizagem da Academia hospeda a evidência de campo e calcula os modelos de vazão, forças, sombra e programação.
+- A mesma fronteira de sessão valida as intenções da campanha. A capacidade usa a ação 197, as operações 30 e 31 usam o canal de expedição e as respostas privadas seguem no canal de estado do proprietário. O manifesto de RPC é preservado.
+- A decisão final altera a apresentação do Arquivo e abre um dos epílogos por personagem. Cooperação exige um comando de cada participante no posto atribuído. Câmera, efeitos e testemunhas de cena são locais.

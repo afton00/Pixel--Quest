@@ -1,0 +1,61 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_academia_dupla"
+chapter = 0
+title = "O ensaio das duas margens"
+region = "knowledge_academy"
+prerequisite = "field_19"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "canopy_amber"
+reward_xp = 75
+category = "cooperative"
+objectives = PackedStringArray("Primeiro cartão de operação · Nico Bell", "Quadro de origem na Academia · Rute Sarga", "Mesa cooperativa do átrio · Rute Sarga", "A Academia conserva dois termos de operação com origens independentes.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2, "min_participants": 2},
+	{"from": 2, "event": "campaign_step", "to": 3}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(1245, 0, -79),
+		"label": "Primeiro cartão de operação",
+		"speaker": "Nico Bell",
+		"kind": "dialogue",
+		"line": "A origem e o turno ficaram em quadros distintos. Uma pessoa lê cada quadro e permanece no posto até a confirmação. Ambas recebem a própria cópia para fechar o relatório.",
+		"options": ["Distribuir origem e verificação"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1248, 0, -83),
+		"label": "Quadro de origem na Academia",
+		"speaker": "Rute Sarga",
+		"kind": "team",
+		"line": "Sua leitura tem a origem 4 e a medida 12. O quadro vizinho guarda o turno. Escolha a mensagem que preserva origem e medida.",
+		"options": ["Origem 4, leitura 12", "Origem 12, leitura 4"],
+		"answer": 0,
+		"success": "As duas metades conferem. Levem seus termos ao átrio.",
+		"retry": "Os quadros ainda discordam. Comparem as legendas antes de repetir o teste.",
+		"hint": "",
+		"evidence": "",
+		"partner": Vector3(1253, 0, -83),
+		"alt_label": "Quadro de verificação na Academia",
+		"alt_line": "O turno válido é 6, com origem declarada. Seu parceiro precisa manter os dois campos. Como a conferência deve prosseguir?",
+		"alt_options": ["Aceitar folha sem turno", "Conferir o turno 6 e a origem"],
+		"alt_answer": 1
+	},
+	{
+		"point": Vector3(1250, 0, -87),
+		"label": "Mesa cooperativa do átrio",
+		"speaker": "Rute Sarga",
+		"kind": "dialogue",
+		"line": "Vocês reconstruíram o requisito sem jogar fora nenhuma metade. Escrevam os nomes em folhas distintas. Se um faltar amanhã, quem vier tem por onde localizar o outro.",
+		"options": ["Assinar o termo do posto"],
+		"success": ""
+	}
+])

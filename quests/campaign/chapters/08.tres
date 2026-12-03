@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_08"
+chapter = 8
+title = "O corte que contradiz"
+region = "giants_canyon"
+prerequisite = "field_07"
+condition = ""
+topic = "Geologia"
+note = "Use superposição com estratos não invertidos e compare cortes de erosão com a posição de vestígios."
+academy = "strata"
+reward_item = ""
+reward_xp = 130
+category = "educational"
+objectives = PackedStringArray("Entrada do Paredão · Ravi", "Estaca da base do corte · Rute Sarga", "Bússola da faixa baixa · Ravi", "Margem da ponte de pedra · Ravi", "Borda do corte médio · Rute Sarga", "Mesa junto à rota dos cargueiros · Ravi", "Odete o espera no Entreposto dos Gigantes, acessível pela Estação Cívica do Bairro do Canal. Volte pelo mesmo caminho até o Vale.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(486, 0, 217),
+		"label": "Entrada do Paredão",
+		"speaker": "Ravi",
+		"kind": "dialogue",
+		"line": "Leio a pedra devagar. A placa da Comissão chama a trilha de vazia desde antes da cheia. Há três camadas ao lado e uma corta a outra. Se errarmos a ordem, a pedra parece concordar com a placa.",
+		"options": ["Percorrer o corte com Ravi"],
+		"success": ""
+	},
+	{
+		"point": Vector3(477, 0, 233),
+		"label": "Estaca da base do corte",
+		"speaker": "Rute Sarga",
+		"kind": "collect",
+		"line": "Uma pequena travessa de madeira ocupa a faixa inferior de sedimento. A via curva do paredão corta duas faixas. Em cima, o depósito cobre a curva. O carbono do gabarito de Ilda deixou um contorno que coincide com a faixa média.",
+		"options": ["Marcar base, corte e cobertura"],
+		"success": ""
+	},
+	{
+		"point": Vector3(479, 0, 249),
+		"label": "Bússola da faixa baixa",
+		"speaker": "Ravi",
+		"kind": "solve",
+		"line": "Três estratos sedimentares seguem na posição em que se depositaram. A, B e C de baixo para cima. Qual é a ordem mais provável, da antiga para a recente?",
+		"options": ["C, B, A", "B, A, C", "A, B, C"],
+		"answer": 2,
+		"success": "A camada A foi depositada primeiro, e C por último, nas condições descritas.",
+		"retry": "Use a posição original dos estratos. Aqui não há inversão.",
+		"hint": "Leia da base para o topo.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(501, 0, 267),
+		"label": "Margem da ponte de pedra",
+		"speaker": "Ravi",
+		"kind": "investigate",
+		"line": "O sulco corta A e B. A areia de C o preenche e cobre B. Quando o sulco se formou?",
+		"options": ["Depois de B, antes do depósito de C", "Depois de toda a camada C", "Antes de A e de B"],
+		"answer": 0,
+		"success": "O traço que corta A e B é mais recente que ambas. C assenta sobre o corte.",
+		"retry": "O corte precisa encontrar material já depositado; o preenchimento vem depois.",
+		"hint": "Separe o ato de cortar do ato de preencher.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(503, 0, 281),
+		"label": "Borda do corte médio",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "A placa caiu de um carrinho sobre a camada alta ontem. Ela é útil para datar a última cheia?",
+		"options": ["Sim, tudo encontrado acima é mais recente que toda a rocha", "Somente se a inscrição mencionar chuva", "A queda recente rompe a associação com o sedimento"],
+		"answer": 2,
+		"success": "A placa ainda prova que alguém quis marcar a passagem. Sua posição atual não data a cheia.",
+		"retry": "O lugar onde um objeto acabou pode diferir do contexto de origem.",
+		"hint": "Use o relato da queda para avaliar se a placa pertence ao depósito.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(503, 0, 289),
+		"label": "Mesa junto à rota dos cargueiros",
+		"speaker": "Ravi",
+		"kind": "dialogue",
+		"line": "A via cortou o depósito depois que as casas foram soterradas. As pessoas ainda passavam por aqui com pão e cartas. O primeiro livro de transporte escrito depois da cheia está com Odete. Se ela chamar aquilo de “carga sem peso”, pergunte quem anotou a tara.",
+		"options": ["Levar o calco ao Entreposto"],
+		"success": "Odete o espera no Entreposto dos Gigantes, acessível pela Estação Cívica do Bairro do Canal. Volte pelo mesmo caminho até o Vale.",
+		"scene": true
+	}
+])

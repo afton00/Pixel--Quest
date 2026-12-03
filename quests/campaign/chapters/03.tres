@@ -1,0 +1,100 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_03"
+chapter = 3
+title = "A voz da câmara"
+region = "tide_cistern"
+prerequisite = "field_02"
+condition = ""
+topic = "Física da água e evidência"
+note = "Compare diferenças de nível e reconheça o limite de uma analogia hidráulica para explicar um registro histórico."
+academy = "waters"
+reward_item = ""
+reward_xp = 105
+category = "educational"
+objectives = PackedStringArray("Nicho esquerdo da entrada · Registro da Câmara", "Régua da entrada leste · Registro da Câmara", "Modelo de cubas a oeste · Miro · anotação de campo", "Manômetro da parede leste · Registro da Câmara", "Duto atrás da comporta · vença os vigias e abra as duas válvulas", "Câmara do tesouro · derrote o Guardião, abra o baú e leia a cera", "O Guardião protegia um quórum de cinco margens. A Aldeia das Nascentes tem a primeira confirmação recusada.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(44.4, 0, 8.6),
+		"label": "Nicho esquerdo da entrada",
+		"speaker": "Registro da Câmara",
+		"kind": "dialogue",
+		"line": "Uma voz sai pelo duto: “Setor baixo, chamadas recebidas. Setor alto, chamadas suprimidas”. A cada repetição, a palavra “recebidas” muda de timbre, como se cinco pessoas tentassem terminá-la.",
+		"options": ["Guardar a frase incompleta"],
+		"success": "As marcas na câmara indicam que as vozes funcionavam como confirmações de turno.",
+		"scene": true
+	},
+	{
+		"point": Vector3(48.2, 0, 6.5),
+		"label": "Régua da entrada leste",
+		"speaker": "Registro da Câmara",
+		"kind": "collect",
+		"line": "Há marcas recentes acima da saída. Um contrapeso ainda move a agulha: duas cubas abertas ligadas na base podem ficar em alturas diferentes durante o escoamento, mas a agulha para de mexer quando fecham as saídas.",
+		"options": ["Copiar os níveis das cubas"],
+		"success": "O caderno distingue escoamento de equilíbrio."
+	},
+	{
+		"point": Vector3(39.35, 0, 2.6),
+		"label": "Modelo de cubas a oeste",
+		"speaker": "Miro · anotação de campo",
+		"kind": "experiment",
+		"line": "No modelo, as duas cubas contêm a mesma água e estão abertas ao ar. Uma superfície está 20 cm mais alta que a outra. O que acontece ao conectar a base, com as saídas fechadas?",
+		"options": ["A água segue da superfície mais alta à mais baixa até os níveis se igualarem", "A base transfere água do lado mais baixo ao mais alto", "Os níveis ficam fixos em qualquer montagem"],
+		"answer": 0,
+		"success": "O nível desce na cuba alta e sobe na baixa. O equilíbrio iguala as superfícies neste modelo.",
+		"retry": "Observe a diferença de pressão à mesma altura na ligação. A coluna mais alta exerce maior pressão nesse ponto.",
+		"hint": "Compare as alturas de água acima da conexão e considere as cubas abertas.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(52.55, 0, 2.85),
+		"label": "Manômetro da parede leste",
+		"speaker": "Registro da Câmara",
+		"kind": "experiment",
+		"line": "Uma falha mantém aberta a saída inferior de uma cuba. A água continua chegando à outra. Você pode prometer que os níveis vão se igualar, como no teste anterior?",
+		"options": ["Sim, porque o formato das cubas é o mesmo", "Sim, basta dobrar a profundidade", "Não. Entrada e saída sustentam escoamento"],
+		"answer": 2,
+		"success": "Com vazão de entrada e saída, o equilíbrio do ensaio anterior não pode ser presumido.",
+		"retry": "O primeiro ensaio fechava todas as saídas. Faça a previsão com as condições atuais.",
+		"hint": "Equilíbrio e fluxo contínuo descrevem estados diferentes.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(46, 0, -5.55),
+		"label": "Duto atrás da comporta central",
+		"speaker": "Registro da Câmara",
+		"kind": "investigate",
+		"line": "O diário chama o reservatório de “alagado” no instante em que o Guardião travou a passagem. A régua guarda cota baixa. O que vale comparar antes de acusar alguém?",
+		"options": ["A cor da cera e a idade do Vigia", "A hora e a posição dos dois registros", "A voz mais alta gravada no duto"],
+		"answer": 1,
+		"success": "O diário e a régua são do mesmo instante e de locais diferentes. A contradição levou a equipe ao registro da comporta.",
+		"retry": "Um nível medido numa câmara não descreve automaticamente uma câmara vizinha. Sincronize a comparação.",
+		"hint": "Local, hora e condição da medida precisam aparecer juntos.",
+		"evidence": "revisar",
+		"objective": "Duto atrás da comporta · vença os vigias e abra as duas válvulas"
+	},
+	{
+		"point": Vector3(44.2, 0, -10.2),
+		"label": "Leitor de cera junto ao tesouro",
+		"speaker": "Guardião das Marés · registro de serviço",
+		"kind": "combat",
+		"line": "Entre a ferrugem e a cera, a matrícula do Vigia revela seu mandato: “Eu guardo a passagem até confirmação de cinco margens”. Sob o bronze, cinco bocas foram soldadas em uma só. A última fez um pedido: “Aldeia das Nascentes. Confirmação recusada. Mantenham as cópias separadas”.",
+		"options": ["Levar a cópia à Aldeia das Nascentes"],
+		"success": "Ao sair, use a Estação Cívica no Bairro do Canal para viajar à Aldeia das Nascentes.",
+		"scene": true,
+		"requires": "tide_cistern",
+		"blocked": "Vença o Guardião das Marés e abra o tesouro para recuperar o sinete. O leitor usa essa peça.",
+		"objective": "Câmara do tesouro · derrote o Guardião, abra o baú e leia a cera"
+	}
+])

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_epilogo_custodia"
+chapter = 0
+title = "A guardiã de turno"
+region = "awakening_valley"
+prerequisite = "field_20"
+condition = "arquivo_final=custodia"
+topic = ""
+note = ""
+academy = ""
+reward_item = ""
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Folha de custódia das margens · Beatriz das Prensas", "Pátio da primeira auditoria · Iara Vidal", "Epílogo da Custódia. As margens auditam juntas os originais.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(0, 0, 4.6),
+		"label": "Folha de custódia das margens",
+		"speaker": "Beatriz das Prensas",
+		"kind": "dialogue",
+		"line": "Entreguei a chave a Yuna pelo primeiro turno, e ela conferiu o número junto com a data. A chave jamais volta comigo se a outra margem não assinar.",
+		"options": ["Conferir a escala de custódia"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1, 0, 6.7),
+		"label": "Pátio da primeira auditoria",
+		"speaker": "Iara Vidal",
+		"kind": "dialogue",
+		"line": "O primeiro erro da auditoria era meu. Troquei a data de uma leitura. Pedi que a turma acrescentasse sua retificação sob a minha assinatura.",
+		"options": ["Registrar a retificação"],
+		"success": ""
+	}
+])

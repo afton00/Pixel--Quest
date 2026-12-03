@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_ivan"
+chapter = 0
+title = "O vidro e o menino"
+region = "planicies_celestiais"
+prerequisite = "field_14"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "canopy_amber"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Banco de lentes · Ivan das Lentes", "Gnomon da turma · Heloísa do Meridiano", "Ivan tornou a medição acessível à turma.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(1159, 0, -100),
+		"label": "Banco de lentes",
+		"speaker": "Ivan das Lentes",
+		"kind": "dialogue",
+		"line": "Minha aluna usa óculos grossos e não vê o risco no chão na primeira olhada. Achei que eu explicava mal. O que faltava era uma escala tátil.",
+		"options": ["Traçar os três pontos em relevo"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1147, 0, -86),
+		"label": "Gnomon da turma",
+		"speaker": "Heloísa do Meridiano",
+		"kind": "build",
+		"line": "Ela sentiu o sulco e entregou às crianças a mesma régua. Guardamos uma escala de alto contraste no estojo.",
+		"options": ["Deixar a régua no pátio"],
+		"success": ""
+	}
+])

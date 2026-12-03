@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_amina"
+chapter = 0
+title = "O veio que mudou de nome"
+region = "galeria_cristalina"
+prerequisite = "field_11"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mica_sample"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Estojo de Amina · Amina dos Veios", "Placa da galeria · Luz da Calcita", "A galeria recuperou um nome sem perder a referência de campo.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(795, -11, -100),
+		"label": "Estojo de Amina",
+		"speaker": "Amina dos Veios",
+		"kind": "collect",
+		"line": "Meu tutor chamava este lugar pelo nome de quem perdeu a casa. A planta oficial usa só um número. Quero registrar as duas formas, inclusive a pronúncia.",
+		"options": ["Copiar o nome fonético"],
+		"success": ""
+	},
+	{
+		"point": Vector3(783, -11, -86),
+		"label": "Placa da galeria",
+		"speaker": "Luz da Calcita",
+		"kind": "dialogue",
+		"line": "A equipe agora lê o número nas ocorrências e ensina o nome no passeio. A medida de segurança funciona com a lembrança dentro.",
+		"options": ["Fixar a placa dupla"],
+		"success": ""
+	}
+])

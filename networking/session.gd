@@ -1,5 +1,7 @@
 extends Node3D
 
+signal campaign_page(result: Dictionary)
+signal campaign_learning(records: Dictionary)
 signal own_player_changed(body: CharacterBody3D)
 signal status_changed(text: String)
 signal player_count_changed(count: int)
@@ -19,6 +21,8 @@ signal combat_visual(event: Dictionary)
 signal exploration_feedback(result: Dictionary)
 signal appearance_changed(values: PackedInt32Array, available: bool)
 
+const Saga = preload("res://quests/campaign/runtime.gd")
+const SagaEpisode = preload("res://quests/campaign/episode.gd")
 const Expedition = preload("res://quests/expedition.gd")
 const Advanced = preload("res://combat/advanced_combat.gd")
 const StageCombat = preload("res://networking/stage_combat.gd")
@@ -72,6 +76,11 @@ var region_runtime: RegionRuntime
 var solo_lesson: Irrigation
 var solo_slot: String = ""
 var next_save: float = 0.0
+var saga := Saga.new()
+var _saga_ready := false
+var _saga_peers: Dictionary[int, bool] = {}
+var _saga_rate: Dictionary[Vector2i, int] = {}
+var _saga_pending: Dictionary = {}
 var quests := SessionQuests.new()
 var vigil_mask: int = 0
 var vigil_progress: float = 0.0
@@ -229,6 +238,7 @@ func on_connected() -> void:
 	receive_action.rpc_id(1, City.HELLO)
 	receive_action.rpc_id(1, Residents.HELLO)
 	receive_action.rpc_id(1, Academy.HELLO)
+	receive_action.rpc_id(1, Saga.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -245,6 +255,9 @@ func disconnected(message: String) -> void:
 	_city_ready = false
 	_resident_available = false
 	_academy_ready = false
+	_saga_ready = false
+	_saga_pending.clear()
+	campaign_learning.emit({})
 	_academy_bridge = false
 	_queued_resident_journal.clear()
 	_world_marks = {}
@@ -307,6 +320,9 @@ func spawn(id: int, at: Vector3) -> Explorer:
 	roster.add(id, actor)
 	actor.set_tag(actor.alias, own)
 	if own:
+		if not _saga_pending.is_empty():
+			_apply_campaign_packet(actor, _saga_pending)
+			_saga_pending = {}
 		if not _queued_resident_journal.is_empty():
 			_apply_resident_journal(actor, _queued_resident_journal)
 			_queued_resident_journal.clear()
@@ -322,6 +338,10 @@ func despawn(id: int) -> void:
 	_city_peers.erase(id)
 	_resident_peers.erase(id)
 	_academy_peers.erase(id)
+	_saga_peers.erase(id)
+	_saga_rate.erase(Vector2i(id, Saga.OPEN))
+	_saga_rate.erase(Vector2i(id, Saga.CHOOSE))
+	saga.close(id)
 	for command in Academy.ACTIONS:
 		_academy_rate.erase(Vector2i(id, command))
 	academy.close(id)
@@ -675,6 +695,8 @@ func _physics_process(delta: float) -> void:
 				if mode == Mode.SERVER:
 					_send_world_state(roster.peer_for(actor), actor)
 		region_runtime.refresh(positions)
+	if mode == Mode.SERVER:
+		saga.prune_contributions(players, Time.get_ticks_msec())
 	_tick_residents(delta)
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
@@ -769,6 +791,10 @@ func receive_action(action: int) -> void:
 			if _world_peers.has(id):
 				_frontier_peers[id] = true
 				_send_world_state(id, players[id])
+		Saga.HELLO:
+			if not _saga_peers.has(id):
+				_saga_peers[id] = true
+				_send_campaign(id, players[id])
 		Academy.HELLO:
 			_academy_peers[id] = true
 			apply_bag.rpc_id(id, {"academy_capability": true, "bridge": academy.bridge_open})
@@ -848,6 +874,8 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 		if target >= 30 and mode == Mode.SERVER and not _frontier_peers.has(id):
 			return false
 		return travel(actor, target)
+	if action in [Saga.OPEN, Saga.CHOOSE]:
+		return _apply_campaign(id, actor, action, target)
 	if action in Academy.ACTIONS:
 		return _apply_academy(id, actor, action, target)
 	if action in Residents.COMMANDS:
@@ -883,6 +911,7 @@ func travel(actor: Explorer, code: int) -> bool:
 
 func _relocate(actor: Explorer, at: Vector3) -> void:
 	resident_dialogue.close(roster.peer_for(actor))
+	saga.close(roster.peer_for(actor))
 	academy.close(roster.peer_for(actor))
 	advanced.cancel_owned(actor)
 	broadcast_pose(roster.peer_for(actor), &"cancelar_carga")
@@ -1065,6 +1094,15 @@ func _receive_hero_pose(event: Dictionary) -> void:
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
 		return
+		return
+	if state.has("campaign09"):
+		_saga_ready = true
+		var owner := own_player()
+		if owner == null:
+			_saga_pending = state.duplicate(true)
+		else:
+			_apply_campaign_packet(owner, state)
+		return
 	if state.has("academy_capability"):
 		_academy_ready = state.academy_capability == true
 		_academy_bridge = state.get("bridge", false) == true
@@ -1191,6 +1229,7 @@ func _run_advanced_queue() -> void:
 	_advanced_queue.clear()
 
 func _on_respawn(actor: Explorer) -> void:
+	saga.close(roster.peer_for(actor))
 	advanced.cancel_owned(actor)
 	stage_combat.detach(roster.peer_for(actor))
 	actor.set_mounted(false)
@@ -1569,3 +1608,59 @@ func _send_academy_result(id: int, actor: Explorer, result: Dictionary) -> bool:
 	else:
 		exploration_feedback.emit(result)
 	return true
+
+func campaign_available() -> bool:
+	return mode == Mode.SOLO or _saga_ready
+
+func _apply_campaign(id: int, actor: Explorer, action: int, target: int) -> bool:
+	var lesson: Irrigation = quests.lessons.get(id)
+	if lesson == null or (mode == Mode.SERVER and not _saga_peers.has(id)):
+		return false
+	var now := Time.get_ticks_msec()
+	var rate_key := Vector2i(id, action)
+	if mode == Mode.SERVER and now - _saga_rate.get(rate_key, -1000) < 100:
+		return false
+	_saga_rate[rate_key] = now
+	var reply := saga.command(id, actor, action, target, lesson.learning, mode == Mode.SERVER, players)
+	if reply.is_empty():
+		return false
+	if reply.has("partner"):
+		var partner: int = reply.partner
+		_send_campaign(partner, players[partner], reply.partner_reply)
+		reply.erase("partner")
+		reply.erase("partner_reply")
+	_send_campaign(id, actor, reply)
+	return true
+
+func _send_campaign(id: int, actor: Explorer, reply: Dictionary = {}) -> void:
+	if reply.get("changed", false):
+		mark_progress(actor)
+		if mode == Mode.SERVER:
+			send_owner_state(id, actor)
+		else:
+			bag_changed.emit()
+	if mode == Mode.SOLO:
+		campaign_page.emit(reply)
+		return
+	var stages := {}
+	var learning := {}
+	for key: String in actor.missions.encode():
+		if Saga.Catalog.find(key) is SagaEpisode:
+			stages[key] = actor.missions.stage(key)
+	var lesson := quests.lessons[id]
+	for key: String in lesson.learning.encode():
+		if key.begins_with("campaign_"):
+			learning[key] = lesson.learning.status(key)
+			learning[key].recent = []
+	apply_bag.rpc_id(id, {"campaign09": true, "campaign_stages": stages,
+		"campaign_choices": actor.campaign_choices, "campaign_learning": learning, "campaign_page": reply})
+
+func _apply_campaign_packet(actor: Explorer, packet: Dictionary) -> void:
+	var stages: Dictionary = packet.campaign_stages
+	for mission in Saga.Catalog.definitions:
+		if mission is SagaEpisode:
+			actor.missions.set_stage(mission.id, int(stages.get(mission.id, 0)))
+	actor.campaign_choices = packet.campaign_choices.duplicate()
+	campaign_learning.emit(packet.campaign_learning)
+	if not packet.campaign_page.is_empty():
+		campaign_page.emit(packet.campaign_page)

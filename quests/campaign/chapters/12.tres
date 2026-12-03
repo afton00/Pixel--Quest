@@ -1,0 +1,97 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_12"
+chapter = 12
+title = "Os mapas que Miro vendeu"
+region = "porto_estuario"
+prerequisite = "field_11"
+condition = ""
+topic = "Mistura e densidade"
+note = "Compare salinidade por quantidade e volume e reconheça quando a mistura real exige mais dados."
+academy = "indicators"
+reward_item = ""
+reward_xp = 150
+category = "educational"
+objectives = PackedStringArray("Posto de Janaína ao sul · Janaína do Cais", "Tablado oeste do estuário · Miro", "Bacia do braço norte · Janaína do Cais", "Mesa de frascos no cais leste · Janaína do Cais", "Diário de profundidades ao sul · Rute Sarga", "Mesa de depoimentos ao norte · Miro", "A Ilha das Três Correntes guarda o horário da partida. Siga pela Estação Cívica.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(510, 0, -92),
+		"label": "Posto de Janaína ao sul",
+		"speaker": "Janaína do Cais",
+		"kind": "dialogue",
+		"line": "O registro da galeria chegou antes de vocês. Miro escreveu o endereço. Foi ele quem acertou uma entrega por abrigo para as famílias do Vale. As caixas seguiram, e uma barca esperou as famílias até a água virar.",
+		"options": ["Pedir a Janaína o despacho original"],
+		"success": ""
+	},
+	{
+		"point": Vector3(498, 0, -100),
+		"label": "Tablado oeste do estuário",
+		"speaker": "Miro",
+		"kind": "investigate",
+		"line": "Eu vendi a legenda e marquei as casas. Disseram que seria uma lista de embarque. Em troca, tiraram minha irmã das docas antes da cheia. Quando vi para onde as caixas iam, escrevi o Porto no verso. Você quer ouvir a parte em que eu pensei estar certo?",
+		"options": ["Reter os carimbos e ouvir a confissão"],
+		"success": ""
+	},
+	{
+		"point": Vector3(510, 0, -107),
+		"label": "Bacia do braço norte",
+		"speaker": "Janaína do Cais",
+		"kind": "experiment",
+		"line": "Misture volumes iguais de águas com 0 e 30 g/L de sal. Suponha volumes aditivos e mistura completa. Qual a concentração final?",
+		"options": ["30 g/L", "15 g/L", "60 g/L"],
+		"answer": 1,
+		"success": "Há a mesma massa de sal inicial distribuída no dobro de volume. A amostra do meio coincide com a mistura ideal.",
+		"retry": "Some a massa de sal e divida pelo volume total.",
+		"hint": "Uma medida de cada origem dá a média aritmética.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(522, 0, -100),
+		"label": "Mesa de frascos no cais leste",
+		"speaker": "Janaína do Cais",
+		"kind": "solve",
+		"line": "Agora são 3 L de água a 10 g/L e 1 L a 30 g/L. Qual o resultado no mesmo modelo ideal?",
+		"options": ["15 g/L", "20 g/L", "10 g/L"],
+		"answer": 0,
+		"success": "60 g em 4 L resultam em 15 g/L. A etiqueta do lote antigo falava em média simples e escondia a origem.",
+		"retry": "Os volumes diferem, então a média precisa ponderar pela quantidade de cada água.",
+		"hint": "Calcule 3 × 10 mais 1 × 30, depois divida por quatro.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(510, 0, -86),
+		"label": "Diário de profundidades ao sul",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "O diário descreve uma amostra mais salgada ao fundo e menos salina na superfície. O que testa a hipótese de estratificação?",
+		"options": ["Uma única prova da superfície", "Trocar a unidade de salinidade no papel", "Medir em várias profundidades e momentos da maré"],
+		"answer": 2,
+		"success": "A equipe mede perfis em horários diferentes. O despacho do cargueiro registra uma janela curta perto da baixa-mar.",
+		"retry": "A superfície sozinha não descreve a coluna d’água.",
+		"hint": "Use medidas repetidas na profundidade e ao longo da maré.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(510, 0, -113),
+		"label": "Mesa de depoimentos ao norte",
+		"speaker": "Miro",
+		"kind": "choice",
+		"line": "O Conselho quer que eu fique sob guarda. A Rede das Margens me oferece um barco, desde que eu deponha depois. Minha irmã está viva, cresceu pensando que ninguém pagou pela passagem. Se me entregar, mande a ela a carta que não consegui escrever.",
+		"key": "miro",
+		"options": ["Acolher Miro sob compromisso de depoimento", "Entregar Miro à audiência sob custódia"],
+		"branches": [{"id": "asilo", "text": "Miro embarca com Rute e deixa o depoimento lacrado. A Rede das Margens abre o caminho de abrigo.", "item": "reed_fiber"}, {"id": "custodia", "text": "Miro fica com Janaína sob custódia e escreve a carta à irmã. A Comissão abre o acesso ao registro detido.", "item": "mica_sample"}],
+		"scene": true,
+		"next_note": "A Ilha das Três Correntes guarda o horário da partida. Siga pela Estação Cívica."
+	}
+])

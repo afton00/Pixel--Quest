@@ -5,6 +5,9 @@ signal changed
 const Academy = preload("res://education/academy/curriculum.tres")
 const Cities = preload("res://education/civics/establishments.gd")
 const ResidentLessons = preload("res://education/residents/resident_lessons.gd")
+const CampaignEvidence = preload("res://education/campaign_evidence.gd")
+const CampaignEpisode = preload("res://quests/campaign/episode.gd")
+const Missions = preload("res://quests/catalog.tres")
 const Survey = preload("res://education/field/regional_survey.gd")
 const LearningRecord = preload("res://education/learning_record.gd")
 const CombatTraining = preload("res://education/combat_training.gd")
@@ -26,6 +29,9 @@ func _init() -> void:
 	Cities.register(learning)
 	ResidentLessons.register(learning)
 	Academy.register(learning)
+	for mission in Missions.definitions:
+		if mission is CampaignEpisode and not mission.topic.is_empty():
+			learning.register(CampaignEvidence.objective_for(mission))
 
 func budget() -> int:
 	return 12 if stage == 0 else 18

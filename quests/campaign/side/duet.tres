@@ -1,0 +1,62 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_duet"
+chapter = 0
+title = "Sinais sobre a pedra"
+region = "tide_cistern"
+prerequisite = "field_03"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mica_sample"
+reward_xp = 65
+category = "cooperative"
+objectives = PackedStringArray("Nichos de transmissão · Guardião das Marés · registro de serviço", "Posto oeste das mensagens · Sinais da Cisterna", "Mesa dos operadores · Sinais da Cisterna", "Os dois operadores conservaram relatórios separados.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2, "min_participants": 2},
+	{"from": 2, "event": "campaign_step", "to": 3}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(39.65, 0, -9.9),
+		"label": "Nichos de transmissão",
+		"speaker": "Guardião das Marés · registro de serviço",
+		"kind": "dialogue",
+		"line": "O posto oeste traz a regra da origem. O posto leste traz a confirmação. Cada operador precisa ficar no próprio transmissor. Juntem suas leituras em voz alta antes de tocar o sino.",
+		"options": ["Distribuir os dois postos"],
+		"success": ""
+	},
+	{
+		"point": Vector3(40.15, 0, -5.35),
+		"label": "Posto oeste das mensagens",
+		"speaker": "Sinais da Cisterna",
+		"kind": "team",
+		"line": "O emissor registrou três batidas e o duto principal está ocluído. A legenda do lado leste descreve a saída auxiliar. Peça ao parceiro que confirme seu nome.",
+		"options": ["Enviar três batidas à saída auxiliar", "Enviar uma batida ao duto ocluído"],
+		"answer": 0,
+		"success": "Os transmissores confirmam juntos a saída auxiliar. Cada operador pode assinar seu próprio relatório.",
+		"retry": "Um dos sinais contradiz a inscrição. Confiram os dados nos dois postos.",
+		"hint": "",
+		"evidence": "",
+		"partner": Vector3(51.75, 0, -5.35),
+		"alt_label": "Posto leste das mensagens",
+		"alt_line": "A saída auxiliar está aberta. A regra do oeste traz o número de batidas. Ouça o colega e confirme a contagem de origem.",
+		"alt_options": ["Confirmar uma batida", "Confirmar três batidas"],
+		"alt_answer": 1
+	},
+	{
+		"point": Vector3(46.0, 0, -6.3),
+		"label": "Mesa dos operadores",
+		"speaker": "Sinais da Cisterna",
+		"kind": "dialogue",
+		"line": "Na Pedra das Marés, uma voz responde à outra. Um risco novo separa as duas assinaturas. Se amanhã alguém negar a troca, ambos terão de onde fazer uma cópia.",
+		"options": ["Assinar seu relatório"],
+		"success": "Relatório cooperativo incorporado à sua bolsa.",
+		"scene": true
+	}
+])

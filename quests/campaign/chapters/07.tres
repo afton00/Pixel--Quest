@@ -1,0 +1,101 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_07"
+chapter = 7
+title = "A trave e os nomes"
+region = "sete_lajes"
+prerequisite = "field_06"
+condition = ""
+topic = "Equilíbrio de forças"
+note = "Compare força e momento em uma viga com dois apoios. Use um gabarito e explicite os limites do modelo."
+academy = "bridge"
+reward_item = ""
+reward_xp = 125
+category = "educational"
+objectives = PackedStringArray("Pouso sul das Lajes · Ilda Talhapedra", "Baliza oeste da escolta · Ilda Talhapedra", "Viga no patamar norte · Ilda Talhapedra", "Suporte de carga na travessa leste · Mateus Crista", "Prancha de inspeção ao sul · Ilda Talhapedra", "Última baliza da vila · Ilda Talhapedra", "Procure Ravi no Desfiladeiro. Volte ao Vale e siga a Floresta, o Bosque das Nascentes e as Montanhas.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(692, 7, -92),
+		"label": "Pouso sul das Lajes",
+		"speaker": "Ilda Talhapedra",
+		"kind": "dialogue",
+		"line": "Vou levar a pasta à outra extremidade. Meus aprendizes querem que eu espere uma ponte nova. Ainda sei ler uma rachadura e carregar uma travessa. Se você caminhar comigo, eu explico qual apoio cedeu.",
+		"options": ["Acompanhar Ilda até a baliza"],
+		"success": "Ilda passa a acompanhar o explorador entre as balizas."
+	},
+	{
+		"point": Vector3(680, 7, -100),
+		"label": "Baliza oeste da escolta",
+		"speaker": "Ilda Talhapedra",
+		"kind": "escort",
+		"line": "Paramos para marcar a folga do apoio. Meu irmão atravessava com as cartas junto ao peito. O dia em que tiraram seu nome da escala, a ponte seguiu de pé. A passagem dele é que sumiu.",
+		"options": ["Aguardar Ilda e prender a baliza"],
+		"success": "Ilda fixa a travessa no banco de testes."
+	},
+	{
+		"point": Vector3(692, 7, -107),
+		"label": "Viga no patamar norte",
+		"speaker": "Ilda Talhapedra",
+		"kind": "build",
+		"line": "Modelo de viga de 6 m com carga de 12 N a 2 m do apoio esquerdo. Ignore o peso da viga. Se o equilíbrio exige 24 N·m em torno do apoio esquerdo, quais reações esquerda/direita?",
+		"options": ["6 N e 6 N", "4 N e 8 N", "8 N e 4 N"],
+		"answer": 2,
+		"success": "8 + 4 = 12 N e 4 × 6 = 24 N·m. O gabarito sustenta a carga em repouso.",
+		"retry": "Somar as forças é uma condição. O momento do apoio direito também precisa compensar a carga.",
+		"hint": "Divida o momento da carga pela distância de 6 m.",
+		"evidence": "aplicar",
+		"model": "beam",
+		"params": [12, 6, 2],
+		"inputs": [[6, 6], [4, 8], [8, 4]]
+	},
+	{
+		"point": Vector3(704, 7, -100),
+		"label": "Suporte de carga na travessa leste",
+		"speaker": "Mateus Crista",
+		"kind": "experiment",
+		"line": "Agora mova a mesma carga para o meio da viga. Escolha as reações na esquerda e na direita.",
+		"options": ["6 N e 6 N", "8 N e 4 N", "3 N e 9 N"],
+		"answer": 0,
+		"success": "A carga no centro produz 36 N·m. A reação direita é 6 N.",
+		"retry": "O momento mudou ao mover a carga. A soma das reações continua 12 N.",
+		"hint": "Por simetria, os apoios dividem igualmente uma carga central.",
+		"evidence": "transferir",
+		"model": "beam",
+		"params": [12, 6, 3],
+		"inputs": [[6, 6], [8, 4], [3, 9]]
+	},
+	{
+		"point": Vector3(692, 7, -86),
+		"label": "Prancha de inspeção ao sul",
+		"speaker": "Ilda Talhapedra",
+		"kind": "solve",
+		"line": "A maquete aguentou 12 N. Antes de mandar um carro atravessar a ponte real, o que ainda precisamos verificar?",
+		"options": ["Apenas o desenho da margem", "Material, vãos, estado das juntas e cargas reais", "A cor pintada nos dois apoios"],
+		"answer": 1,
+		"success": "Ilda manda fechar a travessa para carro e preparar outra passagem para pedestres. A pasta segue a pé.",
+		"retry": "Um modelo idealizado descreve equilíbrio em condições específicas.",
+		"hint": "Considere o que a montagem deixou fora, inclusive o peso próprio.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(692, 7, -113),
+		"label": "Última baliza da vila",
+		"speaker": "Ilda Talhapedra",
+		"kind": "dialogue",
+		"line": "O gabarito esconde uma faixa do Paredão das Três Camadas. Nadir mandou lavrar “abandono voluntário” perto de um corte natural. Ravi pode dizer onde aquela placa se encaixa. Leve meus calços, já vou sem a pasta.",
+		"options": ["Preservar o gabarito original"],
+		"success": "Procure Ravi no Desfiladeiro. Volte ao Vale e siga a Floresta, o Bosque das Nascentes e as Montanhas.",
+		"scene": true
+	}
+])

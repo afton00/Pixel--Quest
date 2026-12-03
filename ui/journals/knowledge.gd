@@ -1,5 +1,8 @@
 extends VBoxContainer
 
+const Evidence = preload("res://education/campaign_evidence.gd")
+const Episode = preload("res://quests/campaign/episode.gd")
+const Missions = preload("res://quests/catalog.tres")
 const ResidentLessons = preload("res://education/residents/resident_lessons.gd")
 const Civics = preload("res://education/civics/establishments.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
@@ -25,6 +28,7 @@ const TASKS := {"flow_12": "Distribuição de 12 L/min", "flow_18": "Distribuiç
 	"timed_parry": "Aparo no instante correto", "stream": "Leito do córrego", "clearing": "Clareira", "ridge": "Crista"}
 
 var record := Record.new()
+var campaign_record := Record.new()
 var local: Record
 var notes: Label
 var options: ItemList
@@ -62,6 +66,13 @@ func _ready() -> void:
 		review.append(objective.description)
 		record.register(objective)
 		options.add_item(objective.title)
+	for mission in Missions.definitions:
+		if mission is Episode and not mission.topic.is_empty():
+			var objective := Evidence.objective_for(mission)
+			objectives.append(objective)
+			review.append(mission.note)
+			campaign_record.register(objective)
+			options.add_item("%02d · %s" % [mission.chapter, objective.title])
 	add_child(options)
 	options.select(0)
 	options.item_selected.connect(select)
@@ -80,13 +91,18 @@ func receive(raw: Dictionary) -> void:
 	if is_visible_in_tree():
 		show_record()
 
+func receive_campaign(raw: Dictionary) -> void:
+	campaign_record.restore(raw)
+	if is_visible_in_tree():
+		show_record()
+
 func select(index: int) -> void:
 	selected = index
 	show_record()
 
 func show_record() -> void:
 	var objective: Resource = objectives[selected]
-	var book := local if local != null else record
+	var book := local if local != null else (campaign_record if objective.id.begins_with("campaign_") else record)
 	var data := book.status(objective.id)
 	var evidence := PackedStringArray()
 	for task: String in data.evidence:
@@ -94,7 +110,7 @@ func show_record() -> void:
 		evidence.append(["Observação inicial", "Medição comparativa", "Conclusão em campo"][field_index]
 			if field_index >= 0 else TASKS.get(task, {
 				Civics.EVIDENCE: "Decisão no estabelecimento", ResidentLessons.FIELD: "Observação local",
-				ResidentLessons.REVIEW: "Interpretação dos dados"}.get(task, task)))
+				ResidentLessons.REVIEW: "Interpretação dos dados"}.get(task, Evidence.TASKS.get(task, task))))
 	var text := "%s\n%s · %d/%d evidências · %d tentativas" % [objective.title,
 		"Domínio demonstrado" if book.mastered(objective.id) else "Em descoberta",
 		evidence.size(), objective.required_evidence.size(), data.attempt_count]

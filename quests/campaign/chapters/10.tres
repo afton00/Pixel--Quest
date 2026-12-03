@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_10"
+chapter = 10
+title = "As Duas Águas"
+region = "duas_aguas"
+prerequisite = "field_09"
+condition = ""
+topic = "Arqueologia"
+note = "Registre contexto de escavação, posição relativa e sinais de perturbação antes de atribuir uma data."
+academy = "strata"
+reward_item = ""
+reward_xp = 140
+category = "educational"
+objectives = PackedStringArray("Abrigo de escavação ao sul · Yasmin da Escavação", "Grade oeste da escavação · Amir das Cisternas", "Seção de terra no corredor norte · Yasmin da Escavação", "Poço reaberto da ala leste · Amir das Cisternas", "Mesa de remontagem ao sul · Rute Sarga", "Boca norte da antiga cisterna · Yasmin da Escavação", "Viaje à Galeria Cristalina e procure Luz da Calcita.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(874, 0, -92),
+		"label": "Abrigo de escavação ao sul",
+		"speaker": "Yasmin da Escavação",
+		"kind": "dialogue",
+		"line": "Amir guarda as cisternas e lembra qual pedra cada família levou. Meu catálogo guardava apenas vasos inteiros. Encontrei nos rejeitos cinco tampas quebradas. O desenho dentro delas era o mesmo que tentaram apagar na Cisterna.",
+		"options": ["Ouvir os dois responsáveis"],
+		"success": ""
+	},
+	{
+		"point": Vector3(862, 0, -100),
+		"label": "Grade oeste da escavação",
+		"speaker": "Amir das Cisternas",
+		"kind": "collect",
+		"line": "Uma tampa saiu de um piso lacrado. Outra veio de um poço aberto depois. Os operários separaram as sacas porque cada tampa estava virada de um jeito. A de bronze traz um endereço, a Galeria Cristalina.",
+		"options": ["Catalogar local, camada e posição"],
+		"success": ""
+	},
+	{
+		"point": Vector3(874, 0, -107),
+		"label": "Seção de terra no corredor norte",
+		"speaker": "Yasmin da Escavação",
+		"kind": "investigate",
+		"line": "Um vaso intacto está num piso lacrado, coberto por uma camada posterior contínua. O que podemos afirmar?",
+		"options": ["O vaso já estava ali antes da cobertura", "O vaso data exatamente o primeiro morador", "Todos os vasos parecidos têm a mesma idade"],
+		"answer": 0,
+		"success": "O vaso é anterior ao depósito que o cobre. Uma idade exata depende de outra evidência.",
+		"retry": "Uma relação de antes e depois não fornece uma data de calendário.",
+		"hint": "Compare o piso lacrado com a camada que o selou.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(886, 0, -100),
+		"label": "Poço reaberto da ala leste",
+		"speaker": "Amir das Cisternas",
+		"kind": "solve",
+		"line": "No poço reaberto, um caco novo aparece numa faixa mais funda que um caco antigo de referência. Qual hipótese vale investigar?",
+		"options": ["A cerâmica nova foi fabricada antes da antiga por estar mais funda", "O poço misturou material de momentos distintos", "A profundidade mede o ano de fabricação do caco"],
+		"answer": 1,
+		"success": "A abertura cruza o depósito. A profundidade dos cacos deslocados não preserva a cronologia original.",
+		"retry": "Um corte depois da formação da camada pode deslocar os vestígios.",
+		"hint": "Procure bordas da abertura ao redor do ponto de coleta.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(874, 0, -86),
+		"label": "Mesa de remontagem ao sul",
+		"speaker": "Rute Sarga",
+		"kind": "build",
+		"line": "As bordas da tampa A se encaixam. As de B parecem a mesma cor, mas não se encaixam. Qual reconstrução pode entrar no relatório?",
+		"options": ["Colar pela cor e apagar o resto", "Colocar todas as tampas no mesmo lote", "Unir pelo encaixe de A e marcar a atribuição de B como incerta"],
+		"answer": 2,
+		"success": "A remontagem deixa uma lacuna documentada. O selo do poço pode ser lido sem preencher os traços ausentes.",
+		"retry": "Sem semelhanças independentes, a cor não demonstra que dois fragmentos eram da mesma peça.",
+		"hint": "Use encaixe físico e contexto como evidências separadas.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(874, 0, -113),
+		"label": "Boca norte da antiga cisterna",
+		"speaker": "Yasmin da Escavação",
+		"kind": "dialogue",
+		"line": "A tampa resistente guarda um pedido de abrigo para cinco copistas. Um deles assinou Amara. O Conselho chegou antes deles à galeria. Luz da Calcita encontrou uma câmara que ainda recebe as batidas da rota antiga. Vá enquanto as lanternas estão acesas.",
+		"options": ["Encaminhar o pedido de abrigo"],
+		"success": "Viaje à Galeria Cristalina e procure Luz da Calcita.",
+		"scene": true
+	}
+])

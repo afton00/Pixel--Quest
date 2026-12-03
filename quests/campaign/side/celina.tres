@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_celina"
+chapter = 0
+title = "A cópia sob o avental"
+region = "vale_bairro"
+prerequisite = "field_01"
+condition = "testemunho=velar"
+topic = ""
+note = ""
+academy = ""
+reward_item = "reed_fiber"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Banco das guardas · Celina da Eclusa", "Arquivo provisório do Bairro · Celina da Eclusa", "Celina confiou a você os turnos omitidos.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(63, 0, -43),
+		"label": "Banco das guardas",
+		"speaker": "Celina da Eclusa",
+		"kind": "secret",
+		"line": "Iara disse que você sabe guardar um nome. A folha que carrego tem os turnos originais, mas também dívidas de gente viva. Fica na caixa até o dia em que os guardas aprendam a ouvir.",
+		"options": ["Examinar apenas as marcas de turno"],
+		"success": ""
+	},
+	{
+		"point": Vector3(51, 0, -29),
+		"label": "Arquivo provisório do Bairro",
+		"speaker": "Celina da Eclusa",
+		"kind": "dialogue",
+		"line": "O nome de Amara fica coberto. Aqui vai o que interessa à audiência: cinco assinaturas diferentes e o campo de aprovação vazio.",
+		"options": ["Receber o fac-símile"],
+		"success": "A Comissão recebe uma prova sem os nomes privados."
+	}
+])

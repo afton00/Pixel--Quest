@@ -1,0 +1,96 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_18"
+chapter = 18
+title = "A audiência das duas testemunhas"
+region = "capital_sabedoria"
+prerequisite = "field_17"
+condition = ""
+topic = "História e crítica de fontes"
+note = "Compare autoria, data, finalidade e corroboração de fontes. Separe decisão política de afirmação histórica."
+academy = "sources"
+reward_item = ""
+reward_xp = 180
+category = "educational"
+objectives = PackedStringArray("Entrada sul da audiência · Beatriz das Prensas", "Gabinete oeste de testemunhos · Serafina Vértice", "Arquivo de proveniência ao norte · Beatriz das Prensas", "Tribuna leste de comparação · Rute Sarga", "Bancada sul de transcrição · Tomás Leme", "Mesa norte das assinaturas · Rute Sarga", "Volte ao Bairro do Canal e use a ligação da Academia pela Estação Cívica. Serafina tenta ativar a matriz.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(146, 0, -92),
+		"label": "Entrada sul da audiência",
+		"speaker": "Beatriz das Prensas",
+		"kind": "dialogue",
+		"line": "Dois arquivos, duas testemunhas. Serafina chegou com uma autorização gravada antes de qualquer pergunta. Trouxe uma cópia da folha de Amara. Quero que você me diga o que leu antes de ouvir quem a imprimiu.",
+		"options": ["Entregar as provas ao conselho"],
+		"success": ""
+	},
+	{
+		"point": Vector3(134, 0, -100),
+		"label": "Gabinete oeste de testemunhos",
+		"speaker": "Serafina Vértice",
+		"kind": "investigate",
+		"line": "Já fui a menina da fila de uma cozinha que tinha duas listas de nomes. Em uma eu comia. Na outra minha mãe existia. Vim dar ao continente um registro oficial que comporte as duas. Nadir fez o primeiro corte. Eu consigo fazer o segundo mais depressa.",
+		"options": ["Ouvir a Curadora em audiência"],
+		"success": ""
+	},
+	{
+		"point": Vector3(146, 0, -107),
+		"label": "Arquivo de proveniência ao norte",
+		"speaker": "Beatriz das Prensas",
+		"kind": "investigate",
+		"line": "O mandato de Nadir chama a mudança de “revisão”. A ordem da oficina especifica trocar cinco confirmações por uma. O que oferece a melhor atribuição do procedimento?",
+		"options": ["Comparar datas, autores e a ordem técnica com os resultados do ensaio", "Adotar o nome do documento mais antigo", "Descartar a ordem porque usa linguagem diferente"],
+		"answer": 0,
+		"success": "A ordem descreve a intervenção confirmada no mecanismo. A diferença de vocabulário revela como foi apresentada.",
+		"retry": "Compare fontes de finalidades distintas ao ligar a decisão ao procedimento.",
+		"hint": "A justificativa e o que a oficina fez respondem a perguntas diferentes.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(158, 0, -100),
+		"label": "Tribuna leste de comparação",
+		"speaker": "Rute Sarga",
+		"kind": "solve",
+		"line": "O relato familiar de Iara foi escrito anos depois. A régua de Yuna é contemporânea. As duas fontes coincidem sobre a subida da água. Qual conclusão tem o alcance adequado?",
+		"options": ["As fontes provam todos os detalhes uma da outra", "O relato tardio não pode combinar com uma medição antiga", "Há convergência nesse ponto; outros detalhes ainda precisam sinalizar incerteza"],
+		"answer": 2,
+		"success": "Beatriz consegue sustentar a cronologia de parte da cheia e preserva as dúvidas da audiência.",
+		"retry": "Concordância em uma observação não torna verdadeiras todas as outras.",
+		"hint": "Circunscreva a conclusão ao ponto que as fontes compartilham.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(146, 0, -86),
+		"label": "Bancada sul de transcrição",
+		"speaker": "Tomás Leme",
+		"kind": "build",
+		"line": "Serafina oferece uma transcrição limpa da ordem, sem rasura nem nomes. O que a edição crítica precisa conter?",
+		"options": ["A versão limpa como única fonte", "Fac-símile autorizado, transcrição e indicação do contexto e das lacunas", "Uma versão que complete as palavras faltantes sem marcar as adições"],
+		"answer": 1,
+		"success": "O conselho pede a suspensão da ordem. Serafina retira sua cópia e parte para a Academia antes do voto final.",
+		"retry": "Uma edição permite distinguir a fonte conservada de escolhas posteriores de transcrição.",
+		"hint": "Torne visível onde se interpôs uma decisão editorial.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(146, 0, -113),
+		"label": "Mesa norte das assinaturas",
+		"speaker": "Rute Sarga",
+		"kind": "dialogue",
+		"line": "Eu trouxe meu nome na primeira cópia. Sarga não é meu sobrenome de nascença; é como meu irmão chamava o ruído de um papel dobrando. Quando fui escrever o depoimento de Amara, reconheci a letra dele em outra página. Vou perguntar a Serafina se lembra do menino que fez a quinta confirmação.",
+		"options": ["Levar as atas à Academia"],
+		"success": "Volte ao Bairro do Canal e use a ligação da Academia pela Estação Cívica. Serafina tenta ativar a matriz.",
+		"scene": true,
+		"reactions": {"testemunho": {"publicar": "Iara depõe em público e pede que mantenham a grafia original de Amara na ata.", "velar": "Iara presta depoimento reservado; Beatriz publica a ata técnica com a indicação da passagem protegida."}, "miro": {"asilo": "A rede entrega o original de Miro junto às transcrições independentes da ilha.", "custodia": "Janaína confirma o depoimento e a cadeia de custódia no livro de entrada."}}
+	}
+])

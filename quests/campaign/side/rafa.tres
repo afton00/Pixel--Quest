@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_rafa"
+chapter = 0
+title = "O barco que repetia a ordem"
+region = "vale_bairro"
+prerequisite = "field_17"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mist_dye"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Pavimento da maquete · Rafa Tábua Nova", "Mesa de Nico · Nico Bell", "Rafa isolou o erro antes de revisar a sequência.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(51, 0, -35),
+		"label": "Pavimento da maquete",
+		"speaker": "Rafa Tábua Nova",
+		"kind": "build",
+		"line": "Meu barco de teste dá a volta duas vezes e bate ao entrar no cais. Se eu duplicar a última instrução, ele cai da mesa.",
+		"options": ["Anotar o primeiro erro de percurso"],
+		"success": ""
+	},
+	{
+		"point": Vector3(51, 0, -56),
+		"label": "Mesa de Nico",
+		"speaker": "Nico Bell",
+		"kind": "dialogue",
+		"line": "A primeira volta está certa. Mudei só a condição de parada e deixei os dois rastros. A turma vai decidir onde o barco deve terminar.",
+		"options": ["Guardar os rastros da depuração"],
+		"success": ""
+	}
+])

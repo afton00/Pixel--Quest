@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_caetano"
+chapter = 0
+title = "A semente e o monumento"
+region = "capital_sabedoria"
+prerequisite = "field_18"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "seed_capsule"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Horto de Caetano · Caetano das Nogueiras", "Banco do Conselho · Beatriz das Prensas", "Caetano conservou o registro do jardim e do memorial.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(158, 0, -100),
+		"label": "Horto de Caetano",
+		"speaker": "Caetano das Nogueiras",
+		"kind": "dialogue",
+		"line": "Achei uma muda no rodapé de uma placa. A ordem era arrancar. Fiz uma foto do lugar e procurei outras mudas da mesma espécie no jardim.",
+		"options": ["Mapear a origem da muda"],
+		"success": ""
+	},
+	{
+		"point": Vector3(146, 0, -86),
+		"label": "Banco do Conselho",
+		"speaker": "Beatriz das Prensas",
+		"kind": "dialogue",
+		"line": "Uma raiz não muda uma data, mas escolhemos registrar em que fresta ela cresceu. Vou levar o canteiro e a cópia para a escola.",
+		"options": ["Transferir a muda com seu rótulo"],
+		"success": ""
+	}
+])

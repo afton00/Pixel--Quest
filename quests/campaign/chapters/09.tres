@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_09"
+chapter = 9
+title = "A carga sem peso"
+region = "entreposto_gigantes"
+prerequisite = "field_08"
+condition = ""
+topic = "Medidas e comércio"
+note = "Diferencie tara, peso bruto e conteúdo no modelo de balança. Compare a precisão da medida com a diferença observada."
+academy = "ledger"
+reward_item = ""
+reward_xp = 135
+category = "educational"
+objectives = PackedStringArray("Placa de aferição ao sul · Odete dos Contrapesos", "Cais de caixas a oeste · Raul Três Passagens", "Balança de prova ao norte · Odete dos Contrapesos", "Plataforma do mercado leste · Odete dos Contrapesos", "Posto de tolerância sul · Raul Três Passagens", "Saída das remessas ao norte · Odete dos Contrapesos", "Viaje à Cidade das Duas Águas pela Estação Cívica.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(237, 0, -92),
+		"label": "Placa de aferição ao sul",
+		"speaker": "Odete dos Contrapesos",
+		"kind": "dialogue",
+		"line": "O arquivo está cheio de passageiros declarados como “carga vazia”. Um fiscal quer usar a minha balança para provar que eles nunca estiveram aqui. Não trabalhei trinta invernos para deixar uma caixa contar mais que um nome.",
+		"options": ["Pedir os manifestos a Odete"],
+		"success": ""
+	},
+	{
+		"point": Vector3(225, 0, -100),
+		"label": "Cais de caixas a oeste",
+		"speaker": "Raul Três Passagens",
+		"kind": "collect",
+		"line": "Somaram a madeira e as caixas quando cobraram a taxa. Para apagar a viagem, subtraíram tudo. O manifesto tem uma coluna de peso bruto e outra com a tara medida para cada carrinho.",
+		"options": ["Recolher os registros de tara"],
+		"success": ""
+	},
+	{
+		"point": Vector3(237, 0, -107),
+		"label": "Balança de prova ao norte",
+		"speaker": "Odete dos Contrapesos",
+		"kind": "experiment",
+		"line": "A balança marcou 34 kg para recipiente e encomenda. A tara do recipiente é 6 kg. Qual massa pertence à encomenda?",
+		"options": ["28 kg", "40 kg", "6 kg"],
+		"answer": 0,
+		"success": "A encomenda tem 28 kg. Voltamos a medir a tara para conferir.",
+		"retry": "A tara é a massa do recipiente sem o conteúdo.",
+		"hint": "Subtraia 6 de 34.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(249, 0, -100),
+		"label": "Plataforma do mercado leste",
+		"speaker": "Odete dos Contrapesos",
+		"kind": "solve",
+		"line": "Dois recipientes carregam 12 e 18 kg de conteúdo. Cada recipiente vazio tem 4 kg. Qual a massa bruta conjunta?",
+		"options": ["30 kg", "34 kg", "38 kg"],
+		"answer": 2,
+		"success": "30 kg de conteúdo e 8 kg de recipientes dão 38 kg.",
+		"retry": "Some os recipientes vazios de ambas as cargas.",
+		"hint": "Tara total: duas vezes quatro.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(237, 0, -86),
+		"label": "Posto de tolerância sul",
+		"speaker": "Raul Três Passagens",
+		"kind": "investigate",
+		"line": "A balança tem resolução de 1 kg. Duas leituras diferem em 0,2 kg numa transcrição. Qual atitude é defensável?",
+		"options": ["Declarar roubo de 0,2 kg", "Conferir a fonte e medir com instrumento adequado", "Arredondar e destruir a cópia"],
+		"answer": 1,
+		"success": "A diferença não é resolvida pela balança. No verso dos manifestos há uma rota antiga até as Duas Águas.",
+		"retry": "A resolução limita o que a balança distingue. Preserve a cópia para verificar a transcrição.",
+		"hint": "O detalhe alegado é menor que a divisão do instrumento.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(237, 0, -113),
+		"label": "Saída das remessas ao norte",
+		"speaker": "Odete dos Contrapesos",
+		"kind": "dialogue",
+		"line": "Raul reconheceu o nome do pai em “carga de ferramentas”. Ele levava os arquivos em sacas de farinha. Yasmin escavou a parada final no Deserto das Civilizações. Ela quer saber quais sacas chegaram antes da ordem de recolhimento.",
+		"options": ["Preservar o manifesto de passageiros"],
+		"success": "Viaje à Cidade das Duas Águas pela Estação Cívica.",
+		"scene": false
+	}
+])

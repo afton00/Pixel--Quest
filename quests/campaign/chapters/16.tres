@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_16"
+chapter = 16
+title = "O que o solo guarda"
+region = "bosque_elementos"
+prerequisite = "field_15"
+condition = ""
+topic = "Ciência do solo"
+note = "Planeje comparações de infiltração, escolha controles e use unidade por tempo para interpretar resultados."
+academy = "habitat"
+reward_item = ""
+reward_xp = 170
+category = "educational"
+objectives = PackedStringArray("Parcela de Íris ao sul · Íris das Porosidades", "Parcelas pareadas a oeste · Ramon das Fibras", "Anel de infiltração da passagem norte · Íris das Porosidades", "Bandeja de contraste leste · Ramon das Fibras", "Fichário sul de revisão · Rute Sarga", "Baú de cera ao norte · Íris das Porosidades", "Nico Bell trabalha no Bairro do Canal. Volte pela Estação Cívica.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(1056, 0, -92),
+		"label": "Parcela de Íris ao sul",
+		"speaker": "Íris das Porosidades",
+		"kind": "dialogue",
+		"line": "Encontrei a folha de Amara numa caixa à prova de água. Rasguei o lado do papel onde havia uma instrução perigosa da Comissão. A metade que sobrou tem as anotações de infiltração e um número de série.",
+		"options": ["Pedir o envelope de Amara"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1044, 0, -100),
+		"label": "Parcelas pareadas a oeste",
+		"speaker": "Ramon das Fibras",
+		"kind": "collect",
+		"line": "Os dois solos vieram da mesma parcela. Um foi compactado com peso, o outro manteve os poros. A água que sobra no anel vira escoamento no modelo. O papel tem uma medida parecida na frente e outra atrás.",
+		"options": ["Identificar as bandejas e as unidades"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1056, 0, -107),
+		"label": "Anel de infiltração da passagem norte",
+		"speaker": "Íris das Porosidades",
+		"kind": "experiment",
+		"line": "O mesmo volume de água baixa 12 mm em 3 minutos num anel e 6 mm em 3 minutos no outro. Qual taxa média corresponde à primeira leitura?",
+		"options": ["4 mm/min", "9 mm/min", "36 mm/min"],
+		"answer": 0,
+		"success": "12 dividido por 3 dá 4 mm/min. No outro anel, a taxa média é 2 mm/min.",
+		"retry": "Divida a variação medida pelo tempo de observação.",
+		"hint": "A unidade esperada é distância por minuto.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(1068, 0, -100),
+		"label": "Bandeja de contraste leste",
+		"speaker": "Ramon das Fibras",
+		"kind": "build",
+		"line": "Que montagem compara melhor o efeito da compactação?",
+		"options": ["Dois solos de origens e chuvas diferentes", "Mesmo solo, volume e tempo; variar a compactação", "Alterar juntos o solo e a quantidade de água"],
+		"answer": 1,
+		"success": "A equipe muda a compactação e mantém as outras condições descritas. Íris consegue ler o efeito no ensaio.",
+		"retry": "Se duas condições mudam juntas, atribuir a causa a uma delas fica difícil.",
+		"hint": "Fixe origem, água e tempo para isolar a compactação.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(1056, 0, -86),
+		"label": "Fichário sul de revisão",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "O anel em solo menos compacto absorveu água mais rápido. Podemos usar o mesmo número para prever toda a encosta no inverno?",
+		"options": ["Sim, a taxa vale para qualquer escala", "Sim, desde que a unidade fique em milímetros", "Devemos medir em campo e considerar umidade, relevo e outras diferenças"],
+		"answer": 2,
+		"success": "A medida vale para as condições do ensaio. Íris reconhece a anotação como parte de um relatório comparativo.",
+		"retry": "Extrapolar exige verificar se as condições se mantêm.",
+		"hint": "Compare uma bandeja de laboratório com uma encosta real.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(1056, 0, -113),
+		"label": "Baú de cera ao norte",
+		"speaker": "Íris das Porosidades",
+		"kind": "dialogue",
+		"line": "Amara chamou o mecanismo de “corte de emergência”. Voltar ao estado anterior exigia fontes que já tinham sido substituídas. O número de série está nos autômatos de Nico Bell. Rute, você pode levar a folha inteira. Tomei cuidado para que a fibra ainda possa ser lida.",
+		"options": ["Selar uma cópia para Nico"],
+		"success": "Nico Bell trabalha no Bairro do Canal. Volte pela Estação Cívica.",
+		"scene": false
+	}
+])

@@ -30,6 +30,8 @@ static func validate(raw: Variant) -> Dictionary:
 		return {}
 	if not _valid_expansion(raw.get("expansion", {})) or not _valid_progression(raw.get("progression", {})) or not _valid_learning(raw.get("learning", {})):
 		return {}
+	if not _valid_id_map(raw.get("campaign_choices", {}), true):
+		return {}
 	if not Appearance.valid(raw.get("appearance", PackedInt32Array())):
 		return {}
 	return raw

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_custodia"
+chapter = 0
+title = "A carta na sala de guarda"
+region = "porto_estuario"
+prerequisite = "field_12"
+condition = "miro=custodia"
+topic = ""
+note = ""
+academy = ""
+reward_item = "mica_sample"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Banco da custódia · Miro", "Livro de entrada · Janaína do Cais", "A guarda registrou a carta de Miro.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(522, 0, -100),
+		"label": "Banco da custódia",
+		"speaker": "Miro",
+		"kind": "dialogue",
+		"line": "Minha irmã não me visitou. Passou uma cesta de pão pela janela e pediu nomes para escrever nos embrulhos. Eu comecei pelos da Prainha.",
+		"options": ["Aceitar a carta para a irmã"],
+		"success": ""
+	},
+	{
+		"point": Vector3(510, 0, -86),
+		"label": "Livro de entrada",
+		"speaker": "Janaína do Cais",
+		"kind": "dialogue",
+		"line": "A carta vai junto da ata, com quem entregou e a hora. Assim o menino que for conferir saberá qual chegou primeiro.",
+		"options": ["Registrar a entrega"],
+		"success": ""
+	}
+])

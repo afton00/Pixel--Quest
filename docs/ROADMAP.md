@@ -14,6 +14,7 @@
 | Etapa 06/15 · Civilizações | Bairro do Canal e doze destinos cívicos, com interiores, navegação, serviços e atividades persistentes. |
 | Etapa 07/15 · NPCs vivos | 51 moradores com rotinas, diálogo, cadernos, reputação e replicação. |
 | Etapa 08/15 · Academia do Conhecimento | Pavilhões e 19 disciplinas, aplicação, transferência, revisão, caderno pessoal e ponte cooperativa. |
+| Etapa 09/15 · Campanha | Os Registros da Fragmentação, 20 capítulos, 24 missões opcionais, três epílogos e cooperação por personagem. |
 | Demais etapas · Conteúdo e operação | Testar classes e atividades com jogadores, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 
 Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)

@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_epilogo_reparacao"
+chapter = 0
+title = "O dia dos depoimentos"
+region = "awakening_valley"
+prerequisite = "field_20"
+condition = "arquivo_final=anistia"
+topic = ""
+note = ""
+academy = ""
+reward_item = ""
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Folha das audiências de reparação · Serafina Vértice", "Pátio das famílias de copistas · Rute Sarga", "Epílogo das Margens. Os copistas devolvem fontes com depoimentos de reparação.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(0, 0, 4.6),
+		"label": "Folha das audiências de reparação",
+		"speaker": "Serafina Vértice",
+		"kind": "dialogue",
+		"line": "Chamaram meu nome no primeiro turno. Pude ouvir a ata inteira. Dei a cada pessoa a hora de responder, inclusive a quem precisou sair e voltar mais tarde.",
+		"options": ["Guardar o depoimento da Curadora"],
+		"success": ""
+	},
+	{
+		"point": Vector3(1, 0, 6.7),
+		"label": "Pátio das famílias de copistas",
+		"speaker": "Rute Sarga",
+		"kind": "dialogue",
+		"line": "Uma menina trouxe três pedaços do registro de casa. Guardamos espaço entre os rasgos. Meu irmão gostaria de saber que uma criança pode conferir de onde veio cada palavra.",
+		"options": ["Entregar a cópia à família"],
+		"success": ""
+	}
+])

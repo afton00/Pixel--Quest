@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_ravi"
+chapter = 0
+title = "O ocre no verso"
+region = "giants_canyon"
+prerequisite = "field_08"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "ochre_sample"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Parede dos pigmentos · Ravi", "Estojo da trilha · Ravi", "O decalque preserva o sinal sem alterar o corte.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(480, 0, 236),
+		"label": "Parede dos pigmentos",
+		"speaker": "Ravi",
+		"kind": "secret",
+		"line": "Há um desenho escondido no molde de ocre. Um menino passava a palma antes de seguir o pai. Quero resguardar a marca da chuva sem arrancar a pedra.",
+		"options": ["Fazer o decalque"],
+		"success": ""
+	},
+	{
+		"point": Vector3(479, 0, 242),
+		"label": "Estojo da trilha",
+		"speaker": "Ravi",
+		"kind": "dialogue",
+		"line": "A mão dele cabe na minha quase toda. Vou deixar o molde no abrigo para quem vier depois.",
+		"options": ["Guardar a pedra no lugar"],
+		"success": ""
+	}
+])

@@ -1,4 +1,38 @@
-# Estado do projeto · Academia do Conhecimento
+# Estado do projeto · Registros da Fragmentação
+
+## Etapa 09/15 · Campanha, história e missões
+
+- Implementada sobre `16a7348`, revisão da Etapa 08 no ramo `nexoria-etapas-06-08`. O ramo local de trabalho é `nexoria-etapa-09`.
+- Vinte capítulos jogáveis encadeiam Vale do Despertar, Cisterna das Marés, doze destinos cívicos, duas fronteiras e a Academia. Vinte e quatro histórias opcionais incluem dois ensaios em dupla e três epílogos alternativos. Iara, Miro, Ayla e o Guardião das Marés participam pelos sistemas do prólogo e pelos novos registros.
+- Sessenta evidências obrigatórias registram aplicação, transferência e revisão. O simulador da Academia calcula montagens de vazão, equilíbrio de viga, sombra solar e trajetória de autômato. O diário encaminha a estação seguinte, a Biblioteca conserva tentativas, e o ganho de XP ocorre ao concluir missões.
+- Decisões individuais abrem missões, registram relações e reputação e alteram o destino de Miro ou Serafina. As respostas em rede são entregues ao proprietário. Comandos antigos de viagem e assinaturas RPC mantêm a compatibilidade. As escolhas são um campo opcional dos salvamentos existentes.
+- As estações de missão usam o terreno e as cenas nativas. Câmeras ortográficas, luzes, poses, expressões e transições geradas no Godot acompanham testemunhos e decisões. A opção de movimento reduzido conserva as ações disponíveis.
+
+[Bíblia da história](STORY_BIBLE.md) · [Campanha em vinte capítulos](CAMPAIGN_DESIGN.md) · [Catálogo de missões](QUEST_CATALOG.md)
+
+### Verificação da Etapa 09/15
+
+| Ensaio | Resultado |
+| --- | --- |
+| Primeiros capítulos isolados | 86/86 verificações. Irrigação, cartografia, rota do encontro da Cisterna, adaptação após erro, decisão de Iara, evidência, recompensa e restauração. |
+| Campanha solo e geometria | 769/769. Progressão dos vinte capítulos, rotas alternativas, estados, navegação urbana, piso e espaço físico nos postos, recompensas e salvamento. |
+| Outros dois epílogos | 559/559 por execução. As duas decisões sobre o depoimento de Iara, os dois caminhos de Miro e os três epílogos foram exercitados entre as execuções. |
+| Cooperação e salvamento | 43/43 no ensaio da Academia em ENet e WSS e 43/43 na Cisterna em ENet. Dois clientes por sessão, validação de alcance e papel, prêmio único, decisão privada e reconexão dos dois perfis após reinício. |
+| Cena e três perfis gráficos | 19/19 verificações e seis capturas do Vale e da Cisterna em 1280 × 800. A preferência de movimento reduzido preservou a interação. |
+| Regressões | Etapa 01 44/44, Fase 5 60/60, jogabilidade 25/25, interface 32/32, Academia solo 348/348, Academia ENet 14/14 e Cisterna WSS 21/21. |
+
+Os ensaios usaram Godot 4.7.2 em Linux. O teste gráfico usou OpenGL Compatibility 4.5, Mesa 25.0.7, adaptador llvmpipe e áudio Dummy. O ensaio solo usa posicionamento de teste para isolar ações e verifica a geometria dos pontos. O ensaio independente da Cisterna percorre o portal e combate com dois clientes por WSS. Uso em GPU física, carga sustentada e revisão pedagógica com estudantes seguem para validação futura.
+
+```sh
+godot --headless --path . --script tests/campaign_09.gd -- --primeiros
+godot --headless --path . --script tests/campaign_09.gd
+godot --headless --path . --script tests/campaign_09.gd -- --publicar --final=1 --sem-geometria
+godot --headless --path . --script tests/campaign_09.gd -- --final=2 --sem-geometria
+bash tests/run_campaign_09.sh
+NEXORIA_TRANSPORT=wss bash tests/run_campaign_09.sh
+NEXORIA_TEAM_SITE=cistern bash tests/run_campaign_09.sh
+godot --path . --audio-driver Dummy --resolution 1280x800 --script tests/campaign_view_09.gd -- --capturas=/tmp/nexoria-etapa-09
+```
 
 ## Etapa 08/15 · Aprendizagem e Academia
 

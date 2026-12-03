@@ -1,0 +1,95 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_05"
+chapter = 5
+title = "Farinha para quem não consta"
+region = "vila_moinhos"
+prerequisite = "field_04"
+condition = ""
+topic = "Contabilidade de estoque"
+note = "Reconcilie entradas, saídas e estoque e registre perdas com a mesma unidade de medida."
+academy = "ledger"
+reward_item = ""
+reward_xp = 115
+category = "educational"
+objectives = PackedStringArray("Entrada sul dos moinhos · Gilda Centeio", "Livro de remessas no oeste · Tiago Madressilva", "Balança da passagem norte · Gilda Centeio", "Roda e recibos a leste · Gilda Centeio", "Mesa de conferência sul · Rute Sarga", "Caixa de remessas norte · Gilda Centeio", "A Cidade dos Inventores tem a oficina que construiu as matrizes.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3},
+	{"from": 3, "event": "campaign_step", "to": 4},
+	{"from": 4, "event": "campaign_step", "to": 5},
+	{"from": 5, "event": "campaign_step", "to": 6}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(328, 0, -92),
+		"label": "Entrada sul dos moinhos",
+		"speaker": "Gilda Centeio",
+		"kind": "dialogue",
+		"line": "Toda vez que um fiscal chega, ele vê três prateleiras. Meu livro tem quatro. A quarta era o pão de quem perdeu a casa. Agora o Conselho quer que assine uma dívida relativa às sacas daquela noite.",
+		"options": ["Pedir acesso ao livro de remessas"],
+		"success": "Gilda abre a última coluna, escondida sob a lombada."
+	},
+	{
+		"point": Vector3(316, 0, -100),
+		"label": "Livro de remessas no oeste",
+		"speaker": "Tiago Madressilva",
+		"kind": "investigate",
+		"line": "Uma página mostra o estoque inicial. Outra foi recortada. No recibo, a coluna dos abrigados está em quilos. A coluna do armazém está em sacas de dez quilos. Foi assim que o fiscal encontrou um buraco que não existia.",
+		"options": ["Vincular rótulos e recibos"],
+		"success": ""
+	},
+	{
+		"point": Vector3(328, 0, -107),
+		"label": "Balança da passagem norte",
+		"speaker": "Gilda Centeio",
+		"kind": "solve",
+		"line": "Começamos com 50 kg, entraram 30 kg e saíram 20 kg. O cesto oculto ficou no depósito. Qual o saldo em quilos?",
+		"options": ["60 kg", "40 kg", "100 kg"],
+		"answer": 0,
+		"success": "50 + 30 − 20 = 60 kg. O saldo coincide com a pesagem.",
+		"retry": "Some entradas ao saldo inicial e subtraia as saídas.",
+		"hint": "O cesto que ficou ainda faz parte do estoque.",
+		"evidence": "aplicar"
+	},
+	{
+		"point": Vector3(340, 0, -100),
+		"label": "Roda e recibos a leste",
+		"speaker": "Gilda Centeio",
+		"kind": "solve",
+		"line": "O moinho enviou três sacas de 10 kg e mais 20 kg avulsos. O abrigo anotou tudo em quilos. Qual registro deve corresponder à remessa?",
+		"options": ["23 kg", "50 kg", "320 kg"],
+		"answer": 1,
+		"success": "Convertemos as três sacas para 30 kg e somamos os 20 kg avulsos.",
+		"retry": "As unidades ainda estão misturadas no total escolhido.",
+		"hint": "Três sacas vezes dez quilos por saca.",
+		"evidence": "transferir"
+	},
+	{
+		"point": Vector3(328, 0, -86),
+		"label": "Mesa de conferência sul",
+		"speaker": "Rute Sarga",
+		"kind": "investigate",
+		"line": "O saldo escrito prevê 60 kg. A balança indica 58 kg. Há farinha espalhada, mas ninguém mediu quanto caiu. Qual anotação preserva o que sabemos?",
+		"options": ["Acusar quem fechou a porta", "Arredondar a pesagem e fechar o livro", "Registrar diferença de 2 kg e investigar a origem"],
+		"answer": 2,
+		"success": "A assembleia vê uma diferença mensurável e uma causa ainda aberta. No verso aparece a oficina que comprou as chapas.",
+		"retry": "A diferença está medida. O chão sujo é uma hipótese para a discrepância.",
+		"hint": "Registre medida e hipótese em campos separados.",
+		"evidence": "revisar"
+	},
+	{
+		"point": Vector3(328, 0, -113),
+		"label": "Caixa de remessas norte",
+		"speaker": "Gilda Centeio",
+		"kind": "dialogue",
+		"line": "A cobrança será suspensa. Há mais uma nota: a Cidade dos Inventores pagou pelos mecanismos que anulavam assinaturas. “Troca de matrizes homologada por Nadir Valejo.” Vá à oficina de Yara. Diga que Gilda não aceitou o fiado.",
+		"options": ["Guardar o recibo das matrizes"],
+		"success": "A Cidade dos Inventores tem a oficina que construiu as matrizes.",
+		"scene": false
+	}
+])

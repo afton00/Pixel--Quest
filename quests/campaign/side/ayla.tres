@@ -1,0 +1,52 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_ayla"
+chapter = 0
+title = "O nome da muda"
+region = "awakening_valley"
+prerequisite = "field_01"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "mist_dye"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Estufa dos brotos · Ayla", "Canteiro das etiquetas · Ayla", "Mesa de devoluções · Ayla", "Ayla separou a identificação da muda do cuidado com o comprador.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2},
+	{"from": 2, "event": "campaign_step", "to": 3}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(-7.35, 0, 7.85),
+		"label": "Estufa dos brotos",
+		"speaker": "Ayla",
+		"kind": "dialogue",
+		"line": "Um viajante comprou sementes pensando que eram de Bruma. A etiqueta diz Ayla. Usei o papel da fatura de casa para marcar a bandeja. Posso pagar as sementes ou provar o que cresceu; tenho pouco de cada.",
+		"options": ["Oferecer ajuda na estufa"],
+		"success": "Uma muda cresceu fora da bandeja por causa de um rasgo no pote."
+	},
+	{
+		"point": Vector3(-6.55, 0, 8.55),
+		"label": "Canteiro das etiquetas",
+		"speaker": "Ayla",
+		"kind": "collect",
+		"line": "A etiqueta rasgada conserva um fio de junco da bandeja antiga. A planta jovem ainda não tem as características das folhas adultas.",
+		"options": ["Anotar a origem e separar a amostra"],
+		"success": "Ayla pode rastrear o lote e devolver o valor enquanto confirma a espécie."
+	},
+	{
+		"point": Vector3(-7.2, 0, 9.8),
+		"label": "Mesa de devoluções",
+		"speaker": "Ayla",
+		"kind": "dialogue",
+		"line": "Costurei uma aba no papel para a origem do lote. Vou devolver o dinheiro hoje. Quando abrirem as folhas novas, a gente confere o resto juntos.",
+		"options": ["Deixar uma cópia da solução"],
+		"success": "Ayla entrega uma tinta para as próximas etiquetas."
+	}
+])

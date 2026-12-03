@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_yuna"
+chapter = 0
+title = "O estrado que ficou"
+region = "ancestral_marsh"
+prerequisite = "field_15"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "reed_fiber"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Marca do primeiro estrado · Yuna", "Banco do abrigo novo · Yuna", "As Palafitas preservaram a memória do resgate.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(-221, 0, 214),
+		"label": "Marca do primeiro estrado",
+		"speaker": "Yuna",
+		"kind": "explore",
+		"line": "Minha avó ensinava a prender as sandálias no corrimão. A de pano azul ficou na varanda. O teto da casa traz o risco com a última altura conhecida.",
+		"options": ["Registrar a marca da varanda"],
+		"success": ""
+	},
+	{
+		"point": Vector3(-221, 0, 221),
+		"label": "Banco do abrigo novo",
+		"speaker": "Yuna",
+		"kind": "dialogue",
+		"line": "A turma está escrevendo o nome de quem puxou o estrado. Vou deixar o meu por último e a data do começo na frente.",
+		"options": ["Entregar a cópia da varanda"],
+		"success": ""
+	}
+])

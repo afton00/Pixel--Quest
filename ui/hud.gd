@@ -16,6 +16,9 @@ signal action_requested(action: StringName)
 signal craft_requested
 signal reconnect_requested
 
+const Saga = preload("res://quests/campaign/runtime.gd")
+const SagaEpisode = preload("res://quests/campaign/episode.gd")
+const SagaDialogue = preload("res://ui/campaign/dialogue.gd")
 const Expedition = preload("res://quests/expedition.gd")
 const Icons = preload("res://ui/components/icon_atlas.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
@@ -60,6 +63,9 @@ const MAGIC = preload("res://assets/textures/interface/seal.png")
 
 var preferences := Preferences.load_values()
 var hud_widgets: Dictionary[Control, Vector2] = {}
+var saga_allowed := false
+var saga_panel: PanelContainer
+var saga_dialogue: SagaDialogue
 var academy_journal_panel: PanelContainer
 var academy_journal: AcademyJournal
 var academy_lab_panel: PanelContainer
@@ -203,6 +209,10 @@ func _ready() -> void:
 	make_controls(root)
 	make_valve(root)
 	make_overlays()
+	saga_panel = overlay("Registros da Fragmentação")
+	saga_dialogue = SagaDialogue.new()
+	saga_panel.get_node("Conteudo").add_child(saga_dialogue)
+	saga_dialogue.selected.connect(func(target: int) -> void: exp_requested.emit(Saga.CHOOSE, target))
 	shade.add_child(combat_book)
 	combat_book.hide()
 	appearance_panel = AppearancePanel.new()
@@ -731,7 +741,7 @@ func wrapped(text: String, font_size: int) -> Label:
 func close_overlay() -> void:
 	if resident_panel != null and resident_panel.visible and resident_view.code > 0:
 		exp_requested.emit(Residents.CLOSE, resident_view.code)
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel, saga_panel]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -1113,7 +1123,7 @@ func update_mission_book(actor: CharacterBody3D, phase: int, switches: int, onli
 	stages["valley_cartography"] = actor.bag.map_stage
 	stages["bell_vigil"] = 2 if actor.bells_completed else (1 if online and actor.quest_stage >= Quest.RETURN else 0)
 	stages["tide_cistern"] = int(actor.bag.cleared)
-	mission_book.receive(stages)
+	mission_book.receive(stages, actor, online, saga_allowed)
 	var id := mission_book.tracking
 	map_view.quest_marker = null
 	if id == "archive_water":
@@ -1131,6 +1141,19 @@ func update_mission_book(actor: CharacterBody3D, phase: int, switches: int, onli
 		else:
 			var goals := [Coast.GUARDS[0], Coast.SWITCHES[1 if switches & 1 else 0], Coast.BOSS, Coast.CHEST]
 			map_view.quest_marker = goals[phase]
+	var chapter := MissionCatalog.find(id) as SagaEpisode
+	if chapter != null and saga_allowed:
+		var step: int = stages.get(id, 0)
+		var region := Saga.Regions.find(chapter.region)
+		var description: String = chapter.objectives[step]
+		if step < chapter.steps.size() and Saga.available(actor, chapter):
+			var navigation := Saga.guidance_to(actor, chapter, step)
+			map_view.quest_marker = navigation.marker
+			description = navigation.text
+		objective_title.text = chapter.title
+		objective.text = region.title + " · " + description
+		objective.visible = true
+		return
 	if id != "archive_water" and not underground:
 		var mission := MissionCatalog.find(id)
 		if mission == null:

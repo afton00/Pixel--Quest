@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_caio"
+chapter = 0
+title = "A lanterna da janela baixa"
+region = "tres_correntes"
+prerequisite = "field_13"
+condition = ""
+topic = ""
+note = ""
+academy = ""
+reward_item = "canopy_amber"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Caixa de lentes de Caio · Caio Recife", "Janela do farol baixo · Caio Recife", "A janela da família ganhou um sinal próprio.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(977, 0, -100),
+		"label": "Caixa de lentes de Caio",
+		"speaker": "Caio Recife",
+		"kind": "rescue",
+		"line": "Quando a avó perdeu a memória, começou a seguir a luz do farol a cada neblina. Fiz uma lanterna de casa para ela encontrar a janela de volta.",
+		"options": ["Levar a lente ao pedestal"],
+		"success": ""
+	},
+	{
+		"point": Vector3(965, 0, -86),
+		"label": "Janela do farol baixo",
+		"speaker": "Caio Recife",
+		"kind": "build",
+		"line": "Ela própria escolheu o vidro âmbar. Do alto, parece que as duas luzes conversam, cada uma com a sua altura.",
+		"options": ["Acender a luz de volta"],
+		"success": ""
+	}
+])

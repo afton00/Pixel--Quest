@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://quests/campaign/episode.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "field_noemi"
+chapter = 0
+title = "Quem lê em voz alta"
+region = "vale_bairro"
+prerequisite = "field_01"
+condition = "testemunho=publicar"
+topic = ""
+note = ""
+academy = ""
+reward_item = "mill_grain"
+reward_xp = 35
+category = "narrative"
+objectives = PackedStringArray("Banco dos leitores · Noemi das Margens", "Tribuna dos leitores do Bairro · Noemi das Margens", "Noemi registrou a primeira leitura pública da cópia.")
+transitions = Array[Dictionary]([
+	{"from": 0, "event": "campaign_step", "to": 1},
+	{"from": 1, "event": "campaign_step", "to": 2}
+])
+steps = Array[Dictionary]([
+	{
+		"point": Vector3(63, 0, -43),
+		"label": "Banco dos leitores",
+		"speaker": "Noemi das Margens",
+		"kind": "dialogue",
+		"line": "A publicação encheu minha sala. Tem quem queira atacar Iara e quem tenha medo de ler o nome de Amara. Pedi que a primeira leitura seja de alguém que ainda troca letras.",
+		"options": ["Conferir a cópia para a leitura"],
+		"success": ""
+	},
+	{
+		"point": Vector3(51, 0, -29),
+		"label": "Tribuna dos leitores do Bairro",
+		"speaker": "Noemi das Margens",
+		"kind": "dialogue",
+		"line": "Meu aluno leu o sobrenome com uma pausa. Ninguém corrigiu enquanto a filha ainda estava chorando. Vou guardar a data da leitura junto à data do papel.",
+		"options": ["Guardar a ata da leitura"],
+		"success": "A ata distingue a publicação de hoje do turno apagado na noite da ruptura."
+	}
+])
