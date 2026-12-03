@@ -77,8 +77,13 @@ static func _valid_learning(raw: Variant) -> bool:
 		var evidence: Variant = record.get("evidence")
 		if count is not int or count < 0 or recent is not Array or recent.size() > count or evidence is not Array or record.get("feedback") is not String:
 			return false
+		if record.has("success_count") or record.has("failure_count"):
+			var wins: Variant = record.get("success_count")
+			var errors: Variant = record.get("failure_count")
+			if wins is not int or errors is not int or wins < 0 or errors < 0 or wins + errors > count:
+				return false
 		for entry: Variant in recent:
-			if entry is not Dictionary or entry.get("task") is not String or entry.get("passed") is not bool or entry.get("feedback") is not String:
+			if entry is not Dictionary or entry.get("task") is not String or entry.get("passed") is not bool 				or entry.get("feedback") is not String or entry.get("practice", false) is not bool:
 				return false
 		for task: Variant in evidence:
 			if task is not String:

@@ -1,0 +1,427 @@
+[gd_resource type="Resource" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://education/academy/curriculum.gd" id="1"]
+[ext_resource type="Script" path="res://education/academy/activity.gd" id="2"]
+
+[sub_resource type="Resource" id="waters"]
+script = ExtResource("2")
+id = "waters"
+discipline = "Matemática"
+title = "Partilha da água"
+mentor = "Iara Vidal"
+objective = "Aplicar proporcionalidade direta entre a quantidade de canteiros e a vazão."
+application = "Ajuste três saídas da maquete e compare os litros por canteiro. A revisão muda a razão entre as hortas."
+source = "MEC · BNCC, EF07MA17 · Proporcionalidade direta"
+reference = "https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf"
+review_required = "Verificar as unidades e discutir perdas em canais reais."
+mechanic = "water"
+labels = PackedStringArray("Horta oeste", "Horta leste", "Viveiro")
+tokens = PackedStringArray()
+limit = 24
+cases = Array[Dictionary]([
+{"scene": "Com a comporta principal calibrada, distribua 12 L/min entre 1, 1 e 2 canteiros para abastecer o viveiro.", "params": [12, 1, 1, 2], "answer": [3, 3, 6], "hint": "Compare a vazão por canteiro, dividindo cada saída pelo número de canteiros.", "example": "Num ensaio menor, 8 L/min para 1, 1 e 2 canteiros rendem 2 L/min por canteiro."},
+{"scene": "A segunda estação recebe 18 L/min. As hortas agora têm 2, 3 e 1 canteiros.", "params": [18, 2, 3, 1], "answer": [6, 9, 3], "hint": "Some os seis canteiros antes de alocar a vazão.", "example": "Quando seis canteiros dividem 12 L/min, cada um recebe 2 L/min."},
+{"scene": "No dia da feira, use 20 L/min em hortas de 1, 2 e 2 canteiros.", "params": [20, 1, 2, 2], "answer": [4, 8, 8], "hint": "Compare as duas hortas que têm a mesma demanda.", "example": "Com 10 L/min e cinco canteiros, cada canteiro recebe 2 L/min."},
+{"scene": "Treino na bancada de reserva. Divida 15 L/min para 2, 1 e 2 canteiros.", "params": [15, 2, 1, 2], "answer": [6, 3, 6], "hint": "Use toda a água e iguale as vazões por canteiro.", "example": "A razão 2:1:2 soma cinco partes."}
+])
+
+[sub_resource type="Resource" id="survey"]
+script = ExtResource("2")
+id = "survey"
+discipline = "Geografia"
+title = "Nova Carta do Vale"
+mentor = "Miro"
+objective = "Localizar posições por eixos e interpretar coordenadas geográficas em graus."
+application = "Use a carta de Miro na ponte e confirme o destino no mapa. Na etapa seguinte, localize o farol pelo par latitude/longitude."
+source = "NOAA Ocean Service · What is latitude? e What is longitude?"
+reference = "https://oceanservice.noaa.gov/facts/latitude.html"
+review_required = "Revisar orientação, linguagem cartográfica e interpretação dos hemisférios."
+mechanic = "map"
+labels = PackedStringArray("Primeiro eixo", "Segundo eixo")
+tokens = PackedStringArray()
+limit = 12
+cases = Array[Dictionary]([
+{"scene": "Carta local: da origem, avance quatro casas ao leste e duas ao norte. Registre o par leste, norte.", "params": [0, 0], "answer": [4, 2], "hint": "Leste é o eixo horizontal. Norte é o eixo vertical.", "example": "Três casas a leste e uma ao norte formam o par (3,1)."},
+{"scene": "Carta em graus do farol a sudeste do ponto zero. Marque latitude 3° S e longitude 7° E. O mapa já fixa os hemisférios.", "params": [1, 0], "answer": [3, 7], "hint": "Latitude mede a distância angular ao equador. Longitude é referida ao meridiano de Greenwich.", "example": "2° S e 6° E viram o par (2,6), com hemisférios fixados."},
+{"scene": "Carta em graus de uma ilha a noroeste. Marque latitude 8° N e longitude 4° O. Os hemisférios já estão indicados.", "params": [1, 1], "answer": [8, 4], "hint": "Não inverta a latitude com a longitude.", "example": "No par latitude, longitude de 5° N e 2° O, registre 5 e 2."},
+{"scene": "Carta de treino da várzea. Marque cinco casas a leste e três ao norte a partir da origem.", "params": [0, 0], "answer": [5, 3], "hint": "Conte primeiro para a direita e depois para cima.", "example": "A posição local usa casas do mapa. A carta geográfica usa graus."}
+])
+
+[sub_resource type="Resource" id="letters"]
+script = ExtResource("2")
+id = "letters"
+discipline = "Língua Portuguesa"
+title = "Cartas da reabertura"
+mentor = "Noemi"
+objective = "Organizar um texto instrucional com encadeamento coerente e destinatário explícito."
+application = "Monte um aviso com trechos anotados no mural. A leitura simulada mostra a sequência que chegou aos moradores."
+source = "MEC · BNCC, EF69LP07 e práticas de produção e revisão de textos"
+reference = "https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf"
+review_required = "Revisar familiaridade das construções e admitir ordens justificáveis em atividades de escrita aberta."
+mechanic = "board"
+labels = PackedStringArray("Abertura", "Instrução", "Fecho")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "A Estação precisa de um aviso para quem chega pela primeira vez. Abra com o contexto, instrua e encerre com o horário.", "params": [], "answer": [2, 3, 1], "hint": "Localize o trecho que apresenta a situação antes de pedir uma ação.", "example": "Em um aviso de manutenção, anuncie a obra antes de informar o desvio.", "pieces": ["Horário: até as 18h.", "O cais oeste reabriu hoje.", "Use a passarela sinalizada.", "Foi ontem, talvez.", "Eu me perdi."]},
+{"scene": "Escreva ao grupo da horta para avisar a mudança da coleta. Diga o motivo, a nova ação e onde tirar dúvidas.", "params": [], "answer": [3, 1, 4], "hint": "A ação toma sentido depois do motivo da mudança.", "example": "Uma instrução como “leve a cesta à escola” indica verbo e destino.", "pieces": ["Leve a cesta à biblioteca.", "Todo mundo já sabe.", "A chuva alagou a horta.", "Dúvidas com Irene.", "Que livro bonito."]},
+{"scene": "Prepare a placa da feira. Identifique o destinatário, apresente o pedido e agradeça.", "params": [], "answer": [1, 4, 3], "hint": "A saudação identifica quem deve agir.", "example": "Na conclusão, não introduza uma nova tarefa.", "pieces": ["Vendedores da margem norte:", "Às vezes venta muito.", "Agradecemos a colaboração.", "Desocupem o corredor de emergência.", "A caça ao mapa terminou."]},
+{"scene": "Treino. Monte um bilhete que apresente o ocorrido, peça uma ação com destino e feche com remetente.", "params": [], "answer": [4, 2, 1], "hint": "Procure a assinatura ao final e uma instrução clara no meio.", "example": "O leitor precisa entender o problema antes de receber a instrução.", "pieces": ["Assinado, Cássia.", "Entregue a chave na portaria.", "A água é morna.", "O armário ficou aberto.", "Talvez haja trovão."]}
+])
+
+[sub_resource type="Resource" id="voices"]
+script = ExtResource("2")
+id = "voices"
+discipline = "Literatura"
+title = "Caderno de duas vozes"
+mentor = "Noemi"
+objective = "Distinguir narrador participante, narração em terceira pessoa e indício subjetivo."
+application = "Cole trechos originais nas fichas do acervo de testemunhos. Compare pessoa gramatical e alcance do relato."
+source = "MEC · BNCC, EF69LP47 · Composição de narrativas"
+reference = "https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf"
+review_required = "Submeter a classificação das vozes e dos indícios a leitura de professores."
+mechanic = "board"
+labels = PackedStringArray("Voz participante", "Terceira pessoa", "Avaliação subjetiva")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "O museu prepara a história da ponte. Classifique os trechos para separar narrador e opinião.", "params": [], "answer": [1, 4, 3], "hint": "Procure a marca de quem narra a própria ação e uma avaliação explícita.", "example": "“Vi a praça” marca primeira pessoa. “A praça parecia perfeita” inclui avaliação.", "pieces": ["Eu esperei no cais.", "Ponte · ficha 17.", "Para mim, foi a ponte mais bonita.", "Nara dobrou o mapa em silêncio.", "Comprimento: 8 m."]},
+{"scene": "Organize trechos do relato da feira para a leitura comunitária.", "params": [], "answer": [3, 2, 4], "hint": "Nomear uma personagem sem usar “eu” ajuda a localizar a terceira pessoa.", "example": "A opinião avalia. Pode vir de uma personagem ou do narrador.", "pieces": ["Inscrição número 8.", "Bento abriu a última cesta.", "Cruzei a praça e li a carta.", "A meu ver, a feira foi maravilhosa.", "Saída a leste."]},
+{"scene": "As folhas do diário chegaram misturadas ao inventário. Separe as três vozes do acervo.", "params": [], "answer": [4, 3, 1], "hint": "Procure o verbo em primeira pessoa e o adjetivo avaliativo.", "example": "“Carreguei” permite reconhecer primeira pessoa mesmo sem pronome.", "pieces": ["Julguei aquela espera injusta.", "Peso da caixa: 3 kg.", "Vera contou as moedas.", "Carreguei as caixas cedo.", "Cais oeste."]},
+{"scene": "Treino com o conto da chuva. Separe narração em primeira, em terceira e comentário avaliativo.", "params": [], "answer": [2, 4, 3], "hint": "Identifique o trecho que revela opinião, e não a medida.", "example": "“Achei a tarde cansativa” explicita um julgamento.", "pieces": ["Vento oeste, 8h.", "Eu saí antes da chuva.", "Para mim, a chuva foi terrível.", "Irene recolheu o banco.", "Três gotas no visor."]}
+])
+
+[sub_resource type="Resource" id="harbor"]
+script = ExtResource("2")
+id = "harbor"
+discipline = "Inglês"
+title = "Sinalização de duas margens"
+mentor = "Cássia"
+objective = "Interpretar orientações curtas em inglês a partir de contexto espacial e verbo."
+application = "Monte a sinalização bilíngue da chegada ao cais e confira a rota que ela comunica."
+source = "British Council · LearnEnglish · Giving directions"
+reference = "https://learnenglishteens.britishcouncil.org/skills/listening/a2-listening/giving-directions"
+review_required = "Revisar nível A1–A2, acessibilidade em português e naturalidade das instruções."
+mechanic = "board"
+labels = PackedStringArray("Primeiro trecho", "Na esquina", "No destino")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "A carta do visitante indica seguir reto, virar à esquerda e esperar na biblioteca. Coloque as placas que comunicam esse percurso.", "params": [], "answer": [2, 3, 1], "hint": "Left indica esquerda. Procure o verbo que indica esperar.", "example": "Go straight indica seguir em frente.", "pieces": ["Wait by the library.", "Go straight.", "Turn left.", "Turn right.", "Wait at the harbor."]},
+{"scene": "Encaminhe o mensageiro pelo trajeto reto, direita e encontro no mercado.", "params": [], "answer": [3, 1, 4], "hint": "Right indica direita. Meet indica encontrar alguém.", "example": "Market é mercado; library é biblioteca.", "pieces": ["Turn right.", "Turn left.", "Go straight.", "Meet at the market.", "Wait by the library."]},
+{"scene": "Para o novo acesso, siga pela ponte, vire à esquerda e espere no museu.", "params": [], "answer": [1, 4, 3], "hint": "Compare bridge e harbor. Só uma instrução menciona a ponte.", "example": "Cross the bridge significa atravessar a ponte.", "pieces": ["Cross the bridge.", "Wait at the market.", "Wait by the museum.", "Turn left.", "Turn right."]},
+{"scene": "Treino. Atravesse a ponte, vire à direita e encontre a equipe no porto.", "params": [], "answer": [4, 2, 1], "hint": "Harbor identifica o local de encontro.", "example": "Turn right muda a direção para a direita.", "pieces": ["Meet at the harbor.", "Turn right.", "Meet at the school.", "Cross the bridge.", "Turn left."]}
+])
+
+[sub_resource type="Resource" id="strata"]
+script = ExtResource("2")
+id = "strata"
+discipline = "História"
+title = "Estratos das Duas Águas"
+mentor = "Yasmin"
+objective = "Ordenar evidências em uma sequência estratigráfica intacta e distinguir intervenção posterior."
+application = "Monte o registro do museu na ordem de deposição e separe o item que só informa restauração."
+source = "National Park Service · Archaeology and stratigraphy"
+reference = "https://www.nps.gov/subjects/archeology/index.htm"
+review_required = "Validar as limitações da superposição quando estruturas são cortadas ou remexidas."
+mechanic = "board"
+labels = PackedStringArray("Fase mais antiga", "Fase intermediária", "Fase recente")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "A escavação intacta mostra um piso embaixo de cinzas e um aterro sobre elas. Ordene os contextos do mais antigo ao mais recente.", "params": [], "answer": [4, 2, 1], "hint": "A camada de baixo veio antes da camada que a cobre.", "example": "Um corte posterior deve ser documentado à parte.", "pieces": ["Aterro acima das cinzas", "Camada de cinzas", "Pincel da equipe", "Piso abaixo das cinzas", "Etiqueta moderna do museu"]},
+{"scene": "Na segunda trincheira intacta, sementes estavam abaixo da laje. O pavimento atual assenta sobre a laje.", "params": [], "answer": [1, 4, 3], "hint": "A laje separa a fase das sementes do pavimento.", "example": "Em contexto intacto, a camada superior é posterior à que está imediatamente abaixo.", "pieces": ["Sementes sob a laje", "Foto do inventário", "Pavimento que cobre a laje", "Laje intermediária", "Placa restaurada"]},
+{"scene": "Monte a sequência da casa. A fundação sustenta o primeiro piso e, acima do piso, há entulho de abandono.", "params": [], "answer": [2, 1, 4], "hint": "Siga a construção antes de listar eventos de abandono.", "example": "Fundação, uso e abandono ocupam posições distintas.", "pieces": ["Piso da casa", "Fundação", "Escova da escavação", "Entulho de abandono", "Registro atual"]},
+{"scene": "Treino. Areia abaixo da cerâmica, cerâmica abaixo do cascalho. Ordene a deposição intacta.", "params": [], "answer": [3, 4, 1], "hint": "Comece pela unidade sob todas as outras.", "example": "A ordem em que achamos as peças pode ser inversa à ordem em que chegaram ao lugar.", "pieces": ["Cascalho da superfície", "Fita de medição", "Areia inferior", "Cerâmica intermediária", "Registro de limpeza"]}
+])
+
+[sub_resource type="Resource" id="forces"]
+script = ExtResource("2")
+id = "forces"
+discipline = "Física"
+title = "Balança do Pátio"
+mentor = "Samuel"
+objective = "Equilibrar os momentos de duas forças em uma alavanca em torno de um apoio."
+application = "Mova as cargas no modelo. Compare os valores de força vezes distância e observe a inclinação."
+source = "OpenStax · College Physics 2e · Torque"
+reference = "https://openstax.org/details/books/college-physics-2e"
+review_required = "Revisar linguagem de torque, unidade N·m e hipótese de barra sem massa."
+mechanic = "lever"
+labels = PackedStringArray("Distância esquerda", "Distância direita")
+tokens = PackedStringArray()
+limit = 12
+cases = Array[Dictionary]([
+{"scene": "A balança tem 6 N à esquerda e 3 N à direita. O braço esquerdo fica no encaixe de 2 m. Equilibre os momentos.", "params": [6, 3, 2], "answer": [2, 4], "hint": "Multiplique a força pelo braço perpendicular de cada lado.", "example": "Uma força de 2 N a 3 m produz um momento de 6 N·m."},
+{"scene": "O pórtico usa 4 N à esquerda e 6 N à direita. O encaixe esquerdo fica a 3 m.", "params": [4, 6, 3], "answer": [3, 2], "hint": "Iguale o produto do lado direito ao do lado esquerdo.", "example": "Se o momento é 12 N·m e a força é 4 N, o braço vale 3 m."},
+{"scene": "As massas mudam. Use 8 N a 3 m na esquerda e contraponha com 4 N.", "params": [8, 4, 3], "answer": [3, 6], "hint": "Quando a força diminui pela metade, dobre o braço para manter o momento.", "example": "Força de 9 N a 2 m equivale em módulo a 6 N a 3 m."},
+{"scene": "Treino com 2 N à esquerda no encaixe de 6 m e 4 N à direita.", "params": [2, 4, 6], "answer": [6, 3], "hint": "O lado mais pesado precisa de um braço menor.", "example": "Seis vezes dois e três vezes quatro dão o mesmo produto."}
+])
+
+[sub_resource type="Resource" id="indicators"]
+script = ExtResource("2")
+id = "indicators"
+discipline = "Química"
+title = "Câmara de indicadores"
+mentor = "Lara"
+objective = "Interpretar a escala de pH de amostras virtuais à temperatura de referência."
+application = "Posicione as fichas das amostras nos visores ácido, neutro e básico e verifique as leituras."
+source = "OpenStax · Chemistry 2e · pH and pOH"
+reference = "https://openstax.org/details/books/chemistry-2e"
+review_required = "Verificar linguagem de pH, temperatura de referência e acessibilidade por texto além da cor."
+mechanic = "ph"
+labels = PackedStringArray("Visor ácido", "Visor neutro", "Visor básico")
+tokens = PackedStringArray()
+limit = 3
+cases = Array[Dictionary]([
+{"scene": "A sala virtual recebeu quatro fichas. Interprete as leituras de pH a 25 °C. Reserve um visor para cada classe.", "params": [9, 3, 7, 5], "answer": [1, 2, 0], "hint": "Use < 7 para ácido, 7 para neutro e > 7 para básico neste modelo a 25 °C.", "example": "Uma ficha pH 4 é ácida. Uma ficha pH 10 é básica."},
+{"scene": "Lara trocou os tubos da simulação. Identifique, em ordem, uma amostra ácida, uma neutra e a básica de maior pH.", "params": [7, 10, 4, 8], "answer": [2, 0, 1], "hint": "Leia a legenda numérica e escolha a primeira ficha básica de maior pH.", "example": "Entre pH 8 e 10, os dois são básicos. A condição desta bancada pede o maior valor."},
+{"scene": "Use a ficha ácida de menor pH, a neutra e a ficha básica de maior pH.", "params": [6, 7, 11, 2], "answer": [3, 1, 2], "hint": "Duas fichas estão abaixo de 7. Confira qual tem o menor pH.", "example": "O critério de seleção pode ser mais específico que a classificação."},
+{"scene": "Treino virtual. Separe uma ficha ácida, uma neutra e uma básica olhando os valores.", "params": [7, 5, 8, 5], "answer": [1, 0, 2], "hint": "Se duas fichas ácidas são iguais, a menor posição basta.", "example": "pH 7 é a referência de neutralidade a 25 °C neste modelo."}
+])
+
+[sub_resource type="Resource" id="species"]
+script = ExtResource("2")
+id = "species"
+discipline = "Biologia"
+title = "Gabinete dos naturalistas"
+mentor = "Inês"
+objective = "Relacionar grupos de organismos a traços observáveis e distinguir traço de suposição."
+application = "Catalogue três amostras ilustradas do jardim. Cada ficha contém traços descritivos."
+source = "OpenStax · Biology 2e · Diversity of Life"
+reference = "https://openstax.org/details/books/biology-2e"
+review_required = "Revisar a seleção dos exemplos locais e a acessibilidade dos caracteres diagnósticos."
+mechanic = "board"
+labels = PackedStringArray("Inseto", "Ave", "Planta com sementes")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "As etiquetas caíram. Classifique as amostras do jardim pelos traços registrados.", "params": [], "answer": [2, 3, 1], "hint": "Conte os tipos de traço. Penas indicam uma ave e seis pernas articuladas são típicas de insetos adultos.", "example": "Observe traços diferentes em conjunto, como asas e três pares de pernas.", "pieces": ["Feijoeiro · flores e sementes", "Abelha · seis pernas, antenas", "Sabiá · bico e penas", "Cogumelo · corpo de frutificação", "Minhoca · corpo segmentado sem pernas"]},
+{"scene": "Organize os cartões da clareira, com atenção às características e não ao local onde foram vistos.", "params": [], "answer": [3, 1, 4], "hint": "Voar não distingue uma ave de um inseto. Confira penas e pernas.", "example": "Uma semente e uma flor são traços úteis neste conjunto.", "pieces": ["Andorinha · penas e bico", "Samambaia · soros com esporos", "Libélula · seis pernas e asas", "Girassol · flores e sementes", "Caracol · pé muscular"]},
+{"scene": "O grupo trouxe novas fichas do canteiro. Classifique os três registros adequados.", "params": [], "answer": [1, 4, 3], "hint": "Um mamífero pode voar. Procure penas para reconhecer a ave.", "example": "Para este conjunto, deixe morcegos e líquens fora dos três grupos pedidos.", "pieces": ["Besouro · seis pernas, antenas", "Morcego · pelos e asas", "Ipê · flores e sementes", "Beija-flor · penas e bico", "Líquen · associação entre organismos"]},
+{"scene": "Treino com a coleção do riacho. Separe inseto, ave e planta com sementes.", "params": [], "answer": [4, 2, 1], "hint": "Confirme a descrição de cada ficha antes de arquivar.", "example": "Três pares de pernas somam seis.", "pieces": ["Milho · flores e sementes", "Garça · bico e penas", "Rã · pele úmida e quatro patas", "Borboleta · seis pernas e antenas", "Musgo · esporos"]}
+])
+
+[sub_resource type="Resource" id="sky"]
+script = ExtResource("2")
+id = "sky"
+discipline = "Astronomia"
+title = "Roda das sombras"
+mentor = "Amália"
+objective = "Relacionar altura solar e comprimento da sombra, usando observações do mesmo local."
+application = "Gire o mostrador do observatório até a marca de hora que corresponde à sombra do ensaio."
+source = "OpenStax · Astronomy 2e · Earth, Moon, and Sky"
+reference = "https://openstax.org/details/books/astronomy-2e"
+review_required = "Conferir a distinção entre meio-dia solar e hora civil e discutir latitude e estação."
+mechanic = "shadow"
+labels = PackedStringArray("Índice de hora")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "A haste do pátio gerou sombras em cinco observações. Ajuste o relógio à hora mais próxima do meio-dia solar.", "params": [220, 145, 92, 160, 238], "answer": [2], "hint": "A sombra mais curta indica Sol mais alto em condições comparáveis.", "example": "Se as sombras foram 100 e 200 cm, 100 cm corresponde à maior altura solar."},
+{"scene": "A equipe de outra ilha mediu as sombras. Use a série dela para localizar a maior altura solar.", "params": [192, 108, 128, 177, 240], "answer": [1], "hint": "Procure o menor comprimento em vez de presumir a posição central.", "example": "O menor valor de uma série observada é um dado local, não uma hora universal."},
+{"scene": "No último ensaio o horário de coleta mudou. Escolha a observação de sombra mais curta.", "params": [236, 170, 143, 89, 129], "answer": [3], "hint": "O Sol tende a atingir a maior altura perto do meio-dia solar local.", "example": "A hora oficial pode diferir da hora solar."},
+{"scene": "Treino. Cinco sombras da mesma haste foram anotadas em ordem de observação.", "params": [180, 93, 132, 172, 255], "answer": [1], "hint": "Mantenha a altura da haste fixa ao comparar as sombras.", "example": "Com a mesma haste, a menor sombra ocorreu no índice do menor valor."}
+])
+
+[sub_resource type="Resource" id="argument"]
+script = ExtResource("2")
+id = "argument"
+discipline = "Filosofia"
+title = "Mesa dos desacordos"
+mentor = "Tomás"
+objective = "Distinguir tese, razão e contraexemplo em uma deliberação prática."
+application = "Arme a mesa de debate em três posições e compare a conclusão com o contraexemplo."
+source = "Stanford Encyclopedia of Philosophy · Informal Logic"
+reference = "https://plato.stanford.edu/entries/logic-informal/"
+review_required = "Pedir a docentes que avaliem a abertura às leituras divergentes e a qualidade argumentativa."
+mechanic = "board"
+labels = PackedStringArray("Tese debatida", "Razão apresentada", "Contraexemplo")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "O conselho discute a regra “toda rota curta serve para levar carga”. Monte a tese, a razão dada e o caso que contraria a regra.", "params": [], "answer": [1, 4, 2], "hint": "Um contraexemplo satisfaz a descrição inicial e contradiz o que ela promete.", "example": "Basta uma exceção válida para refutar uma generalização que afirma “todas”.", "pieces": ["Toda rota curta serve para levar carga.", "Uma rota curta inclui uma ponte fechada.", "A praça tem quatro bancos.", "Um caminho curto pode reduzir o tempo de trajeto.", "A placa é dourada."]},
+{"scene": "Monte o debate sobre a regra “todo aviso pode usar apenas cor”.", "params": [], "answer": [3, 1, 4], "hint": "Considere quem não distingue as cores usadas.", "example": "Um aviso pode usar texto e símbolo junto com cor.", "pieces": ["O reconhecimento da cor pode ser rápido.", "A torre tem sino.", "Todo aviso pode usar apenas cor.", "Uma leitora não diferencia o vermelho do verde.", "A cor do papel é creme."]},
+{"scene": "O conselho afirma que todo mapa mais recente é mais confiável. Separe a regra, a razão e a exceção documentada.", "params": [], "answer": [4, 3, 1], "hint": "Um mapa novo pode reproduzir um erro antigo.", "example": "Data de publicação é um indício, mas não garante atualização dos dados.", "pieces": ["Um mapa novo copiou um caminho fechado.", "Alegaram que o papel era bonito.", "A edição recente costuma incluir revisões.", "Todo mapa mais recente é mais confiável.", "Existe tinta verde."]},
+{"scene": "Treino sobre preferência de rota. Organize a tese, a razão e a exceção.", "params": [], "answer": [3, 4, 1], "hint": "A exceção contraria o “sempre” da tese.", "example": "Uma conclusão geral precisa resistir a casos contrários.", "pieces": ["A opção rápida aparece com um bloqueio.", "Dois grupos chegaram.", "A rota rápida sempre funciona.", "Ela costuma poupar tempo.", "O mapa é de tecido."]}
+])
+
+[sub_resource type="Resource" id="council"]
+script = ExtResource("2")
+id = "council"
+discipline = "Sociologia"
+title = "Conselho dos três bairros"
+mentor = "Madá"
+objective = "Comparar critérios distributivos explícitos e identificar efeitos diferentes entre grupos."
+application = "Distribua caixas para preservar um piso comum e atender bairros com demandas diferentes."
+source = "OpenStax · Introduction to Sociology 3e · Social Stratification"
+reference = "https://openstax.org/details/books/introduction-sociology-3e"
+review_required = "Validar os critérios normativos, linguagem de equidade e abertura ao debate social."
+mechanic = "water"
+labels = PackedStringArray("Bairro das Hortas", "Bairro do Cais", "Bairro da Escola")
+tokens = PackedStringArray()
+limit = 24
+cases = Array[Dictionary]([
+{"scene": "O conselho escolheu distribuir 12 caixas na razão 1:2:1, de acordo com os contingentes atendidos. Monte a distribuição proporcional acordada.", "params": [12, 1, 2, 1], "answer": [3, 6, 3], "hint": "A regra em votação atribui uma parte para cada unidade de demanda.", "example": "Dar o mesmo número a bairros de tamanhos diferentes prioriza a igualdade de totais, outro critério."},
+{"scene": "A enchente mudou o alcance dos centros. O conselho aprovou a razão 2:1:3 para 18 caixas.", "params": [18, 2, 1, 3], "answer": [6, 3, 9], "hint": "Compare as caixas por unidade de demanda de cada bairro.", "example": "Com quatro partes e oito caixas, cada parte recebe duas."},
+{"scene": "Logo após a feira, o conselho recomenda dividir 16 caixas na razão 1:1:2.", "params": [16, 1, 1, 2], "answer": [4, 4, 8], "hint": "A mesma parcela de demanda corresponde à mesma quantidade.", "example": "A proporção orienta o cálculo sob a regra negociada."},
+{"scene": "Treino com 15 caixas e demanda 2:2:1.", "params": [15, 2, 2, 1], "answer": [6, 6, 3], "hint": "Calcule o total de cinco partes antes de repartir.", "example": "A distribuição proporcional considerada expressa uma decisão, não a única regra justa."}
+])
+
+[sub_resource type="Resource" id="code"]
+script = ExtResource("2")
+id = "code"
+discipline = "Programação"
+title = "Oficina de instruções"
+mentor = "Nico"
+objective = "Compor, executar e depurar uma sequência de comandos para atingir uma meta em uma grade."
+application = "Programe quatro passos do autômato. Execute e observe a trajetória, colisões ou o deslocamento final."
+source = "CS Unplugged · Kidbots"
+reference = "https://www.csunplugged.org/en/topics/kidbots/"
+review_required = "Validar com docentes o vocabulário de algoritmo e a legibilidade dos comandos."
+mechanic = "robot"
+labels = PackedStringArray("Passo 1", "Passo 2", "Passo 3", "Passo 4")
+tokens = PackedStringArray("Norte", "Leste", "Sul", "Oeste")
+limit = 3
+cases = Array[Dictionary]([
+{"scene": "Leve o autômato até (2,2), partindo de (0,0). A coluna tem uma caixa em (0,1) e uma em (1,1).", "params": [2, 2, 0, 1, 1, 1], "answer": [1, 1, 0, 0], "hint": "Execute mentalmente cada comando. Evite a coluna bloqueada antes de subir.", "example": "Em (0,0), Leste leva a (1,0). Norte eleva o segundo eixo."},
+{"scene": "Chegue a (1,3). Não entre em (1,2) ou (1,0). O processo dispõe de quatro passos.", "params": [1, 3, 1, 0, 1, 2], "answer": [0, 0, 0, 1], "hint": "Desenhe o percurso antes de executar. A meta requer uma coluna de subida.", "example": "Um obstáculo pode invalidar a ordem dos mesmos comandos."},
+{"scene": "Depure o roteiro para (3,1). Duas caixas ocupam (0,1) e (1,1).", "params": [3, 1, 0, 1, 1, 1], "answer": [1, 1, 1, 0], "hint": "A meta tem x maior que y. Conte os avanços de cada eixo.", "example": "Uma rota de quatro passos que termina em (3,1) soma três passos ao leste e um ao norte."},
+{"scene": "Treino de chegada a (1,3). Evite caixas em (1,0) e (1,1).", "params": [1, 3, 1, 0, 1, 1], "answer": [0, 0, 0, 1], "hint": "Faça a primeira parte da rota na coluna inicial.", "example": "O destino pode admitir mais de um caminho correto."}
+])
+
+[sub_resource type="Resource" id="sensors"]
+script = ExtResource("2")
+id = "sensors"
+discipline = "Robótica"
+title = "Estação dos sensores"
+mentor = "Yara"
+objective = "Configurar comportamento de um robô simulado a partir de leituras de sensor."
+application = "Defina ação para cada sinal e rode a bateria de estados antes de liberar o carrinho."
+source = "NASA/JPL · Mars 2020 Perseverance rover"
+reference = "https://science.nasa.gov/mission/mars-2020-perseverance/"
+review_required = "Revisar a abstração de sensores e discutir o que o modelo omite em relação a robôs reais."
+mechanic = "board"
+labels = PackedStringArray("Sinal 1", "Sinal 2", "Sinal 3")
+tokens = PackedStringArray()
+limit = 3
+cases = Array[Dictionary]([
+{"scene": "Configure o sensor de distância: pista livre, obstáculo, leitura inválida. Em leitura inválida peça uma nova medição com o robô parado.", "params": [], "answer": [1, 0, 3], "hint": "Cada regra precisa tratar a leitura ruim antes de continuar.", "example": "Se o sensor não sabe o que há à frente, interrompa o deslocamento enquanto mede novamente.", "pieces": ["Parar", "Avançar", "Girar sem medir", "Medir novamente parado"]},
+{"scene": "Configure o sensor de piso: trilho detectado, cruzamento sem rota, leitura inválida. Ao perder a referência, estacione e meça.", "params": [], "answer": [2, 0, 3], "hint": "Siga o trilho só se ele foi detectado e a rota está disponível.", "example": "Automação exige ações previsíveis para dados ausentes.", "pieces": ["Parar", "Ignorar a rota", "Seguir o trilho", "Medir novamente parado"]},
+{"scene": "Configure a roda de inspeção: borda perigosa, superfície estável, falha de sensor. Preserve a leitura de diagnóstico.", "params": [], "answer": [3, 1, 0], "hint": "Separe a reação a uma borda reconhecida da reação a uma leitura inválida.", "example": "A falha de sensor pede nova leitura sem deslocamento.", "pieces": ["Medir novamente parado", "Avançar", "Avançar no escuro", "Parar"]},
+{"scene": "Treino de esteira: espaço livre, caixa no percurso, confirmação ausente. Pare ao detectar caixa e meça se o sinal falhar.", "params": [], "answer": [3, 2, 1], "hint": "Avançar exige uma leitura de espaço livre.", "example": "Separe estados físicos e estados de falha de leitura.", "pieces": ["Girar ao acaso", "Medir novamente parado", "Parar", "Avançar"]}
+])
+
+[sub_resource type="Resource" id="bridge"]
+script = ExtResource("2")
+id = "bridge"
+discipline = "Engenharia"
+title = "Ponte da primavera"
+mentor = "Celina"
+objective = "Dimensionar reações de apoio em uma viga simplificada por força e momento."
+application = "Monte os apoios do modelo antes de testar a travessia. No desafio da praça, duas pessoas sincronizam os apoios."
+source = "OpenStax · University Physics Volume 1 · Static Equilibrium"
+reference = "https://openstax.org/details/books/university-physics-volume-1"
+review_required = "Validar as simplificações do modelo. Não usar o protótipo para dimensionamento estrutural."
+mechanic = "beam"
+labels = PackedStringArray("Reação esquerda (N)", "Reação direita (N)")
+tokens = PackedStringArray()
+limit = 24
+cases = Array[Dictionary]([
+{"scene": "A maquete tem 6 m entre apoios. Uma carga de 12 N fica a 2 m do apoio esquerdo. Ajuste as reações verticais.", "params": [12, 6, 2], "answer": [8, 4], "hint": "A soma das reações iguala a carga. O momento em torno do apoio esquerdo vale carga vezes distância.", "example": "Carga de 8 N no meio de uma viga de 4 m pede 4 N em cada apoio."},
+{"scene": "Uma carga de 18 N atua a 4 m do apoio esquerdo em uma viga de 6 m.", "params": [18, 6, 4], "answer": [6, 12], "hint": "Multiplique a reação direita pelo vão e compare à carga vezes a posição.", "example": "Uma carga mais próxima do apoio direito aumenta a sua reação."},
+{"scene": "Use 16 N a 3 m do apoio esquerdo em 8 m de vão.", "params": [16, 8, 3], "answer": [10, 6], "hint": "Calcule primeiro a reação direita pelo equilíbrio de momentos.", "example": "Para 16 N a 2 m em um vão de 8 m, o apoio direito recebe 4 N."},
+{"scene": "Treino com 10 N a 2 m do apoio esquerdo em um vão de 5 m.", "params": [10, 5, 2], "answer": [6, 4], "hint": "A reação direita multiplicada por 5 m deve ser igual a 10 N vezes 2 m.", "example": "O segundo apoio recebe o restante da força total."}
+])
+
+[sub_resource type="Resource" id="ledger"]
+script = ExtResource("2")
+id = "ledger"
+discipline = "Educação financeira"
+title = "Livro-caixa da feira"
+mentor = "Vera"
+objective = "Planejar compras respeitando custo unitário, demanda e reserva de caixa."
+application = "Movimente os lotes do balcão comercial e observe o saldo do caixa simulado."
+source = "Banco Central do Brasil · Cidadania Financeira"
+reference = "https://www.bcb.gov.br/cidadaniafinanceira"
+review_required = "Revisar a simulação orçamentária e diferenciar reserva, despesa e lucro."
+mechanic = "trade"
+labels = PackedStringArray("Cestas de hortaliças", "Pacotes de tecido")
+tokens = PackedStringArray()
+limit = 12
+cases = Array[Dictionary]([
+{"scene": "A banca tem 30 moedas e precisa guardar pelo menos 8. Encomende exatamente 4 cestas de 3 moedas e 2 pacotes de 4 moedas.", "params": [30, 8, 3, 4, 4, 2], "answer": [4, 2], "hint": "Calcule os produtos quantidade vezes preço. A reserva deve ficar disponível depois da compra.", "example": "Com 20 moedas, gastar 12 deixa 8 em caixa."},
+{"scene": "Faça o pedido de 3 cestas a 4 moedas e 4 tecidos a 5 moedas. O caixa tem 43 e a reserva mínima é 10.", "params": [43, 10, 4, 5, 3, 4], "answer": [3, 4], "hint": "Some os gastos dos dois itens e só depois subtraia do caixa.", "example": "A reserva é parte do saldo, não parte do custo."},
+{"scene": "A feira exige 5 cestas a 2 moedas e 3 tecidos a 6. O caixa tem 40 e deve sobrar pelo menos 11.", "params": [40, 11, 2, 6, 5, 3], "answer": [5, 3], "hint": "Confira a encomenda mesmo se ainda sobrar dinheiro.", "example": "Uma compra abaixo do orçamento pode estar incompleta."},
+{"scene": "Treino. Compre 2 cestas a 3 e 3 tecidos a 4. Comece com 25 moedas e preserve pelo menos 6.", "params": [25, 6, 3, 4, 2, 3], "answer": [2, 3], "hint": "Use os preços unitários das fichas, não os de outro dia.", "example": "Dois itens de 3 custam 6 moedas."}
+])
+
+[sub_resource type="Resource" id="habitat"]
+script = ExtResource("2")
+id = "habitat"
+discipline = "Sustentabilidade"
+title = "Margens em recuperação"
+mentor = "Inês"
+objective = "Comparar estratégias de restauração de margem em um modelo com restrições de orçamento."
+application = "Distribua mudas, cobertura e pontos de observação. O simulador exibe cobertura, custo e acompanhamento."
+source = "FAO · Forest and Landscape Restoration Mechanism"
+reference = "https://www.fao.org/in-action/forest-landscape-restoration-mechanism/en/"
+review_required = "Submeter os pesos do modelo e a simplificação de restauração a educadores e especialistas ambientais."
+mechanic = "restore"
+labels = PackedStringArray("Mudas nativas", "Coberturas de solo", "Pontos de monitoramento")
+tokens = PackedStringArray()
+limit = 12
+cases = Array[Dictionary]([
+{"scene": "O trecho degradado exige cobertura pelo menos 10, dois pontos de monitoramento e orçamento de 18. Muda custa 3 e soma 2 à cobertura. Palha custa 2 e soma 1. Ponto custa 1.", "params": [18, 10, 2], "answer": [4, 2, 2], "hint": "Compare tanto custo como cobertura. A observação é uma exigência separada.", "example": "Quatro mudas somam 8 de cobertura e custam 12."},
+{"scene": "Projeto em solo exposto. Alvo 12, gasto máximo 22 e pelo menos três pontos. Muda custa 3 e soma 2. Palha custa 2 e soma 1. Ponto custa 1.", "params": [22, 12, 3], "answer": [5, 2, 3], "hint": "Mais mudas aumentam a cobertura, mas consomem parte do orçamento.", "example": "Calcule 2 por muda e 1 por cobertura."},
+{"scene": "Para o trecho curto, alcance 8, com 15 moedas e ao menos 2 pontos. Muda custa 3 e soma 2. Palha custa 2 e soma 1. Ponto custa 1.", "params": [15, 8, 2], "answer": [3, 2, 2], "hint": "Inclua o custo do monitoramento na conta final.", "example": "O monitoramento custa uma moeda por ponto."},
+{"scene": "Treino. Cobertura mínima 6, duas observações, orçamento 12. Muda custa 3 e soma 2. Palha custa 2 e soma 1. Ponto custa 1.", "params": [12, 6, 2], "answer": [3, 0, 2], "hint": "O objetivo admite mais de um plano que respeite todas as condições.", "example": "Três mudas dão 6 de cobertura e custam 9."}
+])
+
+[sub_resource type="Resource" id="sources"]
+script = ExtResource("2")
+id = "sources"
+discipline = "Pensamento crítico"
+title = "Arquivo das evidências"
+mentor = "Beatriz"
+objective = "Separar observação de interpretação e buscar corroboração independente."
+application = "Monte um dossiê com documento, evidência direta e verificação externa antes de anunciar uma conclusão."
+source = "Digital Inquiry Group · Civic Online Reasoning"
+reference = "https://cor.inquirygroup.org/"
+review_required = "Revisar exemplos de autoria e de independência das fontes com professores."
+mechanic = "board"
+labels = PackedStringArray("Alegação", "Evidência direta", "Verificação independente")
+tokens = PackedStringArray()
+limit = 4
+cases = Array[Dictionary]([
+{"scene": "A feira recebeu notícia de que choveu a noite inteira. Organize a alegação e duas evidências que possam verificá-la.", "params": [], "answer": [2, 4, 1], "hint": "Uma cópia do relato repetiria a origem. Procure uma medição independente.", "example": "Dois registros da mesma pessoa nem sempre fornecem corroboração independente.", "pieces": ["Estação vizinha registrou chuva em horário compatível.", "O mensageiro afirma chuva a noite inteira.", "Dois bilhetes repetem a fala do mensageiro.", "O pluviômetro local tem registro horário.", "O telhado é vermelho."]},
+{"scene": "Investigue se a passagem da ponte ficou sem carga no turno da tarde.", "params": [], "answer": [4, 2, 3], "hint": "Separe registro de passagem e testemunha independente.", "example": "Uma fotografia com hora confirmada pode corroborar um registro.", "pieces": ["Cópia da fala do mesmo porteiro.", "Livro original de cargas com horários.", "Registro do posto independente no outro acesso.", "O porteiro afirmou que não passaram cargas.", "Alguém gostou do pavimento."]},
+{"scene": "Compare a alegação de que três lâmpadas funcionaram durante a ronda.", "params": [], "answer": [1, 3, 4], "hint": "Use registros de duas origens diferentes.", "example": "Data, local e método tornam a evidência verificável.", "pieces": ["O vigia disse que as três lâmpadas acenderam.", "Cópia do boato sem origem.", "Ficha original de teste com hora e circuito.", "Cheque independente anotado pelo turno seguinte.", "Catálogo de tintas."]},
+{"scene": "Treino. Investigue se o sino tocou no fim da tarde.", "params": [], "answer": [3, 1, 4], "hint": "A opinião sobre a cor do sino não confirma um toque.", "example": "Registros independentes ajudam a testar a alegação.", "pieces": ["Diário de toque com hora certa.", "Folheto sem data.", "A oficina disse que houve um toque.", "Vigia da outra margem anotou o mesmo evento.", "O sino é bonito."]}
+])
+
+[sub_resource type="Resource" id="logic"]
+script = ExtResource("2")
+id = "logic"
+discipline = "Raciocínio lógico"
+title = "Portas do Arquivo"
+mentor = "Nico"
+objective = "Testar uma regra lógica em todos os casos de duas entradas."
+application = "Programe as quatro saídas do circuito e compare a tabela com a regra da porta virtual."
+source = "OpenStax · Contemporary Mathematics · Logic"
+reference = "https://openstax.org/details/books/contemporary-mathematics"
+review_required = "Revisar linguagem inclusiva e a distinção entre OU inclusivo e OU exclusivo."
+mechanic = "logic"
+labels = PackedStringArray("A=0 B=0", "A=0 B=1", "A=1 B=0", "A=1 B=1")
+tokens = PackedStringArray("Fechada", "Aberta")
+limit = 1
+cases = Array[Dictionary]([
+{"scene": "A porta da reserva abre se A e B estiverem ativos. Programe cada combinação.", "params": [0], "answer": [0, 0, 0, 1], "hint": "E exige as duas entradas ativas ao mesmo tempo.", "example": "A=1 e B=0 ainda deixa a porta fechada."},
+{"scene": "A porta de revezamento abre se pelo menos um sinal estiver ativo. Inclua explicitamente o caso dos dois sinais.", "params": [1], "answer": [0, 1, 1, 1], "hint": "OU inclusivo aceita A, B e os dois juntos.", "example": "“Pelo menos um” significa um ou dois."},
+{"scene": "A porta de passagem alternada abre quando exatamente um sinal estiver ativo.", "params": [2], "answer": [0, 1, 1, 0], "hint": "OU exclusivo recusa zero e também dois sinais.", "example": "A=1 e B=1 são dois sinais ativos, logo a porta alternada fica fechada."},
+{"scene": "Treino. O indicador acende quando os dois sinais têm o mesmo valor.", "params": [3], "answer": [1, 0, 0, 1], "hint": "Compare cada par. Dois zeros são iguais tanto quanto dois uns.", "example": "Se A=0 e B=1, os sinais diferem."}
+])
+
+[resource]
+script = ExtResource("1")
+patron = "Conselho das Águas"
+activities = Array[ExtResource("2")]([SubResource("waters"), SubResource("survey"), SubResource("letters"), SubResource("voices"), SubResource("harbor"), SubResource("strata"), SubResource("forces"), SubResource("indicators"), SubResource("species"), SubResource("sky"), SubResource("argument"), SubResource("council"), SubResource("code"), SubResource("sensors"), SubResource("bridge"), SubResource("ledger"), SubResource("habitat"), SubResource("sources"), SubResource("logic")])

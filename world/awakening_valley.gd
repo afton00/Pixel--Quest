@@ -5,6 +5,7 @@ const Kit = preload("res://characters/voxel_kit.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
 const Appearance = preload("res://characters/appearance.gd")
+const AcademyPlan = preload("res://world/academy/layout.gd")
 const CityRoad = preload("res://world/cities/vale_connection.gd")
 const SouthernRoad = preload("res://world/valley_south/route.tscn")
 const INTERACTION_DISTANCE: float = 2.15
@@ -89,6 +90,7 @@ func build(draw: bool) -> void:
 	add_bridge()
 	add_market()
 	add_forest_detail()
+	add_field_surveys()
 	batch_static_geometry()
 	valley_scenery = Node3D.new()
 	valley_scenery.name = "Cenario"
@@ -570,3 +572,18 @@ func update_biome(in_cistern: bool) -> void:
 	env.fog_light_color = Color("#293354") if underground else Color("#394860")
 	key_light.light_color = Color("#a9b9ff") if underground else Color("#ffd1a2")
 	key_light.light_energy = .81 if underground else .88
+
+
+func add_field_surveys() -> void:
+	var title := ["PARTILHA DA ÁGUA", "NOVA CARTA DO VALE"]
+	for index in AcademyPlan.FIELD.size():
+		var at: Vector3 = AcademyPlan.FIELD[index] - Vector3(.76, 0, .43)
+		g.family_override = "wood"
+		g.box(self, at + Vector3.UP * .43, Vector3(.12, .86, .12), Color("#715949"))
+		g.box(self, at + Vector3.UP * .89, Vector3(.61, .13, .38), Color("#9c7858"))
+		g.family_override = "paving"
+		g.box(self, at + Vector3.UP * .97, Vector3(.46, .032, .28), GOLD)
+		g.family_override = ""
+		var label := Geo.marker(self, at + Vector3.UP * 1.30, title[index], IVORY)
+		label.pixel_size = .0037
+		label.visibility_range_end = 9.0

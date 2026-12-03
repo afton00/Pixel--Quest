@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const Campus = preload("res://world/academy/layout.gd")
 const Catalog = preload("res://world/regions/catalog.tres")
 const Routes = preload("res://ui/journals/frontier_routes.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
@@ -14,6 +15,7 @@ const PLANNED := [
 	"Ruínas do Tempo", "Terras Corrompidas", "Santuário do Conhecimento",
 ]
 var urban_ids := PackedStringArray()
+var academy_at := -1
 var chart: MapView
 var selector: OptionButton
 var details: Label
@@ -37,6 +39,8 @@ func _ready() -> void:
 		if region.city != null:
 			urban_ids.append(region.id)
 			selector.add_item(region.title)
+	academy_at = selector.item_count
+	selector.add_item(Campus.TITLE)
 	selector.item_selected.connect(select)
 	tools.add_child(selector)
 	for step: float in [-.25, .25]:
@@ -72,7 +76,7 @@ func change_zoom(step: float) -> void:
 	chart.refresh()
 
 func focus_region(id: String) -> void:
-	var index := DEFAULT_REGIONS.find(id)
+	var index := academy_at if id == Campus.ID else DEFAULT_REGIONS.find(id)
 	if index < 0 and id in Survey.IDS:
 		index = DEFAULT_REGIONS.size() + Survey.IDS.find(id)
 	if index < 0 and id in urban_ids:
@@ -95,11 +99,13 @@ func select(index: int) -> void:
 	var planned_index := frontier_index - Survey.IDS.size()
 	var urban_index := planned_index - PLANNED.size()
 	var in_town := urban_index in range(urban_ids.size())
-	chart.visible = index < DEFAULT_REGIONS.size() or in_frontier or in_town
+	chart.visible = index < DEFAULT_REGIONS.size() or in_frontier or in_town or index == academy_at
 	art.visible = not chart.visible
 	chart.center_offset = Vector2.ZERO
 	chart.zoom = 1.0
-	if in_frontier:
+	if index == academy_at:
+		chart.region = Campus.ID
+	elif in_frontier:
 		chart.region = Survey.IDS[frontier_index]
 	elif in_town:
 		chart.region = urban_ids[urban_index]
@@ -113,7 +119,9 @@ func select(index: int) -> void:
 func update_legend() -> void:
 	if not chart.visible:
 		return
-	if chart.region in urban_ids:
+	if chart.region == Campus.ID:
+		details.text = "Pontos claros · Bancadas    Ponto dourado · Regresso ao Vale"
+	elif chart.region in urban_ids:
 		var plan := Catalog.find(chart.region).city
 		details.text = plan.culture + "\n● Estação Cívica   • Entrada de estabelecimento   ◆ Sua marca"
 	elif chart.region in Survey.IDS and not chart.frontier_marks.has(Survey.discovery_key(chart.region)):

@@ -6,6 +6,9 @@ const RegionRuntime = preload("res://world/region_runtime.gd")
 const Campaign = preload("res://world/cistern.gd")
 const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
+const Academy = preload("res://education/academy/workshop.gd")
+const AcademyMap = preload("res://world/academy/layout.gd")
+const Campus = preload("res://world/academy/campus.gd")
 const Residents = preload("res://characters/npcs/resident_dialogue.gd")
 const Ranger = preload("res://world/forest_ambient_actors.gd")
 const Cities = preload("res://world/cities/city_commands.gd")
@@ -125,6 +128,7 @@ func _ready() -> void:
 		add_child(irrigation)
 		if mode == Session.Mode.SOLO:
 			hud.library.use_record(irrigation.learning)
+			hud.academy_journal.local = irrigation.learning
 		irrigation.changed.connect(update_irrigation)
 		session.irrigation_progress.connect(irrigation.receive_state)
 		hud.adjust_requested.connect(adjust_irrigation)
@@ -148,6 +152,10 @@ func _ready() -> void:
 		session.saved_status.connect(hud.show_toast)
 		session.expedition_note.connect(hud.show_toast)
 		session.exploration_feedback.connect(hud.show_exploration_feedback)
+		session.exploration_feedback.connect(func(result: Dictionary) -> void:
+			var campus := session.region_runtime.get_scene(AcademyMap.ID) as Campus
+			if campus != null and result.has("academy"):
+				campus.preview(result))
 		hud.exp_requested.connect(session.exp_action)
 		session.phrase_received.connect(hud.add_phrase)
 		hud.quest_requested.connect(advance_quest)
@@ -262,13 +270,15 @@ func _physics_process(delta: float) -> void:
 	session.population.target_observer = actor.position
 	var in_forest := region.id == World.FOREST
 	var in_cistern := region.id == "tide_cistern"
+	var in_academy := region.id == AcademyMap.ID
+	hud.academy_allowed = session.academy_available()
 	var frontier := region.landscape
 	_update_city_view(region, actor.position)
 	match region.id:
 		"giants_canyon": camera.height_target = 29.5
 		"mountain_kingdom": camera.height_target = 20.0
 		_: camera.height_target = CameraRig.OFFSET.y
-	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest and frontier == null and region.city == null, session.archive_open, actor.bells_completed,
+	hud.show_vigil(session.mode == Session.Mode.CLIENT and not in_cistern and not in_forest and not in_academy and frontier == null and region.city == null, session.archive_open, actor.bells_completed,
 		session.vigil_mask, session.vigil_progress)
 	var epoch := session.world_epoch()
 	var weather_region := region.id
@@ -284,7 +294,7 @@ func _physics_process(delta: float) -> void:
 	update_regional_weather(weather_region, actor.position, epoch, delta, climate if not weather_region.is_empty() else {})
 	world.update_biome(in_cistern)
 	if world.valley_scenery != null:
-		world.valley_scenery.visible = not in_cistern and (region.city == null or
+		world.valley_scenery.visible = not in_cistern and not in_academy and (region.city == null or
 			(region.id == Cities.Plan.HUB and actor.position.x < 35.5 and region.city.room_at(actor.position) < 0))
 	campaign.show_region(in_cistern)
 	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online, in_forest)
@@ -297,6 +307,11 @@ func _physics_process(delta: float) -> void:
 	hud.show_region_context(region.title, in_forest, conditions)
 	if region.city != null:
 		hud.show_city_context(region.city, actor, session.population)
+	if in_academy:
+		hud.show_academy_context()
+		var campus := session.region_runtime.get_scene(AcademyMap.ID) as Campus
+		if campus != null:
+			campus.show_near(actor.position)
 	campaign.show_profile(actor.bag, session.archive_open and actor.bag.map_stage == 5)
 	if actor.global_position.distance_to(Valley.GUIDE) <= Valley.INTERACTION_DISTANCE:
 		hud.prompt.text = "[ E ]  Falar com Iara Vidal"
@@ -444,6 +459,9 @@ func on_player_change(body: CharacterBody3D) -> void:
 		update_regional_weather("", Vector3.ZERO, session.world_epoch(), 0.0)
 	else:
 		hud.set_appearance(body.appearance, session.hero_available())
+		var key := String(session.profile.get("credential", ""))
+		var fingerprint := key.sha256_text() if not key.is_empty() else String(session.profile.alias).sha256_text()
+		hud.academy_journal.account(fingerprint)
 
 func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float, climate: Dictionary = {}) -> void:
 	regional_weather.update_view(region_id, focus, epoch, delta, climate)
@@ -642,7 +660,12 @@ func show_pose_effect(id: int, action: StringName) -> void:
 
 func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 	var at := actor.position
-	var city := Regions.region_at(at).city
+	var region := Regions.region_at(at)
+	if session.academy_available():
+		var academy_prompt := academy_interaction(actor, region.id, activate)
+		if not academy_prompt.is_empty():
+			return academy_prompt
+	var city := region.city
 	if city != null and session.cities_available():
 		if session.residents_available():
 			var samples := resident_samples(actor, city.id)
@@ -741,3 +764,28 @@ func talk_to_residents(actor: CharacterBody3D) -> void:
 func _ranger_near(at: Vector3) -> bool:
 	var state := Weather.sample(session.world_epoch())
 	return at.distance_squared_to(Ranger.STATION.lerp(Ranger.STATION_SHELTER, state.shelter)) <= 2.15 * 2.15
+
+
+func academy_interaction(actor: CharacterBody3D, region: String, activate: bool) -> String:
+	var at := actor.position
+	if region == AcademyMap.ID:
+		if AcademyMap.close(at, AcademyMap.RETURN_POST):
+			return exp_prompt(activate, Academy.TRAVEL, AcademyMap.RETURN_ROUTE, "Regressar ao Vale")
+		if AcademyMap.close(at, AcademyMap.BOARD) or AcademyMap.close(at, AcademyMap.LIBRARY):
+			if activate:
+				hud.show_academy_journal()
+			return "[ E ] Consultar Biblioteca Pessoal"
+		for role in 2:
+			var post: Vector3 = [AcademyMap.CREW_NORTH, AcademyMap.CREW_SOUTH][role]
+			if AcademyMap.close(at, post):
+				if activate:
+					hud.show_academy_crew(role)
+				return "[ E ] Calibrar apoio da ponte"
+	else:
+		var next_mark: int = actor.bag.map_stage - 1
+		if next_mark in range(Campaign.MARKS.size()) and Campaign.close_to(at, Campaign.MARKS[next_mark]):
+			return ""
+	var code := Academy.nearby(at, irrigation.completed, actor.bag.map_stage)
+	if code < 0:
+		return ""
+	return exp_prompt(activate, Academy.OPEN, code, Academy.Curriculum.find(code).title)

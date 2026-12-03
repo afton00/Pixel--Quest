@@ -2,6 +2,7 @@ extends Node
 
 signal changed
 
+const Academy = preload("res://education/academy/curriculum.tres")
 const Cities = preload("res://education/civics/establishments.gd")
 const ResidentLessons = preload("res://education/residents/resident_lessons.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
@@ -24,6 +25,7 @@ func _init() -> void:
 	Survey.register(learning)
 	Cities.register(learning)
 	ResidentLessons.register(learning)
+	Academy.register(learning)
 
 func budget() -> int:
 	return 12 if stage == 0 else 18
@@ -58,6 +60,14 @@ func try_flow() -> bool:
 		completed = true
 		feedback = "Irrigação restaurada. Cada canteiro recebe 6 L/min. A trilha do arquivo está aberta!"
 		passed = true
+	if not passed:
+		var attempts := 0
+		for entry: Dictionary in learning.status(OBJECTIVE.id).recent:
+			attempts += int(entry.task == task and not entry.passed)
+		if attempts == 1:
+			feedback += " A demanda total equivale a três partes. Divida a vazão disponível por três antes de abrir as saídas."
+		elif attempts >= 2:
+			feedback += " Em 9 L/min, uma parte recebe 3 L/min e duas partes recebem 6 L/min. Use o exemplo com a vazão atual."
 	learning.attempt(OBJECTIVE.id, task, passed, feedback)
 	changed.emit()
 	return passed

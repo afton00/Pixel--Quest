@@ -1,5 +1,11 @@
 # Histórico
 
+## Etapa 08/15 · Academia do Conhecimento
+
+- Amplia as trilhas de irrigação e cartografia do Vale com novas situações práticas.
+- Adiciona Academia explorável, 19 disciplinas, 76 situações e uma travessia cooperativa.
+- Registra aplicação, transferência e revisão de cada habilidade, com dicas adaptativas e caderno pessoal.
+
 ## Etapa 07/15 · Moradores, rotinas e diálogos
 
 - Adiciona 27 moradores ao Bairro do Canal e 24 aos outros assentamentos.

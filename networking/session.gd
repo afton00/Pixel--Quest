@@ -45,6 +45,9 @@ const Survey = preload("res://education/field/regional_survey.gd")
 const World = preload("res://world/exploration.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Cistern = preload("res://world/cistern.gd")
+const Academy = preload("res://education/academy/workshop.gd")
+const AcademyGround = preload("res://world/academy/layout.gd")
+const Campus = preload("res://world/academy/campus.gd")
 const Residents = preload("res://characters/npcs/resident_dialogue.gd")
 const Population = preload("res://characters/npcs/resident_population.gd")
 const City = preload("res://world/cities/city_commands.gd")
@@ -109,6 +112,11 @@ var resident_dialogue := Residents.new()
 var _resident_peers: Dictionary[int, bool] = {}
 var _resident_available := false
 var _resident_action_at: Dictionary[int, int] = {}
+var academy := Academy.new()
+var _academy_peers: Dictionary[int, bool] = {}
+var _academy_ready := false
+var _academy_bridge := false
+var _academy_rate: Dictionary[Vector2i, int] = {}
 var _resident_packets: Dictionary[int, PackedFloat32Array] = {}
 var _resident_elapsed := 0.0
 var _resident_round := 0
@@ -138,6 +146,8 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 	population.name = "Moradores"
 	add_child(population)
 	population.configure(region_runtime, mode == Mode.CLIENT, draw)
+	if region_runtime != null:
+		region_runtime.region_loaded.connect(_on_academy_mounted)
 	dummy = Dummy.new()
 	dummy.position = Valley.DUMMY
 	add_child(dummy)
@@ -218,6 +228,7 @@ func on_connected() -> void:
 	receive_action.rpc_id(1, Appearance.HELLO)
 	receive_action.rpc_id(1, City.HELLO)
 	receive_action.rpc_id(1, Residents.HELLO)
+	receive_action.rpc_id(1, Academy.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -233,6 +244,8 @@ func disconnected(message: String) -> void:
 	_frontier_ready = false
 	_city_ready = false
 	_resident_available = false
+	_academy_ready = false
+	_academy_bridge = false
 	_queued_resident_journal.clear()
 	_world_marks = {}
 	_hero_replica.clear()
@@ -308,6 +321,10 @@ func despawn(id: int) -> void:
 	_frontier_peers.erase(id)
 	_city_peers.erase(id)
 	_resident_peers.erase(id)
+	_academy_peers.erase(id)
+	for command in Academy.ACTIONS:
+		_academy_rate.erase(Vector2i(id, command))
+	academy.close(id)
 	_resident_packets.erase(id)
 	_resident_action_at.erase(id)
 	resident_dialogue.close(id)
@@ -752,6 +769,9 @@ func receive_action(action: int) -> void:
 			if _world_peers.has(id):
 				_frontier_peers[id] = true
 				_send_world_state(id, players[id])
+		Academy.HELLO:
+			_academy_peers[id] = true
+			apply_bag.rpc_id(id, {"academy_capability": true, "bridge": academy.bridge_open})
 		Residents.HELLO:
 			_resident_peers[id] = true
 			apply_bag.rpc_id(id, {"resident_capability": true})
@@ -828,6 +848,8 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 		if target >= 30 and mode == Mode.SERVER and not _frontier_peers.has(id):
 			return false
 		return travel(actor, target)
+	if action in Academy.ACTIONS:
+		return _apply_academy(id, actor, action, target)
 	if action in Residents.COMMANDS:
 		return _apply_resident_command(id, actor, action, target)
 	if action in City.ACTIONS:
@@ -861,6 +883,7 @@ func travel(actor: Explorer, code: int) -> bool:
 
 func _relocate(actor: Explorer, at: Vector3) -> void:
 	resident_dialogue.close(roster.peer_for(actor))
+	academy.close(roster.peer_for(actor))
 	advanced.cancel_owned(actor)
 	broadcast_pose(roster.peer_for(actor), &"cancelar_carga")
 	stage_combat.detach(roster.peer_for(actor))
@@ -1041,6 +1064,15 @@ func _receive_hero_pose(event: Dictionary) -> void:
 @rpc("authority", "call_remote", "reliable", 2)
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
+		return
+	if state.has("academy_capability"):
+		_academy_ready = state.academy_capability == true
+		_academy_bridge = state.get("bridge", false) == true
+		_update_academy_bridge(_academy_bridge)
+		return
+	if state.has("academy_bridge") and _academy_ready:
+		_academy_bridge = state.academy_bridge == true
+		_update_academy_bridge(_academy_bridge)
 		return
 	if state.has("resident_capability"):
 		_resident_available = state.resident_capability == true
@@ -1442,3 +1474,98 @@ func _apply_resident_journal(owner: Explorer, journal: Dictionary) -> void:
 	for key: Variant in journal:
 		if key is String and key.begins_with("resident_") and journal[key] is int:
 			owner.missions.set_stage(key, journal[key])
+
+func academy_available() -> bool:
+	return mode == Mode.SOLO or _academy_ready
+
+func _on_academy_mounted(id: String, geometry: Node3D) -> void:
+	if id == AcademyGround.ID:
+		(geometry as Campus).set_bridge(_academy_bridge if mode == Mode.CLIENT else academy.bridge_open)
+
+func _update_academy_bridge(enabled: bool) -> void:
+	if region_runtime == null:
+		return
+	var geometry := region_runtime.get_scene(AcademyGround.ID) as Campus
+	if is_instance_valid(geometry):
+		geometry.set_bridge(enabled)
+
+func _apply_academy(id: int, actor: Explorer, action: int, target: int) -> bool:
+	if region_runtime == null or target < 0 or target >= Academy.MAX_COMMAND or (mode == Mode.SERVER and not _academy_peers.has(id)):
+		return false
+	if action == Academy.COOPERATE:
+		var role := target / Academy.STRIDE
+		if role not in [0, 1] or not AcademyGround.close(actor.position,
+			AcademyGround.CREW_NORTH if role == 0 else AcademyGround.CREW_SOUTH):
+			return false
+	var index := Vector2i(id, action)
+	var now := Time.get_ticks_msec()
+	var interval := 200 if action in [Academy.OPEN, Academy.RUN, Academy.COOPERATE] else 65
+	if mode == Mode.SERVER and now - _academy_rate.get(index, -1000) < interval:
+		return false
+	_academy_rate[index] = now
+	if action == Academy.TRAVEL:
+		if target == AcademyGround.GATE_ROUTE and Academy.entry_available(actor.position):
+			if region_runtime.ensure_mounted(AcademyGround.ID) == null:
+				return false
+			_relocate(actor, AcademyGround.ARRIVAL)
+			return true
+		if target == AcademyGround.RETURN_ROUTE and AcademyGround.close(actor.position, AcademyGround.RETURN_POST):
+			if region_runtime.ensure_mounted(Academy.Town.id) == null:
+				return false
+			_relocate(actor, Academy.Town.center + Academy.Town.ARRIVAL)
+			return true
+		return false
+	if action == Academy.COOPERATE:
+		return _apply_academy_team(id, actor, target)
+	var lesson: Irrigation = quests.lessons.get(id)
+	if lesson == null:
+		return false
+	var code := Academy.command_code(target) if action == Academy.RUN else target
+	if not Academy.at_station(code, actor.position, lesson.completed, actor.bag.map_stage):
+		return false
+	if action != Academy.OPEN and code != academy.current(id):
+		return false
+	var result: Dictionary
+	match action:
+		Academy.OPEN:
+			result = academy.open(id, code, lesson.learning)
+		Academy.RUN:
+			result = academy.perform(id, target, lesson.learning)
+		Academy.PRACTICE:
+			result = academy.practice(id, lesson.learning)
+	return _send_academy_result(id, actor, result)
+
+func _apply_academy_team(id: int, actor: Explorer, target: int) -> bool:
+	var present: Dictionary = {}
+	for peer in players:
+		if players[peer].health > 0:
+			present[peer] = players[peer].position
+	var result := academy.contribute(id, target / Academy.STRIDE, actor.position, target % Academy.STRIDE,
+		float(Time.get_ticks_msec()) / 1000.0, present, mode == Mode.SOLO)
+	if result.is_empty():
+		return false
+	if result.has("team"):
+		_update_academy_bridge(true)
+		for peer in _academy_peers:
+			if Transport.connected_peer(multiplayer.multiplayer_peer, peer):
+				apply_bag.rpc_id(peer, {"academy_bridge": true})
+		for peer: int in result.team:
+			var lesson: Irrigation = quests.lessons.get(peer)
+			if lesson != null and not lesson.learning.mastered(Academy.Curriculum.CREW):
+				lesson.learning.attempt(Academy.Curriculum.CREW, Academy.Curriculum.CREW_EVIDENCE, true,
+					"Um explorador em cada margem. Forças e momentos em equilíbrio.")
+				mark_progress(players[peer])
+			_send_academy_result(peer, players[peer], {"crew": true, "text": result.text})
+		return true
+	return _send_academy_result(id, actor, result)
+
+func _send_academy_result(id: int, actor: Explorer, result: Dictionary) -> bool:
+	if result.is_empty():
+		return false
+	if result.get("changed", false):
+		mark_progress(actor)
+	if mode == Mode.SERVER:
+		_send_world_state(id, actor, result)
+	else:
+		exploration_feedback.emit(result)
+	return true

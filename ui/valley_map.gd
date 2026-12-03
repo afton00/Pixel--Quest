@@ -1,5 +1,6 @@
 extends Control
 
+const Campus = preload("res://world/academy/layout.gd")
 const City = preload("res://world/cities/city_plan.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Frontier = preload("res://world/frontier/layout.gd")
@@ -54,6 +55,8 @@ func _ready() -> void:
 func region_key() -> String:
 	if not region.is_empty():
 		return region
+	if Campus.EXTENT.has_point(xz(walker - Campus.ORIGIN)):
+		return Campus.ID
 	if urban != null:
 		return urban.id
 	if frontier != null:
@@ -111,7 +114,9 @@ func draw_map() -> void:
 	displayed_frontier = frontier if frontier != null and frontier.id == display_region else Survey.layout_for(display_region)
 	var definition := Catalog.find(display_region)
 	var local_city: City = definition.city if definition != null else null
-	if local_city != null:
+	if display_region == Campus.ID:
+		chart = Rect2(xz(Campus.ORIGIN) + Campus.EXTENT.position, Campus.EXTENT.size)
+	elif local_city != null:
 		chart = local_city.footprint()
 		if local_city.style in ["port", "island"]:
 			chart.size.y += 8
@@ -140,7 +145,9 @@ func draw_map() -> void:
 		var grid := bounds.position + bounds.size * index / 9.0
 		ink.draw_line(Vector2(grid.x, bounds.position.y), Vector2(grid.x, bounds.end.y), Color("#324840"), 1.0)
 		ink.draw_line(Vector2(bounds.position.x, grid.y), Vector2(bounds.end.x, grid.y), Color("#324840"), 1.0)
-	if local_city != null:
+	if display_region == Campus.ID:
+		draw_campus()
+	elif local_city != null:
 		draw_city(local_city)
 	elif displayed_frontier != null:
 		draw_frontier(displayed_frontier)
@@ -309,3 +316,24 @@ func draw_local_path(origin: Vector2, points: PackedVector2Array, tint: Color, t
 	for point in points:
 		placed.append(point + origin)
 	path(placed, tint, thickness)
+
+
+func draw_campus() -> void:
+	var center := xz(Campus.ORIGIN)
+	var waterline := project(center + Vector2(-69, -3.6))
+	ink.draw_rect(Rect2(waterline, Vector2(138.0, 7.2) * map_scale), WATER)
+	for sign: float in [-1, 1]:
+		for z: float in [7.9, 17.75]:
+			path([center + Vector2(-68, sign * z), center + Vector2(68, sign * z)], PATH, 2)
+	for x: float in [-49, 0, 49]:
+		path([center + Vector2(x, -4), center + Vector2(x, 4)], PATH, 3)
+	for section: Array in Campus.PAVILIONS:
+		var at: Vector2 = center + section[1] - Vector2(9.25, 6.8)
+		ink.draw_rect(Rect2(project(at), Vector2(18.5, 13.6) * map_scale), Color(section[3]).darkened(.24))
+	for index in Campus.STATIONS.size():
+		dot(Campus.station(index), PEOPLE, 1.55)
+	dot(Campus.RETURN_POST, MARKER, 3.1)
+	if interactive:
+		name_at(center + Vector2(-57, 14), "Jardim")
+		name_at(center + Vector2(33.5, -11), "Observatório")
+		name_at(center + Vector2(-12, 28), "Biblioteca")

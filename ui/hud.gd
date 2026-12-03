@@ -25,6 +25,10 @@ const BagContents = preload("res://ui/components/inventory_contents.gd")
 const BagScene = preload("res://ui/components/inventory_contents.tscn")
 const CombatBook = preload("res://ui/components/combat_book.gd")
 const AppearancePanel = preload("res://ui/components/appearance_panel.gd")
+const Academy = preload("res://education/academy/workshop.gd")
+const AcademyPlan = preload("res://world/academy/layout.gd")
+const AcademyLab = preload("res://ui/components/academy_lab.gd")
+const AcademyJournal = preload("res://ui/journals/academy_journal.gd")
 const Residents = preload("res://characters/npcs/resident_dialogue.gd")
 const ResidentPanel = preload("res://ui/components/resident_dialogue_panel.gd")
 const City = preload("res://world/cities/city_commands.gd")
@@ -56,6 +60,12 @@ const MAGIC = preload("res://assets/textures/interface/seal.png")
 
 var preferences := Preferences.load_values()
 var hud_widgets: Dictionary[Control, Vector2] = {}
+var academy_journal_panel: PanelContainer
+var academy_journal: AcademyJournal
+var academy_lab_panel: PanelContainer
+var academy_lab: AcademyLab
+var academy_allowed := false
+var academy_marker := -1
 var knowledge_panel: PanelContainer
 var atlas_panel: PanelContainer
 var bestiary_panel: PanelContainer
@@ -656,6 +666,10 @@ func make_overlays() -> void:
 	field.add_child(field_action)
 	make_fieldwork_overlay()
 	make_city_overlays()
+	academy_lab_panel = overlay("Estação de aprendizagem")
+	academy_lab = AcademyLab.new()
+	academy_lab_panel.get_node("Conteudo").add_child(academy_lab)
+	academy_lab.command.connect(exp_requested.emit)
 	resident_panel = overlay("Conversas do bairro")
 	resident_view = ResidentPanel.new()
 	resident_panel.get_node("Conteudo").add_child(resident_view)
@@ -717,7 +731,7 @@ func wrapped(text: String, font_size: int) -> Label:
 func close_overlay() -> void:
 	if resident_panel != null and resident_panel.visible and resident_view.code > 0:
 		exp_requested.emit(Residents.CLOSE, resident_view.code)
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -763,6 +777,7 @@ func set_advanced_combat(state: Dictionary) -> void:
 	var learning: Variant = state.get("learning")
 	if learning is Dictionary:
 		library.receive(learning)
+		academy_journal.receive(learning)
 		var field_record: Variant = learning.get(World.OBJECTIVE.id, {})
 		if field_record is Dictionary and field_record.get("evidence") is Array:
 			map_view.field_notes = field_record.evidence
@@ -833,6 +848,19 @@ func make_fieldwork_overlay() -> void:
 	column.add_child(fieldwork_result)
 
 func show_exploration_feedback(result: Dictionary) -> void:
+	if result.has("academy"):
+		if not academy_lab_panel.visible:
+			open_overlay(academy_lab_panel)
+		academy_lab.show_activity(result)
+		return
+	if result.has("crew"):
+		var text := String(result.get("text", ""))
+		if academy_lab_panel.visible and academy_lab.crew_role >= 0:
+			academy_lab.report.text = text
+			academy_lab.launch.disabled = false
+		else:
+			show_toast(text)
+		return
 	if result.has("npc"):
 		show_resident(result)
 		return
@@ -945,6 +973,8 @@ func open_cartographer(stage: int) -> void:
 		"A carta está na sua bolsa. A entrada da Cisterna fica além do portão da irrigação.",
 	]
 	field_text.text = lines[stage]
+	if academy_allowed and stage >= 1:
+		field_text.text += "\n\nNa ponte oeste, use a mesa da Nova Carta para aplicar os eixos que você marcou. A Academia continua em latitude e longitude."
 	field_action.visible = stage == 0 or stage == 4
 	field_action.text = "Aceitar percurso" if stage == 0 else "Receber a Carta do Vale"
 
@@ -1051,6 +1081,16 @@ func make_codices() -> void:
 	knowledge_panel = overlay("Biblioteca do Conhecimento")
 	library = Knowledge.new()
 	knowledge_panel.get_node("Conteudo").add_child(library)
+	var academy_button := Look.button("Abrir Biblioteca Pessoal da Academia")
+	academy_button.pressed.connect(show_academy_journal)
+	knowledge_panel.get_node("Conteudo").add_child(academy_button)
+	academy_journal_panel = overlay("Biblioteca Pessoal")
+	academy_journal = AcademyJournal.new()
+	academy_journal_panel.get_node("Conteudo").add_child(academy_journal)
+	academy_journal.track.connect(func(code: int) -> void:
+		academy_marker = code
+		close_overlay()
+		show_toast("Bancada marcada · " + AcademyPlan.WINGS[code]))
 	bestiary_panel = overlay("Bestiário")
 	bestiary = Bestiary.new()
 	bestiary_panel.get_node("Conteudo").add_child(bestiary)
@@ -1151,6 +1191,12 @@ func show_city_transit(plan: City.Plan) -> void:
 		if not selected.is_empty():
 			embark.call(selected[0]))
 	city_contents.add_child(travel)
+	if plan.id == City.Plan.HUB and academy_allowed:
+		var entrance := Look.button("Academia do Conhecimento", true)
+		entrance.pressed.connect(func() -> void:
+			exp_requested.emit(Academy.TRAVEL, AcademyPlan.GATE_ROUTE)
+			close_overlay())
+		city_contents.add_child(entrance)
 	open_overlay(city_panel)
 	destinations.grab_focus()
 
@@ -1244,3 +1290,20 @@ func show_resident_directory(city: City.Plan, people: Array) -> void:
 func show_forest_ranger(hour: float, wet: bool, known: bool) -> void:
 	open_overlay(resident_panel)
 	resident_view.show_ranger(hour, wet, known, preferences.motion)
+
+
+func show_academy_journal() -> void:
+	open_overlay(academy_journal_panel)
+	academy_journal.render()
+
+func show_academy_crew(role: int) -> void:
+	open_overlay(academy_lab_panel)
+	academy_lab.show_crew(role)
+
+func show_academy_context() -> void:
+	objective_title.text = "Primavera das Águas"
+	objective.text = "Visite as estações e registre três aplicações por habilidade."
+	expedition_objective.hide()
+	vigil_objective.hide()
+	if academy_marker >= 0:
+		map_view.quest_marker = AcademyPlan.station(academy_marker)

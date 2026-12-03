@@ -1,4 +1,35 @@
-# Estado do projeto · Moradores da Etapa 07
+# Estado do projeto · Academia do Conhecimento
+
+## Etapa 08/15 · Aprendizagem e Academia
+
+- Irrigação e cartografia foram ampliadas no Vale. Iara oferece ajuda adaptativa na comporta e uma bancada para três saídas. Miro preserva os três marcos e apresenta uma carta de campo que evolui para latitude e longitude.
+- A Academia do Conhecimento liga-se à Estação Cívica do Bairro do Canal. Os pavilhões, jardins, observatório, salas, laboratórios e oficinas abrigam 19 disciplinas, com 76 situações jogáveis e uma ponte que dois exploradores podem construir juntos.
+- Uma bancada produz resultado observável. Domínio requer três evidências, com aplicação, transferência e revisão. A prática adaptativa usa um quarto caso. A Biblioteca Pessoal registra dados e anotações locais sem mudar o progresso de combate.
+- Implementação sobre a cópia local da Etapa 07. Os objetivos da Academia usam Resources do Godot e cálculos determinísticos em GDScript. Os links que constam no mapa curricular foram conferidos. Revisão por educadores e avaliação de aprendizagem com estudantes continuam pendentes.
+
+[Desenho educacional](EDUCATIONAL_DESIGN.md) · [Mapa curricular](CURRICULUM_MAP.md) · [Sistema de aprendizagem](LEARNING_SYSTEM.md)
+
+### Verificação da Etapa 08/15
+
+| Ensaio | Resultado |
+| --- | --- |
+| Solo | 348/348 verificações. Campanha inicial, 19 disciplinas, 76 situações, três evidências, colisão nas salas e nas travessias, feedback, dificuldade, anotações locais e persistência. |
+| ENet e WSS | 14/14 em cada transporte. Dois clientes, validação de distância, abertura e travessia da ponte, registros privados e reconexão após reiniciar o servidor. |
+| Regressões | Etapa 01 44/44, Fase 5 60/60 com contrato de RPC, jogabilidade 25/25, interfaces 32/32, clima 22/22, Fronteiras 94/94, cidades 1.138/1.138 e moradores 238/238. |
+| Execução gráfica | 15 capturas em 1280 × 720. As imagens incluem o campus, quatro bancadas, Biblioteca Pessoal, Atlas, ponte e regressões do Vale e da Cisterna. |
+
+Godot 4.7.2, Linux, OpenGL Compatibility, Mesa 25.0.7 llvmpipe. Em 36 quadros, a praça da Academia registrou 8,04 FPS, p95 de 161,89 ms e 631 chamadas de desenho. A medição usa renderização por software. GPU física e carga sustentada seguem pendentes.
+
+Execute os comandos abaixo na raiz do projeto para repetir os ensaios.
+
+```sh
+godot --headless --path . --script tests/academy_08.gd
+bash tests/run_academy_08.sh
+NEXORIA_TRANSPORT=wss bash tests/run_academy_08.sh
+godot --path . --script tools/capture_academy_08.gd -- --output=/caminho/para/capturas
+```
+
+[Academia](capturas/etapa-08/01-academia.png) · [Nova Carta do Vale](capturas/etapa-08/06-nova-carta.png) · [Autômato](capturas/etapa-08/07-automato.png) · [Biblioteca Pessoal](capturas/etapa-08/09-biblioteca-pessoal.png)
 
 ## Etapa 07/15 · NPCs vivos
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=56 format=3]
+[gd_resource type="Resource" load_steps=57 format=3]
 
 [ext_resource type="Script" path="res://world/region_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://world/region_definition.gd" id="2"]
@@ -439,8 +439,19 @@ max_xz = Vector2(1173, -69)
 priority = 15
 approach_margin = 0.0
 
+[sub_resource type="Resource" id="KnowledgeAcademy"]
+script = ExtResource("2")
+id = "knowledge_academy"
+title = "Academia do Conhecimento"
+node_name = "AcademiaDoConhecimento"
+scene_path = "res://world/academy/campus.tscn"
+spawn = Vector3(1250, 0.08, -70)
+min_xz = Vector2(1180, -149)
+max_xz = Vector2(1320, -51)
+priority = 20
+
 [resource]
 script = ExtResource("1")
 fallback_id = "awakening_valley"
-definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern"), SubResource("Forest"), SubResource("MillVale"), SubResource("DeepWood"), SubResource("Mountains"), SubResource("Marsh"), SubResource("Canyon"), SubResource("City_vale_bairro"), SubResource("City_capital_sabedoria"), SubResource("City_entreposto_gigantes"), SubResource("City_vila_moinhos"), SubResource("City_aldeia_nascentes"), SubResource("City_porto_estuario"), SubResource("City_cidade_inventores"), SubResource("City_sete_lajes"), SubResource("City_galeria_cristalina"), SubResource("City_duas_aguas"), SubResource("City_tres_correntes"), SubResource("City_bosque_elementos"), SubResource("City_planicies_celestiais")])
+definitions = Array[ExtResource("2")]([SubResource("Valley"), SubResource("Cistern"), SubResource("Forest"), SubResource("MillVale"), SubResource("DeepWood"), SubResource("Mountains"), SubResource("Marsh"), SubResource("Canyon"), SubResource("City_vale_bairro"), SubResource("City_capital_sabedoria"), SubResource("City_entreposto_gigantes"), SubResource("City_vila_moinhos"), SubResource("City_aldeia_nascentes"), SubResource("City_porto_estuario"), SubResource("City_cidade_inventores"), SubResource("City_sete_lajes"), SubResource("City_galeria_cristalina"), SubResource("City_duas_aguas"), SubResource("City_tres_correntes"), SubResource("City_bosque_elementos"), SubResource("City_planicies_celestiais"), SubResource("KnowledgeAcademy")])
 portals = Array[ExtResource("3")]([SubResource("EnterCistern"), SubResource("LeaveCistern"), SubResource("ToForest"), SubResource("ToValley"), SubResource("ToMountains"), SubResource("FromMountains"), SubResource("ToMarsh"), SubResource("FromMarsh"), SubResource("ToCanyon"), SubResource("FromCanyon"), SubResource("LajesFast"), SubResource("PalafitasFast")])

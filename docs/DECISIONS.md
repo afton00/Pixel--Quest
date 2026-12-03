@@ -50,3 +50,9 @@
 - Os moradores com identidade substituem os percursos anônimos das cidades. Cada cidadão reutiliza os lotes e a malha de ruas da Etapa 06. A posição começa na parada do turno corrente quando a cidade é carregada.
 - A autoridade decide agenda e percorre ruas. O cliente interpola as réplicas e anima os modelos próximos. Missões, diálogos ativos e confiança são tratados por personagem.
 - Os cadernos registram observação e interpretação como evidências distintas. Os seis ensaios interativos calculam ou reproduzem medições configuradas em GDScript.
+
+## Etapa 08/15 · Academia
+
+- A Academia é uma região montada pelo carregador existente. Bancadas da irrigação e da cartografia podem ser visitadas no Vale antes da viagem ao campus.
+- Cada habilidade exige três desempenhos observados em situações distintas. O ensaio alternativo usa os mesmos conceitos com outros dados e preserva as evidências.
+- O servidor aceita as montagens pelo canal de sessão existente. As contribuições cooperativas têm duração limitada e verificam a presença nos dois apoios. As anotações ficam no dispositivo.

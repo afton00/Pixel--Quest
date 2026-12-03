@@ -13,6 +13,7 @@
 | Etapa 05/15 · Mundo aberto | Vale e Floresta ampliados. Reino das Montanhas, Pântano Ancestral e Desfiladeiro dos Gigantes completam o circuito jogável de encostas e várzea. |
 | Etapa 06/15 · Civilizações | Bairro do Canal e doze destinos cívicos, com interiores, navegação, serviços e atividades persistentes. |
 | Etapa 07/15 · NPCs vivos | 51 moradores com rotinas, diálogo, cadernos, reputação e replicação. |
+| Etapa 08/15 · Academia do Conhecimento | Pavilhões e 19 disciplinas, aplicação, transferência, revisão, caderno pessoal e ponte cooperativa. |
 | Demais etapas · Conteúdo e operação | Testar classes e atividades com jogadores, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 
 Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)

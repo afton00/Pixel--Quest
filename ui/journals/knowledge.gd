@@ -67,7 +67,6 @@ func _ready() -> void:
 	options.item_selected.connect(select)
 	notes = Look.copy("", 16, Look.IVORY)
 	add_child(notes)
-	add_child(Look.copy("Acervo futuro · Português, Química, Programação e outros livros.", 13))
 	show_record()
 
 func use_record(source: Record) -> void:

@@ -23,17 +23,19 @@ func mastered(id: String) -> bool:
 			return false
 	return true
 
-func attempt(id: String, task: String, passed: bool, feedback: String) -> void:
+func attempt(id: String, task: String, passed: bool, feedback: String, qualifies: bool = true) -> void:
 	var objective: Objective = _objectives.get(id)
 	if objective == null or task not in objective.required_evidence:
 		return
 	var record := _record(id)
 	record.attempt_count += 1
+	record.success_count += int(passed)
+	record.failure_count += int(not passed)
 	record.feedback = feedback.left(240)
-	record.recent.append({"task": task, "passed": passed, "feedback": record.feedback})
+	record.recent.append({"task": task, "passed": passed, "feedback": record.feedback, "practice": not qualifies})
 	if record.recent.size() > HISTORY_LIMIT:
 		record.recent.pop_front()
-	if passed:
+	if passed and qualifies:
 		recognize(id, task)
 
 func recognize(id: String, task: String) -> void:
@@ -72,7 +74,21 @@ func restore(raw: Variant) -> void:
 			for index in range(maxi(0, recent.size() - HISTORY_LIMIT), recent.size()):
 				var entry: Variant = recent[index]
 				if entry is Dictionary and entry.get("task") in _objectives[id].required_evidence 					and entry.get("passed") is bool and entry.get("feedback") is String:
-					record.recent.append({"task": entry.task, "passed": entry.passed, "feedback": entry.feedback.left(240)})
+					record.recent.append({"task": entry.task, "passed": entry.passed, "feedback": entry.feedback.left(240),
+						"practice": entry.get("practice", false) == true})
+		var known_success := 0
+		var known_failure := 0
+		for entry: Dictionary in record.recent:
+			known_success += int(entry.passed)
+			known_failure += int(not entry.passed)
+		var wins: Variant = saved.get("success_count")
+		var faults: Variant = saved.get("failure_count")
+		if wins is int and faults is int and wins >= known_success and faults >= known_failure and wins + faults <= record.attempt_count:
+			record.success_count = wins
+			record.failure_count = faults
+		else:
+			record.success_count = known_success
+			record.failure_count = known_failure
 
 func _record(id: String) -> Dictionary:
 	if not _records.has(id):
@@ -80,4 +96,4 @@ func _record(id: String) -> Dictionary:
 	return _records[id]
 
 static func _empty() -> Dictionary:
-	return {"attempt_count": 0, "feedback": "", "evidence": [], "recent": []}
+	return {"attempt_count": 0, "success_count": 0, "failure_count": 0, "feedback": "", "evidence": [], "recent": []}
