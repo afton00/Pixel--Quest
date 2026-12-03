@@ -2,6 +2,7 @@ extends Control
 
 const Campus = preload("res://world/academy/layout.gd")
 const City = preload("res://world/cities/city_plan.gd")
+const DungeonPlan = preload("res://world/dungeons/layout.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Frontier = preload("res://world/frontier/layout.gd")
 const Coast = preload("res://world/cistern.gd")
@@ -29,6 +30,8 @@ var companions: Array[Vector3] = []
 var zoom := 1.0
 var heading_up := false
 var region := ""
+var dungeon_slot := -1
+var dungeon_stage := 0
 var center_offset := Vector2.ZERO
 var pins: Dictionary
 var quest_marker: Variant
@@ -53,6 +56,8 @@ func _ready() -> void:
 	resized.connect(refresh)
 
 func region_key() -> String:
+	if dungeon_slot >= 0:
+		return "dungeon"
 	if not region.is_empty():
 		return region
 	if Campus.EXTENT.has_point(xz(walker - Campus.ORIGIN)):
@@ -114,7 +119,9 @@ func draw_map() -> void:
 	displayed_frontier = frontier if frontier != null and frontier.id == display_region else Survey.layout_for(display_region)
 	var definition := Catalog.find(display_region)
 	var local_city: City = definition.city if definition != null else null
-	if display_region == Campus.ID:
+	if display_region == "dungeon":
+		chart = Rect2(DungeonPlan.origin(dungeon_slot).x - 15.0, -77.0, 30.0, 92.0)
+	elif display_region == Campus.ID:
 		chart = Rect2(xz(Campus.ORIGIN) + Campus.EXTENT.position, Campus.EXTENT.size)
 	elif local_city != null:
 		chart = local_city.footprint()
@@ -145,7 +152,9 @@ func draw_map() -> void:
 		var grid := bounds.position + bounds.size * index / 9.0
 		ink.draw_line(Vector2(grid.x, bounds.position.y), Vector2(grid.x, bounds.end.y), Color("#324840"), 1.0)
 		ink.draw_line(Vector2(bounds.position.x, grid.y), Vector2(bounds.end.x, grid.y), Color("#324840"), 1.0)
-	if display_region == Campus.ID:
+	if display_region == "dungeon":
+		draw_dungeon()
+	elif display_region == Campus.ID:
 		draw_campus()
 	elif local_city != null:
 		draw_city(local_city)
@@ -337,3 +346,15 @@ func draw_campus() -> void:
 		name_at(center + Vector2(-57, 14), "Jardim")
 		name_at(center + Vector2(33.5, -11), "Observatório")
 		name_at(center + Vector2(-12, 28), "Biblioteca")
+
+func draw_dungeon() -> void:
+	var x := DungeonPlan.origin(dungeon_slot).x
+	var top := project(Vector2(x - 9, -76))
+	var bottom := project(Vector2(x + 9, 14))
+	ink.draw_rect(Rect2(top, bottom - top), PATH.darkened(.38))
+	for index in DungeonPlan.GATES.size():
+		var z: float = DungeonPlan.GATES[index]
+		ink.draw_line(project(Vector2(x - 9, z)), project(Vector2(x + 9, z)), WATER if dungeon_stage > index else MARKER, 2.0)
+	dot(Vector3(x, 0, DungeonPlan.LOBBY_RETURN.z), WATER)
+	if dungeon_stage == 4:
+		dot(Vector3(x, 0, DungeonPlan.CHEST.z), MARKER)

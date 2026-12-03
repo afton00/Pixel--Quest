@@ -16,6 +16,8 @@ signal action_requested(action: StringName)
 signal craft_requested
 signal reconnect_requested
 
+const Dungeons = preload("res://world/dungeons/director.gd")
+const DungeonLobby = preload("res://ui/dungeons/lobby.gd")
 const Saga = preload("res://quests/campaign/runtime.gd")
 const SagaEpisode = preload("res://quests/campaign/episode.gd")
 const SagaDialogue = preload("res://ui/campaign/dialogue.gd")
@@ -64,6 +66,8 @@ const MAGIC = preload("res://assets/textures/interface/seal.png")
 var preferences := Preferences.load_values()
 var hud_widgets: Dictionary[Control, Vector2] = {}
 var saga_allowed := false
+var dungeon_panel: PanelContainer
+var dungeon_lobby: DungeonLobby
 var saga_panel: PanelContainer
 var saga_dialogue: SagaDialogue
 var academy_journal_panel: PanelContainer
@@ -209,6 +213,12 @@ func _ready() -> void:
 	make_controls(root)
 	make_valve(root)
 	make_overlays()
+	dungeon_panel = overlay("Expedições")
+	dungeon_lobby = DungeonLobby.new()
+	dungeon_panel.get_node("Conteudo").add_child(dungeon_lobby)
+	dungeon_lobby.command.connect(func(action: int, target: int) -> void:
+		close_overlay()
+		exp_requested.emit(action, target))
 	saga_panel = overlay("Registros da Fragmentação")
 	saga_dialogue = SagaDialogue.new()
 	saga_panel.get_node("Conteudo").add_child(saga_dialogue)
@@ -741,7 +751,7 @@ func wrapped(text: String, font_size: int) -> Label:
 func close_overlay() -> void:
 	if resident_panel != null and resident_panel.visible and resident_view.code > 0:
 		exp_requested.emit(Residents.CLOSE, resident_view.code)
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel, saga_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel, saga_panel, dungeon_panel]:
 		if panel != null:
 			panel.hide()
 	shade.hide()
@@ -793,6 +803,7 @@ func set_advanced_combat(state: Dictionary) -> void:
 			map_view.field_notes = field_record.evidence
 		else:
 			map_view.field_notes = []
+	bestiary.receive_victories(state.get("achievements", PackedStringArray()))
 	var encounters: Variant = state.get("bestiary")
 	if encounters is PackedStringArray:
 		for id in encounters:
@@ -967,6 +978,7 @@ func make_bag_overlay() -> void:
 	bag_panel = overlay("Bolsa do explorador")
 	bag_contents = BagScene.instantiate() as BagContents
 	bag_panel.get_node("Conteudo").add_child(bag_contents)
+	bag_contents.gear_requested.connect(func(index: int) -> void: exp_requested.emit(Dungeons.EQUIP, index))
 	bag_contents.item_requested.connect(func(index: int) -> void:
 		exp_requested.emit(Expedition.USE, index))
 
@@ -1330,3 +1342,19 @@ func show_academy_context() -> void:
 	vigil_objective.hide()
 	if academy_marker >= 0:
 		map_view.quest_marker = AcademyPlan.station(academy_marker)
+
+func show_dungeon_menu(options: Dictionary) -> void:
+	open_overlay(dungeon_panel)
+	dungeon_lobby.display(options)
+
+func show_dungeon(run: Node3D) -> void:
+	show_region_context(Dungeons.Plan.TITLES[run.kind], false, {})
+	objective_title.text = "Grupo · %d/4" % run.population_count() if run.kind != Dungeons.Plan.TRIAL else "Treino de campo"
+	objective.text = run.notice
+	objective.visible = true
+	expedition_objective.hide()
+	map_view.dungeon_slot = run.slot
+	map_view.dungeon_stage = run.stage
+	map_view.region = ""
+	map_view.quest_marker = null
+	map_view.refresh()

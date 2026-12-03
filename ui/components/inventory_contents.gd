@@ -1,7 +1,9 @@
 extends ScrollContainer
 
 signal item_requested(legacy_id: int)
+signal gear_requested(index: int)
 
+const Dungeons = preload("res://world/dungeons/director.gd")
 const Bag = preload("res://items/bag.gd")
 const Atlas = preload("res://ui/components/icon_atlas.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
@@ -55,7 +57,12 @@ func _ready() -> void:
 	details = Look.copy("", 15, Look.IVORY)
 	rows.add_child(details)
 	action = Look.button("Usar", true)
-	action.pressed.connect(func() -> void: item_requested.emit(Bag.LEGACY_IDS.find(selected)))
+	action.pressed.connect(func() -> void:
+		var gear := Dungeons.GEAR.find(selected)
+		if gear >= 0:
+			gear_requested.emit(gear)
+		else:
+			item_requested.emit(Bag.LEGACY_IDS.find(selected)))
 	action.hide()
 	rows.add_child(action)
 
@@ -76,7 +83,7 @@ func rebuild() -> void:
 		child.queue_free()
 	var ids: Array[String] = []
 	var count := 0
-	for item in bag.catalog.definitions:
+	for item in bag.catalog.entries():
 		if item != null and bag.count(item.id) > 0:
 			count += bag.count(item.id)
 			ids.append(item.id)
@@ -122,6 +129,12 @@ func show_detail(id: String) -> void:
 		return
 	var rarity: Array = RARITIES.get(item.rarity, RARITIES.common)
 	details.text = "%s · %s · %d/%d por pilha\n%s" % [item.title, rarity[0], bag.count(id), item.stack_limit, item.description]
+	if id in Dungeons.GEAR:
+		action.show()
+		action.disabled = false
+		var equipped := bag.equipped_item(item.equipment_slot) == id
+		action.text = "Desequipar" if equipped else "Equipar"
+		details.text += "\nEquipado" if equipped else ""
 	match id:
 		"mist_leaf":
 			action.show()

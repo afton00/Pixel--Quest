@@ -4,6 +4,7 @@ signal effect(event: Dictionary)
 signal training_sample(peer: int, event: String, first: float, second: float)
 signal training_event(peer: int, event: String, measure: float)
 
+const InstanceEnemy = preload("res://combat/creatures/enemy.gd")
 const Explorer = preload("res://characters/explorer.gd")
 const Ability = preload("res://characters/progression/ability.gd")
 const Dummy = preload("res://combat/training_dummy.gd")
@@ -84,6 +85,7 @@ class Burn:
 var dummy: Dummy
 var sentinel: Sentinel
 var expedition: Expedition
+var instances: Node3D
 var _players: Dictionary
 var _fighters: Dictionary[Explorer, Fighter] = {}
 var _training_candidates: Dictionary[Explorer, bool] = {}
@@ -451,6 +453,8 @@ func _show(kind: String, strike: Strike, at: Vector3, to: Vector3 = Vector3.INF,
 
 func _targets(at: Vector3) -> Array[Node3D]:
 	var targets: Array[Node3D] = []
+	if instances != null and instances.run_at(at) != null:
+		return instances.targets(at)
 	if expedition != null and Coast.in_cistern(at):
 		if expedition.phase == Expedition.Phase.GUARDS:
 			for guard in expedition.guards:
@@ -463,6 +467,8 @@ func _targets(at: Vector3) -> Array[Node3D]:
 			targets.append(dummy)
 		if sentinel.health > 0:
 			targets.append(sentinel)
+		if instances != null:
+			targets.append_array(instances.targets(at))
 	return targets
 
 func _flat(vector: Vector3) -> Vector3:
@@ -543,6 +549,9 @@ func _damage(strike: Strike, target: Node3D, periodic: bool = false) -> int:
 		dummy.hit(amount)
 	elif target == sentinel:
 		sentinel.hurt(amount)
+	elif target is InstanceEnemy:
+		if instances == null or instances.hit(strike.peer, strike.actor, target, amount) <= 0:
+			return 0
 	elif not expedition.damage_target(strike.peer, target, amount):
 		return 0
 	var dealt: int = before - target.health
@@ -557,6 +566,8 @@ func _damage(strike: Strike, target: Node3D, periodic: bool = false) -> int:
 	return dealt
 
 func _element_modifier(target: Node3D, element: String) -> float:
+	if target is InstanceEnemy:
+		return target.species.modifier(element)
 	if target is Warden:
 		if element == "lightning":
 			return 1.4
@@ -639,7 +650,7 @@ func _advance_projectile(shot: Projectile, delta: float) -> bool:
 	for target in targets:
 		if (shot.practice and target != dummy) or target in shot.contacts:
 			continue
-		var radius := .60 if target is Warden else (.33 if target == dummy else .36)
+		var radius := minf(.94, target.species.size * .52) if target is InstanceEnemy else (.60 if target is Warden else (.33 if target == dummy else .36))
 		var at := _contact_distance(shot.position, shot.direction, target.global_position, radius + PROJECTILE_RADIUS)
 		if at <= step_limit:
 			contacts.append({"target": target, "distance": at})
@@ -806,6 +817,8 @@ func _protect_party(strike: Strike, from: Vector3, heal: bool) -> void:
 				if actor != strike.actor:
 					assisted += restored
 					expedition.contribute_support(strike.peer, strike.actor.global_position, actor.global_position)
+					if instances != null:
+						instances.support(strike.peer, strike.actor, actor, restored)
 	if assisted > 0 and _near_dummy(strike.actor, PRACTICE_RANGE):
 		training_event.emit(strike.peer, "assist", assisted)
 	for target in _targets(from):
@@ -875,7 +888,7 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 		damage *= 1.0 - state.protection
 		if source != dummy and damage < float(raw_damage):
 			_credit_protection(actor, state)
-	var countered := front and _clock < state.counter_until and state.counter != null
+	var countered := front and _clock < state.counter_until and state.counter != null and (source == dummy or source is Sentinel or source is Warden or source is InstanceEnemy)
 	if countered:
 		var counter := state.counter
 		state.counter = null
@@ -912,9 +925,34 @@ func _hit_pose(actor: Explorer, peer: int, before: int) -> void:
 func _credit_protection(actor: Explorer, state: Fighter) -> void:
 	if _alive(state.protector) and state.protector != actor:
 		expedition.contribute_support(state.protection_peer, state.protector.global_position, actor.global_position)
+		if instances != null:
+			instances.support(state.protection_peer, state.protector, actor, 5)
 
 func _peer_for(actor: Explorer) -> int:
 	for peer: int in _players:
 		if _players[peer] == actor:
 			return peer
 	return 0
+
+func dungeon_receive_attack(actor: Explorer, source: Node3D, amount: int, in_instance: bool) -> void:
+	if _alive(actor):
+		var protection := actor.bag.equipment_attribute("expedition_armor") if in_instance else 0
+		_incoming(actor, source, maxi(1, amount - protection))
+
+func legacy_expedition_attack(actor: Explorer, peer: int, seal: bool) -> bool:
+	if not _alive(actor):
+		return false
+	var ability := actor.progression.ability("area_seal" if seal else "basic_attack")
+	if ability == null:
+		return false
+	var attack := _skill_strike(actor, peer, ability)
+	if seal:
+		if actor.magic_cooldown > 0 or not _spend(actor, "mana", ability.cost):
+			return false
+		actor.magic_cooldown = ability.cooldown
+		_area(attack, actor.global_position, attack.reach)
+		return true
+	if actor.attack_cooldown > 0:
+		return false
+	actor.attack_cooldown = ability.cooldown
+	return _swing(attack, .40, 1)

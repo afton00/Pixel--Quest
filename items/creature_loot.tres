@@ -1,0 +1,1310 @@
+[gd_resource type="Resource" load_steps=121 format=3]
+
+[ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://items/item_definition.gd" id="2"]
+
+[sub_resource type="Resource" id="ressonancia_lamina"]
+script = ExtResource("2")
+id = "ressonancia_lamina"
+title = "Lâmina de Ressonância"
+description = "Liga do Arconte que aumenta o dano em expedições."
+category = "equipment"
+rarity = "rare"
+stack_limit = 1
+equipment_slot = "weapon"
+attributes = Dictionary[String, int]({"expedition_damage": 6})
+
+[sub_resource type="Resource" id="ressonancia_couraca"]
+script = ExtResource("2")
+id = "ressonancia_couraca"
+title = "Couraça de Calcita"
+description = "Placas recuperadas que amortecem impactos em expedições."
+category = "equipment"
+rarity = "uncommon"
+stack_limit = 1
+equipment_slot = "armor"
+attributes = Dictionary[String, int]({"expedition_armor": 4})
+
+[sub_resource type="Resource" id="ressonancia_condutor"]
+script = ExtResource("2")
+id = "ressonancia_condutor"
+title = "Condutor de Salmoura"
+description = "O anel drenante do Coro acrescenta dano elemental em expedições."
+category = "equipment"
+rarity = "rare"
+stack_limit = 1
+equipment_slot = "ring"
+attributes = Dictionary[String, int]({"expedition_damage": 4})
+
+[sub_resource type="Resource" id="ressonancia_selo"]
+script = ExtResource("2")
+id = "ressonancia_selo"
+title = "Selo dos Contrapesos"
+description = "Insígnia da primeira calibração completa do arquivo."
+category = "material"
+rarity = "rare"
+stack_limit = 98
+equipment_slot = ""
+
+[sub_resource type="Resource" id="ressonancia_raid"]
+script = ExtResource("2")
+id = "ressonancia_raid"
+title = "Fólio das Três Vibrações"
+description = "Insígnia de grupo do Concerto do Abismo."
+category = "material"
+rarity = "rare"
+stack_limit = 98
+equipment_slot = ""
+
+[sub_resource type="Resource" id="ressonancia_segredo"]
+script = ExtResource("2")
+id = "ressonancia_segredo"
+title = "Fragmento da Margem Oculta"
+description = "Vestígio de um registro separado, encontrado no desvio."
+category = "material"
+rarity = "uncommon"
+stack_limit = 98
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_caranguejo_calcita"]
+script = ExtResource("2")
+id = "loot_caranguejo_calcita"
+title = "Placa de calcita"
+description = "Material obtido de Caranguejo de Calcita em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_louva_de_lamina"]
+script = ExtResource("2")
+id = "loot_louva_de_lamina"
+title = "Fio de aragonita"
+description = "Material obtido de Louva-de-Lâmina em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_toupeira_galena"]
+script = ExtResource("2")
+id = "loot_toupeira_galena"
+title = "Dente de galena"
+description = "Material obtido de Toupeira de Galena em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_mestre_dente"]
+script = ExtResource("2")
+id = "loot_mestre_dente"
+title = "Cunha de galena"
+description = "Material obtido de Mestre Dente de Galena em encontros validados pelo servidor."
+category = "material"
+rarity = "rare"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_vigia_salmoural"]
+script = ExtResource("2")
+id = "loot_vigia_salmoural"
+title = "Escama do salmoural"
+description = "Material obtido de Vigia Salmoural em encontros validados pelo servidor."
+category = "material"
+rarity = "rare"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_arconte_ressonancia"]
+script = ExtResource("2")
+id = "loot_arconte_ressonancia"
+title = "Faceta do Arconte"
+description = "Material obtido de Arconte da Ressonância em encontros validados pelo servidor."
+category = "material"
+rarity = "rare"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_coro_das_cisternas"]
+script = ExtResource("2")
+id = "loot_coro_das_cisternas"
+title = "Registro de salmoura"
+description = "Material obtido de Coro da Salmoura em encontros validados pelo servidor."
+category = "material"
+rarity = "rare"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_cervo_do_brejo"]
+script = ExtResource("2")
+id = "loot_cervo_do_brejo"
+title = "Ponta de galhada do brejo"
+description = "Material obtido de Cervo do Brejo em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_queixo_de_jacaranda"]
+script = ExtResource("2")
+id = "loot_queixo_de_jacaranda"
+title = "Lasca da mandíbula de jacarandá"
+description = "Material obtido de Queixo-de-Jacarandá em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_raposa_do_ocre"]
+script = ExtResource("2")
+id = "loot_raposa_do_ocre"
+title = "Mecha de raposa ocre"
+description = "Material obtido de Raposa do Ocre em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_falcao_das_hortas"]
+script = ExtResource("2")
+id = "loot_falcao_das_hortas"
+title = "Pena de falcão ribeirinho"
+description = "Material obtido de Falcão das Hortas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_quebra_casca_de_varzea"]
+script = ExtResource("2")
+id = "loot_quebra_casca_de_varzea"
+title = "Guarda de casca"
+description = "Material obtido de Quebra-Casca de Várzea em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ratel_da_rabeta"]
+script = ExtResource("2")
+id = "loot_ratel_da_rabeta"
+title = "Esporão da rabeta"
+description = "Material obtido de Ratel da Rabeta em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lontra_de_vidro"]
+script = ExtResource("2")
+id = "loot_lontra_de_vidro"
+title = "Seixo da lontra"
+description = "Material obtido de Lontra de Vidro em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_bramo_da_serapilheira"]
+script = ExtResource("2")
+id = "loot_bramo_da_serapilheira"
+title = "Nó de serapilheira"
+description = "Material obtido de Bramo da Serapilheira em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lesto_dos_cedros"]
+script = ExtResource("2")
+id = "loot_lesto_dos_cedros"
+title = "Lâmina de cedro oco"
+description = "Material obtido de Lesto dos Cedros em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_aurimetro_do_dossel"]
+script = ExtResource("2")
+id = "loot_aurimetro_do_dossel"
+title = "Antena do dossel"
+description = "Material obtido de Aurímetro do Dossel em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_bagre_de_raiz"]
+script = ExtResource("2")
+id = "loot_bagre_de_raiz"
+title = "Barbatana de raiz"
+description = "Material obtido de Bagre de Raiz em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_guarda_fungo_de_polen"]
+script = ExtResource("2")
+id = "loot_guarda_fungo_de_polen"
+title = "Disco de pólen"
+description = "Material obtido de Guarda-Fungo de Pólen em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_mariposa_dos_vaus"]
+script = ExtResource("2")
+id = "loot_mariposa_dos_vaus"
+title = "Membrana da mariposa"
+description = "Material obtido de Mariposa dos Vaus em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_vigilia_dos_brotos"]
+script = ExtResource("2")
+id = "loot_vigilia_dos_brotos"
+title = "Selo de germinação"
+description = "Material obtido de Vigília dos Brotos em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_aferidor_das_lajes"]
+script = ExtResource("2")
+id = "loot_aferidor_das_lajes"
+title = "Peso das Sete Lajes"
+description = "Material obtido de Aferidor das Lajes em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_arco_de_mica"]
+script = ExtResource("2")
+id = "loot_arco_de_mica"
+title = "Chapa de mica arqueada"
+description = "Material obtido de Arco-de-Mica em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_gargula_penteada"]
+script = ExtResource("2")
+id = "loot_gargula_penteada"
+title = "Dente da cornija"
+description = "Material obtido de Gárgula Penteada em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_marmoreiro_das_fendas"]
+script = ExtResource("2")
+id = "loot_marmoreiro_das_fendas"
+title = "Cinzel das fendas"
+description = "Material obtido de Marmoreiro das Fendas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_batedor_de_morainas"]
+script = ExtResource("2")
+id = "loot_batedor_de_morainas"
+title = "Testemunho de moreia"
+description = "Material obtido de Batedor de Morainas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_pilao_das_encostas"]
+script = ExtResource("2")
+id = "loot_pilao_das_encostas"
+title = "Base de pilão"
+description = "Material obtido de Pilão das Encostas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ombreira_de_talus"]
+script = ExtResource("2")
+id = "loot_ombreira_de_talus"
+title = "Ombreira de tálus"
+description = "Material obtido de Ombreira de Tálus em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_fornalha_de_orvalho"]
+script = ExtResource("2")
+id = "loot_fornalha_de_orvalho"
+title = "Núcleo de orvalho"
+description = "Material obtido de Fornalha de Orvalho em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_anel_de_aluvio"]
+script = ExtResource("2")
+id = "loot_anel_de_aluvio"
+title = "Anel de alúvio"
+description = "Material obtido de Anel de Alúvio em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_fole_de_turfa"]
+script = ExtResource("2")
+id = "loot_fole_de_turfa"
+title = "Poro de turfa"
+description = "Material obtido de Fole de Turfa em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_talis_de_argila"]
+script = ExtResource("2")
+id = "loot_talis_de_argila"
+title = "Disco de argila"
+description = "Material obtido de Talis de Argila em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ligno_da_tempestade"]
+script = ExtResource("2")
+id = "loot_ligno_da_tempestade"
+title = "Ramo fulgurado"
+description = "Material obtido de Ligno da Tempestade em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_vento_dos_quatro_solos"]
+script = ExtResource("2")
+id = "loot_vento_dos_quatro_solos"
+title = "Fita dos quatro solos"
+description = "Material obtido de Vento dos Quatro Solos em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_limo_em_vigilia"]
+script = ExtResource("2")
+id = "loot_limo_em_vigilia"
+title = "Escudo de limo"
+description = "Material obtido de Limo em Vigília em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_raia_do_farol"]
+script = ExtResource("2")
+id = "loot_raia_do_farol"
+title = "Vela da raia"
+description = "Material obtido de Raia do Farol em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_carangola_de_mare"]
+script = ExtResource("2")
+id = "loot_carangola_de_mare"
+title = "Pinça de búzios"
+description = "Material obtido de Carangola de Maré em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_branquial_de_sal"]
+script = ExtResource("2")
+id = "loot_branquial_de_sal"
+title = "Grelha branquial"
+description = "Material obtido de Branquial de Sal em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lula_da_corrente_morta"]
+script = ExtResource("2")
+id = "loot_lula_da_corrente_morta"
+title = "Bico da corrente morta"
+description = "Material obtido de Lula da Corrente Morta em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ourico_de_navegacao"]
+script = ExtResource("2")
+id = "loot_ourico_de_navegacao"
+title = "Espinho direcional"
+description = "Material obtido de Ouriço de Navegação em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_peixe_flauta_do_estuario"]
+script = ExtResource("2")
+id = "loot_peixe_flauta_do_estuario"
+title = "Escama da flauta"
+description = "Material obtido de Peixe-Flauta do Estuário em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_escafandro_abissal"]
+script = ExtResource("2")
+id = "loot_escafandro_abissal"
+title = "Válvula abissal"
+description = "Material obtido de Escafandro Abissal em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lava_de_lombo"]
+script = ExtResource("2")
+id = "loot_lava_de_lombo"
+title = "Crosta de lava"
+description = "Material obtido de Lava-de-Lombo em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_salamandra_de_obsidiana"]
+script = ExtResource("2")
+id = "loot_salamandra_de_obsidiana"
+title = "Lâmina obsidiana"
+description = "Material obtido de Salamandra de Obsidiana em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_forjador_da_caldeira"]
+script = ExtResource("2")
+id = "loot_forjador_da_caldeira"
+title = "Ombreira da caldeira"
+description = "Material obtido de Forjador da Caldeira em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_martelo_de_enxofre"]
+script = ExtResource("2")
+id = "loot_martelo_de_enxofre"
+title = "Broca sulfúrea"
+description = "Material obtido de Martelo de Enxofre em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_cinzel_da_cratera"]
+script = ExtResource("2")
+id = "loot_cinzel_da_cratera"
+title = "Haste de cratera"
+description = "Material obtido de Cinzel da Cratera em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_bilha_de_cinzas"]
+script = ExtResource("2")
+id = "loot_bilha_de_cinzas"
+title = "Casco de cinzas"
+description = "Material obtido de Bilha de Cinzas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_falcao_piroclastico"]
+script = ExtResource("2")
+id = "loot_falcao_piroclastico"
+title = "Escama piroclástica"
+description = "Material obtido de Falcão Piroclástico em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_urso_de_friso"]
+script = ExtResource("2")
+id = "loot_urso_de_friso"
+title = "Placa de friso"
+description = "Material obtido de Urso de Friso em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_fio_de_geada"]
+script = ExtResource("2")
+id = "loot_fio_de_geada"
+title = "Segmento de geada"
+description = "Material obtido de Fio de Geada em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_morse_de_crista"]
+script = ExtResource("2")
+id = "loot_morse_de_crista"
+title = "Presa da banquisa"
+description = "Material obtido de Morse de Crista em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lanterneira_boreal"]
+script = ExtResource("2")
+id = "loot_lanterneira_boreal"
+title = "Globo boreal"
+description = "Material obtido de Lanterneira Boreal em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lince_de_neve_velha"]
+script = ExtResource("2")
+id = "loot_lince_de_neve_velha"
+title = "Pelame de neve velha"
+description = "Material obtido de Lince de Neve Velha em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_corvo_da_mascara_branca"]
+script = ExtResource("2")
+id = "loot_corvo_da_mascara_branca"
+title = "Crista do corvo branco"
+description = "Material obtido de Corvo da Máscara Branca em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_batente_do_degelo"]
+script = ExtResource("2")
+id = "loot_batente_do_degelo"
+title = "Pino de degelo"
+description = "Material obtido de Batente do Degelo em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ampola_de_gipsita"]
+script = ExtResource("2")
+id = "loot_ampola_de_gipsita"
+title = "Ampola de gipsita"
+description = "Material obtido de Ampola de Gipsita em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_corte_de_dolomita"]
+script = ExtResource("2")
+id = "loot_corte_de_dolomita"
+title = "Lâmina dolomítica"
+description = "Material obtido de Corte de Dolomita em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_no_de_quartzo"]
+script = ExtResource("2")
+id = "loot_no_de_quartzo"
+title = "Trava de quartzo"
+description = "Material obtido de Nó de Quartzo em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_vidraca_percussora"]
+script = ExtResource("2")
+id = "loot_vidraca_percussora"
+title = "Lâmina percussora"
+description = "Material obtido de Vidraça Percussora em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_drusa_dos_meandros"]
+script = ExtResource("2")
+id = "loot_drusa_dos_meandros"
+title = "Segmento de drusa"
+description = "Material obtido de Drusa dos Meandros em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_morsa_de_ametista"]
+script = ExtResource("2")
+id = "loot_morsa_de_ametista"
+title = "Ametista de broca"
+description = "Material obtido de Morsa de Ametista em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_vulto_da_cavidade_rosa"]
+script = ExtResource("2")
+id = "loot_vulto_da_cavidade_rosa"
+title = "Reflexo da cavidade"
+description = "Material obtido de Vulto da Cavidade Rosa em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_contador_de_dentes"]
+script = ExtResource("2")
+id = "loot_contador_de_dentes"
+title = "Relé de engrenagem"
+description = "Material obtido de Contador de Dentes em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_bastidor_de_cobre"]
+script = ExtResource("2")
+id = "loot_bastidor_de_cobre"
+title = "Blindagem de cobre"
+description = "Material obtido de Bastidor de Cobre em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_sinaleiro_de_pinhao"]
+script = ExtResource("2")
+id = "loot_sinaleiro_de_pinhao"
+title = "Pinhão luminoso"
+description = "Material obtido de Sinaleiro de Pinhão em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_puntao_de_cartografo"]
+script = ExtResource("2")
+id = "loot_puntao_de_cartografo"
+title = "Junção de compasso"
+description = "Material obtido de Puntão de Cartógrafo em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_portico_dos_calibradores"]
+script = ExtResource("2")
+id = "loot_portico_dos_calibradores"
+title = "Pino de aferição"
+description = "Material obtido de Pórtico dos Calibradores em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_varredor_de_fios"]
+script = ExtResource("2")
+id = "loot_varredor_de_fios"
+title = "Bobina de varredor"
+description = "Material obtido de Varredor de Fios em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_curto_da_oficina_surda"]
+script = ExtResource("2")
+id = "loot_curto_da_oficina_surda"
+title = "Relé carbonizado"
+description = "Material obtido de Curto da Oficina Surda em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_atravessa_veios"]
+script = ExtResource("2")
+id = "loot_atravessa_veios"
+title = "Placa de veio"
+description = "Material obtido de Atravessa-Veios em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lagarto_de_cornija"]
+script = ExtResource("2")
+id = "loot_lagarto_de_cornija"
+title = "Escama da cornija"
+description = "Material obtido de Lagarto de Cornija em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_saca_argila"]
+script = ExtResource("2")
+id = "loot_saca_argila"
+title = "Talhador de argila"
+description = "Material obtido de Saca-Argila em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_dedos_de_arenito"]
+script = ExtResource("2")
+id = "loot_dedos_de_arenito"
+title = "Dedo de arenito"
+description = "Material obtido de Dedos de Arenito em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ferrao_da_escavacao"]
+script = ExtResource("2")
+id = "loot_ferrao_da_escavacao"
+title = "Ferrão de calco"
+description = "Material obtido de Ferrão da Escavação em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_parede_de_tres_cotas"]
+script = ExtResource("2")
+id = "loot_parede_de_tres_cotas"
+title = "Escora de três cotas"
+description = "Material obtido de Parede de Três Cotas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_erosor_de_bolsao"]
+script = ExtResource("2")
+id = "loot_erosor_de_bolsao"
+title = "Garra de bolsão"
+description = "Material obtido de Erosor de Bolsão em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_nacar_da_corrente_alta"]
+script = ExtResource("2")
+id = "loot_nacar_da_corrente_alta"
+title = "Membrana de nácar"
+description = "Material obtido de Nácar da Corrente Alta em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_cascavel_das_ancoras"]
+script = ExtResource("2")
+id = "loot_cascavel_das_ancoras"
+title = "Cascalho de âncora"
+description = "Material obtido de Cascavel das Âncoras em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_draco_dos_tres_diques"]
+script = ExtResource("2")
+id = "loot_draco_dos_tres_diques"
+title = "Chifre dos diques"
+description = "Material obtido de Draco dos Três Diques em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lamina_de_vela_parda"]
+script = ExtResource("2")
+id = "loot_lamina_de_vela_parda"
+title = "Nervura de vela parda"
+description = "Material obtido de Lâmina de Vela Parda em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_garca_de_brasa_mansa"]
+script = ExtResource("2")
+id = "loot_garca_de_brasa_mansa"
+title = "Pluma de brasa"
+description = "Material obtido de Garça de Brasa Mansa em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_serpe_do_lastro"]
+script = ExtResource("2")
+id = "loot_serpe_do_lastro"
+title = "Placa de lastro"
+description = "Material obtido de Serpe do Lastro em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ovo_andante_das_copas"]
+script = ExtResource("2")
+id = "loot_ovo_andante_das_copas"
+title = "Casca dos ares"
+description = "Material obtido de Ovo Andante das Copas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_porteiro_do_calendario"]
+script = ExtResource("2")
+id = "loot_porteiro_do_calendario"
+title = "Palheta de calendário"
+description = "Material obtido de Porteiro do Calendário em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_herdeiro_das_balizas"]
+script = ExtResource("2")
+id = "loot_herdeiro_das_balizas"
+title = "Encaixe de baliza"
+description = "Material obtido de Herdeiro das Balizas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_serrador_do_dia_intercalar"]
+script = ExtResource("2")
+id = "loot_serrador_do_dia_intercalar"
+title = "Dente intercalar"
+description = "Material obtido de Serrador do Dia Intercalar em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_canto_do_oco"]
+script = ExtResource("2")
+id = "loot_canto_do_oco"
+title = "Roseta do oco"
+description = "Material obtido de Canto do Oco em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_baculo_de_bronze_verde"]
+script = ExtResource("2")
+id = "loot_baculo_de_bronze_verde"
+title = "Bucha de bronze"
+description = "Material obtido de Báculo de Bronze Verde em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_travessa_de_idades"]
+script = ExtResource("2")
+id = "loot_travessa_de_idades"
+title = "Placa de idade antiga"
+description = "Material obtido de Travessa de Idades em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_fuso_branco_de_pedra"]
+script = ExtResource("2")
+id = "loot_fuso_branco_de_pedra"
+title = "Fuso branco"
+description = "Material obtido de Fuso Branco de Pedra em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lume_do_manuscrito"]
+script = ExtResource("2")
+id = "loot_lume_do_manuscrito"
+title = "Selo de manuscrito"
+description = "Material obtido de Lume do Manuscrito em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_copista_dos_ecos"]
+script = ExtResource("2")
+id = "loot_copista_dos_ecos"
+title = "Prisma de eco"
+description = "Material obtido de Copista dos Ecos em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_veu_das_prensas"]
+script = ExtResource("2")
+id = "loot_veu_das_prensas"
+title = "Filamento de véu"
+description = "Material obtido de Véu das Prensas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_jardim_de_tinta"]
+script = ExtResource("2")
+id = "loot_jardim_de_tinta"
+title = "Carga de tinta viva"
+description = "Material obtido de Jardim de Tinta em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_grifo_de_marfim_velado"]
+script = ExtResource("2")
+id = "loot_grifo_de_marfim_velado"
+title = "Placa de marfim fictício"
+description = "Material obtido de Grifo de Marfim Velado em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_bruxa_dos_esquemas"]
+script = ExtResource("2")
+id = "loot_bruxa_dos_esquemas"
+title = "Ficha de esquema"
+description = "Material obtido de Bruxa dos Esquemas em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_acrostal_de_papel"]
+script = ExtResource("2")
+id = "loot_acrostal_de_papel"
+title = "Canto de acrostal"
+description = "Material obtido de Acrostal de Papel em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_rato_do_lodo_luminoso"]
+script = ExtResource("2")
+id = "loot_rato_do_lodo_luminoso"
+title = "Placa de lodo"
+description = "Material obtido de Rato do Lodo Luminoso em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_fenda_de_carvao_violeta"]
+script = ExtResource("2")
+id = "loot_fenda_de_carvao_violeta"
+title = "Nó violeta de carvão"
+description = "Material obtido de Fenda de Carvão Violeta em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_andarilho_pos_cheia"]
+script = ExtResource("2")
+id = "loot_andarilho_pos_cheia"
+title = "Lâmina pós-cheia"
+description = "Material obtido de Andarilho Pós-Cheia em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_pata_de_vala"]
+script = ExtResource("2")
+id = "loot_pata_de_vala"
+title = "Broca de vala"
+description = "Material obtido de Pata de Vala em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_tunica_dos_meios_fios"]
+script = ExtResource("2")
+id = "loot_tunica_dos_meios_fios"
+title = "Sensor semicorrompido"
+description = "Material obtido de Túnica dos Meios-Fios em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_catarrocha_de_ocre_negro"]
+script = ExtResource("2")
+id = "loot_catarrocha_de_ocre_negro"
+title = "Ângulo de ocre negro"
+description = "Material obtido de Catarrocha de Ocre Negro em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_dardo_do_limiar_roxo"]
+script = ExtResource("2")
+id = "loot_dardo_do_limiar_roxo"
+title = "Placa do limiar"
+description = "Material obtido de Dardo do Limiar Roxo em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_polidor_de_zenite"]
+script = ExtResource("2")
+id = "loot_polidor_de_zenite"
+title = "Haste de zênite"
+description = "Material obtido de Polidor de Zênite em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_ocaso_de_sete_pontos"]
+script = ExtResource("2")
+id = "loot_ocaso_de_sete_pontos"
+title = "Fragmento do ocaso"
+description = "Material obtido de Ocaso de Sete Pontos em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_estrela_reversa"]
+script = ExtResource("2")
+id = "loot_estrela_reversa"
+title = "Roseta reversa"
+description = "Material obtido de Estrela Reversa em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_mirante_de_orbita_dupla"]
+script = ExtResource("2")
+id = "loot_mirante_de_orbita_dupla"
+title = "Pináculo de órbita"
+description = "Material obtido de Mirante de Órbita Dupla em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_lagarta_das_sombras"]
+script = ExtResource("2")
+id = "loot_lagarta_das_sombras"
+title = "Cápsula de sombra"
+description = "Material obtido de Lagarta das Sombras em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_asa_do_equinocio"]
+script = ExtResource("2")
+id = "loot_asa_do_equinocio"
+title = "Vértebra do equinócio"
+description = "Material obtido de Asa do Equinócio em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[sub_resource type="Resource" id="loot_monge_dos_astros_baixos"]
+script = ExtResource("2")
+id = "loot_monge_dos_astros_baixos"
+title = "Extremo astral"
+description = "Material obtido de Monge dos Astros Baixos em encontros validados pelo servidor."
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+equipment_slot = ""
+
+[resource]
+script = ExtResource("1")
+definitions = Array[ExtResource("2")]([
+SubResource("ressonancia_lamina"),
+SubResource("ressonancia_couraca"),
+SubResource("ressonancia_condutor"),
+SubResource("ressonancia_selo"),
+SubResource("ressonancia_raid"),
+SubResource("ressonancia_segredo"),
+SubResource("loot_caranguejo_calcita"),
+SubResource("loot_louva_de_lamina"),
+SubResource("loot_toupeira_galena"),
+SubResource("loot_mestre_dente"),
+SubResource("loot_vigia_salmoural"),
+SubResource("loot_arconte_ressonancia"),
+SubResource("loot_coro_das_cisternas"),
+SubResource("loot_cervo_do_brejo"),
+SubResource("loot_queixo_de_jacaranda"),
+SubResource("loot_raposa_do_ocre"),
+SubResource("loot_falcao_das_hortas"),
+SubResource("loot_quebra_casca_de_varzea"),
+SubResource("loot_ratel_da_rabeta"),
+SubResource("loot_lontra_de_vidro"),
+SubResource("loot_bramo_da_serapilheira"),
+SubResource("loot_lesto_dos_cedros"),
+SubResource("loot_aurimetro_do_dossel"),
+SubResource("loot_bagre_de_raiz"),
+SubResource("loot_guarda_fungo_de_polen"),
+SubResource("loot_mariposa_dos_vaus"),
+SubResource("loot_vigilia_dos_brotos"),
+SubResource("loot_aferidor_das_lajes"),
+SubResource("loot_arco_de_mica"),
+SubResource("loot_gargula_penteada"),
+SubResource("loot_marmoreiro_das_fendas"),
+SubResource("loot_batedor_de_morainas"),
+SubResource("loot_pilao_das_encostas"),
+SubResource("loot_ombreira_de_talus"),
+SubResource("loot_fornalha_de_orvalho"),
+SubResource("loot_anel_de_aluvio"),
+SubResource("loot_fole_de_turfa"),
+SubResource("loot_talis_de_argila"),
+SubResource("loot_ligno_da_tempestade"),
+SubResource("loot_vento_dos_quatro_solos"),
+SubResource("loot_limo_em_vigilia"),
+SubResource("loot_raia_do_farol"),
+SubResource("loot_carangola_de_mare"),
+SubResource("loot_branquial_de_sal"),
+SubResource("loot_lula_da_corrente_morta"),
+SubResource("loot_ourico_de_navegacao"),
+SubResource("loot_peixe_flauta_do_estuario"),
+SubResource("loot_escafandro_abissal"),
+SubResource("loot_lava_de_lombo"),
+SubResource("loot_salamandra_de_obsidiana"),
+SubResource("loot_forjador_da_caldeira"),
+SubResource("loot_martelo_de_enxofre"),
+SubResource("loot_cinzel_da_cratera"),
+SubResource("loot_bilha_de_cinzas"),
+SubResource("loot_falcao_piroclastico"),
+SubResource("loot_urso_de_friso"),
+SubResource("loot_fio_de_geada"),
+SubResource("loot_morse_de_crista"),
+SubResource("loot_lanterneira_boreal"),
+SubResource("loot_lince_de_neve_velha"),
+SubResource("loot_corvo_da_mascara_branca"),
+SubResource("loot_batente_do_degelo"),
+SubResource("loot_ampola_de_gipsita"),
+SubResource("loot_corte_de_dolomita"),
+SubResource("loot_no_de_quartzo"),
+SubResource("loot_vidraca_percussora"),
+SubResource("loot_drusa_dos_meandros"),
+SubResource("loot_morsa_de_ametista"),
+SubResource("loot_vulto_da_cavidade_rosa"),
+SubResource("loot_contador_de_dentes"),
+SubResource("loot_bastidor_de_cobre"),
+SubResource("loot_sinaleiro_de_pinhao"),
+SubResource("loot_puntao_de_cartografo"),
+SubResource("loot_portico_dos_calibradores"),
+SubResource("loot_varredor_de_fios"),
+SubResource("loot_curto_da_oficina_surda"),
+SubResource("loot_atravessa_veios"),
+SubResource("loot_lagarto_de_cornija"),
+SubResource("loot_saca_argila"),
+SubResource("loot_dedos_de_arenito"),
+SubResource("loot_ferrao_da_escavacao"),
+SubResource("loot_parede_de_tres_cotas"),
+SubResource("loot_erosor_de_bolsao"),
+SubResource("loot_nacar_da_corrente_alta"),
+SubResource("loot_cascavel_das_ancoras"),
+SubResource("loot_draco_dos_tres_diques"),
+SubResource("loot_lamina_de_vela_parda"),
+SubResource("loot_garca_de_brasa_mansa"),
+SubResource("loot_serpe_do_lastro"),
+SubResource("loot_ovo_andante_das_copas"),
+SubResource("loot_porteiro_do_calendario"),
+SubResource("loot_herdeiro_das_balizas"),
+SubResource("loot_serrador_do_dia_intercalar"),
+SubResource("loot_canto_do_oco"),
+SubResource("loot_baculo_de_bronze_verde"),
+SubResource("loot_travessa_de_idades"),
+SubResource("loot_fuso_branco_de_pedra"),
+SubResource("loot_lume_do_manuscrito"),
+SubResource("loot_copista_dos_ecos"),
+SubResource("loot_veu_das_prensas"),
+SubResource("loot_jardim_de_tinta"),
+SubResource("loot_grifo_de_marfim_velado"),
+SubResource("loot_bruxa_dos_esquemas"),
+SubResource("loot_acrostal_de_papel"),
+SubResource("loot_rato_do_lodo_luminoso"),
+SubResource("loot_fenda_de_carvao_violeta"),
+SubResource("loot_andarilho_pos_cheia"),
+SubResource("loot_pata_de_vala"),
+SubResource("loot_tunica_dos_meios_fios"),
+SubResource("loot_catarrocha_de_ocre_negro"),
+SubResource("loot_dardo_do_limiar_roxo"),
+SubResource("loot_polidor_de_zenite"),
+SubResource("loot_ocaso_de_sete_pontos"),
+SubResource("loot_estrela_reversa"),
+SubResource("loot_mirante_de_orbita_dupla"),
+SubResource("loot_lagarta_das_sombras"),
+SubResource("loot_asa_do_equinocio"),
+SubResource("loot_monge_dos_astros_baixos")
+])

@@ -1,0 +1,3480 @@
+[gd_resource type="Resource" load_steps=115 format=3]
+
+[ext_resource type="Script" path="res://combat/creatures/catalog.gd" id="1"]
+[ext_resource type="Script" path="res://combat/creatures/species.gd" id="2"]
+
+[sub_resource type="Resource" id="caranguejo_calcita"]
+script = ExtResource("2")
+id = "caranguejo_calcita"
+title = "Caranguejo de Calcita"
+category = "Criaturas cristalinas"
+habitat = "Galeria Cristalina"
+description = "Escava sedimento com a garra larga e recua quando perde parte da concha. Os limpadores da galeria reconhecem as marcas da pá em poças rasas."
+body = "crab"
+feature = "luz"
+pigment = Color(0.2824, 0.6588, 0.6196, 1)
+mineral = Color(0.7216, 0.3843, 0.9569, 1)
+texture_family = "calcite"
+size = 0.93
+vitality = 34
+speed = 2.8
+sight = 6.0
+leash = 9.0
+behavior = "skittish"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_caranguejo_calcita"
+rare_item = ""
+experience = 14
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 1.92, "width": 0.73, "damage": 9, "windup": 0.67, "element": "physical"},
+{"shape": "line", "reach": 3.3, "width": 0.53, "damage": 13, "windup": 0.92, "element": "ice", "charge": 1.4}
+])
+
+[sub_resource type="Resource" id="louva_de_lamina"]
+script = ExtResource("2")
+id = "louva_de_lamina"
+title = "Louva-de-Lâmina"
+category = "Criaturas cristalinas"
+habitat = "Galeria Cristalina"
+description = "Persegue quem quebra as estalactites. As patas dianteiras atacam em linha e miram um segundo jogador por vez quando atraídas pela movimentação."
+body = "mantis"
+feature = "antenas"
+pigment = Color(0.7294, 0.6118, 0.4588, 1)
+mineral = Color(1.0, 0.7765, 0.4235, 1)
+texture_family = "calcite"
+size = 1.02
+vitality = 46
+speed = 3.05
+sight = 6.8
+leash = 10.0
+behavior = "pack"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_louva_de_lamina"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.3, "width": 0.54, "damage": 13, "windup": 0.72, "element": "arcane"},
+{"shape": "rect", "reach": 1.9, "width": 0.75, "damage": 15, "windup": 0.89, "element": "physical", "aimed": true}
+])
+
+[sub_resource type="Resource" id="toupeira_galena"]
+script = ExtResource("2")
+id = "toupeira_galena"
+title = "Toupeira de Galena"
+category = "Criaturas subterrâneas"
+habitat = "Galeria Cristalina"
+description = "O solo vibra antes do avanço da broca. Fica imóvel junto a degraus escuros e abre um segundo túnel quando o primeiro se fecha."
+body = "mole"
+feature = "armadura"
+pigment = Color(0.5843, 0.4588, 0.4078, 1)
+mineral = Color(0.6471, 0.7255, 0.8667, 1)
+texture_family = "calcite"
+size = 1.0
+vitality = 52
+speed = 2.75
+sight = 7.5
+leash = 11.0
+behavior = "ambush"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_toupeira_galena"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 3.8, "width": 0.65, "damage": 15, "windup": 0.82, "element": "physical", "charge": 2.1},
+{"shape": "circle", "reach": 2.5, "width": 0, "damage": 12, "windup": 0.91, "element": "lightning", "aimed": true}
+])
+
+[sub_resource type="Resource" id="mestre_dente"]
+script = ExtResource("2")
+id = "mestre_dente"
+title = "Mestre Dente de Galena"
+category = "Criaturas subterrâneas"
+habitat = "Galeria Cristalina"
+description = "O construtor do antigo desvio cobre a broca com placas duplas. Alterna corrida, guarda e um desabamento que deixa o centro seguro."
+body = "mole"
+feature = "chifres"
+pigment = Color(0.3529, 0.3098, 0.4235, 1)
+mineral = Color(1.0, 0.7216, 0.3804, 1)
+texture_family = "calcite"
+size = 1.44
+vitality = 112
+speed = 2.35
+sight = 8.0
+leash = 13.0
+behavior = "armored"
+rank = "mini"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_mestre_dente"
+rare_item = "ressonancia_couraca"
+experience = 55
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 6.5, "width": 0.84, "damage": 23, "windup": 1.1, "element": "physical", "charge": 2.9},
+{"shape": "ring", "reach": 4.4, "width": 1.55, "damage": 24, "windup": 1.25, "element": "lightning"},
+{"shape": "cone", "reach": 3.5, "width": 0.94, "damage": 20, "windup": 0.9, "element": "fire"}
+])
+
+[sub_resource type="Resource" id="vigia_salmoural"]
+script = ExtResource("2")
+id = "vigia_salmoural"
+title = "Vigia Salmoural"
+category = "Criaturas aquáticas"
+habitat = "Cisterna das Marés"
+description = "Vigia das câmaras profundas. O lodo endurece nas juntas e o selo condutor dispara ao longo da antiga régua de nível."
+body = "guardian"
+feature = "leque"
+pigment = Color(0.298, 0.4706, 0.498, 1)
+mineral = Color(0.5059, 1.0, 0.9412, 1)
+texture_family = "scales"
+size = 1.31
+vitality = 96
+speed = 2.38
+sight = 8.0
+leash = 13.0
+behavior = "marksman"
+rank = "mini"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_vigia_salmoural"
+rare_item = "ressonancia_couraca"
+experience = 52
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 7.4, "width": 0.68, "damage": 20, "windup": 1.03, "element": "lightning"},
+{"shape": "circle", "reach": 2.15, "width": 0, "damage": 18, "windup": 0.96, "element": "ice", "aimed": true},
+{"shape": "rect", "reach": 2.6, "width": 0.74, "damage": 19, "windup": 0.94, "element": "physical"}
+])
+
+[sub_resource type="Resource" id="arconte_ressonancia"]
+script = ExtResource("2")
+id = "arconte_ressonancia"
+title = "Arconte da Ressonância"
+category = "Guardiões ancestrais"
+habitat = "Galeria Cristalina"
+description = "Guardava o ritmo dos boletins da Central. Desaprendeu a reconhecer as margens após a Fragmentação e hoje preserva o arquivo com ondas, braços de contrapeso e fragmentos invocados."
+body = "resonator"
+feature = "luz"
+pigment = Color(0.6118, 0.5059, 0.3725, 1)
+mineral = Color(0.4471, 0.9765, 0.9255, 1)
+texture_family = "calcite"
+size = 1.55
+vitality = 206
+speed = 2.0
+sight = 17.0
+leash = 21.0
+behavior = "territorial"
+rank = "boss"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_arconte_ressonancia"
+rare_item = "ressonancia_lamina"
+experience = 140
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 10, "width": 0.66, "damage": 24, "windup": 1.21, "element": "physical"},
+{"shape": "ring", "reach": 9.3, "width": 3.1, "damage": 26, "windup": 1.45, "element": "arcane"},
+{"shape": "cross", "reach": 10.9, "width": 1.0, "damage": 28, "windup": 1.28, "element": "lightning"},
+{"shape": "circle", "reach": 3.1, "width": 0, "damage": 26, "windup": 1.19, "element": "fire", "aimed": true}
+])
+
+[sub_resource type="Resource" id="coro_das_cisternas"]
+script = ExtResource("2")
+id = "coro_das_cisternas"
+title = "Coro da Salmoura"
+category = "Guardiões ancestrais"
+habitat = "Cisterna das Marés"
+description = "Matrizes submersas unidas por uma voz incompleta. Seus braços tentam corrigir uma pressão que só o Guardião anterior ainda media."
+body = "chorus"
+feature = "leque"
+pigment = Color(0.2863, 0.4157, 0.5098, 1)
+mineral = Color(0.7216, 0.949, 1.0, 1)
+texture_family = "metal"
+size = 1.57
+vitality = 219
+speed = 2.0
+sight = 17.0
+leash = 21.0
+behavior = "territorial"
+rank = "boss"
+weakness = "fire"
+resistance = "ice"
+material_item = "loot_coro_das_cisternas"
+rare_item = "ressonancia_condutor"
+experience = 155
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 5.8, "width": 1.47, "damage": 24, "windup": 1.22, "element": "ice"},
+{"shape": "ring", "reach": 9.4, "width": 2.82, "damage": 26, "windup": 1.41, "element": "physical"},
+{"shape": "line", "reach": 11, "width": 1.16, "damage": 28, "windup": 1.17, "element": "lightning"},
+{"shape": "circle", "reach": 3.04, "width": 0, "damage": 24, "windup": 1.1, "element": "arcane", "aimed": true}
+])
+
+[sub_resource type="Resource" id="cervo_do_brejo"]
+script = ExtResource("2")
+id = "cervo_do_brejo"
+title = "Cervo do Brejo"
+category = "Animais selvagens"
+habitat = "Vale do Despertar"
+description = "Rompe taboas para correr até a trilha seca."
+body = "beast"
+feature = "chifres"
+pigment = Color(0.5765, 0.4588, 0.3294, 1)
+mineral = Color(0.8588, 0.7608, 0.5686, 1)
+texture_family = "leather"
+size = 0.82
+vitality = 32
+speed = 3.15
+sight = 6.2
+leash = 9.4
+behavior = "skittish"
+rank = "common"
+weakness = "ice"
+resistance = "nature"
+material_item = "loot_cervo_do_brejo"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.85, "width": 0.69, "damage": 9, "windup": 0.63, "element": "physical", "label": "Varredura angular · Ponta"},
+{"shape": "line", "reach": 4.94, "width": 0.56, "damage": 13, "windup": 0.92, "element": "physical", "label": "Projeção em linha · Ponta", "charge": 2.1}
+])
+structure = 1
+
+[sub_resource type="Resource" id="queixo_de_jacaranda"]
+script = ExtResource("2")
+id = "queixo_de_jacaranda"
+title = "Queixo-de-Jacarandá"
+category = "Animais selvagens"
+habitat = "Vale do Despertar"
+description = "Usa a mandíbula longa para separar raízes enterradas."
+body = "beast"
+feature = "crista"
+pigment = Color(0.5765, 0.4588, 0.3294, 1)
+mineral = Color(0.8588, 0.7608, 0.5686, 1)
+texture_family = "leather"
+size = 1.09
+vitality = 53
+speed = 2.43
+sight = 6.2
+leash = 10.120000000000001
+behavior = "territorial"
+rank = "common"
+weakness = "ice"
+resistance = "nature"
+material_item = "loot_queixo_de_jacaranda"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.62, "damage": 11, "windup": 0.82, "element": "physical", "label": "Projeção em linha · Lasca"},
+{"shape": "rect", "reach": 3.31, "width": 0.97, "damage": 15, "windup": 1.1, "element": "ice", "label": "Golpe nos flancos · Lasca", "aimed": true}
+])
+structure = 2
+
+[sub_resource type="Resource" id="raposa_do_ocre"]
+script = ExtResource("2")
+id = "raposa_do_ocre"
+title = "Raposa do Ocre"
+category = "Animais selvagens"
+habitat = "Vale do Despertar"
+description = "Cobre os rastros com a cauda antes de atacar de lado."
+body = "beast"
+feature = "leque"
+pigment = Color(0.5765, 0.4588, 0.3294, 1)
+mineral = Color(0.8588, 0.7608, 0.5686, 1)
+texture_family = "leather"
+size = 0.82
+vitality = 53
+speed = 2.98
+sight = 6.2
+leash = 10.84
+behavior = "ambush"
+rank = "common"
+weakness = "ice"
+resistance = "nature"
+material_item = "loot_raposa_do_ocre"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 3.09, "width": 0.81, "damage": 13, "windup": 1.01, "element": "physical", "label": "Varredura angular · Mecha"},
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 17, "windup": 0.72, "element": "fire", "label": "Impacto circular · Mecha", "aimed": true}
+])
+structure = 3
+
+[sub_resource type="Resource" id="falcao_das_hortas"]
+script = ExtResource("2")
+id = "falcao_das_hortas"
+title = "Falcão das Hortas"
+category = "Animais selvagens"
+habitat = "Vale do Despertar"
+description = "Abre a asa rente à horta para assustar os roedores."
+body = "dragon"
+feature = "luz"
+pigment = Color(0.5765, 0.4588, 0.3294, 1)
+mineral = Color(0.8588, 0.7608, 0.5686, 1)
+texture_family = "leather"
+size = 1.09
+vitality = 49
+speed = 2.67
+sight = 6.2
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "ice"
+resistance = "nature"
+material_item = "loot_falcao_das_hortas"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 5.06, "width": 0.56, "damage": 15, "windup": 0.63, "element": "physical", "label": "Projeção em linha · Pena"},
+{"shape": "circle", "reach": 2.87, "width": 0.0, "damage": 19, "windup": 0.92, "element": "arcane", "label": "Impacto circular · Pena", "aimed": true}
+])
+structure = 4
+
+[sub_resource type="Resource" id="quebra_casca_de_varzea"]
+script = ExtResource("2")
+id = "quebra_casca_de_varzea"
+title = "Quebra-Casca de Várzea"
+category = "Animais selvagens"
+habitat = "Vale do Despertar"
+description = "Prende no casco a pedra usada para abrir nozes."
+body = "crab"
+feature = "armadura"
+pigment = Color(0.5765, 0.4588, 0.3294, 1)
+mineral = Color(0.8588, 0.7608, 0.5686, 1)
+texture_family = "leather"
+size = 0.82
+vitality = 57
+speed = 2.22
+sight = 6.2
+leash = 10.120000000000001
+behavior = "armored"
+rank = "common"
+weakness = "ice"
+resistance = "nature"
+material_item = "loot_quebra_casca_de_varzea"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 2.95, "width": 0.97, "damage": 17, "windup": 0.82, "element": "physical", "label": "Golpe nos flancos · Guarda"},
+{"shape": "cone", "reach": 3.09, "width": 0.75, "damage": 9, "windup": 1.1, "element": "lightning", "label": "Varredura angular · Guarda"}
+])
+structure = 5
+
+[sub_resource type="Resource" id="ratel_da_rabeta"]
+script = ExtResource("2")
+id = "ratel_da_rabeta"
+title = "Ratel da Rabeta"
+category = "Animais selvagens"
+habitat = "Vale do Despertar"
+description = "Bate a cauda rígida em troncos para convocar sua toca."
+body = "mole"
+feature = "antenas"
+pigment = Color(0.5765, 0.4588, 0.3294, 1)
+mineral = Color(0.8588, 0.7608, 0.5686, 1)
+texture_family = "leather"
+size = 1.09
+vitality = 45
+speed = 3.08
+sight = 6.2
+leash = 10.84
+behavior = "pack"
+rank = "common"
+weakness = "ice"
+resistance = "nature"
+material_item = "loot_ratel_da_rabeta"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.57, "width": 0.82, "damage": 19, "windup": 1.01, "element": "physical", "label": "Descarga em cruz · Esporão"},
+{"shape": "line", "reach": 5.06, "width": 0.68, "damage": 11, "windup": 0.72, "element": "nature", "label": "Projeção em linha · Esporão"}
+])
+structure = 6
+
+[sub_resource type="Resource" id="lontra_de_vidro"]
+script = ExtResource("2")
+id = "lontra_de_vidro"
+title = "Lontra de Vidro"
+category = "Animais selvagens"
+habitat = "Vale do Despertar"
+description = "Empilha seixos sob a passarela antes de correr à água."
+body = "fish"
+feature = "espinhos"
+pigment = Color(0.5765, 0.4588, 0.3294, 1)
+mineral = Color(0.8588, 0.7608, 0.5686, 1)
+texture_family = "leather"
+size = 0.82
+vitality = 47
+speed = 3.15
+sight = 6.2
+leash = 9.4
+behavior = "skittish"
+rank = "common"
+weakness = "ice"
+resistance = "nature"
+material_item = "loot_lontra_de_vidro"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 9, "windup": 0.63, "element": "physical", "label": "Impacto circular · Seixo"},
+{"shape": "rect", "reach": 2.95, "width": 0.91, "damage": 13, "windup": 0.92, "element": "physical", "label": "Golpe nos flancos · Seixo", "aimed": true}
+])
+structure = 7
+
+[sub_resource type="Resource" id="bramo_da_serapilheira"]
+script = ExtResource("2")
+id = "bramo_da_serapilheira"
+title = "Bramo da Serapilheira"
+category = "Criaturas florestais"
+habitat = "Floresta Primordial"
+description = "Carrega folhas caídas e espalha sementes ao flexionar as costas."
+body = "sprout"
+feature = "leque"
+pigment = Color(0.2863, 0.3882, 0.2784, 1)
+mineral = Color(0.7176, 0.8588, 0.5098, 1)
+texture_family = "bark"
+size = 0.91
+vitality = 39
+speed = 2.94
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_bramo_da_serapilheira"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.85, "width": 0.75, "damage": 12, "windup": 0.72, "element": "nature", "label": "Varredura angular · Nó"},
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 16, "windup": 1.01, "element": "ice", "label": "Impacto circular · Nó", "aimed": true}
+])
+structure = 8
+
+[sub_resource type="Resource" id="lesto_dos_cedros"]
+script = ExtResource("2")
+id = "lesto_dos_cedros"
+title = "Lesto dos Cedros"
+category = "Criaturas florestais"
+habitat = "Floresta Primordial"
+description = "Imita os galhos de cedro com braços articulados."
+body = "mantis"
+feature = "espinhos"
+pigment = Color(0.2863, 0.3882, 0.2784, 1)
+mineral = Color(0.7176, 0.8588, 0.5098, 1)
+texture_family = "bark"
+size = 1.18
+vitality = 50
+speed = 2.91
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "ambush"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_lesto_dos_cedros"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.68, "damage": 14, "windup": 0.92, "element": "nature", "label": "Projeção em linha · Lâmina", "charge": 2.1},
+{"shape": "cone", "reach": 3.21, "width": 0.81, "damage": 18, "windup": 0.63, "element": "fire", "label": "Varredura angular · Lâmina"}
+])
+structure = 9
+
+[sub_resource type="Resource" id="aurimetro_do_dossel"]
+script = ExtResource("2")
+id = "aurimetro_do_dossel"
+title = "Aurímetro do Dossel"
+category = "Criaturas florestais"
+habitat = "Floresta Primordial"
+description = "Orienta as duas antenas para as linhas de luz do dossel."
+body = "guardian"
+feature = "antenas"
+pigment = Color(0.2863, 0.3882, 0.2784, 1)
+mineral = Color(0.7176, 0.8588, 0.5098, 1)
+texture_family = "bark"
+size = 0.91
+vitality = 46
+speed = 2.81
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "marksman"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_aurimetro_do_dossel"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.94, "width": 0.56, "damage": 16, "windup": 1.1, "element": "nature", "label": "Projeção em linha · Antena"},
+{"shape": "ring", "reach": 4.6, "width": 1.49, "damage": 20, "windup": 0.82, "element": "arcane", "label": "Anel de afastamento · Antena"}
+])
+structure = 10
+
+[sub_resource type="Resource" id="bagre_de_raiz"]
+script = ExtResource("2")
+id = "bagre_de_raiz"
+title = "Bagre de Raiz"
+category = "Criaturas florestais"
+habitat = "Floresta Primordial"
+description = "Avança com as barbatanas cortantes sob a margem alagada."
+body = "fish"
+feature = "chifres"
+pigment = Color(0.2863, 0.3882, 0.2784, 1)
+mineral = Color(0.7176, 0.8588, 0.5098, 1)
+texture_family = "bark"
+size = 1.18
+vitality = 47
+speed = 2.36
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_bagre_de_raiz"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.31, "width": 0.97, "damage": 18, "windup": 0.72, "element": "nature", "label": "Golpe nos flancos · Barbatana"},
+{"shape": "cone", "reach": 2.97, "width": 0.75, "damage": 10, "windup": 1.01, "element": "lightning", "label": "Varredura angular · Barbatana"}
+])
+structure = 11
+
+[sub_resource type="Resource" id="guarda_fungo_de_polen"]
+script = ExtResource("2")
+id = "guarda_fungo_de_polen"
+title = "Guarda-Fungo de Pólen"
+category = "Criaturas florestais"
+habitat = "Floresta Primordial"
+description = "Libera um disco de pólen e protege a borda do micélio."
+body = "sprout"
+feature = "armadura"
+pigment = Color(0.2863, 0.3882, 0.2784, 1)
+mineral = Color(0.7176, 0.8588, 0.5098, 1)
+texture_family = "bark"
+size = 0.91
+vitality = 60
+speed = 2.22
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "armored"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_guarda_fungo_de_polen"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.6, "width": 1.61, "damage": 20, "windup": 0.92, "element": "nature", "label": "Anel de afastamento · Disco"},
+{"shape": "cross", "reach": 4.69, "width": 0.82, "damage": 12, "windup": 0.63, "element": "nature", "label": "Descarga em cruz · Disco"}
+])
+structure = 12
+
+[sub_resource type="Resource" id="mariposa_dos_vaus"]
+script = ExtResource("2")
+id = "mariposa_dos_vaus"
+title = "Mariposa dos Vaus"
+category = "Criaturas florestais"
+habitat = "Floresta Primordial"
+description = "Concentra escamas na ponta da asa para cruzar o vau."
+body = "dragon"
+feature = "crista"
+pigment = Color(0.2863, 0.3882, 0.2784, 1)
+mineral = Color(0.7176, 0.8588, 0.5098, 1)
+texture_family = "bark"
+size = 1.18
+vitality = 44
+speed = 3.29
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "skittish"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_mariposa_dos_vaus"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.87, "width": 0.0, "damage": 10, "windup": 1.1, "element": "nature", "label": "Impacto circular · Membrana"},
+{"shape": "line", "reach": 5.06, "width": 0.56, "damage": 14, "windup": 0.82, "element": "physical", "label": "Projeção em linha · Membrana", "charge": 2.1}
+])
+structure = 13
+
+[sub_resource type="Resource" id="vigilia_dos_brotos"]
+script = ExtResource("2")
+id = "vigilia_dos_brotos"
+title = "Vigília dos Brotos"
+category = "Criaturas florestais"
+habitat = "Floresta Primordial"
+description = "Sete pontos de luz avisam onde o solo está virando mata jovem."
+body = "arcane"
+feature = "luz"
+pigment = Color(0.2863, 0.3882, 0.2784, 1)
+mineral = Color(0.7176, 0.8588, 0.5098, 1)
+texture_family = "bark"
+size = 0.91
+vitality = 54
+speed = 2.94
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_vigilia_dos_brotos"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.69, "width": 0.76, "damage": 12, "windup": 0.72, "element": "nature", "label": "Descarga em cruz · Selo"},
+{"shape": "ring", "reach": 4.6, "width": 1.55, "damage": 16, "windup": 1.01, "element": "ice", "label": "Anel de afastamento · Selo"}
+])
+structure = 14
+
+[sub_resource type="Resource" id="aferidor_das_lajes"]
+script = ExtResource("2")
+id = "aferidor_das_lajes"
+title = "Aferidor das Lajes"
+category = "Golems"
+habitat = "Reino das Montanhas"
+description = "Rearruma vigas de pedra enquanto espera uma carga conhecida."
+body = "golem"
+feature = "armadura"
+pigment = Color(0.3882, 0.4588, 0.5098, 1)
+mineral = Color(0.8275, 0.8902, 0.5765, 1)
+texture_family = "cliff"
+size = 1.0
+vitality = 60
+speed = 2.15
+sight = 7.5
+leash = 9.4
+behavior = "armored"
+rank = "common"
+weakness = "arcane"
+resistance = "ice"
+material_item = "loot_aferidor_das_lajes"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 2.95, "width": 1.03, "damage": 15, "windup": 0.82, "element": "physical", "label": "Golpe nos flancos · Peso"},
+{"shape": "line", "reach": 4.94, "width": 0.68, "damage": 19, "windup": 1.1, "element": "fire", "label": "Projeção em linha · Peso"}
+])
+structure = 15
+
+[sub_resource type="Resource" id="arco_de_mica"]
+script = ExtResource("2")
+id = "arco_de_mica"
+title = "Arco-de-Mica"
+category = "Golems"
+habitat = "Reino das Montanhas"
+description = "Sustenta uma arcada lascada com um escudo de grandes placas de mica."
+body = "guardian"
+feature = "leque"
+pigment = Color(0.3882, 0.4588, 0.5098, 1)
+mineral = Color(0.8275, 0.8902, 0.5765, 1)
+texture_family = "cliff"
+size = 1.27
+vitality = 59
+speed = 2.43
+sight = 7.5
+leash = 10.120000000000001
+behavior = "territorial"
+rank = "common"
+weakness = "arcane"
+resistance = "ice"
+material_item = "loot_arco_de_mica"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.97, "width": 0.69, "damage": 17, "windup": 1.01, "element": "physical", "label": "Varredura angular · Chapa"},
+{"shape": "ring", "reach": 4.96, "width": 1.49, "damage": 9, "windup": 0.72, "element": "arcane", "label": "Anel de afastamento · Chapa"}
+])
+structure = 16
+
+[sub_resource type="Resource" id="gargula_penteada"]
+script = ExtResource("2")
+id = "gargula_penteada"
+title = "Gárgula Penteada"
+category = "Golems"
+habitat = "Reino das Montanhas"
+description = "Dobra a crista contra o granito até o início do mergulho."
+body = "dragon"
+feature = "espinhos"
+pigment = Color(0.3882, 0.4588, 0.5098, 1)
+mineral = Color(0.8275, 0.8902, 0.5765, 1)
+texture_family = "cliff"
+size = 1.0
+vitality = 59
+speed = 2.98
+sight = 7.5
+leash = 10.84
+behavior = "ambush"
+rank = "common"
+weakness = "arcane"
+resistance = "ice"
+material_item = "loot_gargula_penteada"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.94, "width": 0.62, "damage": 19, "windup": 0.63, "element": "physical", "label": "Projeção em linha · Dente", "charge": 2.1},
+{"shape": "cone", "reach": 2.85, "width": 0.75, "damage": 11, "windup": 0.92, "element": "lightning", "label": "Varredura angular · Dente"}
+])
+structure = 17
+
+[sub_resource type="Resource" id="marmoreiro_das_fendas"]
+script = ExtResource("2")
+id = "marmoreiro_das_fendas"
+title = "Marmoreiro das Fendas"
+category = "Golems"
+habitat = "Reino das Montanhas"
+description = "Abre juntas antigas com o chanfro cônico da cabeça."
+body = "mole"
+feature = "crista"
+pigment = Color(0.3882, 0.4588, 0.5098, 1)
+mineral = Color(0.8275, 0.8902, 0.5765, 1)
+texture_family = "cliff"
+size = 1.27
+vitality = 50
+speed = 2.36
+sight = 7.5
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "arcane"
+resistance = "ice"
+material_item = "loot_marmoreiro_das_fendas"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 5.06, "width": 0.68, "damage": 9, "windup": 0.82, "element": "physical", "label": "Projeção em linha · Cinzel"},
+{"shape": "cross", "reach": 4.57, "width": 0.82, "damage": 13, "windup": 1.1, "element": "nature", "label": "Descarga em cruz · Cinzel"}
+])
+structure = 18
+
+[sub_resource type="Resource" id="batedor_de_morainas"]
+script = ExtResource("2")
+id = "batedor_de_morainas"
+title = "Batedor de Morainas"
+category = "Golems"
+habitat = "Reino das Montanhas"
+description = "Chama os outros blocos batendo o chifre na pedra."
+body = "golem"
+feature = "chifres"
+pigment = Color(0.3882, 0.4588, 0.5098, 1)
+mineral = Color(0.8275, 0.8902, 0.5765, 1)
+texture_family = "cliff"
+size = 1.0
+vitality = 45
+speed = 3.01
+sight = 7.5
+leash = 10.120000000000001
+behavior = "pack"
+rank = "common"
+weakness = "arcane"
+resistance = "ice"
+material_item = "loot_batedor_de_morainas"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 11, "windup": 1.01, "element": "physical", "label": "Impacto circular · Testemunho"},
+{"shape": "cone", "reach": 3.09, "width": 0.69, "damage": 15, "windup": 0.72, "element": "physical", "label": "Varredura angular · Testemunho"}
+])
+structure = 19
+
+[sub_resource type="Resource" id="pilao_das_encostas"]
+script = ExtResource("2")
+id = "pilao_das_encostas"
+title = "Pilão das Encostas"
+category = "Golems"
+habitat = "Reino das Montanhas"
+description = "Sua base larga marca os limites de uma antiga passagem."
+body = "volcanic"
+feature = "luz"
+pigment = Color(0.3882, 0.4588, 0.5098, 1)
+mineral = Color(0.8275, 0.8902, 0.5765, 1)
+texture_family = "cliff"
+size = 1.27
+vitality = 69
+speed = 2.29
+sight = 7.5
+leash = 10.84
+behavior = "armored"
+rank = "common"
+weakness = "arcane"
+resistance = "ice"
+material_item = "loot_pilao_das_encostas"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.72, "width": 1.55, "damage": 13, "windup": 0.63, "element": "physical", "label": "Anel de afastamento · Base"},
+{"shape": "rect", "reach": 3.31, "width": 0.97, "damage": 17, "windup": 0.92, "element": "ice", "label": "Golpe nos flancos · Base", "aimed": true}
+])
+structure = 20
+
+[sub_resource type="Resource" id="ombreira_de_talus"]
+script = ExtResource("2")
+id = "ombreira_de_talus"
+title = "Ombreira de Tálus"
+category = "Golems"
+habitat = "Reino das Montanhas"
+description = "Orientadores de cobre detectam deslocamentos da encosta."
+body = "beast"
+feature = "antenas"
+pigment = Color(0.3882, 0.4588, 0.5098, 1)
+mineral = Color(0.8275, 0.8902, 0.5765, 1)
+texture_family = "cliff"
+size = 1.0
+vitality = 32
+speed = 3.15
+sight = 7.5
+leash = 9.4
+behavior = "skittish"
+rank = "common"
+weakness = "arcane"
+resistance = "ice"
+material_item = "loot_ombreira_de_talus"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.69, "width": 0.82, "damage": 15, "windup": 0.82, "element": "physical", "label": "Descarga em cruz · Ombreira"},
+{"shape": "line", "reach": 4.7, "width": 0.68, "damage": 19, "windup": 1.1, "element": "fire", "label": "Projeção em linha · Ombreira", "charge": 2.1}
+])
+structure = 21
+
+[sub_resource type="Resource" id="fornalha_de_orvalho"]
+script = ExtResource("2")
+id = "fornalha_de_orvalho"
+title = "Fornalha de Orvalho"
+category = "Elementais"
+habitat = "Bosque dos Elementos"
+description = "Reúne gotas ao redor de uma lâmina de pedra porosa."
+body = "elemental"
+feature = "crista"
+pigment = Color(0.3647, 0.5569, 0.4745, 1)
+mineral = Color(0.8235, 0.9529, 0.6902, 1)
+texture_family = "mud"
+size = 1.09
+vitality = 40
+speed = 2.67
+sight = 6.2
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "fire"
+resistance = "lightning"
+material_item = "loot_fornalha_de_orvalho"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 18, "windup": 0.92, "element": "nature", "label": "Impacto circular · Núcleo"},
+{"shape": "line", "reach": 4.94, "width": 0.56, "damage": 10, "windup": 0.63, "element": "arcane", "label": "Projeção em linha · Núcleo"}
+])
+structure = 22
+
+[sub_resource type="Resource" id="anel_de_aluvio"]
+script = ExtResource("2")
+id = "anel_de_aluvio"
+title = "Anel de Alúvio"
+category = "Elementais"
+habitat = "Bosque dos Elementos"
+description = "Cerca os depósitos com cinco placas de aluvião."
+body = "astral"
+feature = "armadura"
+pigment = Color(0.3647, 0.5569, 0.4745, 1)
+mineral = Color(0.8235, 0.9529, 0.6902, 1)
+texture_family = "mud"
+size = 0.82
+vitality = 62
+speed = 2.43
+sight = 6.2
+leash = 10.120000000000001
+behavior = "territorial"
+rank = "common"
+weakness = "fire"
+resistance = "lightning"
+material_item = "loot_anel_de_aluvio"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.72, "width": 1.55, "damage": 20, "windup": 1.1, "element": "nature", "label": "Anel de afastamento · Anel"},
+{"shape": "rect", "reach": 3.31, "width": 0.97, "damage": 12, "windup": 0.82, "element": "lightning", "label": "Golpe nos flancos · Anel", "aimed": true}
+])
+structure = 23
+
+[sub_resource type="Resource" id="fole_de_turfa"]
+script = ExtResource("2")
+id = "fole_de_turfa"
+title = "Fole de Turfa"
+category = "Elementais"
+habitat = "Bosque dos Elementos"
+description = "Fecha os poros quando escuta passadas no chão úmido."
+body = "sprout"
+feature = "luz"
+pigment = Color(0.3647, 0.5569, 0.4745, 1)
+mineral = Color(0.8235, 0.9529, 0.6902, 1)
+texture_family = "mud"
+size = 1.09
+vitality = 41
+speed = 2.98
+sight = 6.2
+leash = 10.84
+behavior = "ambush"
+rank = "common"
+weakness = "fire"
+resistance = "lightning"
+material_item = "loot_fole_de_turfa"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 3.09, "width": 0.81, "damage": 10, "windup": 0.72, "element": "nature", "label": "Varredura angular · Poro"},
+{"shape": "ring", "reach": 4.6, "width": 1.61, "damage": 14, "windup": 1.01, "element": "nature", "label": "Anel de afastamento · Poro"}
+])
+structure = 24
+
+[sub_resource type="Resource" id="talis_de_argila"]
+script = ExtResource("2")
+id = "talis_de_argila"
+title = "Talis de Argila"
+category = "Elementais"
+habitat = "Bosque dos Elementos"
+description = "Encurta o corpo para entrar nos poros da argila seca."
+body = "burrower"
+feature = "espinhos"
+pigment = Color(0.3647, 0.5569, 0.4745, 1)
+mineral = Color(0.8235, 0.9529, 0.6902, 1)
+texture_family = "mud"
+size = 0.82
+vitality = 38
+speed = 3.15
+sight = 6.2
+leash = 9.4
+behavior = "skittish"
+rank = "common"
+weakness = "fire"
+resistance = "lightning"
+material_item = "loot_talis_de_argila"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.31, "width": 0.91, "damage": 12, "windup": 0.92, "element": "nature", "label": "Golpe nos flancos · Disco"},
+{"shape": "circle", "reach": 2.87, "width": 0.0, "damage": 16, "windup": 0.63, "element": "physical", "label": "Impacto circular · Disco", "aimed": true}
+])
+structure = 25
+
+[sub_resource type="Resource" id="ligno_da_tempestade"]
+script = ExtResource("2")
+id = "ligno_da_tempestade"
+title = "Ligno da Tempestade"
+category = "Elementais"
+habitat = "Bosque dos Elementos"
+description = "Os braços de madeira abrem caminho para a descarga do topo."
+body = "guardian"
+feature = "chifres"
+pigment = Color(0.3647, 0.5569, 0.4745, 1)
+mineral = Color(0.8235, 0.9529, 0.6902, 1)
+texture_family = "mud"
+size = 1.09
+vitality = 48
+speed = 3.01
+sight = 6.2
+leash = 10.120000000000001
+behavior = "pack"
+rank = "common"
+weakness = "fire"
+resistance = "lightning"
+material_item = "loot_ligno_da_tempestade"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.45, "width": 0.76, "damage": 14, "windup": 1.1, "element": "nature", "label": "Descarga em cruz · Ramo"},
+{"shape": "line", "reach": 4.94, "width": 0.62, "damage": 18, "windup": 0.82, "element": "ice", "label": "Projeção em linha · Ramo"}
+])
+structure = 26
+
+[sub_resource type="Resource" id="vento_dos_quatro_solos"]
+script = ExtResource("2")
+id = "vento_dos_quatro_solos"
+title = "Vento dos Quatro Solos"
+category = "Elementais"
+habitat = "Bosque dos Elementos"
+description = "Vira os sensores antes de acelerar sobre a parcela exposta."
+body = "arcane"
+feature = "antenas"
+pigment = Color(0.3647, 0.5569, 0.4745, 1)
+mineral = Color(0.8235, 0.9529, 0.6902, 1)
+texture_family = "mud"
+size = 0.82
+vitality = 49
+speed = 2.81
+sight = 6.2
+leash = 10.84
+behavior = "marksman"
+rank = "common"
+weakness = "fire"
+resistance = "lightning"
+material_item = "loot_vento_dos_quatro_solos"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.68, "damage": 16, "windup": 0.72, "element": "nature", "label": "Projeção em linha · Fita"},
+{"shape": "cross", "reach": 4.81, "width": 0.82, "damage": 20, "windup": 1.01, "element": "fire", "label": "Descarga em cruz · Fita"}
+])
+structure = 27
+
+[sub_resource type="Resource" id="limo_em_vigilia"]
+script = ExtResource("2")
+id = "limo_em_vigilia"
+title = "Limo em Vigília"
+category = "Elementais"
+habitat = "Bosque dos Elementos"
+description = "As placas úmidas ficam eretas quando deixa o abrigo."
+body = "crab"
+feature = "leque"
+pigment = Color(0.3647, 0.5569, 0.4745, 1)
+mineral = Color(0.8235, 0.9529, 0.6902, 1)
+texture_family = "mud"
+size = 1.09
+vitality = 57
+speed = 2.15
+sight = 6.2
+leash = 9.4
+behavior = "armored"
+rank = "common"
+weakness = "fire"
+resistance = "lightning"
+material_item = "loot_limo_em_vigilia"
+rare_item = ""
+experience = 21
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 18, "windup": 0.92, "element": "nature", "label": "Impacto circular · Escudo"},
+{"shape": "cone", "reach": 2.85, "width": 0.69, "damage": 10, "windup": 0.63, "element": "arcane", "label": "Varredura angular · Escudo"}
+])
+structure = 28
+
+[sub_resource type="Resource" id="raia_do_farol"]
+script = ExtResource("2")
+id = "raia_do_farol"
+title = "Raia do Farol"
+category = "Criaturas aquáticas"
+habitat = "Arquipélago Perdido"
+description = "Desliza com duas barbatanas que tapam a luz por um instante."
+body = "fish"
+feature = "leque"
+pigment = Color(0.3059, 0.502, 0.6039, 1)
+mineral = Color(0.5333, 0.949, 0.9255, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 43
+speed = 2.67
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "lightning"
+resistance = "physical"
+material_item = "loot_raia_do_farol"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.62, "damage": 9, "windup": 1.01, "element": "ice", "label": "Projeção em linha · Vela"},
+{"shape": "rect", "reach": 3.19, "width": 0.97, "damage": 13, "windup": 0.72, "element": "lightning", "label": "Golpe nos flancos · Vela", "aimed": true}
+])
+structure = 29
+
+[sub_resource type="Resource" id="carangola_de_mare"]
+script = ExtResource("2")
+id = "carangola_de_mare"
+title = "Carangola de Maré"
+category = "Criaturas aquáticas"
+habitat = "Arquipélago Perdido"
+description = "Arrasta búzios em volta do próprio casco e avança pelas laterais."
+body = "crab"
+feature = "espinhos"
+pigment = Color(0.3059, 0.502, 0.6039, 1)
+mineral = Color(0.5333, 0.949, 0.9255, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 72
+speed = 2.22
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "armored"
+rank = "common"
+weakness = "lightning"
+resistance = "physical"
+material_item = "loot_carangola_de_mare"
+rare_item = ""
+experience = 22
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.97, "width": 0.81, "damage": 11, "windup": 0.63, "element": "ice", "label": "Varredura angular · Pinça"},
+{"shape": "ring", "reach": 4.96, "width": 1.61, "damage": 15, "windup": 0.92, "element": "nature", "label": "Anel de afastamento · Pinça"}
+])
+structure = 30
+
+[sub_resource type="Resource" id="branquial_de_sal"]
+script = ExtResource("2")
+id = "branquial_de_sal"
+title = "Branquial de Sal"
+category = "Criaturas aquáticas"
+habitat = "Arquipélago Perdido"
+description = "As fendas do pescoço acumulam crostas do canal raso."
+body = "guardian"
+feature = "crista"
+pigment = Color(0.3059, 0.502, 0.6039, 1)
+mineral = Color(0.5333, 0.949, 0.9255, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 50
+speed = 2.5
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "territorial"
+rank = "common"
+weakness = "lightning"
+resistance = "physical"
+material_item = "loot_branquial_de_sal"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.69, "width": 0.7, "damage": 13, "windup": 0.82, "element": "ice", "label": "Descarga em cruz · Grelha"},
+{"shape": "cone", "reach": 2.85, "width": 0.69, "damage": 17, "windup": 1.1, "element": "physical", "label": "Varredura angular · Grelha"}
+])
+structure = 31
+
+[sub_resource type="Resource" id="lula_da_corrente_morta"]
+script = ExtResource("2")
+id = "lula_da_corrente_morta"
+title = "Lula da Corrente Morta"
+category = "Criaturas aquáticas"
+habitat = "Arquipélago Perdido"
+description = "Fica dobrada entre duas correntes antes de soltar jatos de tinta."
+body = "arcane"
+feature = "antenas"
+pigment = Color(0.3059, 0.502, 0.6039, 1)
+mineral = Color(0.5333, 0.949, 0.9255, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 50
+speed = 2.84
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "ambush"
+rank = "common"
+weakness = "lightning"
+resistance = "physical"
+material_item = "loot_lula_da_corrente_morta"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 3.11, "width": 0.0, "damage": 15, "windup": 1.01, "element": "ice", "label": "Impacto circular · Bico"},
+{"shape": "rect", "reach": 3.07, "width": 0.97, "damage": 19, "windup": 0.72, "element": "ice", "label": "Golpe nos flancos · Bico", "aimed": true}
+])
+structure = 32
+
+[sub_resource type="Resource" id="ourico_de_navegacao"]
+script = ExtResource("2")
+id = "ourico_de_navegacao"
+title = "Ouriço de Navegação"
+category = "Criaturas aquáticas"
+habitat = "Arquipélago Perdido"
+description = "Expõe espinhos voltados para a água aberta quando é perturbado."
+body = "elemental"
+feature = "chifres"
+pigment = Color(0.3059, 0.502, 0.6039, 1)
+mineral = Color(0.5333, 0.949, 0.9255, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 47
+speed = 3.22
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "skittish"
+rank = "common"
+weakness = "lightning"
+resistance = "physical"
+material_item = "loot_ourico_de_navegacao"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.6, "width": 1.61, "damage": 17, "windup": 0.63, "element": "ice", "label": "Anel de afastamento · Espinho"},
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 9, "windup": 0.92, "element": "fire", "label": "Impacto circular · Espinho", "aimed": true}
+])
+structure = 33
+
+[sub_resource type="Resource" id="peixe_flauta_do_estuario"]
+script = ExtResource("2")
+id = "peixe_flauta_do_estuario"
+title = "Peixe-Flauta do Estuário"
+category = "Criaturas aquáticas"
+habitat = "Arquipélago Perdido"
+description = "Seu rastro deixa um aviso luminoso reconhecido pelo cardume."
+body = "fish"
+feature = "luz"
+pigment = Color(0.3059, 0.502, 0.6039, 1)
+mineral = Color(0.5333, 0.949, 0.9255, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 36
+speed = 3.08
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "pack"
+rank = "common"
+weakness = "lightning"
+resistance = "physical"
+material_item = "loot_peixe_flauta_do_estuario"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.56, "damage": 19, "windup": 0.82, "element": "ice", "label": "Projeção em linha · Escama"},
+{"shape": "cone", "reach": 3.21, "width": 0.69, "damage": 11, "windup": 1.1, "element": "arcane", "label": "Varredura angular · Escama"}
+])
+structure = 34
+
+[sub_resource type="Resource" id="escafandro_abissal"]
+script = ExtResource("2")
+id = "escafandro_abissal"
+title = "Escafandro Abissal"
+category = "Criaturas aquáticas"
+habitat = "Arquipélago Perdido"
+description = "Trava as válvulas quando a pressão externa aumenta."
+body = "automaton"
+feature = "armadura"
+pigment = Color(0.3059, 0.502, 0.6039, 1)
+mineral = Color(0.5333, 0.949, 0.9255, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 60
+speed = 2.15
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "armored"
+rank = "common"
+weakness = "lightning"
+resistance = "physical"
+material_item = "loot_escafandro_abissal"
+rare_item = ""
+experience = 22
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.19, "width": 0.97, "damage": 9, "windup": 1.01, "element": "ice", "label": "Golpe nos flancos · Válvula"},
+{"shape": "cross", "reach": 4.45, "width": 0.76, "damage": 13, "windup": 0.72, "element": "lightning", "label": "Descarga em cruz · Válvula"}
+])
+structure = 35
+
+[sub_resource type="Resource" id="lava_de_lombo"]
+script = ExtResource("2")
+id = "lava_de_lombo"
+title = "Lava-de-Lombo"
+category = "Monstros vulcânicos"
+habitat = "Reino Vulcânico"
+description = "A crista quente deixa cinzas enquanto o núcleo perde calor."
+body = "volcanic"
+feature = "crista"
+pigment = Color(0.6353, 0.3765, 0.2824, 1)
+mineral = Color(1.0, 0.7098, 0.3647, 1)
+texture_family = "ore"
+size = 1.27
+vitality = 62
+speed = 2.36
+sight = 7.5
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_lava_de_lombo"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.6, "width": 1.61, "damage": 12, "windup": 1.1, "element": "fire", "label": "Anel de afastamento · Crosta"},
+{"shape": "cone", "reach": 3.09, "width": 0.81, "damage": 16, "windup": 0.82, "element": "nature", "label": "Varredura angular · Crosta"}
+])
+structure = 36
+
+[sub_resource type="Resource" id="salamandra_de_obsidiana"]
+script = ExtResource("2")
+id = "salamandra_de_obsidiana"
+title = "Salamandra de Obsidiana"
+category = "Monstros vulcânicos"
+habitat = "Reino Vulcânico"
+description = "O dorso cortante fica protegido quando muda de abrigo."
+body = "beast"
+feature = "espinhos"
+pigment = Color(0.6353, 0.3765, 0.2824, 1)
+mineral = Color(1.0, 0.7098, 0.3647, 1)
+texture_family = "ore"
+size = 1.0
+vitality = 32
+speed = 3.22
+sight = 7.5
+leash = 10.120000000000001
+behavior = "skittish"
+rank = "common"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_salamandra_de_obsidiana"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.56, "damage": 14, "windup": 0.72, "element": "fire", "label": "Projeção em linha · Lâmina", "charge": 2.1},
+{"shape": "rect", "reach": 3.31, "width": 0.91, "damage": 18, "windup": 1.01, "element": "physical", "label": "Golpe nos flancos · Lâmina", "aimed": true}
+])
+structure = 37
+
+[sub_resource type="Resource" id="forjador_da_caldeira"]
+script = ExtResource("2")
+id = "forjador_da_caldeira"
+title = "Forjador da Caldeira"
+category = "Monstros vulcânicos"
+habitat = "Reino Vulcânico"
+description = "Amortece choques com ombreiras calcificadas."
+body = "golem"
+feature = "armadura"
+pigment = Color(0.6353, 0.3765, 0.2824, 1)
+mineral = Color(1.0, 0.7098, 0.3647, 1)
+texture_family = "ore"
+size = 1.27
+vitality = 60
+speed = 2.29
+sight = 7.5
+leash = 10.84
+behavior = "armored"
+rank = "common"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_forjador_da_caldeira"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.19, "width": 0.97, "damage": 16, "windup": 0.92, "element": "fire", "label": "Golpe nos flancos · Ombreira"},
+{"shape": "cross", "reach": 4.45, "width": 0.76, "damage": 20, "windup": 0.63, "element": "ice", "label": "Descarga em cruz · Ombreira"}
+])
+structure = 38
+
+[sub_resource type="Resource" id="martelo_de_enxofre"]
+script = ExtResource("2")
+id = "martelo_de_enxofre"
+title = "Martelo de Enxofre"
+category = "Monstros vulcânicos"
+habitat = "Reino Vulcânico"
+description = "A broca interrompe o vapor antes de a fissura abrir."
+body = "mole"
+feature = "chifres"
+pigment = Color(0.6353, 0.3765, 0.2824, 1)
+mineral = Color(1.0, 0.7098, 0.3647, 1)
+texture_family = "ore"
+size = 1.0
+vitality = 53
+speed = 2.84
+sight = 7.5
+leash = 9.4
+behavior = "ambush"
+rank = "common"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_martelo_de_enxofre"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 5.06, "width": 0.68, "damage": 18, "windup": 1.1, "element": "fire", "label": "Projeção em linha · Broca", "charge": 2.1},
+{"shape": "circle", "reach": 2.87, "width": 0.0, "damage": 10, "windup": 0.82, "element": "fire", "label": "Impacto circular · Broca", "aimed": true}
+])
+structure = 39
+
+[sub_resource type="Resource" id="cinzel_da_cratera"]
+script = ExtResource("2")
+id = "cinzel_da_cratera"
+title = "Cinzel da Cratera"
+category = "Monstros vulcânicos"
+habitat = "Reino Vulcânico"
+description = "Mira a borda da rocha com as hastes de medição."
+body = "mantis"
+feature = "antenas"
+pigment = Color(0.6353, 0.3765, 0.2824, 1)
+mineral = Color(1.0, 0.7098, 0.3647, 1)
+texture_family = "ore"
+size = 1.27
+vitality = 49
+speed = 2.74
+sight = 7.5
+leash = 10.120000000000001
+behavior = "marksman"
+rank = "common"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_cinzel_da_cratera"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.56, "damage": 20, "windup": 0.72, "element": "fire", "label": "Projeção em linha · Haste"},
+{"shape": "cone", "reach": 3.09, "width": 0.69, "damage": 12, "windup": 1.01, "element": "arcane", "label": "Varredura angular · Haste"}
+])
+structure = 40
+
+[sub_resource type="Resource" id="bilha_de_cinzas"]
+script = ExtResource("2")
+id = "bilha_de_cinzas"
+title = "Bilha de Cinzas"
+category = "Monstros vulcânicos"
+habitat = "Reino Vulcânico"
+description = "Espalha depósitos leves e volta ao núcleo na hora do vento."
+body = "elemental"
+feature = "leque"
+pigment = Color(0.6353, 0.3765, 0.2824, 1)
+mineral = Color(1.0, 0.7098, 0.3647, 1)
+texture_family = "ore"
+size = 1.0
+vitality = 39
+speed = 3.08
+sight = 7.5
+leash = 10.84
+behavior = "pack"
+rank = "common"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_bilha_de_cinzas"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.87, "width": 0.0, "damage": 10, "windup": 0.92, "element": "fire", "label": "Impacto circular · Casco"},
+{"shape": "ring", "reach": 4.96, "width": 1.55, "damage": 14, "windup": 0.63, "element": "lightning", "label": "Anel de afastamento · Casco"}
+])
+structure = 41
+
+[sub_resource type="Resource" id="falcao_piroclastico"]
+script = ExtResource("2")
+id = "falcao_piroclastico"
+title = "Falcão Piroclástico"
+category = "Monstros vulcânicos"
+habitat = "Reino Vulcânico"
+description = "Orienta as membranas pelo ar quente que sai das fendas."
+body = "dragon"
+feature = "luz"
+pigment = Color(0.6353, 0.3765, 0.2824, 1)
+mineral = Color(1.0, 0.7098, 0.3647, 1)
+texture_family = "ore"
+size = 1.27
+vitality = 56
+speed = 2.36
+sight = 7.5
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "ice"
+resistance = "physical"
+material_item = "loot_falcao_piroclastico"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.69, "width": 0.82, "damage": 12, "windup": 1.1, "element": "fire", "label": "Descarga em cruz · Escama"},
+{"shape": "line", "reach": 4.7, "width": 0.68, "damage": 16, "windup": 0.82, "element": "nature", "label": "Projeção em linha · Escama"}
+])
+structure = 42
+
+[sub_resource type="Resource" id="urso_de_friso"]
+script = ExtResource("2")
+id = "urso_de_friso"
+title = "Urso de Friso"
+category = "Criaturas congeladas"
+habitat = "Terras Congeladas"
+description = "Placas claras isolam o tronco nos corredores sob o gelo."
+body = "frost"
+feature = "armadura"
+pigment = Color(0.4471, 0.5843, 0.6824, 1)
+mineral = Color(0.8039, 0.9608, 1.0, 1)
+texture_family = "crystal"
+size = 0.82
+vitality = 72
+speed = 2.15
+sight = 6.2
+leash = 9.4
+behavior = "armored"
+rank = "common"
+weakness = "fire"
+resistance = "nature"
+material_item = "loot_urso_de_friso"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.85, "width": 0.69, "damage": 15, "windup": 0.63, "element": "ice", "label": "Varredura angular · Placa"},
+{"shape": "ring", "reach": 4.84, "width": 1.49, "damage": 19, "windup": 0.92, "element": "physical", "label": "Anel de afastamento · Placa"}
+])
+structure = 43
+
+[sub_resource type="Resource" id="fio_de_geada"]
+script = ExtResource("2")
+id = "fio_de_geada"
+title = "Fio de Geada"
+category = "Criaturas congeladas"
+habitat = "Terras Congeladas"
+description = "Cruza vãos estreitos seguindo a umidade sob a superfície."
+body = "burrower"
+feature = "antenas"
+pigment = Color(0.4471, 0.5843, 0.6824, 1)
+mineral = Color(0.8039, 0.9608, 1.0, 1)
+texture_family = "crystal"
+size = 1.09
+vitality = 44
+speed = 2.91
+sight = 6.2
+leash = 10.120000000000001
+behavior = "ambush"
+rank = "common"
+weakness = "fire"
+resistance = "nature"
+material_item = "loot_fio_de_geada"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.62, "damage": 17, "windup": 0.82, "element": "ice", "label": "Projeção em linha · Segmento", "charge": 2.1},
+{"shape": "circle", "reach": 3.11, "width": 0.0, "damage": 9, "windup": 1.1, "element": "ice", "label": "Impacto circular · Segmento", "aimed": true}
+])
+structure = 44
+
+[sub_resource type="Resource" id="morse_de_crista"]
+script = ExtResource("2")
+id = "morse_de_crista"
+title = "Morse de Crista"
+category = "Criaturas congeladas"
+habitat = "Terras Congeladas"
+description = "As duas presas se levantam como balizas antes da carga."
+body = "fish"
+feature = "chifres"
+pigment = Color(0.4471, 0.5843, 0.6824, 1)
+mineral = Color(0.8039, 0.9608, 1.0, 1)
+texture_family = "crystal"
+size = 0.82
+vitality = 56
+speed = 2.5
+sight = 6.2
+leash = 10.84
+behavior = "territorial"
+rank = "common"
+weakness = "fire"
+resistance = "nature"
+material_item = "loot_morse_de_crista"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.94, "width": 0.68, "damage": 19, "windup": 1.01, "element": "ice", "label": "Projeção em linha · Presa"},
+{"shape": "cone", "reach": 2.85, "width": 0.81, "damage": 11, "windup": 0.72, "element": "fire", "label": "Varredura angular · Presa"}
+])
+structure = 45
+
+[sub_resource type="Resource" id="lanterneira_boreal"]
+script = ExtResource("2")
+id = "lanterneira_boreal"
+title = "Lanterneira Boreal"
+category = "Criaturas congeladas"
+habitat = "Terras Congeladas"
+description = "Alinha cinco globos claros ao redor de uma ponta magnetizada."
+body = "astral"
+feature = "luz"
+pigment = Color(0.4471, 0.5843, 0.6824, 1)
+mineral = Color(0.8039, 0.9608, 1.0, 1)
+texture_family = "crystal"
+size = 1.09
+vitality = 46
+speed = 2.67
+sight = 6.2
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "fire"
+resistance = "nature"
+material_item = "loot_lanterneira_boreal"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 3.11, "width": 0.0, "damage": 9, "windup": 0.63, "element": "ice", "label": "Impacto circular · Globo"},
+{"shape": "cross", "reach": 4.57, "width": 0.7, "damage": 13, "windup": 0.92, "element": "arcane", "label": "Descarga em cruz · Globo"}
+])
+structure = 46
+
+[sub_resource type="Resource" id="lince_de_neve_velha"]
+script = ExtResource("2")
+id = "lince_de_neve_velha"
+title = "Lince de Neve Velha"
+category = "Criaturas congeladas"
+habitat = "Terras Congeladas"
+description = "A cauda comprida serve de contrapeso ao contornar ravinas."
+body = "beast"
+feature = "leque"
+pigment = Color(0.4471, 0.5843, 0.6824, 1)
+mineral = Color(0.8039, 0.9608, 1.0, 1)
+texture_family = "crystal"
+size = 0.82
+vitality = 32
+speed = 3.22
+sight = 6.2
+leash = 10.120000000000001
+behavior = "skittish"
+rank = "common"
+weakness = "fire"
+resistance = "nature"
+material_item = "loot_lince_de_neve_velha"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 2.95, "width": 0.97, "damage": 11, "windup": 0.82, "element": "ice", "label": "Golpe nos flancos · Pelame"},
+{"shape": "line", "reach": 4.94, "width": 0.62, "damage": 15, "windup": 1.1, "element": "lightning", "label": "Projeção em linha · Pelame", "charge": 2.1}
+])
+structure = 47
+
+[sub_resource type="Resource" id="corvo_da_mascara_branca"]
+script = ExtResource("2")
+id = "corvo_da_mascara_branca"
+title = "Corvo da Máscara Branca"
+category = "Criaturas congeladas"
+habitat = "Terras Congeladas"
+description = "Aponta a crista para o vento e carrega outras aves na sua esteira."
+body = "dragon"
+feature = "crista"
+pigment = Color(0.4471, 0.5843, 0.6824, 1)
+mineral = Color(0.8039, 0.9608, 1.0, 1)
+texture_family = "crystal"
+size = 1.09
+vitality = 42
+speed = 3.08
+sight = 6.2
+leash = 10.84
+behavior = "pack"
+rank = "common"
+weakness = "fire"
+resistance = "nature"
+material_item = "loot_corvo_da_mascara_branca"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.97, "width": 0.81, "damage": 13, "windup": 1.01, "element": "ice", "label": "Varredura angular · Crista"},
+{"shape": "rect", "reach": 3.31, "width": 1.03, "damage": 17, "windup": 0.72, "element": "nature", "label": "Golpe nos flancos · Crista", "aimed": true}
+])
+structure = 48
+
+[sub_resource type="Resource" id="batente_do_degelo"]
+script = ExtResource("2")
+id = "batente_do_degelo"
+title = "Batente do Degelo"
+category = "Criaturas congeladas"
+habitat = "Terras Congeladas"
+description = "Os pinos dorsais marcam o nível alcançado na última estação."
+body = "golem"
+feature = "espinhos"
+pigment = Color(0.4471, 0.5843, 0.6824, 1)
+mineral = Color(0.8039, 0.9608, 1.0, 1)
+texture_family = "crystal"
+size = 0.82
+vitality = 66
+speed = 2.15
+sight = 6.2
+leash = 9.4
+behavior = "armored"
+rank = "common"
+weakness = "fire"
+resistance = "nature"
+material_item = "loot_batente_do_degelo"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.69, "width": 0.7, "damage": 15, "windup": 0.63, "element": "ice", "label": "Descarga em cruz · Pino"},
+{"shape": "ring", "reach": 4.6, "width": 1.49, "damage": 19, "windup": 0.92, "element": "physical", "label": "Anel de afastamento · Pino"}
+])
+structure = 49
+
+[sub_resource type="Resource" id="ampola_de_gipsita"]
+script = ExtResource("2")
+id = "ampola_de_gipsita"
+title = "Ampola de Gipsita"
+category = "Criaturas cristalinas"
+habitat = "Cavernas Cristalinas"
+description = "A luz repercute no par de hastes antes de sair pela garra."
+body = "crab"
+feature = "antenas"
+pigment = Color(0.5608, 0.451, 0.5765, 1)
+mineral = Color(0.902, 0.7255, 0.9686, 1)
+texture_family = "crystal"
+size = 0.91
+vitality = 31
+speed = 2.67
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_ampola_de_gipsita"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.62, "damage": 18, "windup": 0.72, "element": "arcane", "label": "Projeção em linha · Ampola"},
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 10, "windup": 1.01, "element": "ice", "label": "Impacto circular · Ampola", "aimed": true}
+])
+structure = 50
+
+[sub_resource type="Resource" id="corte_de_dolomita"]
+script = ExtResource("2")
+id = "corte_de_dolomita"
+title = "Corte de Dolomita"
+category = "Criaturas cristalinas"
+habitat = "Cavernas Cristalinas"
+description = "Usa as duas lâminas para marcar o limite da formação."
+body = "mantis"
+feature = "crista"
+pigment = Color(0.5608, 0.451, 0.5765, 1)
+mineral = Color(0.902, 0.7255, 0.9686, 1)
+texture_family = "crystal"
+size = 1.18
+vitality = 53
+speed = 2.43
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "territorial"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_corte_de_dolomita"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.97, "width": 0.81, "damage": 20, "windup": 0.92, "element": "arcane", "label": "Varredura angular · Lâmina"},
+{"shape": "rect", "reach": 3.31, "width": 1.03, "damage": 12, "windup": 0.63, "element": "fire", "label": "Golpe nos flancos · Lâmina", "aimed": true}
+])
+structure = 51
+
+[sub_resource type="Resource" id="no_de_quartzo"]
+script = ExtResource("2")
+id = "no_de_quartzo"
+title = "Nó de Quartzo"
+category = "Criaturas cristalinas"
+habitat = "Cavernas Cristalinas"
+description = "Defende a geoda por meio de braços presos a placas de quartzo."
+body = "guardian"
+feature = "espinhos"
+pigment = Color(0.5608, 0.451, 0.5765, 1)
+mineral = Color(0.902, 0.7255, 0.9686, 1)
+texture_family = "crystal"
+size = 0.91
+vitality = 66
+speed = 2.29
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "armored"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_no_de_quartzo"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.84, "width": 1.49, "damage": 10, "windup": 1.1, "element": "arcane", "label": "Anel de afastamento · Trava"},
+{"shape": "cross", "reach": 4.45, "width": 0.7, "damage": 14, "windup": 0.82, "element": "arcane", "label": "Descarga em cruz · Trava"}
+])
+structure = 52
+
+[sub_resource type="Resource" id="vidraca_percussora"]
+script = ExtResource("2")
+id = "vidraca_percussora"
+title = "Vidraça Percussora"
+category = "Criaturas cristalinas"
+habitat = "Cavernas Cristalinas"
+description = "Vibra em torno da coluna sem mudar de posição."
+body = "resonator"
+feature = "leque"
+pigment = Color(0.5608, 0.451, 0.5765, 1)
+mineral = Color(0.902, 0.7255, 0.9686, 1)
+texture_family = "crystal"
+size = 1.18
+vitality = 65
+speed = 2.36
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_vidraca_percussora"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 3.11, "width": 0.0, "damage": 12, "windup": 0.72, "element": "arcane", "label": "Impacto circular · Lâmina"},
+{"shape": "cone", "reach": 2.97, "width": 0.75, "damage": 16, "windup": 1.01, "element": "lightning", "label": "Varredura angular · Lâmina"}
+])
+structure = 53
+
+[sub_resource type="Resource" id="drusa_dos_meandros"]
+script = ExtResource("2")
+id = "drusa_dos_meandros"
+title = "Drusa dos Meandros"
+category = "Criaturas cristalinas"
+habitat = "Cavernas Cristalinas"
+description = "Os segmentos refletem o sulco por onde o riacho já passou."
+body = "burrower"
+feature = "luz"
+pigment = Color(0.5608, 0.451, 0.5765, 1)
+mineral = Color(0.902, 0.7255, 0.9686, 1)
+texture_family = "crystal"
+size = 0.91
+vitality = 35
+speed = 3.22
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "skittish"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_drusa_dos_meandros"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 2.95, "width": 1.03, "damage": 14, "windup": 0.92, "element": "arcane", "label": "Golpe nos flancos · Segmento"},
+{"shape": "line", "reach": 4.94, "width": 0.68, "damage": 18, "windup": 0.63, "element": "nature", "label": "Projeção em linha · Segmento", "charge": 2.1}
+])
+structure = 54
+
+[sub_resource type="Resource" id="morsa_de_ametista"]
+script = ExtResource("2")
+id = "morsa_de_ametista"
+title = "Morsa de Ametista"
+category = "Criaturas cristalinas"
+habitat = "Cavernas Cristalinas"
+description = "A broca de ametista levanta pedra quando vê uma sombra cruzar."
+body = "mole"
+feature = "armadura"
+pigment = Color(0.5608, 0.451, 0.5765, 1)
+mineral = Color(0.902, 0.7255, 0.9686, 1)
+texture_family = "crystal"
+size = 1.18
+vitality = 50
+speed = 2.98
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "ambush"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_morsa_de_ametista"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.56, "damage": 16, "windup": 1.1, "element": "arcane", "label": "Projeção em linha · Ametista", "charge": 2.1},
+{"shape": "ring", "reach": 4.96, "width": 1.49, "damage": 20, "windup": 0.82, "element": "physical", "label": "Anel de afastamento · Ametista"}
+])
+structure = 55
+
+[sub_resource type="Resource" id="vulto_da_cavidade_rosa"]
+script = ExtResource("2")
+id = "vulto_da_cavidade_rosa"
+title = "Vulto da Cavidade Rosa"
+category = "Criaturas cristalinas"
+habitat = "Cavernas Cristalinas"
+description = "As duas pontas avisam as figuras atrás da parede oca."
+body = "arcane"
+feature = "chifres"
+pigment = Color(0.5608, 0.451, 0.5765, 1)
+mineral = Color(0.902, 0.7255, 0.9686, 1)
+texture_family = "crystal"
+size = 0.91
+vitality = 51
+speed = 2.94
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_vulto_da_cavidade_rosa"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.69, "width": 0.76, "damage": 18, "windup": 0.72, "element": "arcane", "label": "Descarga em cruz · Reflexo"},
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 10, "windup": 1.01, "element": "ice", "label": "Impacto circular · Reflexo", "aimed": true}
+])
+structure = 56
+
+[sub_resource type="Resource" id="contador_de_dentes"]
+script = ExtResource("2")
+id = "contador_de_dentes"
+title = "Contador de Dentes"
+category = "Autômatos"
+habitat = "Cidade dos Inventores"
+description = "Mede a folga e envia o valor pela antena curta."
+body = "automaton"
+feature = "antenas"
+pigment = Color(0.5451, 0.5059, 0.4824, 1)
+mineral = Color(0.5137, 0.902, 0.7961, 1)
+texture_family = "metal"
+size = 1.0
+vitality = 34
+speed = 2.67
+sight = 7.5
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_contador_de_dentes"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.68, "damage": 9, "windup": 0.82, "element": "lightning", "label": "Projeção em linha · Relé"},
+{"shape": "rect", "reach": 3.19, "width": 1.03, "damage": 13, "windup": 1.1, "element": "fire", "label": "Golpe nos flancos · Relé", "aimed": true}
+])
+structure = 57
+
+[sub_resource type="Resource" id="bastidor_de_cobre"]
+script = ExtResource("2")
+id = "bastidor_de_cobre"
+title = "Bastidor de Cobre"
+category = "Autômatos"
+habitat = "Cidade dos Inventores"
+description = "Carrega blindagem de oficina e bloqueia trilhos que considera inseguros."
+body = "guardian"
+feature = "armadura"
+pigment = Color(0.5451, 0.5059, 0.4824, 1)
+mineral = Color(0.5137, 0.902, 0.7961, 1)
+texture_family = "metal"
+size = 1.27
+vitality = 63
+speed = 2.22
+sight = 7.5
+leash = 10.120000000000001
+behavior = "armored"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_bastidor_de_cobre"
+rare_item = ""
+experience = 21
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.97, "width": 0.69, "damage": 11, "windup": 1.01, "element": "lightning", "label": "Varredura angular · Blindagem"},
+{"shape": "cross", "reach": 4.81, "width": 0.7, "damage": 15, "windup": 0.72, "element": "arcane", "label": "Descarga em cruz · Blindagem"}
+])
+structure = 58
+
+[sub_resource type="Resource" id="sinaleiro_de_pinhao"]
+script = ExtResource("2")
+id = "sinaleiro_de_pinhao"
+title = "Sinaleiro de Pinhão"
+category = "Autômatos"
+habitat = "Cidade dos Inventores"
+description = "Dá três pulsações aos autômatos que carregam o mesmo pinhão."
+body = "crab"
+feature = "luz"
+pigment = Color(0.5451, 0.5059, 0.4824, 1)
+mineral = Color(0.5137, 0.902, 0.7961, 1)
+texture_family = "metal"
+size = 1.0
+vitality = 51
+speed = 3.08
+sight = 7.5
+leash = 10.84
+behavior = "pack"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_sinaleiro_de_pinhao"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 13, "windup": 0.63, "element": "lightning", "label": "Impacto circular · Pinhão"},
+{"shape": "line", "reach": 4.7, "width": 0.62, "damage": 17, "windup": 0.92, "element": "lightning", "label": "Projeção em linha · Pinhão"}
+])
+structure = 59
+
+[sub_resource type="Resource" id="puntao_de_cartografo"]
+script = ExtResource("2")
+id = "puntao_de_cartografo"
+title = "Puntão de Cartógrafo"
+category = "Autômatos"
+habitat = "Cidade dos Inventores"
+description = "Grava trajetos no piso com membros de compasso."
+body = "mantis"
+feature = "crista"
+pigment = Color(0.5451, 0.5059, 0.4824, 1)
+mineral = Color(0.5137, 0.902, 0.7961, 1)
+texture_family = "metal"
+size = 1.27
+vitality = 47
+speed = 2.36
+sight = 7.5
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_puntao_de_cartografo"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 5.06, "width": 0.68, "damage": 15, "windup": 0.82, "element": "lightning", "label": "Projeção em linha · Junção"},
+{"shape": "cone", "reach": 2.97, "width": 0.81, "damage": 19, "windup": 1.1, "element": "nature", "label": "Varredura angular · Junção"}
+])
+structure = 60
+
+[sub_resource type="Resource" id="portico_dos_calibradores"]
+script = ExtResource("2")
+id = "portico_dos_calibradores"
+title = "Pórtico dos Calibradores"
+category = "Autômatos"
+habitat = "Cidade dos Inventores"
+description = "Seus dois pinos frontais conferem a distância antes do impacto."
+body = "golem"
+feature = "chifres"
+pigment = Color(0.5451, 0.5059, 0.4824, 1)
+mineral = Color(0.5137, 0.902, 0.7961, 1)
+texture_family = "metal"
+size = 1.0
+vitality = 60
+speed = 2.22
+sight = 7.5
+leash = 10.120000000000001
+behavior = "armored"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_portico_dos_calibradores"
+rare_item = ""
+experience = 21
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 2.95, "width": 0.91, "damage": 17, "windup": 1.01, "element": "lightning", "label": "Golpe nos flancos · Pino"},
+{"shape": "ring", "reach": 4.84, "width": 1.49, "damage": 9, "windup": 0.72, "element": "physical", "label": "Anel de afastamento · Pino"}
+])
+structure = 61
+
+[sub_resource type="Resource" id="varredor_de_fios"]
+script = ExtResource("2")
+id = "varredor_de_fios"
+title = "Varredor de Fios"
+category = "Autômatos"
+habitat = "Cidade dos Inventores"
+description = "Enrola fibras soltas com a cauda chata ao recuar do operador."
+body = "fish"
+feature = "leque"
+pigment = Color(0.5451, 0.5059, 0.4824, 1)
+mineral = Color(0.5137, 0.902, 0.7961, 1)
+texture_family = "metal"
+size = 1.27
+vitality = 44
+speed = 3.29
+sight = 7.5
+leash = 10.84
+behavior = "skittish"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_varredor_de_fios"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.57, "width": 0.76, "damage": 19, "windup": 0.63, "element": "lightning", "label": "Descarga em cruz · Bobina"},
+{"shape": "line", "reach": 5.06, "width": 0.62, "damage": 11, "windup": 0.92, "element": "ice", "label": "Projeção em linha · Bobina", "charge": 2.1}
+])
+structure = 62
+
+[sub_resource type="Resource" id="curto_da_oficina_surda"]
+script = ExtResource("2")
+id = "curto_da_oficina_surda"
+title = "Curto da Oficina Surda"
+category = "Autômatos"
+habitat = "Cidade dos Inventores"
+description = "Os relés dorsais saltam de um para outro quando há sobrecarga."
+body = "volcanic"
+feature = "espinhos"
+pigment = Color(0.5451, 0.5059, 0.4824, 1)
+mineral = Color(0.5137, 0.902, 0.7961, 1)
+texture_family = "metal"
+size = 1.0
+vitality = 59
+speed = 2.84
+sight = 7.5
+leash = 9.4
+behavior = "ambush"
+rank = "common"
+weakness = "arcane"
+resistance = "physical"
+material_item = "loot_curto_da_oficina_surda"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.84, "width": 1.61, "damage": 9, "windup": 0.82, "element": "lightning", "label": "Anel de afastamento · Relé"},
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 13, "windup": 1.1, "element": "fire", "label": "Impacto circular · Relé", "aimed": true}
+])
+structure = 63
+
+[sub_resource type="Resource" id="atravessa_veios"]
+script = ExtResource("2")
+id = "atravessa_veios"
+title = "Atravessa-Veios"
+category = "Criaturas subterrâneas"
+habitat = "Desfiladeiro dos Gigantes"
+description = "Gira segmentos entre duas fendas e deixa areia solta atrás."
+body = "burrower"
+feature = "espinhos"
+pigment = Color(0.6118, 0.4471, 0.3529, 1)
+mineral = Color(0.9216, 0.7843, 0.5294, 1)
+texture_family = "ore"
+size = 1.09
+vitality = 47
+speed = 2.84
+sight = 6.2
+leash = 9.4
+behavior = "ambush"
+rank = "common"
+weakness = "nature"
+resistance = "ice"
+material_item = "loot_atravessa_veios"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.56, "damage": 12, "windup": 0.92, "element": "physical", "label": "Projeção em linha · Placa", "charge": 2.1},
+{"shape": "cone", "reach": 3.09, "width": 0.69, "damage": 16, "windup": 0.63, "element": "arcane", "label": "Varredura angular · Placa"}
+])
+structure = 64
+
+[sub_resource type="Resource" id="lagarto_de_cornija"]
+script = ExtResource("2")
+id = "lagarto_de_cornija"
+title = "Lagarto de Cornija"
+category = "Criaturas subterrâneas"
+habitat = "Desfiladeiro dos Gigantes"
+description = "A crista acompanha o sentido em que a parede erodiu."
+body = "beast"
+feature = "crista"
+pigment = Color(0.6118, 0.4471, 0.3529, 1)
+mineral = Color(0.9216, 0.7843, 0.5294, 1)
+texture_family = "ore"
+size = 0.82
+vitality = 44
+speed = 3.22
+sight = 6.2
+leash = 10.120000000000001
+behavior = "skittish"
+rank = "common"
+weakness = "nature"
+resistance = "ice"
+material_item = "loot_lagarto_de_cornija"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.07, "width": 0.97, "damage": 14, "windup": 1.1, "element": "physical", "label": "Golpe nos flancos · Escama"},
+{"shape": "line", "reach": 5.06, "width": 0.62, "damage": 18, "windup": 0.82, "element": "lightning", "label": "Projeção em linha · Escama", "charge": 2.1}
+])
+structure = 65
+
+[sub_resource type="Resource" id="saca_argila"]
+script = ExtResource("2")
+id = "saca_argila"
+title = "Saca-Argila"
+category = "Criaturas subterrâneas"
+habitat = "Desfiladeiro dos Gigantes"
+description = "Revolve o leito com a broca curta e abre uma zona de sedimentos."
+body = "mole"
+feature = "armadura"
+pigment = Color(0.6118, 0.4471, 0.3529, 1)
+mineral = Color(0.9216, 0.7843, 0.5294, 1)
+texture_family = "ore"
+size = 1.09
+vitality = 65
+speed = 2.5
+sight = 6.2
+leash = 10.84
+behavior = "territorial"
+rank = "common"
+weakness = "nature"
+resistance = "ice"
+material_item = "loot_saca_argila"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.94, "width": 0.68, "damage": 16, "windup": 0.72, "element": "physical", "label": "Projeção em linha · Talhador"},
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 20, "windup": 1.01, "element": "nature", "label": "Impacto circular · Talhador", "aimed": true}
+])
+structure = 66
+
+[sub_resource type="Resource" id="dedos_de_arenito"]
+script = ExtResource("2")
+id = "dedos_de_arenito"
+title = "Dedos de Arenito"
+category = "Criaturas subterrâneas"
+habitat = "Desfiladeiro dos Gigantes"
+description = "Desprende dois prolongamentos do bloco para avisar a galeria."
+body = "sprout"
+feature = "chifres"
+pigment = Color(0.6118, 0.4471, 0.3529, 1)
+mineral = Color(0.9216, 0.7843, 0.5294, 1)
+texture_family = "ore"
+size = 0.82
+vitality = 39
+speed = 2.94
+sight = 6.2
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "nature"
+resistance = "ice"
+material_item = "loot_dedos_de_arenito"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.81, "width": 0.7, "damage": 18, "windup": 0.92, "element": "physical", "label": "Descarga em cruz · Dedo"},
+{"shape": "cone", "reach": 2.97, "width": 0.69, "damage": 10, "windup": 0.63, "element": "physical", "label": "Varredura angular · Dedo"}
+])
+structure = 67
+
+[sub_resource type="Resource" id="ferrao_da_escavacao"]
+script = ExtResource("2")
+id = "ferrao_da_escavacao"
+title = "Ferrão da Escavação"
+category = "Criaturas subterrâneas"
+habitat = "Desfiladeiro dos Gigantes"
+description = "Alinha as hastes antes de atingir a linha de transporte."
+body = "mantis"
+feature = "antenas"
+pigment = Color(0.6118, 0.4471, 0.3529, 1)
+mineral = Color(0.9216, 0.7843, 0.5294, 1)
+texture_family = "ore"
+size = 1.09
+vitality = 40
+speed = 2.74
+sight = 6.2
+leash = 10.120000000000001
+behavior = "marksman"
+rank = "common"
+weakness = "nature"
+resistance = "ice"
+material_item = "loot_ferrao_da_escavacao"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.62, "damage": 20, "windup": 1.1, "element": "physical", "label": "Projeção em linha · Ferrão"},
+{"shape": "ring", "reach": 4.84, "width": 1.55, "damage": 12, "windup": 0.82, "element": "ice", "label": "Anel de afastamento · Ferrão"}
+])
+structure = 68
+
+[sub_resource type="Resource" id="parede_de_tres_cotas"]
+script = ExtResource("2")
+id = "parede_de_tres_cotas"
+title = "Parede de Três Cotas"
+category = "Criaturas subterrâneas"
+habitat = "Desfiladeiro dos Gigantes"
+description = "Altera a inclinação das placas para proteger o corte."
+body = "golem"
+feature = "leque"
+pigment = Color(0.6118, 0.4471, 0.3529, 1)
+mineral = Color(0.9216, 0.7843, 0.5294, 1)
+texture_family = "ore"
+size = 0.82
+vitality = 69
+speed = 2.29
+sight = 6.2
+leash = 10.84
+behavior = "armored"
+rank = "common"
+weakness = "nature"
+resistance = "ice"
+material_item = "loot_parede_de_tres_cotas"
+rare_item = ""
+experience = 22
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.07, "width": 1.03, "damage": 10, "windup": 0.72, "element": "physical", "label": "Golpe nos flancos · Escora"},
+{"shape": "ring", "reach": 4.96, "width": 1.61, "damage": 14, "windup": 1.01, "element": "fire", "label": "Anel de afastamento · Escora"}
+])
+structure = 69
+
+[sub_resource type="Resource" id="erosor_de_bolsao"]
+script = ExtResource("2")
+id = "erosor_de_bolsao"
+title = "Erosor de Bolsão"
+category = "Criaturas subterrâneas"
+habitat = "Desfiladeiro dos Gigantes"
+description = "Gira no mesmo ponto até soltar as pequenas placas do terreno."
+body = "crab"
+feature = "luz"
+pigment = Color(0.6118, 0.4471, 0.3529, 1)
+mineral = Color(0.9216, 0.7843, 0.5294, 1)
+texture_family = "ore"
+size = 1.09
+vitality = 47
+speed = 2.36
+sight = 6.2
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "nature"
+resistance = "ice"
+material_item = "loot_erosor_de_bolsao"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 12, "windup": 0.92, "element": "physical", "label": "Impacto circular · Garra"},
+{"shape": "cross", "reach": 4.45, "width": 0.7, "damage": 16, "windup": 0.63, "element": "arcane", "label": "Descarga em cruz · Garra"}
+])
+structure = 70
+
+[sub_resource type="Resource" id="nacar_da_corrente_alta"]
+script = ExtResource("2")
+id = "nacar_da_corrente_alta"
+title = "Nácar da Corrente Alta"
+category = "Dragões"
+habitat = "Ilhas Flutuantes"
+description = "As membranas largas desenham a deriva da subida do ar."
+body = "dragon"
+feature = "leque"
+pigment = Color(0.4314, 0.4549, 0.5961, 1)
+mineral = Color(0.9373, 0.6941, 0.702, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 40
+speed = 2.67
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_nacar_da_corrente_alta"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.62, "damage": 15, "windup": 1.01, "element": "fire", "label": "Projeção em linha · Membrana"},
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 19, "windup": 0.72, "element": "lightning", "label": "Impacto circular · Membrana", "aimed": true}
+])
+structure = 71
+
+[sub_resource type="Resource" id="cascavel_das_ancoras"]
+script = ExtResource("2")
+id = "cascavel_das_ancoras"
+title = "Cascavel das Âncoras"
+category = "Dragões"
+habitat = "Ilhas Flutuantes"
+description = "Prende as antenas a cabos soltos e espera a ilha mudar de rumo."
+body = "burrower"
+feature = "antenas"
+pigment = Color(0.4314, 0.4549, 0.5961, 1)
+mineral = Color(0.9373, 0.6941, 0.702, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 56
+speed = 2.91
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "ambush"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_cascavel_das_ancoras"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.68, "damage": 17, "windup": 0.63, "element": "fire", "label": "Projeção em linha · Cascalho", "charge": 2.1},
+{"shape": "rect", "reach": 3.31, "width": 1.03, "damage": 9, "windup": 0.92, "element": "nature", "label": "Golpe nos flancos · Cascalho", "aimed": true}
+])
+structure = 72
+
+[sub_resource type="Resource" id="draco_dos_tres_diques"]
+script = ExtResource("2")
+id = "draco_dos_tres_diques"
+title = "Draco dos Três Diques"
+category = "Dragões"
+habitat = "Ilhas Flutuantes"
+description = "Engasta as duas pontas na pedra antes de varrer o terreno."
+body = "dragon"
+feature = "chifres"
+pigment = Color(0.4314, 0.4549, 0.5961, 1)
+mineral = Color(0.9373, 0.6941, 0.702, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 47
+speed = 2.5
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "territorial"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_draco_dos_tres_diques"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 3.09, "width": 0.69, "damage": 19, "windup": 0.82, "element": "fire", "label": "Varredura angular · Chifre"},
+{"shape": "ring", "reach": 4.6, "width": 1.49, "damage": 11, "windup": 1.1, "element": "physical", "label": "Anel de afastamento · Chifre"}
+])
+structure = 73
+
+[sub_resource type="Resource" id="lamina_de_vela_parda"]
+script = ExtResource("2")
+id = "lamina_de_vela_parda"
+title = "Lâmina de Vela Parda"
+category = "Dragões"
+habitat = "Ilhas Flutuantes"
+description = "Usa a crista de asa encurtada ao pousar nas velas mais altas."
+body = "mantis"
+feature = "crista"
+pigment = Color(0.4314, 0.4549, 0.5961, 1)
+mineral = Color(0.9373, 0.6941, 0.702, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 42
+speed = 2.94
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_lamina_de_vela_parda"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.81, "width": 0.76, "damage": 9, "windup": 1.01, "element": "fire", "label": "Descarga em cruz · Nervura"},
+{"shape": "line", "reach": 4.82, "width": 0.62, "damage": 13, "windup": 0.72, "element": "ice", "label": "Projeção em linha · Nervura"}
+])
+structure = 74
+
+[sub_resource type="Resource" id="garca_de_brasa_mansa"]
+script = ExtResource("2")
+id = "garca_de_brasa_mansa"
+title = "Garça de Brasa Mansa"
+category = "Dragões"
+habitat = "Ilhas Flutuantes"
+description = "A garganta luminosa diminui quando precisa fugir pelo vento."
+body = "dragon"
+feature = "luz"
+pigment = Color(0.4314, 0.4549, 0.5961, 1)
+mineral = Color(0.9373, 0.6941, 0.702, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 44
+speed = 3.22
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "skittish"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_garca_de_brasa_mansa"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 11, "windup": 0.63, "element": "fire", "label": "Impacto circular · Pluma"},
+{"shape": "cone", "reach": 3.09, "width": 0.81, "damage": 15, "windup": 0.92, "element": "fire", "label": "Varredura angular · Pluma"}
+])
+structure = 75
+
+[sub_resource type="Resource" id="serpe_do_lastro"]
+script = ExtResource("2")
+id = "serpe_do_lastro"
+title = "Serpe do Lastro"
+category = "Dragões"
+habitat = "Ilhas Flutuantes"
+description = "Carrega placas de lastro nas flutuações das correntes."
+body = "fish"
+feature = "armadura"
+pigment = Color(0.4314, 0.4549, 0.5961, 1)
+mineral = Color(0.9373, 0.6941, 0.702, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 72
+speed = 2.29
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "armored"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_serpe_do_lastro"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.07, "width": 0.91, "damage": 13, "windup": 0.82, "element": "fire", "label": "Golpe nos flancos · Placa"},
+{"shape": "cross", "reach": 4.81, "width": 0.7, "damage": 17, "windup": 1.1, "element": "arcane", "label": "Descarga em cruz · Placa"}
+])
+structure = 76
+
+[sub_resource type="Resource" id="ovo_andante_das_copas"]
+script = ExtResource("2")
+id = "ovo_andante_das_copas"
+title = "Ovo Andante das Copas"
+category = "Dragões"
+habitat = "Ilhas Flutuantes"
+description = "A carapaça fica presa em raízes antes de lançar o primeiro chamado."
+body = "crab"
+feature = "espinhos"
+pigment = Color(0.4314, 0.4549, 0.5961, 1)
+mineral = Color(0.9373, 0.6941, 0.702, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 39
+speed = 2.94
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "lightning"
+resistance = "ice"
+material_item = "loot_ovo_andante_das_copas"
+rare_item = ""
+experience = 16
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.84, "width": 1.55, "damage": 15, "windup": 1.01, "element": "fire", "label": "Anel de afastamento · Casca"},
+{"shape": "line", "reach": 4.7, "width": 0.62, "damage": 19, "windup": 0.72, "element": "lightning", "label": "Projeção em linha · Casca"}
+])
+structure = 77
+
+[sub_resource type="Resource" id="porteiro_do_calendario"]
+script = ExtResource("2")
+id = "porteiro_do_calendario"
+title = "Porteiro do Calendário"
+category = "Guardiões ancestrais"
+habitat = "Ruínas do Tempo"
+description = "As hastes altas assinalam a posição de dois calendários."
+body = "guardian"
+feature = "antenas"
+pigment = Color(0.5216, 0.4667, 0.3647, 1)
+mineral = Color(0.8627, 0.749, 0.6353, 1)
+texture_family = "metal"
+size = 1.27
+vitality = 59
+speed = 2.36
+sight = 7.5
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_porteiro_do_calendario"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.68, "damage": 18, "windup": 1.1, "element": "physical", "label": "Projeção em linha · Palheta"},
+{"shape": "rect", "reach": 3.19, "width": 1.03, "damage": 10, "windup": 0.82, "element": "nature", "label": "Golpe nos flancos · Palheta", "aimed": true}
+])
+structure = 78
+
+[sub_resource type="Resource" id="herdeiro_das_balizas"]
+script = ExtResource("2")
+id = "herdeiro_das_balizas"
+title = "Herdeiro das Balizas"
+category = "Guardiões ancestrais"
+habitat = "Ruínas do Tempo"
+description = "Trabalha com placas de duas épocas no mesmo encaixe."
+body = "golem"
+feature = "crista"
+pigment = Color(0.5216, 0.4667, 0.3647, 1)
+mineral = Color(0.8627, 0.749, 0.6353, 1)
+texture_family = "metal"
+size = 1.0
+vitality = 72
+speed = 2.22
+sight = 7.5
+leash = 10.120000000000001
+behavior = "armored"
+rank = "common"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_herdeiro_das_balizas"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.07, "width": 0.91, "damage": 20, "windup": 0.72, "element": "physical", "label": "Golpe nos flancos · Encaixe"},
+{"shape": "ring", "reach": 4.96, "width": 1.49, "damage": 12, "windup": 1.01, "element": "physical", "label": "Anel de afastamento · Encaixe"}
+])
+structure = 79
+
+[sub_resource type="Resource" id="serrador_do_dia_intercalar"]
+script = ExtResource("2")
+id = "serrador_do_dia_intercalar"
+title = "Serrador do Dia Intercalar"
+category = "Guardiões ancestrais"
+habitat = "Ruínas do Tempo"
+description = "Limpa dentes de uma placa inscrita antes de fazer o corte."
+body = "mantis"
+feature = "espinhos"
+pigment = Color(0.5216, 0.4667, 0.3647, 1)
+mineral = Color(0.8627, 0.749, 0.6353, 1)
+texture_family = "metal"
+size = 1.27
+vitality = 34
+speed = 2.81
+sight = 7.5
+leash = 10.84
+behavior = "marksman"
+rank = "common"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_serrador_do_dia_intercalar"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.94, "width": 0.62, "damage": 10, "windup": 0.92, "element": "physical", "label": "Projeção em linha · Dente"},
+{"shape": "cross", "reach": 4.45, "width": 0.76, "damage": 14, "windup": 0.63, "element": "ice", "label": "Descarga em cruz · Dente"}
+])
+structure = 80
+
+[sub_resource type="Resource" id="canto_do_oco"]
+script = ExtResource("2")
+id = "canto_do_oco"
+title = "Canto do Oco"
+category = "Guardiões ancestrais"
+habitat = "Ruínas do Tempo"
+description = "Protege um dos relógios rotos com um feixe através da janela."
+body = "resonator"
+feature = "luz"
+pigment = Color(0.5216, 0.4667, 0.3647, 1)
+mineral = Color(0.8627, 0.749, 0.6353, 1)
+texture_family = "metal"
+size = 1.0
+vitality = 56
+speed = 2.36
+sight = 7.5
+leash = 9.4
+behavior = "territorial"
+rank = "common"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_canto_do_oco"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.96, "width": 1.61, "damage": 12, "windup": 1.1, "element": "physical", "label": "Anel de afastamento · Roseta"},
+{"shape": "cone", "reach": 2.97, "width": 0.81, "damage": 16, "windup": 0.82, "element": "fire", "label": "Varredura angular · Roseta"}
+])
+structure = 81
+
+[sub_resource type="Resource" id="baculo_de_bronze_verde"]
+script = ExtResource("2")
+id = "baculo_de_bronze_verde"
+title = "Báculo de Bronze Verde"
+category = "Guardiões ancestrais"
+habitat = "Ruínas do Tempo"
+description = "Ergue a dupla haste ao convocar a guarda do pátio."
+body = "automaton"
+feature = "chifres"
+pigment = Color(0.5216, 0.4667, 0.3647, 1)
+mineral = Color(0.8627, 0.749, 0.6353, 1)
+texture_family = "metal"
+size = 1.27
+vitality = 51
+speed = 3.01
+sight = 7.5
+leash = 10.120000000000001
+behavior = "pack"
+rank = "common"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_baculo_de_bronze_verde"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.45, "width": 0.7, "damage": 14, "windup": 0.72, "element": "physical", "label": "Descarga em cruz · Bucha"},
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 18, "windup": 1.01, "element": "arcane", "label": "Impacto circular · Bucha", "aimed": true}
+])
+structure = 82
+
+[sub_resource type="Resource" id="travessa_de_idades"]
+script = ExtResource("2")
+id = "travessa_de_idades"
+title = "Travessa de Idades"
+category = "Guardiões ancestrais"
+habitat = "Ruínas do Tempo"
+description = "Usa escudos antigos como placas articuladas do peito."
+body = "guardian"
+feature = "armadura"
+pigment = Color(0.5216, 0.4667, 0.3647, 1)
+mineral = Color(0.8627, 0.749, 0.6353, 1)
+texture_family = "metal"
+size = 1.0
+vitality = 54
+speed = 2.29
+sight = 7.5
+leash = 10.84
+behavior = "armored"
+rank = "common"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_travessa_de_idades"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.97, "width": 0.75, "damage": 16, "windup": 0.92, "element": "physical", "label": "Varredura angular · Placa"},
+{"shape": "rect", "reach": 3.31, "width": 0.97, "damage": 20, "windup": 0.63, "element": "lightning", "label": "Golpe nos flancos · Placa", "aimed": true}
+])
+structure = 83
+
+[sub_resource type="Resource" id="fuso_branco_de_pedra"]
+script = ExtResource("2")
+id = "fuso_branco_de_pedra"
+title = "Fuso Branco de Pedra"
+category = "Guardiões ancestrais"
+habitat = "Ruínas do Tempo"
+description = "A rotação do leque acompanha a linha das sombras das ruínas."
+body = "elemental"
+feature = "leque"
+pigment = Color(0.5216, 0.4667, 0.3647, 1)
+mineral = Color(0.8627, 0.749, 0.6353, 1)
+texture_family = "metal"
+size = 1.27
+vitality = 47
+speed = 2.84
+sight = 7.5
+leash = 9.4
+behavior = "ambush"
+rank = "common"
+weakness = "lightning"
+resistance = "arcane"
+material_item = "loot_fuso_branco_de_pedra"
+rare_item = ""
+experience = 17
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 18, "windup": 1.1, "element": "physical", "label": "Impacto circular · Fuso"},
+{"shape": "ring", "reach": 4.6, "width": 1.61, "damage": 10, "windup": 0.82, "element": "nature", "label": "Anel de afastamento · Fuso"}
+])
+structure = 84
+
+[sub_resource type="Resource" id="lume_do_manuscrito"]
+script = ExtResource("2")
+id = "lume_do_manuscrito"
+title = "Lume do Manuscrito"
+category = "Entidades mágicas"
+habitat = "Capital da Sabedoria"
+description = "As lanternas lembram iniciais de uma página ampliada."
+body = "arcane"
+feature = "luz"
+pigment = Color(0.5176, 0.4471, 0.6275, 1)
+mineral = Color(0.949, 0.7843, 0.9961, 1)
+texture_family = "veil"
+size = 0.82
+vitality = 46
+speed = 2.67
+sight = 6.2
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "physical"
+resistance = "nature"
+material_item = "loot_lume_do_manuscrito"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.56, "damage": 9, "windup": 0.63, "element": "arcane", "label": "Projeção em linha · Selo"},
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 13, "windup": 0.92, "element": "physical", "label": "Impacto circular · Selo", "aimed": true}
+])
+structure = 85
+
+[sub_resource type="Resource" id="copista_dos_ecos"]
+script = ExtResource("2")
+id = "copista_dos_ecos"
+title = "Copista dos Ecos"
+category = "Entidades mágicas"
+habitat = "Capital da Sabedoria"
+description = "Empilha marcas de interpretação ao redor de uma lacuna."
+body = "resonator"
+feature = "antenas"
+pigment = Color(0.5176, 0.4471, 0.6275, 1)
+mineral = Color(0.949, 0.7843, 0.9961, 1)
+texture_family = "veil"
+size = 1.09
+vitality = 47
+speed = 2.43
+sight = 6.2
+leash = 10.120000000000001
+behavior = "territorial"
+rank = "common"
+weakness = "physical"
+resistance = "nature"
+material_item = "loot_copista_dos_ecos"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.57, "width": 0.76, "damage": 11, "windup": 0.82, "element": "arcane", "label": "Descarga em cruz · Prisma"},
+{"shape": "ring", "reach": 4.96, "width": 1.55, "damage": 15, "windup": 1.1, "element": "ice", "label": "Anel de afastamento · Prisma"}
+])
+structure = 86
+
+[sub_resource type="Resource" id="veu_das_prensas"]
+script = ExtResource("2")
+id = "veu_das_prensas"
+title = "Véu das Prensas"
+category = "Entidades mágicas"
+habitat = "Capital da Sabedoria"
+description = "As pontas da membrana ficam fechadas entre dois cavaletes."
+body = "astral"
+feature = "leque"
+pigment = Color(0.5176, 0.4471, 0.6275, 1)
+mineral = Color(0.949, 0.7843, 0.9961, 1)
+texture_family = "veil"
+size = 0.82
+vitality = 47
+speed = 2.98
+sight = 6.2
+leash = 10.84
+behavior = "ambush"
+rank = "common"
+weakness = "physical"
+resistance = "nature"
+material_item = "loot_veu_das_prensas"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 13, "windup": 1.01, "element": "arcane", "label": "Impacto circular · Filamento"},
+{"shape": "rect", "reach": 2.95, "width": 1.03, "damage": 17, "windup": 0.72, "element": "fire", "label": "Golpe nos flancos · Filamento", "aimed": true}
+])
+structure = 87
+
+[sub_resource type="Resource" id="jardim_de_tinta"]
+script = ExtResource("2")
+id = "jardim_de_tinta"
+title = "Jardim de Tinta"
+category = "Entidades mágicas"
+habitat = "Capital da Sabedoria"
+description = "Transporta tinta escura nos sulcos das folhas mais altas."
+body = "sprout"
+feature = "crista"
+pigment = Color(0.5176, 0.4471, 0.6275, 1)
+mineral = Color(0.949, 0.7843, 0.9961, 1)
+texture_family = "veil"
+size = 1.09
+vitality = 48
+speed = 2.94
+sight = 6.2
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "physical"
+resistance = "nature"
+material_item = "loot_jardim_de_tinta"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 3.21, "width": 0.69, "damage": 15, "windup": 0.63, "element": "arcane", "label": "Varredura angular · Carga"},
+{"shape": "cross", "reach": 4.57, "width": 0.7, "damage": 19, "windup": 0.92, "element": "arcane", "label": "Descarga em cruz · Carga"}
+])
+structure = 88
+
+[sub_resource type="Resource" id="grifo_de_marfim_velado"]
+script = ExtResource("2")
+id = "grifo_de_marfim_velado"
+title = "Grifo de Marfim Velado"
+category = "Entidades mágicas"
+habitat = "Capital da Sabedoria"
+description = "Expõe a asa protegida ao sentir movimento a partir do pátio."
+body = "dragon"
+feature = "armadura"
+pigment = Color(0.5176, 0.4471, 0.6275, 1)
+mineral = Color(0.949, 0.7843, 0.9961, 1)
+texture_family = "veil"
+size = 0.82
+vitality = 72
+speed = 2.22
+sight = 6.2
+leash = 10.120000000000001
+behavior = "armored"
+rank = "common"
+weakness = "physical"
+resistance = "nature"
+material_item = "loot_grifo_de_marfim_velado"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 2.95, "width": 0.97, "damage": 17, "windup": 0.82, "element": "arcane", "label": "Golpe nos flancos · Placa"},
+{"shape": "cone", "reach": 3.09, "width": 0.75, "damage": 9, "windup": 1.1, "element": "lightning", "label": "Varredura angular · Placa"}
+])
+structure = 89
+
+[sub_resource type="Resource" id="bruxa_dos_esquemas"]
+script = ExtResource("2")
+id = "bruxa_dos_esquemas"
+title = "Bruxa dos Esquemas"
+category = "Entidades mágicas"
+habitat = "Capital da Sabedoria"
+description = "Inclina os dois chanfros para ler figuras a distâncias diferentes."
+body = "guardian"
+feature = "chifres"
+pigment = Color(0.5176, 0.4471, 0.6275, 1)
+mineral = Color(0.949, 0.7843, 0.9961, 1)
+texture_family = "veil"
+size = 1.09
+vitality = 34
+speed = 2.81
+sight = 6.2
+leash = 10.84
+behavior = "marksman"
+rank = "common"
+weakness = "physical"
+resistance = "nature"
+material_item = "loot_bruxa_dos_esquemas"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.68, "damage": 19, "windup": 1.01, "element": "arcane", "label": "Projeção em linha · Ficha"},
+{"shape": "ring", "reach": 4.96, "width": 1.61, "damage": 11, "windup": 0.72, "element": "nature", "label": "Anel de afastamento · Ficha"}
+])
+structure = 90
+
+[sub_resource type="Resource" id="acrostal_de_papel"]
+script = ExtResource("2")
+id = "acrostal_de_papel"
+title = "Acrostal de Papel"
+category = "Entidades mágicas"
+habitat = "Capital da Sabedoria"
+description = "Fecha os cantos rígidos do casco antes da rota de fuga."
+body = "crab"
+feature = "espinhos"
+pigment = Color(0.5176, 0.4471, 0.6275, 1)
+mineral = Color(0.949, 0.7843, 0.9961, 1)
+texture_family = "veil"
+size = 0.82
+vitality = 41
+speed = 3.15
+sight = 6.2
+leash = 9.4
+behavior = "skittish"
+rank = "common"
+weakness = "physical"
+resistance = "nature"
+material_item = "loot_acrostal_de_papel"
+rare_item = ""
+experience = 18
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 9, "windup": 0.63, "element": "arcane", "label": "Impacto circular · Canto"},
+{"shape": "line", "reach": 4.7, "width": 0.56, "damage": 13, "windup": 0.92, "element": "physical", "label": "Projeção em linha · Canto", "charge": 2.1}
+])
+structure = 91
+
+[sub_resource type="Resource" id="rato_do_lodo_luminoso"]
+script = ExtResource("2")
+id = "rato_do_lodo_luminoso"
+title = "Rato do Lodo Luminoso"
+category = "Criaturas corrompidas"
+habitat = "Terras Corrompidas"
+description = "Os blocos dorsais brilham na água turva e atraem os outros."
+body = "corrupted"
+feature = "luz"
+pigment = Color(0.4706, 0.3255, 0.4314, 1)
+mineral = Color(0.8627, 0.8314, 0.4549, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 54
+speed = 2.94
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_rato_do_lodo_luminoso"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.85, "width": 0.75, "damage": 12, "windup": 0.72, "element": "nature", "label": "Varredura angular · Placa"},
+{"shape": "line", "reach": 4.94, "width": 0.62, "damage": 16, "windup": 1.01, "element": "ice", "label": "Projeção em linha · Placa"}
+])
+structure = 92
+
+[sub_resource type="Resource" id="fenda_de_carvao_violeta"]
+script = ExtResource("2")
+id = "fenda_de_carvao_violeta"
+title = "Fenda de Carvão Violeta"
+category = "Criaturas corrompidas"
+habitat = "Terras Corrompidas"
+description = "Prolongamentos instáveis apontam para onde a crosta partiu."
+body = "volcanic"
+feature = "espinhos"
+pigment = Color(0.4706, 0.3255, 0.4314, 1)
+mineral = Color(0.8627, 0.8314, 0.4549, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 44
+speed = 2.91
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "ambush"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_fenda_de_carvao_violeta"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.82, "width": 0.68, "damage": 14, "windup": 0.92, "element": "nature", "label": "Projeção em linha · Nó", "charge": 2.1},
+{"shape": "ring", "reach": 4.96, "width": 1.61, "damage": 18, "windup": 0.63, "element": "fire", "label": "Anel de afastamento · Nó"}
+])
+structure = 93
+
+[sub_resource type="Resource" id="andarilho_pos_cheia"]
+script = ExtResource("2")
+id = "andarilho_pos_cheia"
+title = "Andarilho Pós-Cheia"
+category = "Criaturas corrompidas"
+habitat = "Terras Corrompidas"
+description = "O escudo repleto de folhas aprofunda as marcas no chão mole."
+body = "guardian"
+feature = "leque"
+pigment = Color(0.4706, 0.3255, 0.4314, 1)
+mineral = Color(0.8627, 0.8314, 0.4549, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 56
+speed = 2.5
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "territorial"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_andarilho_pos_cheia"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.19, "width": 0.91, "damage": 16, "windup": 1.1, "element": "nature", "label": "Golpe nos flancos · Lâmina"},
+{"shape": "cross", "reach": 4.45, "width": 0.7, "damage": 20, "windup": 0.82, "element": "arcane", "label": "Descarga em cruz · Lâmina"}
+])
+structure = 94
+
+[sub_resource type="Resource" id="pata_de_vala"]
+script = ExtResource("2")
+id = "pata_de_vala"
+title = "Pata de Vala"
+category = "Criaturas corrompidas"
+habitat = "Terras Corrompidas"
+description = "Revira sedimentos e se recolhe quando o fundo tem luz direta."
+body = "mole"
+feature = "crista"
+pigment = Color(0.4706, 0.3255, 0.4314, 1)
+mineral = Color(0.8627, 0.8314, 0.4549, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 47
+speed = 3.15
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "skittish"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_pata_de_vala"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 5.06, "width": 0.62, "damage": 18, "windup": 0.72, "element": "nature", "label": "Projeção em linha · Broca", "charge": 2.1},
+{"shape": "circle", "reach": 2.87, "width": 0.0, "damage": 10, "windup": 1.01, "element": "lightning", "label": "Impacto circular · Broca", "aimed": true}
+])
+structure = 95
+
+[sub_resource type="Resource" id="tunica_dos_meios_fios"]
+script = ExtResource("2")
+id = "tunica_dos_meios_fios"
+title = "Túnica dos Meios-Fios"
+category = "Criaturas corrompidas"
+habitat = "Terras Corrompidas"
+description = "Restaram sensores de leitura após a matriz se degradar."
+body = "arcane"
+feature = "antenas"
+pigment = Color(0.4706, 0.3255, 0.4314, 1)
+mineral = Color(0.8627, 0.8314, 0.4549, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 31
+speed = 2.74
+sight = 6.8500000000000005
+leash = 10.120000000000001
+behavior = "marksman"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_tunica_dos_meios_fios"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.45, "width": 0.82, "damage": 20, "windup": 0.92, "element": "nature", "label": "Descarga em cruz · Sensor"},
+{"shape": "line", "reach": 4.94, "width": 0.68, "damage": 12, "windup": 0.63, "element": "nature", "label": "Projeção em linha · Sensor"}
+])
+structure = 96
+
+[sub_resource type="Resource" id="catarrocha_de_ocre_negro"]
+script = ExtResource("2")
+id = "catarrocha_de_ocre_negro"
+title = "Catarrocha de Ocre Negro"
+category = "Criaturas corrompidas"
+habitat = "Terras Corrompidas"
+description = "Os chifres maciços protegem a concha de material quebradiço."
+body = "crab"
+feature = "chifres"
+pigment = Color(0.4706, 0.3255, 0.4314, 1)
+mineral = Color(0.8627, 0.8314, 0.4549, 1)
+texture_family = "scales"
+size = 1.18
+vitality = 60
+speed = 2.29
+sight = 6.8500000000000005
+leash = 10.84
+behavior = "armored"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_catarrocha_de_ocre_negro"
+rare_item = ""
+experience = 21
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.87, "width": 0.0, "damage": 10, "windup": 1.1, "element": "nature", "label": "Impacto circular · Ângulo"},
+{"shape": "cone", "reach": 3.21, "width": 0.69, "damage": 14, "windup": 0.82, "element": "physical", "label": "Varredura angular · Ângulo"}
+])
+structure = 97
+
+[sub_resource type="Resource" id="dardo_do_limiar_roxo"]
+script = ExtResource("2")
+id = "dardo_do_limiar_roxo"
+title = "Dardo do Limiar Roxo"
+category = "Criaturas corrompidas"
+habitat = "Terras Corrompidas"
+description = "As juntas em placa se recolhem no primeiro desvio de rota."
+body = "mantis"
+feature = "armadura"
+pigment = Color(0.4706, 0.3255, 0.4314, 1)
+mineral = Color(0.8627, 0.8314, 0.4549, 1)
+texture_family = "scales"
+size = 0.91
+vitality = 48
+speed = 2.94
+sight = 6.8500000000000005
+leash = 9.4
+behavior = "pack"
+rank = "common"
+weakness = "fire"
+resistance = "physical"
+material_item = "loot_dardo_do_limiar_roxo"
+rare_item = ""
+experience = 19
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.94, "width": 0.62, "damage": 12, "windup": 0.72, "element": "nature", "label": "Projeção em linha · Placa"},
+{"shape": "rect", "reach": 2.95, "width": 0.97, "damage": 16, "windup": 1.01, "element": "ice", "label": "Golpe nos flancos · Placa", "aimed": true}
+])
+structure = 98
+
+[sub_resource type="Resource" id="polidor_de_zenite"]
+script = ExtResource("2")
+id = "polidor_de_zenite"
+title = "Polidor de Zênite"
+category = "Entidades astrais"
+habitat = "Planícies Celestiais"
+description = "As hastes marcam o instante em que a sombra fica menor."
+body = "astral"
+feature = "antenas"
+pigment = Color(0.3412, 0.4, 0.5765, 1)
+mineral = Color(0.8392, 0.8745, 0.5882, 1)
+texture_family = "crystal"
+size = 1.0
+vitality = 31
+speed = 2.67
+sight = 7.5
+leash = 9.4
+behavior = "marksman"
+rank = "common"
+weakness = "ice"
+resistance = "arcane"
+material_item = "loot_polidor_de_zenite"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.68, "damage": 15, "windup": 0.82, "element": "lightning", "label": "Projeção em linha · Haste"},
+{"shape": "cross", "reach": 4.69, "width": 0.82, "damage": 19, "windup": 1.1, "element": "fire", "label": "Descarga em cruz · Haste"}
+])
+structure = 99
+
+[sub_resource type="Resource" id="ocaso_de_sete_pontos"]
+script = ExtResource("2")
+id = "ocaso_de_sete_pontos"
+title = "Ocaso de Sete Pontos"
+category = "Entidades astrais"
+habitat = "Planícies Celestiais"
+description = "Distribui seus pontos em meia-lua nos últimos raios do dia."
+body = "elemental"
+feature = "leque"
+pigment = Color(0.3412, 0.4, 0.5765, 1)
+mineral = Color(0.8392, 0.8745, 0.5882, 1)
+texture_family = "crystal"
+size = 1.27
+vitality = 53
+speed = 2.43
+sight = 7.5
+leash = 10.120000000000001
+behavior = "territorial"
+rank = "common"
+weakness = "ice"
+resistance = "arcane"
+material_item = "loot_ocaso_de_sete_pontos"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "ring", "reach": 4.72, "width": 1.49, "damage": 17, "windup": 1.01, "element": "lightning", "label": "Anel de afastamento · Fragmento"},
+{"shape": "cone", "reach": 3.21, "width": 0.69, "damage": 9, "windup": 0.72, "element": "arcane", "label": "Varredura angular · Fragmento"}
+])
+structure = 100
+
+[sub_resource type="Resource" id="estrela_reversa"]
+script = ExtResource("2")
+id = "estrela_reversa"
+title = "Estrela Reversa"
+category = "Entidades astrais"
+habitat = "Planícies Celestiais"
+description = "Trava a base e muda o sentido aparente das pontas."
+body = "resonator"
+feature = "luz"
+pigment = Color(0.3412, 0.4, 0.5765, 1)
+mineral = Color(0.8392, 0.8745, 0.5882, 1)
+texture_family = "crystal"
+size = 1.0
+vitality = 59
+speed = 2.5
+sight = 7.5
+leash = 10.84
+behavior = "territorial"
+rank = "common"
+weakness = "ice"
+resistance = "arcane"
+material_item = "loot_estrela_reversa"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "cross", "reach": 4.69, "width": 0.76, "damage": 19, "windup": 0.63, "element": "lightning", "label": "Descarga em cruz · Roseta"},
+{"shape": "circle", "reach": 2.75, "width": 0.0, "damage": 11, "windup": 0.92, "element": "lightning", "label": "Impacto circular · Roseta", "aimed": true}
+])
+structure = 101
+
+[sub_resource type="Resource" id="mirante_de_orbita_dupla"]
+script = ExtResource("2")
+id = "mirante_de_orbita_dupla"
+title = "Mirante de Órbita Dupla"
+category = "Entidades astrais"
+habitat = "Planícies Celestiais"
+description = "As duas pontas registram posições complementares do horizonte."
+body = "guardian"
+feature = "chifres"
+pigment = Color(0.3412, 0.4, 0.5765, 1)
+mineral = Color(0.8392, 0.8745, 0.5882, 1)
+texture_family = "crystal"
+size = 1.27
+vitality = 72
+speed = 2.15
+sight = 7.5
+leash = 9.4
+behavior = "armored"
+rank = "common"
+weakness = "ice"
+resistance = "arcane"
+material_item = "loot_mirante_de_orbita_dupla"
+rare_item = ""
+experience = 22
+attacks = Array[Dictionary]([
+{"shape": "rect", "reach": 3.31, "width": 1.03, "damage": 9, "windup": 0.82, "element": "lightning", "label": "Golpe nos flancos · Pináculo"},
+{"shape": "ring", "reach": 4.72, "width": 1.61, "damage": 13, "windup": 1.1, "element": "nature", "label": "Anel de afastamento · Pináculo"}
+])
+structure = 102
+
+[sub_resource type="Resource" id="lagarta_das_sombras"]
+script = ExtResource("2")
+id = "lagarta_das_sombras"
+title = "Lagarta das Sombras"
+category = "Entidades astrais"
+habitat = "Planícies Celestiais"
+description = "Percorre o contorno que a sombra deixa embaixo do gnomon."
+body = "burrower"
+feature = "armadura"
+pigment = Color(0.3412, 0.4, 0.5765, 1)
+mineral = Color(0.8392, 0.8745, 0.5882, 1)
+texture_family = "crystal"
+size = 1.0
+vitality = 44
+speed = 2.91
+sight = 7.5
+leash = 10.120000000000001
+behavior = "ambush"
+rank = "common"
+weakness = "ice"
+resistance = "arcane"
+material_item = "loot_lagarta_das_sombras"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "line", "reach": 4.7, "width": 0.56, "damage": 11, "windup": 1.01, "element": "lightning", "label": "Projeção em linha · Cápsula", "charge": 2.1},
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 15, "windup": 0.72, "element": "physical", "label": "Impacto circular · Cápsula", "aimed": true}
+])
+structure = 103
+
+[sub_resource type="Resource" id="asa_do_equinocio"]
+script = ExtResource("2")
+id = "asa_do_equinocio"
+title = "Asa do Equinócio"
+category = "Entidades astrais"
+habitat = "Planícies Celestiais"
+description = "A crista distingue a silhueta de frente à luz baixa."
+body = "dragon"
+feature = "crista"
+pigment = Color(0.3412, 0.4, 0.5765, 1)
+mineral = Color(0.8392, 0.8745, 0.5882, 1)
+texture_family = "crystal"
+size = 1.27
+vitality = 45
+speed = 3.08
+sight = 7.5
+leash = 10.84
+behavior = "pack"
+rank = "common"
+weakness = "ice"
+resistance = "arcane"
+material_item = "loot_asa_do_equinocio"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "cone", "reach": 2.97, "width": 0.75, "damage": 13, "windup": 0.63, "element": "lightning", "label": "Varredura angular · Vértebra"},
+{"shape": "line", "reach": 5.06, "width": 0.62, "damage": 17, "windup": 0.92, "element": "ice", "label": "Projeção em linha · Vértebra"}
+])
+structure = 104
+
+[sub_resource type="Resource" id="monge_dos_astros_baixos"]
+script = ExtResource("2")
+id = "monge_dos_astros_baixos"
+title = "Monge dos Astros Baixos"
+category = "Entidades astrais"
+habitat = "Planícies Celestiais"
+description = "A linha externa de cristais se recolhe e recorre às sombras."
+body = "arcane"
+feature = "espinhos"
+pigment = Color(0.3412, 0.4, 0.5765, 1)
+mineral = Color(0.8392, 0.8745, 0.5882, 1)
+texture_family = "crystal"
+size = 1.0
+vitality = 47
+speed = 3.15
+sight = 7.5
+leash = 9.4
+behavior = "skittish"
+rank = "common"
+weakness = "ice"
+resistance = "arcane"
+material_item = "loot_monge_dos_astros_baixos"
+rare_item = ""
+experience = 20
+attacks = Array[Dictionary]([
+{"shape": "circle", "reach": 2.99, "width": 0.0, "damage": 15, "windup": 0.82, "element": "lightning", "label": "Impacto circular · Extremo"},
+{"shape": "cross", "reach": 4.45, "width": 0.82, "damage": 19, "windup": 1.1, "element": "fire", "label": "Descarga em cruz · Extremo"}
+])
+structure = 105
+
+[resource]
+script = ExtResource("1")
+definitions = Array[ExtResource("2")]([
+SubResource("caranguejo_calcita"),
+SubResource("louva_de_lamina"),
+SubResource("toupeira_galena"),
+SubResource("mestre_dente"),
+SubResource("vigia_salmoural"),
+SubResource("arconte_ressonancia"),
+SubResource("coro_das_cisternas"),
+SubResource("cervo_do_brejo"),
+SubResource("queixo_de_jacaranda"),
+SubResource("raposa_do_ocre"),
+SubResource("falcao_das_hortas"),
+SubResource("quebra_casca_de_varzea"),
+SubResource("ratel_da_rabeta"),
+SubResource("lontra_de_vidro"),
+SubResource("bramo_da_serapilheira"),
+SubResource("lesto_dos_cedros"),
+SubResource("aurimetro_do_dossel"),
+SubResource("bagre_de_raiz"),
+SubResource("guarda_fungo_de_polen"),
+SubResource("mariposa_dos_vaus"),
+SubResource("vigilia_dos_brotos"),
+SubResource("aferidor_das_lajes"),
+SubResource("arco_de_mica"),
+SubResource("gargula_penteada"),
+SubResource("marmoreiro_das_fendas"),
+SubResource("batedor_de_morainas"),
+SubResource("pilao_das_encostas"),
+SubResource("ombreira_de_talus"),
+SubResource("fornalha_de_orvalho"),
+SubResource("anel_de_aluvio"),
+SubResource("fole_de_turfa"),
+SubResource("talis_de_argila"),
+SubResource("ligno_da_tempestade"),
+SubResource("vento_dos_quatro_solos"),
+SubResource("limo_em_vigilia"),
+SubResource("raia_do_farol"),
+SubResource("carangola_de_mare"),
+SubResource("branquial_de_sal"),
+SubResource("lula_da_corrente_morta"),
+SubResource("ourico_de_navegacao"),
+SubResource("peixe_flauta_do_estuario"),
+SubResource("escafandro_abissal"),
+SubResource("lava_de_lombo"),
+SubResource("salamandra_de_obsidiana"),
+SubResource("forjador_da_caldeira"),
+SubResource("martelo_de_enxofre"),
+SubResource("cinzel_da_cratera"),
+SubResource("bilha_de_cinzas"),
+SubResource("falcao_piroclastico"),
+SubResource("urso_de_friso"),
+SubResource("fio_de_geada"),
+SubResource("morse_de_crista"),
+SubResource("lanterneira_boreal"),
+SubResource("lince_de_neve_velha"),
+SubResource("corvo_da_mascara_branca"),
+SubResource("batente_do_degelo"),
+SubResource("ampola_de_gipsita"),
+SubResource("corte_de_dolomita"),
+SubResource("no_de_quartzo"),
+SubResource("vidraca_percussora"),
+SubResource("drusa_dos_meandros"),
+SubResource("morsa_de_ametista"),
+SubResource("vulto_da_cavidade_rosa"),
+SubResource("contador_de_dentes"),
+SubResource("bastidor_de_cobre"),
+SubResource("sinaleiro_de_pinhao"),
+SubResource("puntao_de_cartografo"),
+SubResource("portico_dos_calibradores"),
+SubResource("varredor_de_fios"),
+SubResource("curto_da_oficina_surda"),
+SubResource("atravessa_veios"),
+SubResource("lagarto_de_cornija"),
+SubResource("saca_argila"),
+SubResource("dedos_de_arenito"),
+SubResource("ferrao_da_escavacao"),
+SubResource("parede_de_tres_cotas"),
+SubResource("erosor_de_bolsao"),
+SubResource("nacar_da_corrente_alta"),
+SubResource("cascavel_das_ancoras"),
+SubResource("draco_dos_tres_diques"),
+SubResource("lamina_de_vela_parda"),
+SubResource("garca_de_brasa_mansa"),
+SubResource("serpe_do_lastro"),
+SubResource("ovo_andante_das_copas"),
+SubResource("porteiro_do_calendario"),
+SubResource("herdeiro_das_balizas"),
+SubResource("serrador_do_dia_intercalar"),
+SubResource("canto_do_oco"),
+SubResource("baculo_de_bronze_verde"),
+SubResource("travessa_de_idades"),
+SubResource("fuso_branco_de_pedra"),
+SubResource("lume_do_manuscrito"),
+SubResource("copista_dos_ecos"),
+SubResource("veu_das_prensas"),
+SubResource("jardim_de_tinta"),
+SubResource("grifo_de_marfim_velado"),
+SubResource("bruxa_dos_esquemas"),
+SubResource("acrostal_de_papel"),
+SubResource("rato_do_lodo_luminoso"),
+SubResource("fenda_de_carvao_violeta"),
+SubResource("andarilho_pos_cheia"),
+SubResource("pata_de_vala"),
+SubResource("tunica_dos_meios_fios"),
+SubResource("catarrocha_de_ocre_negro"),
+SubResource("dardo_do_limiar_roxo"),
+SubResource("polidor_de_zenite"),
+SubResource("ocaso_de_sete_pontos"),
+SubResource("estrela_reversa"),
+SubResource("mirante_de_orbita_dupla"),
+SubResource("lagarta_das_sombras"),
+SubResource("asa_do_equinocio"),
+SubResource("monge_dos_astros_baixos")
+])

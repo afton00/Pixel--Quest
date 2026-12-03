@@ -13,8 +13,8 @@ func check_project() -> PackedStringArray:
 	var issues := check_regions(Regions)
 	issues.append_array(check_classes(Classes, Missions))
 	issues.append_array(check_missions(Missions))
-	var item_ids := _unique_ids(Items.definitions, "item", issues)
-	for item in Items.definitions:
+	var item_ids := _unique_ids(Items.entries(), "item", issues)
+	for item in Items.entries():
 		if item == null:
 			continue
 		if item.title.is_empty() or item.category.is_empty() or item.rarity.is_empty() or item.stack_limit < 1 or item.stack_limit > 99999:

@@ -1,5 +1,6 @@
 extends Node3D
 
+signal dungeon_menu(options: Dictionary)
 signal campaign_page(result: Dictionary)
 signal campaign_learning(records: Dictionary)
 signal own_player_changed(body: CharacterBody3D)
@@ -21,6 +22,8 @@ signal combat_visual(event: Dictionary)
 signal exploration_feedback(result: Dictionary)
 signal appearance_changed(values: PackedInt32Array, available: bool)
 
+const Dungeons = preload("res://world/dungeons/director.gd")
+const Balance = preload("res://education/expedition_balance.gd")
 const Saga = preload("res://quests/campaign/runtime.gd")
 const SagaEpisode = preload("res://quests/campaign/episode.gd")
 const Expedition = preload("res://quests/expedition.gd")
@@ -76,6 +79,11 @@ var region_runtime: RegionRuntime
 var solo_lesson: Irrigation
 var solo_slot: String = ""
 var next_save: float = 0.0
+var dungeons := Dungeons.new()
+var _dungeon_ready := false
+var _dungeon_peers: Dictionary[int, bool] = {}
+var _dungeon_frames: Dictionary[int, Dictionary] = {}
+var _dungeon_elapsed := 0.0
 var saga := Saga.new()
 var _saga_ready := false
 var _saga_peers: Dictionary[int, bool] = {}
@@ -151,6 +159,14 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 		var folder := SOLO_SAVE if mode == Mode.SOLO else SERVER_SAVE
 		progress.repository = ProgressStore.new(save_dir_override if not save_dir_override.is_empty() else folder)
 	draw = render_models and mode != Mode.SERVER
+	dungeons.name = "ExpedicoesInstanciadas"
+	add_child(dungeons)
+	dungeons.configure(draw, mode != Mode.SOLO)
+	dungeons.relocate.connect(_relocate_dungeon_member)
+	dungeons.impact.connect(_dungeon_impact)
+	dungeons.observe.connect(_dungeon_observe)
+	dungeons.award.connect(_dungeon_award)
+	dungeons.studied.connect(_dungeon_studied)
 	population = Population.new()
 	population.name = "Moradores"
 	add_child(population)
@@ -177,6 +193,8 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 		advanced = Advanced.new()
 		add_child(advanced)
 		advanced.setup(dummy, sentinel, expedition)
+		advanced.instances = dungeons
+		roster.respawn_at = _respawn_position
 		roster.respawning.connect(_on_respawn)
 		advanced.effect.connect(_queue_combat_visual)
 		advanced.training_sample.connect(_on_training_sample)
@@ -239,6 +257,7 @@ func on_connected() -> void:
 	receive_action.rpc_id(1, Residents.HELLO)
 	receive_action.rpc_id(1, Academy.HELLO)
 	receive_action.rpc_id(1, Saga.HELLO)
+	receive_action.rpc_id(1, Dungeons.HELLO)
 
 func on_connection_failed() -> void:
 	disconnected("NÃO FOI POSSÍVEL CONECTAR AO SERVIDOR")
@@ -256,6 +275,9 @@ func disconnected(message: String) -> void:
 	_resident_available = false
 	_academy_ready = false
 	_saga_ready = false
+	_dungeon_ready = false
+	dungeons.clear_replica()
+	dungeons.wildlife.apply_frame([])
 	_saga_pending.clear()
 	campaign_learning.emit({})
 	_academy_bridge = false
@@ -331,6 +353,9 @@ func spawn(id: int, at: Vector3) -> Explorer:
 	return actor
 
 func despawn(id: int) -> void:
+	dungeons.detach(id)
+	_dungeon_peers.erase(id)
+	_dungeon_frames.erase(id)
 	identity.release(id)
 	advanced_peers.erase(id)
 	_world_peers.erase(id)
@@ -421,7 +446,8 @@ func cast_seal(id: int) -> void:
 	var actor: Explorer = players.get(id)
 	if actor != null:
 		actor.set_mounted(false)
-	if Combat.cast_seal(id, actor, dummy, sentinel, expedition):
+	var in_expedition := dungeons.run_for(id) != null or (actor != null and dungeons.wildlife.near(actor.position, 5.7) != null)
+	if (advanced.legacy_expedition_attack(actor, id, true) if in_expedition else Combat.cast_seal(id, actor, dummy, sentinel, expedition)):
 		broadcast_pose(id, &"selo")
 
 func broadcast_pose(id: int, action: StringName) -> void:
@@ -644,7 +670,8 @@ func attack(id: int) -> bool:
 	actor.set_mounted(false)
 	if advanced != null and actor.progression.definition.id in StageCombat.Catalog.selectable_classes:
 		return advanced.basic(actor, id)
-	var hit := Combat.attack(id, actor, dummy, sentinel, expedition)
+	var creature_near := dungeons.run_for(id) != null or dungeons.wildlife.near(actor.position, 2.6) != null
+	var hit := advanced.legacy_expedition_attack(actor, id, false) if creature_near else Combat.attack(id, actor, dummy, sentinel, expedition)
 	show_attack(id, hit)
 	if mode == Mode.SERVER:
 		show_attack.rpc(id, hit)
@@ -701,6 +728,8 @@ func _physics_process(delta: float) -> void:
 	dummy.tick(delta)
 	sentinel.tick(delta, players.values())
 	expedition.tick(players, delta)
+	dungeons.update(delta, players, players if mode == Mode.SOLO else _dungeon_peers)
+	_update_dungeon_replication(delta)
 	_update_combat_replication(delta)
 	if mode == Mode.SERVER and archive_open:
 		update_vigil(delta)
@@ -747,7 +776,13 @@ func broadcast_snapshot() -> void:
 	for id: int in identity.registered:
 		if not Transport.connected_peer(active_peer, id):
 			continue
-		apply_snapshot.rpc_id(id, snapshot, dummy.health, archive_open, sentinel.health, sentinel.phase,
+		var visible_snapshot := snapshot
+		if dungeons.has_active_runs():
+			visible_snapshot = snapshot.duplicate()
+			for other: int in snapshot:
+				if not dungeons.same_space(id, other):
+					visible_snapshot.erase(other)
+		apply_snapshot.rpc_id(id, visible_snapshot, dummy.health, archive_open, sentinel.health, sentinel.phase,
 			sentinel.position, sentinel.travel, vigil_mask, vigil_progress, expedition.snapshot())
 
 @rpc("authority", "call_remote", "reliable", 2)
@@ -791,6 +826,10 @@ func receive_action(action: int) -> void:
 			if _world_peers.has(id):
 				_frontier_peers[id] = true
 				_send_world_state(id, players[id])
+		Dungeons.HELLO:
+			if not _dungeon_peers.has(id):
+				_dungeon_peers[id] = true
+				apply_bag.rpc_id(id, {"dungeons10": true})
 		Saga.HELLO:
 			if not _saga_peers.has(id):
 				_saga_peers[id] = true
@@ -823,7 +862,10 @@ func apply_snapshot(snapshot: Dictionary, dummy_health: int, shared_repair: bool
 		return
 	for id: int in players.keys():
 		if not snapshot.has(id):
+			var alias: String = roster.aliases.get(id, "")
 			despawn(id)
+			if not alias.is_empty():
+				roster.aliases[id] = alias
 	for id: int in snapshot:
 		var state: PackedFloat32Array = snapshot[id]
 		var position_at := Vector3(state[0], state[1], state[2])
@@ -869,6 +911,12 @@ func exp_action(action: int, target: int) -> bool:
 func apply_expedition(id: int, action: int, target: int) -> bool:
 	var actor: Explorer = players.get(id)
 	if actor == null or actor.health <= 0:
+		return false
+	if action == Dungeons.EQUIP:
+		return _equip_expedition(id, actor, target)
+	if action in Dungeons.ACTIONS:
+		return _apply_dungeon(id, actor, action, target)
+	if dungeons.run_for(id) != null and action != Expedition.USE:
 		return false
 	if action == Expedition.TRAVEL:
 		if target >= 30 and mode == Mode.SERVER and not _frontier_peers.has(id):
@@ -1094,6 +1142,16 @@ func _receive_hero_pose(event: Dictionary) -> void:
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
 		return
+	if state.has("dungeons10"):
+		_dungeon_ready = true
+		if state.has("dungeon_frame"):
+			dungeons.receive_frame(state.dungeon_frame)
+		if state.has("wild_frame"):
+			dungeons.wildlife.apply_frame(state.wild_frame)
+		if state.has("dungeon_options"):
+			dungeon_menu.emit(state.dungeon_options)
+		if state.has("dungeon_message"):
+			expedition_note.emit(state.dungeon_message)
 		return
 	if state.has("campaign09"):
 		_saga_ready = true
@@ -1664,3 +1722,125 @@ func _apply_campaign_packet(actor: Explorer, packet: Dictionary) -> void:
 	campaign_learning.emit(packet.campaign_learning)
 	if not packet.campaign_page.is_empty():
 		campaign_page.emit(packet.campaign_page)
+
+func dungeons_available() -> bool:
+	return mode == Mode.SOLO or _dungeon_ready
+
+func _apply_dungeon(id: int, actor: Explorer, action: int, target: int) -> bool:
+	if mode == Mode.SERVER and not _dungeon_peers.has(id):
+		return false
+	var result := dungeons.command(id, actor, action, target)
+	if result.is_empty():
+		return false
+	if mode == Mode.SERVER:
+		var payload := {"dungeons10": true}
+		if result.has("message"):
+			payload.dungeon_message = result.message
+		if result.has("portal"):
+			payload.dungeon_options = result
+		apply_bag.rpc_id(id, payload)
+	elif result.has("portal"):
+		dungeon_menu.emit(result)
+	else:
+		expedition_note.emit(result.message)
+	return true
+
+func _equip_expedition(id: int, actor: Explorer, index: int) -> bool:
+	if (mode == Mode.SERVER and not _dungeon_peers.has(id)) or index not in range(Dungeons.GEAR.size()):
+		return false
+	var key: String = Dungeons.GEAR[index]
+	var item := actor.bag.item_definition(key)
+	if item == null or actor.bag.count(key) == 0:
+		return false
+	if actor.bag.equipped_item(item.equipment_slot) == key:
+		actor.bag.unequip(item.equipment_slot)
+	elif not actor.bag.equip(key):
+		return false
+	mark_progress(actor)
+	if mode == Mode.SERVER:
+		send_owner_state(id, actor)
+	else:
+		bag_changed.emit()
+	return true
+
+func _update_dungeon_replication(delta: float) -> void:
+	if mode != Mode.SERVER:
+		return
+	_dungeon_elapsed += delta
+	if _dungeon_elapsed < .12:
+		return
+	_dungeon_elapsed = 0.0
+	for id: int in _dungeon_peers:
+		if Transport.connected_peer(multiplayer.multiplayer_peer, id):
+			_send_dungeon_frame(id)
+
+func _send_dungeon_frame(id: int) -> void:
+	var frame := dungeons.packet(id)
+	var actor: Explorer = players.get(id)
+	var wild: Array[Dictionary] = []
+	if frame.is_empty() and actor != null:
+		wild = dungeons.wildlife.frame(actor.position)
+	var packet := {"dungeons10": true, "dungeon_frame": frame, "wild_frame": wild}
+	if _dungeon_frames.get(id, {}) != packet:
+		_dungeon_frames[id] = packet.duplicate(true)
+		apply_bag.rpc_id(id, packet)
+
+func _relocate_dungeon_member(id: int, at: Vector3) -> void:
+	var actor: Explorer = players.get(id)
+	if actor == null:
+		return
+	if region_runtime != null:
+		region_runtime.prepare_position(at)
+	_relocate(actor, at)
+	if mode == Mode.SERVER and _dungeon_peers.has(id):
+		_send_dungeon_frame(id)
+
+func _respawn_position(id: int) -> Vector3:
+	var run := dungeons.run_for(id)
+	return run.checkpoint() if run != null else spawn_position(0)
+
+func _dungeon_impact(id: int, source: Node3D, damage: int) -> void:
+	var actor: Explorer = players.get(id)
+	if actor != null and actor.health > 0 and actor.dash_left <= .0:
+		advanced.dungeon_receive_attack(actor, source, damage, dungeons.run_for(id) != null)
+
+func _dungeon_observe(id: int, species_id: String) -> void:
+	var actor: Explorer = players.get(id)
+	var key := "bestiary_" + species_id
+	if actor != null and not actor.exploration.has(key):
+		actor.exploration[key] = 1
+		mark_progress(actor)
+
+func _dungeon_award(id: int, items: PackedStringArray, experience: int, achievement: String) -> void:
+	var actor: Explorer = players.get(id)
+	if actor == null:
+		return
+	var marker := "achievement_" + achievement
+	if achievement == "margem_oculta" and actor.exploration.has(marker):
+		return
+	var names := PackedStringArray()
+	for key: String in items:
+		var item := actor.bag.item_definition(key)
+		if item != null and actor.bag.give(key):
+			names.append(item.title)
+	actor.experience += experience
+	if not achievement.is_empty():
+		actor.exploration[marker] = 1
+	mark_progress(actor)
+	if mode == Mode.SERVER:
+		send_owner_state(id, actor)
+	else:
+		bag_changed.emit()
+	if not names.is_empty():
+		expedition_message(actor, "+%d XP · %s" % [experience, ", ".join(names)])
+
+func _dungeon_studied(id: int, weights: Vector2i, expected: Vector3i, grounding: bool) -> void:
+	var actor: Explorer = players.get(id)
+	var lesson: Irrigation = quests.lessons.get(id)
+	if actor == null or lesson == null:
+		return
+	if grounding:
+		lesson.learning.recognize(Balance.ID, Balance.GROUNDED)
+	else:
+		Balance.record_attempt(lesson.learning, weights.x, weights.y, expected)
+	mark_progress(actor)

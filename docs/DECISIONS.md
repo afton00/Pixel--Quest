@@ -63,3 +63,10 @@
 - Os capítulos são Resources do catálogo de missões. Eles reutilizam diário, XP, inventário e transições persistidas da campanha original. O sistema de aprendizagem da Academia hospeda a evidência de campo e calcula os modelos de vazão, forças, sombra e programação.
 - A mesma fronteira de sessão valida as intenções da campanha. A capacidade usa a ação 197, as operações 30 e 31 usam o canal de expedição e as respostas privadas seguem no canal de estado do proprietário. O manifesto de RPC é preservado.
 - A decisão final altera a apresentação do Arquivo e abre um dos epílogos por personagem. Cooperação exige um comando de cada participante no posto atribuído. Câmera, efeitos e testemunhas de cena são locais.
+
+
+## Etapa 10/15 · Criaturas e expedições
+
+- O combate novo expõe alvos à mesma resolução de alcance, direção, colisão, dano elemental e apoio usada pelas classes. Um único parâmetro é usado para o aviso e o contato geométrico.
+- O diretor possui a geometria, a população e os mecanismos de cada célula física do grupo. A negociação de capacidade e os comandos de expedição usam os canais de sessão. A camada de progresso guarda as conquistas por personagem.
+- A construção dos modelos usa primitivas facetadas, rig nativo e texturas Pixel Art. A aparência combina anatomia, partes e movimentos específicos por silhueta. Primeiro foram testadas a família cristalina e a rota do Arconte. Depois foram integrados os arquétipos adicionais.

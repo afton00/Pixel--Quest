@@ -112,10 +112,13 @@ func view(peer: int, actor: Explorer, lesson: Irrigation) -> Dictionary:
 	for id: String in Training.OBJECTIVE_IDS:
 		completed.append(lesson != null and lesson.learning.mastered(id))
 	var bestiary := PackedStringArray()
+	var achievements := PackedStringArray()
 	for marker: String in actor.exploration:
 		if marker.begins_with("bestiary_"):
 			bestiary.append(marker.trim_prefix("bestiary_"))
-	return {"available": true, "bestiary": bestiary, "class": build.definition.id, "class_title": build.definition.title,
+		elif marker.begins_with("achievement_"):
+			achievements.append(marker.trim_prefix("achievement_"))
+	return {"available": true, "bestiary": bestiary, "achievements": achievements, "class": build.definition.id, "class_title": build.definition.title,
 		"class_selection_available": can_choose_class(actor),
 		"class_selection_feedback": "Escolha uma classe por personagem no pátio do alvo.",
 		"abilities": abilities, "talents": talents, "talent_names": talent_names, "talent_details": talent_details,

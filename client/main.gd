@@ -6,6 +6,8 @@ const RegionRuntime = preload("res://world/region_runtime.gd")
 const Campaign = preload("res://world/cistern.gd")
 const Expansion = preload("res://quests/expedition.gd")
 const Quest = preload("res://quests/valley_quest.gd")
+const Dungeons = preload("res://world/dungeons/director.gd")
+const DungeonPlan = preload("res://world/dungeons/layout.gd")
 const Saga = preload("res://quests/campaign/runtime.gd")
 const SagaStations = preload("res://world/campaign/stations.gd")
 const SagaCinematic = preload("res://world/campaign/cinematic.gd")
@@ -134,6 +136,7 @@ func _ready() -> void:
 			if not hud.saga_panel.visible:
 				saga_cinematic.stop())
 		session.campaign_page.connect(show_saga_page)
+		session.dungeon_menu.connect(hud.show_dungeon_menu)
 		session.campaign_learning.connect(hud.library.receive_campaign)
 		hud.visual_requested.connect(pixel_render.store_profile)
 		irrigation = Irrigation.new()
@@ -280,6 +283,12 @@ func _physics_process(delta: float) -> void:
 		PixelFX.emit_at(self, actor.position + Vector3.UP * .16, &"escudo", 1.78, .36)
 	last_guard = actor.guarding
 	hud.show_actor(actor, camera)
+	var instance := _player_dungeon()
+	if instance != null and DungeonPlan.slot_at(actor.position) == instance.slot:
+		_show_dungeon(actor, instance, delta)
+		return
+	hud.map_view.dungeon_slot = -1
+	camera.encounter_zoom = 0.0
 	var region := Regions.region_at(actor.position)
 	session.population.target_observer = actor.position
 	var in_forest := region.id == World.FOREST
@@ -320,7 +329,11 @@ func _physics_process(delta: float) -> void:
 	campaign.show_region(in_cistern)
 	hud.show_campaign(actor, in_cistern, session.expedition.phase, session.expedition.mask, session.expedition.online, in_forest)
 	hud.map_view.companions = companion_positions(actor)
-	update_target(actor, in_cistern)
+	var wilderness_target := session.dungeons.wildlife.near(actor.position, 7.1)
+	if wilderness_target != null:
+		_show_creature_target(wilderness_target)
+	else:
+		update_target(actor, in_cistern)
 	hud.show_frontier(actor, frontier)
 	var conditions := Weather.sample_for(region.id, epoch, actor.position.y)
 	if region.city != null:
@@ -682,6 +695,16 @@ func show_pose_effect(id: int, action: StringName) -> void:
 
 func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 	var at := actor.position
+	if session.dungeons_available():
+		var instance := _player_dungeon()
+		if instance != null:
+			var interaction := instance.nearby(at)
+			if not interaction.is_empty():
+				return exp_prompt(activate, Dungeons.INTERACT, interaction.target, interaction.label)
+			return ""
+		var portal := DungeonPlan.portal(at)
+		if portal >= 0:
+			return exp_prompt(activate, Dungeons.LOBBY, portal, DungeonPlan.TITLES[portal])
 	var region := Regions.region_at(at)
 	if session.campaign_available():
 		var site := Saga.nearby(actor, session.mode == Session.Mode.CLIENT, hud.mission_book.tracking)
@@ -843,3 +866,30 @@ func show_saga_page(page: Dictionary) -> void:
 	elif page.get("blocked", "").is_empty():
 		hud.mission_book.tracking = page.id
 	hud.saga_dialogue.display(page, hud.preferences.text_size)
+
+func _player_dungeon() -> Dungeons.Run:
+	return session.dungeons.replica if session.mode == Session.Mode.CLIENT else session.dungeons.run_for(1)
+
+func _show_dungeon(actor: CharacterBody3D, instance: Dungeons.Run, delta: float) -> void:
+	update_regional_weather("", actor.position, session.world_epoch(), delta)
+	if world.valley_scenery != null:
+		world.valley_scenery.visible = false
+	campaign.show_region(false)
+	camera.height_target = CameraRig.OFFSET.y
+	camera.encounter_zoom = 13.6 if instance.stage == 3 and instance.kind != DungeonPlan.TRIAL else 0.0
+	hud.show_vigil(false, false, false, 0, 0.0)
+	hud.show_dungeon(instance)
+	hud.map_view.companions = companion_positions(actor)
+	saga_stations.clear_view()
+	hud.prompt.text = campaign_interaction(actor, false)
+	var target := instance.unit_near(actor.position)
+	if target == null:
+		hud.show_target("", "", 0, 1, "")
+		return
+	_show_creature_target(target)
+
+func _show_creature_target(target: Dungeons.Enemy) -> void:
+	var text := "Núcleo protegido" if target.warded else "Fase %d" % (target.phase + 1) if target.species.rank == "boss" else ""
+	if target.state == Dungeons.Enemy.State.WINDUP:
+		text = String(target.pattern.get("label", "Golpe iminente"))
+	hud.show_target(target.species.id, target.species.title, target.health, target.species.vitality, text)

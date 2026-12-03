@@ -3,6 +3,7 @@ extends Camera3D
 const OFFSET := Vector3(7.0, 11.0, 9.55)
 const START_SIZE: float = 9.15
 var zoom_target: float = START_SIZE
+var encounter_zoom := 0.0
 var followed: Node3D
 var height_target: float = OFFSET.y
 var _view_offset := OFFSET
@@ -30,7 +31,7 @@ func _process(delta: float) -> void:
 		var displaced := (position - _view_offset).distance_squared_to(followed.global_position) > 64.0
 		_view_offset.y = height_target if displaced else lerpf(_view_offset.y, height_target, 1.0 - exp(-9.0 * delta))
 		focus(followed.global_position, 1.0 if displaced else 1.0 - exp(-8.0 * delta))
-	size = lerpf(size, zoom_target, 1.0 - exp(-12.0 * delta))
+	size = lerpf(size, maxf(zoom_target, encounter_zoom), 1.0 - exp(-12.0 * delta))
 
 func zoom(step: float) -> void:
 	zoom_target = clampf(zoom_target + step, 5.3, 16.0)

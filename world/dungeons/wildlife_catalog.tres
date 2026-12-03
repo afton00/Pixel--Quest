@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://world/dungeons/wildlife_catalog.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+habitats = Array[Dictionary]([
+	{"region": "vale_mill_basin", "at": Vector3(-94, 0, 45), "species": PackedStringArray("cervo_do_brejo", "quebra_casca_de_varzea")},
+	{"region": "vale_mill_basin", "at": Vector3(-45, 0, -16), "species": PackedStringArray("raposa_do_ocre", "queixo_de_jacaranda")},
+	{"region": "primordial_forest", "at": Vector3(25.8, 0, 97.8), "species": PackedStringArray("lesto_dos_cedros", "mariposa_dos_vaus")},
+	{"region": "forest_deep_wood", "at": Vector3(12.8, 0, 144), "species": PackedStringArray("bramo_da_serapilheira", "vigilia_dos_brotos")},
+	{"region": "forest_deep_wood", "at": Vector3(23.5, 0, 166.7), "species": PackedStringArray("bagre_de_raiz", "aurimetro_do_dossel")},
+	{"region": "mountain_kingdom", "at": Vector3(263.5, 0, 99), "species": PackedStringArray("arco_de_mica", "pilao_das_encostas")},
+	{"region": "mountain_kingdom", "at": Vector3(350.3, 0, 107), "species": PackedStringArray("aferidor_das_lajes", "marmoreiro_das_fendas")},
+	{"region": "ancestral_marsh", "at": Vector3(-251, 0, 209), "species": PackedStringArray("limo_em_vigilia", "raia_do_farol")},
+	{"region": "ancestral_marsh", "at": Vector3(-192.2, 0, 205.9), "species": PackedStringArray("lontra_de_vidro", "peixe_flauta_do_estuario")},
+	{"region": "giants_canyon", "at": Vector3(520.5, 0, 252.0), "species": PackedStringArray("lagarto_de_cornija", "atravessa_veios")},
+	{"region": "giants_canyon", "at": Vector3(471.0, 0, 319.0), "species": PackedStringArray("saca_argila", "parede_de_tres_cotas")}
+])

@@ -34,6 +34,10 @@ Depois de registrar o reparo da irrigação com Iara, examine a **Mesa de Iara**
 
 [Campanha](docs/CAMPAIGN_DESIGN.md) · [Catálogo de missões](docs/QUEST_CATALOG.md)
 
+## Criaturas, masmorras e raid
+
+No portão leste do Vale, use **E** no **Campo de Observação** para escolher uma criatura. Para enfrentar o Arconte, vá pela Estação Cívica à **Galeria Cristalina** e procure o marcador **Galerias de Ressonância** na rua leste. O **Concerto do Abismo** usa a mesma entrada em sessões de 2–4 pessoas. O **Arquivo Profundo** abre junto ao tesouro da Cisterna após derrotar o Guardião das Marés. [Entradas e regras de jogo](docs/DUNGEON_SYSTEM.md) · [Bestiário e habitats](docs/CREATURE_CATALOG.md)
+
 ## Classes e treino de combate
 
 Pressione **P** perto do alvo de treino para escolher Guardião, Explorador ou Arcanista. Confirme a classe para o personagem e use **1–6** para as habilidades. Pressione e solte **G** para carregar o ataque, use **H** para aparar e **K** para manter a guarda. No mesmo livro, abra a aba Treino. **X** dispara o projétil usado no exercício de física. [Classes](docs/CLASS_DESIGN.md) · [Habilidades](docs/ABILITY_CATALOG.md)

@@ -2,6 +2,7 @@ extends Node
 
 signal changed
 
+const Balance = preload("res://education/expedition_balance.gd")
 const Academy = preload("res://education/academy/curriculum.tres")
 const Cities = preload("res://education/civics/establishments.gd")
 const ResidentLessons = preload("res://education/residents/resident_lessons.gd")
@@ -29,6 +30,7 @@ func _init() -> void:
 	Cities.register(learning)
 	ResidentLessons.register(learning)
 	Academy.register(learning)
+	learning.register(Balance.objective())
 	for mission in Missions.definitions:
 		if mission is CampaignEpisode and not mission.topic.is_empty():
 			learning.register(CampaignEvidence.objective_for(mission))

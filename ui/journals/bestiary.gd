@@ -1,5 +1,7 @@
 extends VBoxContainer
 
+const Catalog = preload("res://combat/creatures/catalog.tres")
+const CreatureRig = preload("res://combat/creatures/rig.gd")
 const Sentinel = preload("res://combat/stone_sentinel.gd")
 const Warden = preload("res://combat/tide_warden.gd")
 const Icons = preload("res://ui/components/icon_atlas.gd")
@@ -10,6 +12,8 @@ const ENTRIES := {
 	"warden": ["Guardião das Marés", "Cisterna das Marés", "Chefe", "Alterna pulsos ao redor de si e ondas que atravessam a câmara. O ritmo acelera quando perde metade da vida."],
 }
 var observed: Dictionary = {}
+var victories: PackedStringArray
+var visible_ids: PackedStringArray
 var details: Label
 var list: ItemList
 var selected := 0
@@ -90,6 +94,14 @@ func display_creature(id: String) -> void:
 	turntable.rotation.y = 0.0
 	if is_instance_valid(creature):
 		creature.free()
+	var species := Catalog.find(id)
+	if species != null:
+		var model := CreatureRig.new()
+		creature = model
+		turntable.add_child(model)
+		model.build(species)
+		model.scale *= .62 if species.rank == "boss" else .82
+		return
 	if id == "warden":
 		var model := Warden.new()
 		creature = model
@@ -107,27 +119,46 @@ func display_creature(id: String) -> void:
 		tag.visible = false
 
 func observe(id: String) -> void:
-	if not ENTRIES.has(id) or observed.has(id):
+	if observed.has(id) or (not ENTRIES.has(id) and Catalog.find(id) == null):
 		return
 	observed[id] = true
 	refresh()
 
+func receive_victories(keys: PackedStringArray) -> void:
+	if victories != keys:
+		victories = keys.duplicate()
+		if is_visible_in_tree():
+			render()
+
 func refresh() -> void:
 	list.clear()
+	visible_ids = PackedStringArray(ENTRIES.keys())
 	for id: String in ENTRIES:
 		var entry: Array = ENTRIES[id]
 		list.add_item(entry[0] if observed.has(id) else "Criatura por descobrir")
+	for species in Catalog.definitions:
+		if observed.has(species.id):
+			visible_ids.append(species.id)
+			list.add_item(species.title)
+	selected = clampi(selected, 0, visible_ids.size() - 1)
 	list.select(selected)
 	render()
 
 func render() -> void:
-	var id: String = ENTRIES.keys()[selected]
-	var entry: Array = ENTRIES[id]
+	var id: String = visible_ids[selected]
+	var species := Catalog.find(id)
+	var entry: Array = ENTRIES.get(id, [])
 	illustration.texture = Icons.icon(id)
 	illustration.visible = observed.has(id)
 	display_creature(id)
-	details.text = "%d/%d encontros registrados\n\n" % [observed.size(), ENTRIES.size()]
-	if observed.has(id):
+	details.text = "%d/%d encontros registrados\n\n" % [observed.size(), ENTRIES.size() + Catalog.definitions.size()]
+	if species != null:
+		const ELEMENT := {"arcane": "arcano", "lightning": "eletricidade", "fire": "fogo", "ice": "gelo", "physical": "físico", "nature": "natureza"}
+		details.text += "%s · %s\n%s\n\n%s\n\nFraqueza · %s\nResistência · %s" % [species.title, species.category,
+			species.habitat, species.description, ELEMENT.get(species.weakness, species.weakness), ELEMENT.get(species.resistance, species.resistance)]
+		if "victory_" + id in victories:
+			details.text += "\nVitória registrada"
+	elif observed.has(id):
 		details.text += "%s · %s\n%s\n\n%s" % [entry[0], entry[2], entry[1], entry[3]]
 	else:
 		details.text += "Aproxime-se de criaturas durante a exploração para registrar seus comportamentos."

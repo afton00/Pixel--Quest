@@ -1,4 +1,43 @@
-# Estado do projeto · Registros da Fragmentação
+# Estado do projeto · Criaturas e expedições
+
+## Etapa 10/15 · Criaturas, masmorras e raid
+
+- Implementada no ramo local **nexoria-etapa-10**, criado sobre a cópia de trabalho da Etapa 09. As entradas físicas foram verificadas junto aos postos da campanha.
+- Catálogo com 112 criaturas e 15 categorias. Todas entram em combate pelo Campo de Observação. Onze grupos do mundo aberto somam 22 pontos de aparecimento em seis setores. Galerias e Arquivo Profundo têm elencos de entrada, túnel, antecâmara e chefe.
+- Dois minibosses, dois chefes em três fases, uma raid em grupos de 2–4 e duas masmorras com estado isolado. A Cisterna original conserva Cartografia, válvulas, encontro, tesouro e Amuleto das Marés. O Arquivo Profundo acrescenta uma saída lateral após o tesouro.
+- A autoridade resolve alcance, orientação, colisão, dano, ameaça, cura, acervo e aprendizagem. Os Resource IDs, o diário e a gravação do personagem continuam válidos. As novas conquistas e recompensas usam o repositório de personagem existente.
+- Malhas facetadas, materiais, textura Calcita, esqueletos, animações e indicadores de ataque são recursos nativos. O shader de perigo desenha círculos, cones, linhas, anéis, retângulos e cruzes. O Bestiário visualiza os rigs conhecidos.
+
+[Catálogo de criaturas](CREATURE_CATALOG.md) · [Design de chefes](BOSS_DESIGN.md) · [Sistema de masmorras](DUNGEON_SYSTEM.md)
+
+### Verificação da Etapa 10/15
+
+| Ensaio | Resultado |
+| --- | --- |
+| Criaturas | 595/595. Comparação das geometrias incluindo posição dos ossos, 12 clipes por rig, recompensas, inicialização de preparo de ataque e habitats registrados. |
+| Expedições solo | 91/91. Combate e controle de estados, formas, terreno e portas, Galerias e Arquivo Profundo, duas montagens de forças, chefes e isoladores, tributo, equipamento, descoberta de campo, salvamento e 22 aparecimentos de mundo aberto. |
+| Dois clientes ENet e WSS | 63/63 por transporte. Isolamento de dois grupos, rejeição de ataque cruzado, movimento real na raid, autoria dos dois postos, acervo por participante e reconexão após iniciar outro processo de servidor. |
+| Cena e três perfis gráficos | 12/12. Galerias e anel do Arconte, mapas e regressão visual do Vale e da Cisterna. |
+| Regressões | Etapa 01 44/44, Fase 5 60/60 com manifesto RPC, interfaces 32/32, jogabilidade 25/25, campanha 769/769 e encontro original da Cisterna 21/21 por WSS. |
+
+A amostra de desempenho usou Godot 4.7.2 em Linux, OpenGL Compatibility 4.5, Mesa 25.0.7 e llvmpipe. Foram 16 quadros por perfil, numa janela de 1280 × 800 com renderização por software e áudio Dummy. A cena tinha dois inimigos e um aviso de ataque. A aferição em GPU física, grupos de quatro em rede e carga sustentada permanece para sessões posteriores.
+
+| Perfil | FPS médio | p95 | Chamadas médias de desenho |
+| --- | ---: | ---: | ---: |
+| Econômico | 8,96 | 150,55 ms | 766 |
+| Equilibrado | 6,73 | 220,05 ms | 764 |
+| Detalhado | 7,48 | 179,73 ms | 764 |
+
+[Galerias em execução](capturas/etapa-10/galeria-criaturas.jpg) · [Arconte e aviso em anel](capturas/etapa-10/arconte-anel.jpg)
+
+```sh
+godot --headless --path . --editor --import --quit
+godot --headless --path . --script tests/creatures_10.gd
+godot --headless --path . --script tests/dungeon_10.gd
+bash tests/run_dungeon_10.sh
+NEXORIA_TRANSPORT=wss bash tests/run_dungeon_10.sh
+godot --path . --audio-driver Dummy --resolution 1280x800 --script tests/dungeon_view_10.gd -- --capturas=/tmp/nexoria-etapa-10
+```
 
 ## Etapa 09/15 · Campanha, história e missões
 

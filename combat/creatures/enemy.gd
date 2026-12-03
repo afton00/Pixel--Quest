@@ -1,0 +1,369 @@
+extends CharacterBody3D
+
+signal strike(source: CharacterBody3D, pattern: Dictionary)
+signal defeated(enemy: CharacterBody3D, contributors: Dictionary)
+signal phase_started(enemy: CharacterBody3D, phase: int)
+
+const Species = preload("res://combat/creatures/species.gd")
+const Model = preload("res://combat/creatures/rig.gd")
+const Cue = preload("res://combat/creatures/telegraph.gd")
+const Geo = preload("res://world/geometry.gd")
+const Art = preload("res://art/surfaces.gd")
+const Effect = preload("res://combat/creatures/effect.gd")
+
+enum State { PATROL, WATCH, CHASE, WINDUP, STRIKE, RECOVER, GUARD, FLEE, RETURN, STAGGER, DEAD }
+const CONTACT_ARC := .39
+const PHASES := [.66, .32]
+const POSES := ["patrulha", "repouso", "corrida", "preparo", "ataque", "repouso", "defesa", "fuga", "caminhada", "atordoamento", "derrota"]
+const COLORS := {"fire": "#ff9e4e", "ice": "#79ddff", "lightning": "#f4ed7f", "arcane": "#ed93fc", "physical": "#ff875f", "nature": "#86f3ac"}
+
+var species: Species
+var serial: int
+var home: Vector3
+var health: int
+var state := State.PATROL
+var phase := 0
+var warded := false
+var combat_enabled := true
+var no_loot := false
+var is_replica := false
+var stagger_left := 0.0
+var slow_left := 0.0
+var slow_strength := .25
+var heading := Vector3.BACK
+var pattern: Dictionary = {}
+var damage_by_peer: Dictionary[int, int] = {}
+var threat: Dictionary[CharacterBody3D, float] = {}
+var focus_target: CharacterBody3D
+var timer := .4
+var _strike_index := 0
+var _patrol_index := 0
+var _failed_steps := 0
+var _lure := 0.0
+var _flinch := 0.0
+var _charge := 0.0
+var _retreated := false
+var _target_position := Vector3.ZERO
+var _has_remote := false
+var _rig: Model
+var _cue: Cue
+var _tag: Label3D
+var _shield: MeshInstance3D
+var _last_pose := ""
+
+func setup(definition: Species, at: Vector3, id: int, draw: bool, replica := false) -> void:
+	species = definition
+	serial = id
+	position = at
+	_target_position = at
+	home = at
+	health = species.vitality
+	is_replica = replica
+	collision_layer = 0
+	collision_mask = 0 if replica else 1
+	if not replica:
+		var body := CollisionShape3D.new()
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = .34 * minf(species.size, 1.5)
+		capsule.height = .86 * maxf(1.0, species.size)
+		body.shape = capsule
+		body.position.y = capsule.height * .5
+		add_child(body)
+	if draw:
+		_rig = Model.new()
+		add_child(_rig)
+		_rig.build(definition)
+		_tag = Geo.marker(self, Vector3.UP * (definition.size * (1.72 if definition.body in ["resonator", "chorus"] else 1.38)), "", Color("#fff0d4"))
+		_tag.visibility_range_end = 14
+		_refresh_tag()
+	set_process(draw and replica)
+
+func _process(delta: float) -> void:
+	if not _has_remote:
+		return
+	position = position.lerp(_target_position, 1.0 - exp(-14.0 * delta))
+	_flinch = maxf(.0, _flinch - delta)
+	_visual(delta)
+
+func update(delta: float, players: Dictionary, peers: Dictionary) -> void:
+	if is_replica:
+		return
+	timer -= delta
+	slow_left = maxf(0.0, slow_left - delta)
+	stagger_left = maxf(0.0, stagger_left - delta)
+	_lure = maxf(0.0, _lure - delta)
+	_flinch = maxf(0.0, _flinch - delta)
+	if state == State.DEAD or not combat_enabled:
+		_visual(delta)
+		return
+	if stagger_left > 0 and state not in [State.RETURN, State.DEAD] and not warded:
+		_set_state(State.STAGGER, stagger_left)
+		_visual(delta)
+		return
+	if state == State.STAGGER:
+		_set_state(State.RECOVER, .26)
+	if state == State.WINDUP:
+		pattern.left = maxf(0.0, timer)
+		if timer <= 0:
+			var released := pattern.duplicate()
+			_set_state(State.STRIKE, .23)
+			_charge = float(released.charge)
+			strike.emit(self, released)
+			if _rig != null:
+				Effect.strike(get_parent(), released)
+		_visual(delta)
+		return
+	if state == State.STRIKE:
+		if timer > 0 and _charge > .0:
+			var distance := minf(_charge, 9.0 * delta)
+			_go(position + heading * maxf(distance, .13), 9.0, delta)
+			_charge -= distance
+		elif timer <= 0:
+			_set_state(State.RECOVER, .58 if phase < 2 else .35)
+	if state in [State.STRIKE, State.RECOVER, State.GUARD] and timer > 0:
+		_visual(delta)
+		return
+	if _flat(position - home).length_squared() > species.leash * species.leash:
+		_set_state(State.RETURN)
+	focus_target = _choose_target(players, peers, delta)
+	if state == State.RETURN:
+		if position.distance_squared_to(home) <= .35 or _failed_steps > 30:
+			_reset_at_home()
+		else:
+			_go(home, species.speed * 1.15, delta)
+	elif focus_target == null:
+		if _flat(position - home).length_squared() > 9.0:
+			_set_state(State.RETURN)
+		else:
+			_patrol(delta)
+	else:
+		_engage(focus_target, delta)
+	_visual(delta)
+
+func alert(actor: CharacterBody3D, weight: float) -> void:
+	if actor != null and state not in [State.RETURN, State.DEAD]:
+		threat[actor] = threat.get(actor, 0.0) + weight
+		_lure = maxf(_lure, 5.0)
+
+func hit_by(peer: int, actor: CharacterBody3D, amount: int) -> int:
+	if amount <= 0 or state in [State.DEAD, State.RETURN] or not combat_enabled or warded:
+		return 0
+	var dealt := mini(health, maxi(1, roundi(amount * (.42 if state == State.GUARD  else 1.0))))
+	if species.rank == "boss" and phase < 2:
+		var limit := maxi(1, roundi(species.vitality * PHASES[phase]))
+		dealt = mini(dealt, health - limit)
+	if dealt <= 0:
+		return 0
+	health -= dealt
+	damage_by_peer[peer] = damage_by_peer.get(peer, 0) + dealt
+	alert(actor, dealt * 1.35)
+	if health == 0:
+		_set_state(State.DEAD)
+		collision_mask = 0
+		defeated.emit(self, damage_by_peer.duplicate())
+	elif species.rank == "boss" and phase < 2 and health <= roundi(species.vitality * PHASES[phase]):
+		phase += 1
+		_set_state(State.RECOVER, .82)
+		phase_started.emit(self, phase)
+	elif state not in [State.WINDUP, State.STRIKE, State.STAGGER, State.GUARD] and _rig != null:
+		_flinch = .23
+	_refresh_tag()
+	return dealt
+
+func clear_combat_effects() -> void:
+	stagger_left = 0.0
+	slow_left = 0.0
+
+func snapshot() -> Dictionary:
+	return {"id": serial, "species": species.id, "at": global_position, "heading": heading,
+		"health": health, "state": state, "phase": phase, "ward": warded, "pattern": pattern, "strike": _strike_index}
+
+func receive_frame(frame: Dictionary) -> void:
+	_target_position = frame.at - get_parent_node_3d().global_position
+	if not _has_remote or position.distance_squared_to(_target_position) > 20.0:
+		position = _target_position
+	_has_remote = true
+	var hurt: bool = frame.health < health
+	health = frame.health
+	heading = frame.heading
+	var previous := state
+	_strike_index = frame.strike
+	state = frame.state
+	phase = frame.phase
+	warded = frame.ward
+	var before: Dictionary = pattern
+	pattern = frame.pattern
+	if _rig != null and hurt and state not in [State.WINDUP, State.STRIKE, State.DEAD]:
+		_flinch = .23
+	if previous == State.WINDUP and state == State.STRIKE and _rig != null:
+		Effect.strike(get_parent(), before) if not before.is_empty() else Effect.burst(get_parent(), global_position, "physical")
+	_refresh_tag()
+	_visual(0.0)
+
+func _engage(target: CharacterBody3D, delta: float) -> void:
+	var offset := _flat(target.global_position - global_position)
+	var distance := offset.length()
+	var behavior := species.behavior
+	if behavior == "skittish" and not _retreated and health < species.vitality * .37:
+		_retreated = true
+		_set_state(State.FLEE, 1.5)
+	if state == State.FLEE:
+		if timer > 0:
+			var escape := home if _flat(home - position).length_squared() > 1.0 else position - offset.normalized() * 2.0
+			_go(escape, species.speed * 1.30, delta)
+			return
+		_set_state(State.RECOVER, .15)
+		return
+	var choice := _attack()
+	var reach: float = choice.reach
+	var target_reach := attack_distance(choice)
+	var retreat_at := minf(2.10, target_reach * .70)
+	if behavior == "marksman" and distance < retreat_at and _flat(position - home).length_squared() < 16.0 and _failed_steps < 10:
+		_go(position - offset.normalized() * 2.0, species.speed * .77, delta)
+		return
+	if distance > target_reach and species.body not in ["resonator", "chorus"]:
+		_set_state(State.CHASE)
+		_go(position + offset, species.speed, delta)
+		return
+	if behavior == "armored"  and _strike_index % 3 == 1 and state != State.GUARD:
+		_set_state(State.GUARD, .63)
+		return
+	if distance > .02:
+		heading = offset / distance
+	_strike_index += 1
+	var windup := float(choice.windup) * (.86 if phase >= 2 else 1.0)
+	_set_state(State.WINDUP, windup)
+	var at := global_position if not choice.get("aimed", false) else target.global_position
+	pattern = {"serial": _strike_index, "at": at, "heading": heading, "shape": choice.shape,
+		"reach": reach, "width": choice.width, "duration": windup, "left": windup, "damage": choice.damage,
+		"element": choice.element, "color": COLORS.get(choice.element, COLORS.physical),
+		"special": (_strike_index % 2 == 0 or phase > 0), "charge": choice.get("charge", 0.0), "label": choice.get("label", "Golpe iminente")}
+
+func attack_distance(choice: Dictionary) -> float:
+	var reach: float = choice.reach
+	if choice.get("aimed", false):
+		return minf(species.sight, reach * .85 + 1.5)
+	return minf(reach, 2.1) if choice.shape in ["ring", "circle", "cross", "rect"] else reach * .86
+
+func _attack() -> Dictionary:
+	var count := species.attacks.size()
+	var index := _strike_index % count if species.rank != "boss" else (phase + _strike_index % 2) % count
+	return species.attacks[index]
+
+func _choose_target(players: Dictionary, peers: Dictionary, delta: float) -> CharacterBody3D:
+	for subject: Variant in threat.keys():
+		if not is_instance_valid(subject) or subject.health <= 0:
+			threat.erase(subject)
+	var best: CharacterBody3D
+	var score := -INF
+	for id: int in peers:
+		var actor: CharacterBody3D = players.get(id)
+		if actor == null or actor.health <= 0 or absf(actor.global_position.y - global_position.y) > 2.0:
+			continue
+		var distance := _flat(actor.global_position - global_position).length()
+		var alerted := threat.has(actor) and _lure > 0
+		if (not alerted and distance > species.sight) or _flat(actor.global_position - (global_position - position + home)).length() > species.leash + 2.0:
+			continue
+		if species.behavior == "ambush" and not alerted and distance > species.sight * .58:
+			continue
+		if not sight_clear(actor.global_position):
+			continue
+		var before: float = threat.get(actor, 0.0)
+		var decay := maxf(0.0, before - delta * 2.4)
+		if before > 0:
+			threat[actor] = decay
+		var rating := decay - distance * 1.45 + (1.2 if actor == focus_target else 0.0)
+		if rating > score:
+			best = actor
+			score = rating
+	return best
+
+func sight_clear(at: Vector3) -> bool:
+	var here := global_position + Vector3.UP * .55
+	var query := PhysicsRayQueryParameters3D.create(here, at + Vector3.UP * .55, 1)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+func _go(to: Vector3, speed: float, delta: float) -> void:
+	var travel := _flat(to - position)
+	if travel.length_squared() < .014:
+		return
+	heading = travel.normalized()
+	var previous := position
+	var pace := speed * (1.0 - slow_strength if slow_left > 0 else 1.0)
+	velocity = heading * minf(pace, travel.length() / maxf(delta, .001))
+	velocity.y = -.9 if is_on_floor() else -4.2
+	move_and_slide()
+	_failed_steps = _failed_steps + 1 if _flat(position - previous).length_squared() < .00001 else 0
+
+func _patrol(delta: float) -> void:
+	if species.body in ["resonator", "chorus"] or (species.behavior == "ambush" and _lure <= 0) or (state == State.WATCH and timer > 0):
+		if state != State.WATCH:
+			_set_state(State.WATCH, .24)
+		return
+	if state != State.PATROL:
+		_set_state(State.PATROL)
+	var heading_at := _patrol_index * PI * .5
+	var destination := home + Vector3(sin(heading_at), 0, cos(heading_at)) * 1.90
+	if _flat(destination - position).length_squared() < .24 or _failed_steps > 14:
+		_patrol_index = (_patrol_index + 1) % 4
+		_failed_steps = 0
+		_set_state(State.WATCH, .68)
+	else:
+		_go(destination, species.speed * .47, delta)
+
+func _reset_at_home() -> void:
+	position = home
+	health = species.vitality
+	phase = 0
+	warded = false
+	threat.clear()
+	damage_by_peer.clear()
+	_retreated = false
+	_set_state(State.WATCH, .50)
+	_refresh_tag()
+
+func _set_state(next: State, hold: float = 0.0) -> void:
+	state = next
+	timer = hold
+	if next != State.WINDUP:
+		pattern = {}
+
+func _refresh_tag() -> void:
+	if _tag != null:
+		_tag.text = "%s  %d/%d" % [species.title, health, species.vitality]
+		_tag.visible = health > 0
+
+func _visual(delta: float) -> void:
+	if _rig == null:
+		return
+	var yaw := atan2(heading.x, heading.z)
+	_rig.rotation.y = lerp_angle(_rig.rotation.y, yaw, 1.0 - exp(-22.0 * maxf(delta, 0.012)))
+	var pose_name: String = "dano" if _flinch > 0 and state in [State.PATROL, State.WATCH, State.CHASE, State.RECOVER] else POSES[state]
+	if state == State.STRIKE and _strike_index % 2 == 0:
+		pose_name = "especial"
+	if state == State.WINDUP and _cue != null and not pattern.is_empty() and _cue.get_meta("serial") != pattern.serial:
+		_cue.queue_free()
+		_cue = null
+	if state == State.WINDUP and not pattern.is_empty():
+		if _cue == null:
+			_cue = Cue.new()
+			_cue.set_meta("serial", pattern.serial)
+			add_child(_cue)
+			_cue.display(pattern, global_position)
+		_cue.position = pattern.at - global_position + Vector3.UP * .041
+		_cue.set_remaining(pattern.left, pattern.duration)
+	elif _cue != null:
+		_cue.queue_free()
+		_cue = null
+	if warded and _shield == null:
+		_shield = Effect.shield(self, species.size)
+	elif not warded and _shield != null:
+		_shield.queue_free()
+		_shield = null
+	if _last_pose != pose_name:
+		var duration := float(pattern.get("duration", .0)) if state == State.WINDUP else .0
+		_rig.pose(pose_name, duration)
+		_last_pose = pose_name
+
+static func _flat(offset: Vector3) -> Vector3:
+	return Vector3(offset.x, 0, offset.z)

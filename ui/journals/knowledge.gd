@@ -1,5 +1,6 @@
 extends VBoxContainer
 
+const Balance = preload("res://education/expedition_balance.gd")
 const Evidence = preload("res://education/campaign_evidence.gd")
 const Episode = preload("res://quests/campaign/episode.gd")
 const Missions = preload("res://quests/catalog.tres")
@@ -66,6 +67,11 @@ func _ready() -> void:
 		review.append(objective.description)
 		record.register(objective)
 		options.add_item(objective.title)
+	var dungeon_lesson := Balance.objective()
+	objectives.append(dungeon_lesson)
+	review.append(dungeon_lesson.description)
+	record.register(dungeon_lesson)
+	options.add_item("Engenharia · " + dungeon_lesson.title)
 	for mission in Missions.definitions:
 		if mission is Episode and not mission.topic.is_empty():
 			var objective := Evidence.objective_for(mission)
@@ -110,7 +116,7 @@ func show_record() -> void:
 		evidence.append(["Observação inicial", "Medição comparativa", "Conclusão em campo"][field_index]
 			if field_index >= 0 else TASKS.get(task, {
 				Civics.EVIDENCE: "Decisão no estabelecimento", ResidentLessons.FIELD: "Observação local",
-				ResidentLessons.REVIEW: "Interpretação dos dados"}.get(task, Evidence.TASKS.get(task, task))))
+				ResidentLessons.REVIEW: "Interpretação dos dados", Balance.STABILIZED: "Apoios em equilíbrio", Balance.GROUNDED: "Isoladores aterrados"}.get(task, Evidence.TASKS.get(task, task))))
 	var text := "%s\n%s · %d/%d evidências · %d tentativas" % [objective.title,
 		"Domínio demonstrado" if book.mastered(objective.id) else "Em descoberta",
 		evidence.size(), objective.required_evidence.size(), data.attempt_count]

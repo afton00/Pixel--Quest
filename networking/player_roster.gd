@@ -7,6 +7,7 @@ const Regions = preload("res://world/regions/catalog.tres")
 const INPUT_TIMEOUT_MS := 300
 const SNAPSHOT_SIZE := 16
 
+var respawn_at: Callable
 var players: Dictionary[int, Explorer] = {}
 var aliases: Dictionary[int, String] = {}
 var _peers_by_actor: Dictionary[int, int] = {}
@@ -52,7 +53,7 @@ func simulate(delta: float, solo: bool) -> void:
 		actor.sprinting = has_input and running.get(id, false)
 		if actor.health == 0:
 			respawning.emit(actor)
-			actor.position = Regions.find(Regions.fallback_id).spawn
+			actor.position = respawn_at.call(id) if respawn_at.is_valid() else Regions.find(Regions.fallback_id).spawn
 			actor.velocity = Vector3.ZERO
 			actor.dash_left = 0.0
 			actor.combat_dash_speed = 0.0

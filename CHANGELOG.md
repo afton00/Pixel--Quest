@@ -1,5 +1,12 @@
 # Histórico
 
+## Etapa 10/15 · Criaturas e expedições
+
+- Adiciona 112 criaturas funcionais com malhas, esqueletos, animações, atributos, habitats e materiais próprios.
+- Abre Galerias de Ressonância, Arquivo Profundo, Campo de Observação e raid Concerto do Abismo em espaços de grupo independentes.
+- Adiciona dois minibosses e dois chefes de três fases. Usa geometria de aviso e contato comum, ataques elementais, invocações, proteção e rotas de isolamento.
+- Registra equipamentos, acervo, conquistas, Bestiário e evidências de equilíbrio e aterramento por personagem.
+
 ## Etapa 09/15 · Os Registros da Fragmentação
 
 - Adiciona vinte capítulos jogáveis, vinte e quatro missões opcionais e três epílogos.

@@ -13,13 +13,14 @@ const SOURCES := {
 	"wood": preload("res://assets/textures/environment/wood.png"), "bark": preload("res://assets/textures/vegetation/bark.png"),
 	"leaves": preload("res://assets/textures/vegetation/leaves.png"), "petals": preload("res://assets/textures/vegetation/petals.png"),
 	"water": preload("res://assets/textures/environment/water.png"), "ore": preload("res://assets/textures/equipment/ore.png"),
+	"calcite": preload("res://assets/textures/equipment/calcite.png"),
 	"crystal": preload("res://assets/textures/equipment/crystal.png"), "metal": preload("res://assets/textures/equipment/metal.png"),
 	"linen": preload("res://assets/textures/characters/linen.png"), "leather": preload("res://assets/textures/characters/leather.png"),
 	"skin": preload("res://assets/textures/characters/skin.png"), "hair": preload("res://assets/textures/characters/hair.png"),
 	"scales": preload("res://assets/textures/characters/scales.png"), "veil": preload("res://assets/textures/effects/veil.png"),
 }
 const FAMILIES := ["moss", "dirt", "sand", "mud", "road", "paving", "cliff", "brick", "plaster", "roof",
-	"wood", "bark", "leaves", "petals", "water", "ore", "crystal", "metal", "linen", "leather", "skin", "hair", "scales", "veil"]
+	"wood", "bark", "leaves", "petals", "water", "ore", "calcite", "crystal", "metal", "linen", "leather", "skin", "hair", "scales", "veil"]
 static var cache: Dictionary = {}
 
 static func texture(family: String) -> Texture2D:

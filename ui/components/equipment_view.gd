@@ -60,8 +60,17 @@ func update_actor(actor: CharacterBody3D, motion: bool) -> void:
 	gear[0].text = definition.weapon_style
 	gear[1].text = "Escudo" if id in ["guardian", "ash_warden", "moss_scout"] else "Mão livre"
 	gear[2].text = definition.title
+	for slot: String in ["weapon", "armor"]:
+		var key: String = actor.bag.equipped_item(slot)
+		var item: Resource = actor.bag.item_definition(key)
+		if item != null:
+			gear[0 if slot == "weapon" else 2].text = item.title
 	gear[3].text = "Marés · Raro" if actor.bag.charm else "Vazio"
 	stats.text = "%d PV · %d PM · %d EN%s" % [actor.max_health(), actor.max_mana(), actor.max_energy(),
 		" · +%d dano na Cisterna" % actor.bag.equipment_attribute("cistern_damage") if actor.bag.charm else ""]
+	var expedition_damage: int = actor.bag.equipment_attribute("expedition_damage")
+	var expedition_guard: int = actor.bag.equipment_attribute("expedition_armor")
+	if expedition_damage > 0 or expedition_guard > 0:
+		stats.text += "\nExpedição · +%d dano · +%d proteção" % [expedition_damage, expedition_guard]
 	charm.visible = actor.bag.count("tide_charm") > 0
 	charm.text = "Desequipar Amuleto das Marés" if actor.bag.charm else "Equipar Amuleto das Marés · +8 dano na Cisterna"
