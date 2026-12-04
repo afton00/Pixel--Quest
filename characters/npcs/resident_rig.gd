@@ -60,7 +60,7 @@ func build(citizen: Dictionary) -> void:
 	head = pivot(body, Vector3(0, torso_height + .02, .01))
 	var cut := Builder.new()
 	cut.use_world_coordinates = false
-	cut.box(Vector3(0, torso_height * .48, 0), Vector3(width, torso_height, .24 + frame * .015), coat, "linen")
+	cut.bevel(Vector3(0, torso_height * .48, 0), Vector3(width, torso_height, .24 + frame * .015), coat, "linen")
 	cut.box(Vector3(0, .12, .02), Vector3(width + .025, .073, .29), BOOT, "leather")
 	cut.box(Vector3(.036, .124, .17), Vector3(.10, .068, .036), piping, "metal")
 	var shoulder := torso_height * .86
@@ -96,14 +96,14 @@ func build(citizen: Dictionary) -> void:
 		hands.append(arm)
 		var model := Builder.new()
 		model.use_world_coordinates = false
-		model.box(Vector3(0, -.122, 0), Vector3(.139 + frame * .018, .24, .18), coat, "linen")
+		model.bevel(Vector3(0, -.122, 0), Vector3(.139 + frame * .018, .24, .18), coat, "linen")
 		model.box(Vector3(0, -.23, .015), Vector3(.155, .064, .176), piping, "linen")
-		model.box(Vector3(0, -.282, .023), Vector3(.123, .122, .13), skin, "skin")
+		model.bevel(Vector3(0, -.282, .023), Vector3(.123, .122, .13), skin, "skin")
 		model.finish(arm, 0, false)
 		var foot := pivot(hips, Vector3(side * width * .29, 0, 0))
 		feet.append(foot)
-		model.box(Vector3(0, leg * .56, .0), Vector3(width * .43, leg * .96, .18), coat.darkened(.30), "linen")
-		model.box(Vector3(0, .071, .042), Vector3(width * .49, .14, .23), BOOT, "leather")
+		model.bevel(Vector3(0, leg * .56, .0), Vector3(width * .43, leg * .96, .18), coat.darkened(.30), "linen")
+		model.bevel(Vector3(0, .071, .042), Vector3(width * .49, .14, .23), BOOT, "leather")
 		model.box(Vector3(0, .108, .12), Vector3(.085, .038, .041), piping.darkened(.26), "metal")
 		model.finish(foot, 0, false)
 	make_accessory(accent, piping, coat)
@@ -112,8 +112,8 @@ func make_face(shape: int, hair_mode: int, accent: int, frame: int, skin: Color,
 	var face := Builder.new()
 	face.use_world_coordinates = false
 	var width := .263 + frame * .022
-	face.box(Vector3(0, .143, 0), Vector3(width, .288 + shape * .003, .257), skin, "skin")
-	face.box(Vector3(0, .134, .147), Vector3(.076, .081, .072), skin.lightened(.12), "skin")
+	face.bevel(Vector3(0, .143, 0), Vector3(width, .288 + shape * .003, .257), skin, "skin")
+	face.bevel(Vector3(0, .134, .147), Vector3(.076, .081, .072), skin.lightened(.12), "skin")
 	_mouth = pivot(head, Vector3(0, .062, .151))
 	var mouth_mesh := Builder.new()
 	mouth_mesh.use_world_coordinates = false

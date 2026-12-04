@@ -28,3 +28,7 @@ A simulação aplica primeiro as regras de admissão, alcance, recurso, recarga 
 O servidor distribui poses avançadas por proximidade aos clientes que anunciam suporte. O cliente interpola o jogador remoto e reproduz o acento recebido. O snapshot de vida continua cobrindo a reação de dano dos encontros legados. As mensagens existentes para poses, snapshots e bolsa conservam assinaturas e canais. Clientes anteriores continuam recebendo os nomes de pose da versão que suportam. A aparência propaga escolhas compactas de catálogo, com o estado equipado do amuleto. O espaço de posições, equipamentos, colisões e validação de combate continua sob autoridade do servidor.
 
 O ensaio de apoio verifica marcha e corrida em linha reta sobre solo plano. Giros rápidos, terreno acidentado e sessão remota por redes independentes ficam fora dessa medição. Os resultados e o ambiente das capturas estão no estado do projeto. [Verificação executada](PROJECT_STATUS.md) · [Direção artística](ART_DIRECTION.md)
+
+## Inspeção de personagens e criaturas no Prompt 22
+
+Em **Animações → Character and Creature Showcase**, escolha um ator e uma vista. O controle de passo avança 1/60 s em pausa. O seletor de materiais mostra o shader e o pigmento quando disponíveis. Nas classes, é possível ocultar as armas para conferir as mãos e o corpo. A camada de ossos está disponível para heróis e criaturas do catálogo. Os nomes e a duração das poses vêm do mesmo laboratório e dos mesmos rigs usados pelo jogo. [Sistema de rig](RIGGING_SYSTEM.md)

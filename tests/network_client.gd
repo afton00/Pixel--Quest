@@ -82,7 +82,15 @@ func run() -> void:
 				check(game.quest_stage == 3 and game.irrigation.completed and actor.kit == 0 and actor.trail_step, "recupera kit trocado, talento, missão e aprendizagem")
 		if "--hold-session" in OS.get_cmdline_user_args() and restored:
 			print("Perfil restaurado e mantido para teste de duplicata")
-			await create_timer(3.2).timeout
+			var release_file := ""
+			for argument in OS.get_cmdline_user_args():
+				if argument.begins_with("--release-file="):
+					release_file = argument.trim_prefix("--release-file=")
+			if release_file.is_empty():
+				await create_timer(3.2).timeout
+			else:
+				var released := await wait_for(func() -> bool: return FileAccess.file_exists(release_file), 25.0)
+				check(released, "teste de duplicata termina com o personagem original conectado")
 		report()
 		return
 	var two_players := await wait_for(func() -> bool: return game.session.players.size() == 2)

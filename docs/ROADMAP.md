@@ -1,5 +1,13 @@
 # Roadmap
 
+## Experiência do jogador
+
+A entrada, a escolha de personagem e a exploração usam a nova navegação. As próximas revisões tratam da hierarquia das telas de sistemas durante sessões prolongadas e da consistência do acabamento entre regiões. [Revisão da experiência](REVISAO_EXPERIENCIA.md)
+
+## Prompt 22 · produção artística
+
+O lote inicial integra a galeria, os trajes revisados das classes iniciais, os três moradores narrativos, os volumes chanfrados compartilhados e o primeiro passe dos três chefes. A próxima rodada fecha as vistas e os materiais por família, testa encaixes em todos os clipes pertinentes, atualiza os retratos dos moradores restantes e mede renderização em GPU física. [Sequência e critérios](PROMPT_22.md)
+
 | Marco | Estado |
 | --- | --- |
 | Fases 1–2 · Fundação e Vale do Despertar | Câmera oblíqua, exploração, personagem, combate, NPC e irrigação. |

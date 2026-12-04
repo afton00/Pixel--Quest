@@ -10,7 +10,7 @@
 | Equilibrado | 82% | 2 pixels | 22 |
 | Detalhado | 100% | 1 pixel | 32 |
 
-A posterização mistura 66% da cor arredondada com a cor original. A opção de dithering acrescenta uma matriz ordenada de 2 × 2 antes dessa mistura. O perfil Equilibrado e o dithering desligado são o padrão. A seleção é local e persiste em `user://aparencia.cfg`.
+A amostra usa o centro da célula de pixel. Um ajuste por luminância desloca as sombras para o azul e os realces para o âmbar. A posterização mistura 66% da cor arredondada com a cor após esse ajuste. A opção de dithering acrescenta uma matriz ordenada de 2 × 2 antes dessa mistura. O perfil Equilibrado e o dithering desligado são o padrão. A seleção é local e persiste em `user://aparencia.cfg`.
 
 ## Biblioteca
 

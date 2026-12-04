@@ -4,6 +4,10 @@ Os modelos procedurais, materiais, textura de solo, símbolo SVG, cenário e UI 
 
 [Licenças do motor e componentes distribuídos pelo Godot](https://godotengine.org/license/)
 
+## Revisão da experiência
+
+A ilustração `assets/ui/chronicle/vale-do-despertar.png` foi produzida para a abertura de Nexoria com GPT Image Generator. O terraço e os painéis em execução foram montados com os recursos e scripts locais. [Revisão e capturas](REVISAO_EXPERIENCIA.md)
+
 ## Fase 2
 
 Os modelos do pátio são originais. `tools/build_voxel_kit.py` gera o GLB em Blender, com as coordenadas, materiais e peças-fonte registradas no projeto. Ícones e retratos foram desenhados para Nexoria. A folha conceitual foi gerada por GPT Image Generator e é usada como documentação visual. Capturas de execução feitas no próprio jogo estão em `docs/capturas/fase-2`.

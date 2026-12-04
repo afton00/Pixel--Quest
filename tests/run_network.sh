@@ -74,7 +74,8 @@ wait "$server_pid" || true
 
 if [[ "$status" == 0 ]]; then
   start_server "$log_dir/restarted"
-  run_client "$log_dir/lead-reconnect" --lead --reconnect --hold-session
+  release_file="$log_dir/duplicate-finished"
+  run_client "$log_dir/lead-reconnect" --lead --reconnect --hold-session "--release-file=$release_file"
   lead_pid="$client_pid"
   for ((attempt=0; attempt<70; attempt++)); do
     if rg -q 'mantido para teste' "$log_dir/lead-reconnect"; then
@@ -84,6 +85,7 @@ if [[ "$status" == 0 ]]; then
   done
   run_client "$log_dir/duplicate" --lead --reconnect --expect-rejected
   wait "$client_pid" || status=1
+  touch "$release_file"
   wait "$lead_pid" || status=1
   run_client "$log_dir/observer-reconnect" --reconnect
   wait "$client_pid" || status=1

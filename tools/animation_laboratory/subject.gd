@@ -61,6 +61,9 @@ static func catalog(category: int) -> Dictionary:
 		1:
 			for citizen: Dictionary in Residents.residents:
 				rows[citizen.name] = citizen.code
+			for citizen: Dictionary in Residents.campaign_people:
+				if citizen.has("design"):
+					rows[citizen.name] = citizen.id
 		2:
 			rows = ANIMALS.duplicate()
 			for id: String in WildRig.SPECIES:
@@ -85,6 +88,7 @@ func build(category: int, item: Variant) -> Array[String]:
 			hero.set_process(false)
 			hero.set_physics_process(false)
 			hero.heading = Vector3(.67, 0, .74).normalized()
+			hero.visuals.rotation.y = atan2(-hero.heading.x, -hero.heading.z)
 			hero.actions.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 			skeleton = hero.skeleton
 			var options: Array[String] = []
@@ -102,7 +106,7 @@ func build(category: int, item: Variant) -> Array[String]:
 		1:
 			resident = Resident.new()
 			add_child(resident)
-			resident.build(Residents.find(item))
+			resident.build(Residents.campaign_member(item) if item is String else Residents.find(item))
 			resident.rotation.y = .64
 			var options: Array[String] = []
 			options.assign(NPC_POSES.keys())

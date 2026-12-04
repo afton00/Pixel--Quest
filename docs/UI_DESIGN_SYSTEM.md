@@ -15,6 +15,10 @@ A identidade de Nexoria usa pedra azul-ardósia, filetes de bronze, selos de tur
 
 `assets/ui/chronicle/` contém os retratos, o brasão, materiais, ícones e duas ilustrações de paisagem. O atlas de combate contém 24 peças de 64 × 64 pixels, indexadas por ID em `ui/components/icon_atlas.gd`. As texturas têm amostragem nearest, com regiões recortadas no atlas. Textos e componentes nativos continuam na camada CanvasItem acima do mundo.
 
+## Entrada e exploração
+
+A entrada, os painéis fixos da HUD e as barras de ação usam ardósia translúcida, borda fria e cantos suaves. As molduras de bronze continuam nos painéis de conteúdo. A ação primária usa preenchimento dourado e os atalhos de campo têm largura adequada ao texto. A arte da entrada tem espaço negativo à esquerda para os controles.
+
 ## Componentes
 
 - `main_menu/stage.gd` monta o terraço em SubViewport próprio. A câmera ortográfica muda entre enquadramento geral e apresentação. A prévia usa o mesmo modelo, aparência e clipes do jogo.

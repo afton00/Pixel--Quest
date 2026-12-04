@@ -1,7 +1,7 @@
 extends Node3D
 ## Presentation for the original Cisterna encounter. The encounter owns all timers and hits.
 
-const Geo = preload("res://world/geometry.gd")
+const Shapes = preload("res://world/cities/mesh_builder.gd")
 const Art = preload("res://art/surfaces.gd")
 const Effect = preload("res://combat/creatures/effect.gd")
 const Encounter = preload("res://combat/creatures/encounter_presentation.gd")
@@ -33,6 +33,11 @@ func build() -> void:
 	_piece(_body, Vector3(0, .29, 0), Vector3(.98, .82, .68), STONE)
 	_piece(_body, Vector3(0, -.09, 0), Vector3(.56, .27, .46), DARK)
 	_piece(_body, Vector3(0, .62, -.13), Vector3(.76, .15, .54), EDGE)
+	for side: float in [-1.0, 1.0]:
+		for rib in 3:
+			var flange := _piece(_body, Vector3(side * (.33 + rib * .031), .14 + rib * .15, .27),
+				Vector3(.23, .13, .24), EDGE.darkened(.21))
+			flange.rotation.z = side * -.32
 	_core = _pivot(_body, Vector3(0, .28, .36))
 	var gem := _piece(_core, Vector3.ZERO, Vector3(.37, .37, .24), WATER, true)
 	gem.rotation.z = PI * .25
@@ -167,6 +172,10 @@ static func _pivot(parent: Node3D, at: Vector3) -> Node3D:
 	return node
 
 static func _piece(parent: Node3D, at: Vector3, bounds: Vector3, color: Color, lit: bool = false) -> MeshInstance3D:
-	var node := Geo.new().box(parent, at, bounds, color)
+	var node := MeshInstance3D.new()
+	node.mesh = Shapes.beveled_mesh()
+	node.position = at
+	node.scale = bounds
+	parent.add_child(node)
 	node.material_override = Art.material(color, "crystal" if lit else "stone", false, .9 if lit else 0.0)
 	return node

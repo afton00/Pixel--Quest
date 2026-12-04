@@ -327,7 +327,7 @@ func _physics_process(delta: float) -> void:
 	if not _cinematic_preference and saga_cinematic.active():
 		saga_cinematic.stop()
 	actor.secondary_motion = [.47, .83, 1.0][pixel_render.profile] if hud.preferences.combat_fx else .35
-	var modal := hud.shade.visible
+	var modal := hud.shade.visible or hud.field_menu.get_popup().visible
 	var direction := Vector2.ZERO
 	if not modal:
 		direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -353,6 +353,7 @@ func _physics_process(delta: float) -> void:
 		if _frontier_fauna != null:
 			_frontier_fauna.update(actor.position, .0, .0, "dungeon", delta)
 		_show_dungeon(actor, instance, delta)
+		saga_cinematic.fit_caption(hud.boss_panel)
 		return
 	hud.map_view.dungeon_slot = -1
 	camera.encounter_zoom = 0.0
@@ -416,6 +417,7 @@ func _physics_process(delta: float) -> void:
 		_show_creature_target(wilderness_target)
 	else:
 		update_target(actor, in_cistern)
+	saga_cinematic.fit_caption(hud.boss_panel)
 	hud.show_frontier(actor, frontier)
 	var conditions := Weather.sample_for(region.id, epoch, actor.position.y)
 	if region.city != null:
@@ -482,6 +484,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.dialogue_text.visible_ratio = 1.0
 		elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("interact"):
 			hud.close_overlay()
+		return
+	if event.is_action_pressed("ui_cancel"):
+		hud.field_menu.show_popup()
+		get_viewport().set_input_as_handled()
 		return
 	for index in range(6):
 		if event.is_action_pressed("class_skill_%d" % index):

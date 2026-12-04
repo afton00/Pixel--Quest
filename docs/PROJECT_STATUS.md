@@ -1,5 +1,13 @@
 # Estado do projeto
 
+## Revisão da experiência do jogador
+
+A entrada e a HUD foram reconstruídas em torno do primeiro acesso, da escolha de personagem e da exploração. A revisão inclui arte original para a abertura, prévia 3D revisada, menu de campo e ajustes na iluminação e na apresentação pixelada. [Implementação e validação](REVISAO_EXPERIENCIA.md)
+
+## Prompt 22 · primeiro lote · 04/12/2026
+
+A galeria de modelos e a revisão geométrica inicial estão na branch local baseada em `3794eb1`. Os três NPCs narrativos do Vale têm modelos articulados com retratos correspondentes. A regressão percorre todo o catálogo de criaturas. [Execução, capturas e pendências](PROMPT_22.md)
+
 ## Continuação do Prompt 23 · 04/12/2026
 
 Passarelas, carroças, aperfeiçoamento, clima regional, alvos do laboratório e quatro planos finais foram acrescentados ao projeto. O relatório apresenta os resultados em solo, modo gráfico e dois clientes locais. [Ensaios](PROMPT_23_FECHAMENTO.md)

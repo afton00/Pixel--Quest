@@ -24,6 +24,12 @@ func named(id: String) -> Dictionary:
 	_index()
 	return _by_id.get(id, {})
 
+func campaign_member(id: String) -> Dictionary:
+	for citizen in campaign_people:
+		if citizen.id == id:
+			return citizen
+	return {}
+
 func in_region(id: String) -> Array:
 	_index()
 	return _by_region.get(id, [])

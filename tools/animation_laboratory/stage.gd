@@ -16,7 +16,7 @@ var leaves: Array[Node3D] = []
 var _time := 0.0
 var _water: ShaderMaterial
 
-func build() -> void:
+func build(showcase: bool = false) -> void:
 	var atmosphere := WorldEnvironment.new()
 	atmosphere.environment = Environment.new()
 	atmosphere.environment.background_mode = Environment.BG_COLOR
@@ -36,6 +36,12 @@ func build() -> void:
 	add_child(weather)
 	weather.configure(atmosphere, sun)
 	var geo := Geo.new()
+	if showcase:
+		var floor := geo.box(self, Vector3(0, -.14, 0), Vector3(26, .15, 26), Color("#39484b"))
+		floor.material_override = Art.material(Color("#39484b"), "stone", true)
+		var plinth := geo.cylinder(self, Vector3(0, -.034, 0), 3.25, .068, Color("#596a67"), 12)
+		plinth.material_override = Art.material(Color("#596a67"), "paving", true)
+		return
 	var foundation := geo.box(self, Vector3(0, -.36, 0), Vector3(20, .67, 17), INK)
 	foundation.material_override = Art.material(INK, "stone", true)
 	for x in range(-6, 7):

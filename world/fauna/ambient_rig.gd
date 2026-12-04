@@ -2,7 +2,7 @@ extends Node3D
 
 const Ground = preload("res://world/ground_contact.gd")
 
-const Geo = preload("res://world/geometry.gd")
+const Shapes = preload("res://world/cities/mesh_builder.gd")
 const Art = preload("res://art/surfaces.gd")
 const SPECIES := {
 	"horse": ["Cavalo de Campo", "horse", "#97613d", "#dbb78d", 1.31],
@@ -53,7 +53,11 @@ func build(id: String) -> void:
 	_box(trunk, Vector3(0,-.085,.035), Vector3(wide * .8,.145,length * .81), accent)
 	head = _pivot(trunk, Vector3(0,.17 if kind in ["goat", "horse"] else .065, length * .49))
 	_box(head, Vector3(0,.058,.092), Vector3(wide * .74,.26,.30), fur)
-	_box(head, Vector3(0,.028,.232), Vector3(wide * .66,.14,.17), accent)
+	var muzzle_length := .24 if kind in ["fox", "horse"] else .17
+	var muzzle := _box(head, Vector3(0, .028, .232), Vector3(wide * .66, .14, muzzle_length), accent)
+	if kind == "fox":
+		muzzle.rotation.x = -.13
+		_box(head, Vector3(0, .057, .351), Vector3(.067, .057, .073), Color("#352b30"))
 	for sign_x: float in [-1.0, 1.0]:
 		_box(head, Vector3(sign_x * wide * .36,.11,.179), Vector3(.043,.048,.044), Color("#25282c"))
 		if kind not in ["fish", "lizard", "water"]:
@@ -61,6 +65,11 @@ func build(id: String) -> void:
 			var ear_length := .37 if kind == "rabbit" else .22 if kind in ["fox","goat"] else .12
 			_box(ear, Vector3(0, ear_length * .40, 0), Vector3(.085,ear_length,.075), accent)
 			ears.append(ear)
+			if kind == "goat":
+				var horn := _pivot(head, Vector3(sign_x * .093, .175, .01))
+				horn.rotation.x = -.52
+				_box(horn, Vector3(0, .113, 0), Vector3(.061, .246, .062), accent.lightened(.20))
+				_box(horn, Vector3(0, .215, -.029), Vector3(.037, .119, .048), accent)
 		if kind != "fish" and not flying:
 			for z: float in [-1.0, 1.0]:
 				var joint := _pivot(trunk, Vector3(sign_x * wide * .39,-.02,z * length * .38))
@@ -80,8 +89,22 @@ func build(id: String) -> void:
 					legs.append(leg)
 	tail = _pivot(trunk, Vector3(0,0,-length * .47))
 	var tail_length := .43 if kind in ["lizard","fox","fish","water"] else .18
-	_box(tail, Vector3(0,0,-tail_length * .44), Vector3(.14 if kind == "fox" else .087,.13,tail_length), fur)
-	_box(tail, Vector3(0,0,-tail_length * .85), Vector3(.11,.14,.13), accent)
+	var tail_width := .24 if kind == "fox" else .087
+	_box(tail, Vector3(0, 0, -tail_length * .44), Vector3(tail_width, .17, tail_length), fur)
+	if kind == "fish":
+		for direction: float in [-1.0, 1.0]:
+			var lobe := _box(tail, Vector3(0, direction * .083, -.43), Vector3(.047, .18, .17), accent)
+			lobe.rotation.x = direction * -.42
+	elif kind == "fox":
+		_box(tail, Vector3(0, .007, -.405), Vector3(.175, .14, .18), accent)
+	else:
+		_box(tail, Vector3(0, 0, -tail_length * .85), Vector3(.11, .14, .13), accent)
+	if kind == "bug":
+		for side: float in [-1.0, 1.0]:
+			var shell := _box(trunk, Vector3(side * .075, .108, -.072), Vector3(.139, .159, .51), fur.lightened(.17))
+			shell.rotation.z = side * -.16
+			var antenna := _box(head, Vector3(side * .075, .18, .13), Vector3(.026, .19, .033), accent)
+			antenna.rotation.z = side * -.31
 	_supports.resize(legs.size())
 
 func animate(time: float, motion: String, dt: float = .016) -> float:
@@ -138,6 +161,11 @@ static func _pivot(parent: Node3D, at: Vector3) -> Node3D:
 	parent.add_child(joint)
 	return joint
 
-static func _box(parent: Node3D, at: Vector3, dimensions: Vector3, hue: Color) -> void:
-	var part := Geo.new().box(parent, at, dimensions, hue)
+static func _box(parent: Node3D, at: Vector3, dimensions: Vector3, hue: Color) -> MeshInstance3D:
+	var part := MeshInstance3D.new()
+	part.mesh = Shapes.beveled_mesh()
+	part.position = at
+	part.scale = dimensions
+	parent.add_child(part)
 	part.material_override = Art.material(hue, "leather")
+	return part

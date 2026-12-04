@@ -52,7 +52,14 @@ func run() -> void:
 	current_scene = menu
 	await settle()
 	check(menu.pages.home.visible and menu.stage.hero != null, "entrada inicial e modelo 3D")
+	check(menu.home_art.visible and not menu.stage.visible and menu.play_button.text == "Criar personagem",
+		"entrada sem personagem prioriza a criação e pausa a prévia 3D")
 	await capture("01-menu")
+	menu.play_button.pressed.emit()
+	check(menu.pages.creation.visible and menu.stage.visible and not menu.home_art.visible,
+		"ação inicial abre a seleção de classe com prévia")
+	check(root.gui_get_focus_owner() == menu.editor.class_buttons[menu.editor.selected],
+		"seleção de classe recebe o foco inicial")
 	for page in ["access", "account", "news", "credits", "settings", "servers"]:
 		menu.show_page(page)
 		check(menu.pages[page].visible, "rota " + page)
@@ -69,11 +76,25 @@ func run() -> void:
 		await settle()
 		await capture("03b-arcanista")
 	menu.editor.select_class("explorer")
+	var active_classes: Array = menu.editor.class_buttons.values().filter(func(button: Button) -> bool: return button.button_pressed)
+	check(active_classes.size() == 1 and menu.editor.class_buttons.explorer.button_pressed,
+		"a troca de classe destaca somente a escolha atual")
 	check(menu.stage.hero.visual_class == "explorer", "três classes carregam modelos")
 	menu.editor.demo_requested.emit()
 	check(menu.stage.hero.actions.current_animation == &"arco", "a classe demonstra uma pose real")
 	await settle()
+	if graphical:
+		var controls: ScrollContainer = menu.pages.creation.get_parent().get_parent()
+		check(controls.get_global_rect().encloses(menu.editor.advance.get_global_rect()),
+			"ação de personalização aparece sem rolagem")
 	await capture("03-classes")
+	menu.editor.set_step(true)
+	var back := InputEventAction.new()
+	back.action = &"ui_cancel"
+	back.pressed = true
+	root.push_input(back)
+	check(menu.pages.creation.visible and menu.editor.details_page.visible,
+		"Esc volta da personalização à seleção de classe")
 	menu.editor.set_step(true)
 	menu.editor.change_option(2, 3)
 	check(menu.stage.hero.appearance[3] == 2, "cor dos olhos muda na prévia 3D")
@@ -102,7 +123,9 @@ func run() -> void:
 		root.size = Vector2i(1280, 720)
 		await settle()
 	await capture("05-personagens")
-	menu.enter_world(false)
+	menu.show_page("home")
+	check(menu.play_button.text == "Continuar aventura", "entrada usa ação de continuidade após criar perfil")
+	menu.play_button.pressed.emit()
 	await scene_changed
 	var game := current_scene
 	for index in 12:
@@ -115,6 +138,25 @@ func run() -> void:
 		await physics_frame
 	check(game.session.advanced_view(1).abilities[0].remaining > 0.0 and game.hud.combat_book.actions[0].disabled, "habilidade consome recarga real")
 	await capture("06-hud")
+	check(game.hud.quick_bar.get_child_count() == 4, "rodapé concentra quatro ações de navegação")
+	if game.saga_cinematic.active():
+		root.push_input(back)
+		check(not game.saga_cinematic.active(), "Esc encerra apresentação ativa antes do menu")
+	root.push_input(back)
+	var field_popup: PopupMenu = game.hud.field_menu.get_popup()
+	check(field_popup.visible, "Esc abre menu de campo")
+	await settle()
+	if graphical:
+		check(field_popup.size.y >= floori(field_popup.get_contents_minimum_size().y),
+			"menu de campo abre acima dos atalhos sem recortar as opções")
+	await capture("06b-menu-de-campo")
+	for index in field_popup.item_count:
+		if field_popup.get_item_metadata(index) == &"knowledge":
+			field_popup.index_pressed.emit(index)
+			break
+	field_popup.hide()
+	check(game.hud.knowledge_panel.visible, "menu de campo abre a Biblioteca real")
+	game.hud.close_overlay()
 	actor.bag.give("mist_leaf", 3)
 	actor.bag.give("tide_charm")
 	game.toggle_overlay(&"bag")
@@ -203,13 +245,30 @@ func run() -> void:
 			await settle()
 			check(root.get_visible_rect().encloses(game.hud.quick_bar.get_global_rect()),
 				"atalhos da HUD cabem em %s" % resolution)
+			var map_box: PanelContainer = game.hud.map_view.get_parent().get_parent()
+			var objective_box: PanelContainer = game.hud.objective.get_parent().get_parent()
+			check(not map_box.get_global_rect().intersects(objective_box.get_global_rect()),
+				"minimapa e diário se ajustam sem sobreposição em %s" % resolution)
 		root.size = Vector2i(1280, 720)
+		for tier in [0, 1, 2]:
+			check(game.pixel_render.apply_profile(tier, false), "aplica perfil no Vale")
+			await settle()
+			await capture("18-vale-perfil-%d" % tier)
 		actor.position = Coast.ENTRY + Vector3(0, 0, -8.3)
 		game.session.expedition.phase = Expedition.Phase.WARDEN
 		game.session.expedition.boss.synchronize(true, 66, 2)
 		game.camera.focus(actor.position, 1.0)
 		await settle()
+		if is_instance_valid(game.saga_cinematic._caption_layer):
+			var caption: Control = game.saga_cinematic._caption_layer.get_child(0)
+			check(not game.hud.boss_panel.get_global_rect().intersects(caption.get_global_rect()),
+				"legenda de chegada respeita o espaço do chefe")
 		await capture("16-cisterna")
+		for tier in [0, 1, 2]:
+			check(game.pixel_render.apply_profile(tier, false), "aplica perfil na Cisterna")
+			await settle()
+			await capture("19-cisterna-perfil-%d" % tier)
+		game.pixel_render.apply_profile(1, false)
 		actor.position = Forest.FOREST_STONE + Vector3(0, .04, 3.0)
 		game.camera.focus(actor.position, 1.0)
 		await settle(8)

@@ -2,6 +2,7 @@ extends Node3D
 
 const Species = preload("res://combat/creatures/species.gd")
 const Art = preload("res://art/surfaces.gd")
+const Shapes = preload("res://world/cities/mesh_builder.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Motion = preload("res://combat/creatures/motion_library.gd")
 const Ground = preload("res://world/ground_contact.gd")
@@ -90,8 +91,7 @@ func _part(parent: Node3D, at: Vector3, dimensions: Vector3, material: Material,
 				mesh.size = Vector3.ONE
 			node.mesh = mesh
 		_:
-			node.mesh = BoxMesh.new()
-			node.mesh.size = Vector3.ONE
+			node.mesh = Shapes.beveled_mesh()
 	node.position = at
 	node.scale = dimensions
 	node.material_override = material
@@ -177,6 +177,8 @@ func _resonator() -> void:
 	_part(prism, Vector3(0, .05, 0), Vector3(.48, 1.78, .48), mineral, "gem")
 	_part(prism, Vector3(0, -.03, 0), Vector3(.57, .70, .57), mineral, "gem").rotation.x = PI
 	_part(core, Vector3(0, -.42, 0), Vector3(1.61, .44, 1.61), trim, "round")
+	_part(core, Vector3(0, -.225, 0), Vector3(1.27, .12, 1.27), mineral, "round")
+	_part(core, Vector3(0, -.145, 0), Vector3(1.13, .18, 1.13), stone, "round")
 	for index in 4:
 		var angle := index * TAU / 4.0
 		var arm := _joint("braco_%d" % index, Vector3(sin(angle) * .70, .29, cos(angle) * .70), 0)
@@ -201,6 +203,10 @@ func _brine_chorus() -> void:
 		var height := .98 + .22 * index
 		var column := _part(tube, Vector3.UP * .23, Vector3(.36, height, .36), stone, "round")
 		column.rotation.z = sin(angle) * .18
+		for rib in 3:
+			var band := _part(tube, column.position + column.basis.y * (rib - 1) * height * .24,
+				Vector3(.45, .083, .45), trim, "round")
+			band.rotation.z = column.rotation.z
 		_part(tube, Vector3(0, height * .57, 0), Vector3(.34, .54, .34), mineral, "gem")
 		_part(tube, branch * .18 - Vector3.UP * .28, Vector3(.46, .20, .40), trim)
 		var claw := _joint("ancora_%d" % index, branch * .77 - Vector3.UP * .16, 0)

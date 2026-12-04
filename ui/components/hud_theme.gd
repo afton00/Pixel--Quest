@@ -67,14 +67,20 @@ static func button(content: String, primary: bool = false) -> Button:
 	control.add_theme_color_override("font_hover_color", Color("#150f0b") if primary else Color.WHITE)
 	control.add_theme_color_override("font_pressed_color", IVORY)
 	control.add_theme_color_override("font_disabled_color", Color("#a1a8aa"))
-	control.add_theme_stylebox_override("normal", style(Color("#dca866") if primary else Color("#263039"), LINE, 1.0, 6))
-	control.add_theme_stylebox_override("hover", style(Color("#f6cf91") if primary else Color("#37494f"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("pressed", style(Color("#30564f"), MINT, 1.0, 6))
-	control.add_theme_stylebox_override("disabled", style(Color("#202831"), LINE.darkened(.3), 0.95, 6))
-	var focus := style(Color.TRANSPARENT, GOLD, 0.0, 6)
-	focus.set_border_width_all(2)
-	control.add_theme_stylebox_override("focus", focus)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		control.add_theme_stylebox_override(state, button_box(state, primary))
 	return control
+
+static func button_box(state: String, primary: bool = false) -> StyleBoxFlat:
+	match state:
+		"hover": return style(Color("#f6cf91") if primary else Color("#37494f"), MINT, 1.0, 6)
+		"pressed": return style(Color("#30564f"), MINT, 1.0, 6)
+		"disabled": return style(Color("#202831"), LINE.darkened(.3), .95, 6)
+		"focus":
+			var focus := style(Color.TRANSPARENT, GOLD, 0.0, 6)
+			focus.set_border_width_all(2)
+			return focus
+		_: return style(Color("#dca866") if primary else Color("#263039"), LINE, 1.0, 6)
 
 static func style(color: Color, line: Color, opacity: float, padding: float) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -83,6 +89,14 @@ static func style(color: Color, line: Color, opacity: float, padding: float) -> 
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(4 if padding > 0 else 1)
 	box.set_content_margin_all(padding)
+	return box
+
+static func field_surface(padding: float) -> StyleBoxFlat:
+	var box := style(Color("#101c22"), Color("#526460"), .94, padding)
+	box.set_corner_radius_all(6)
+	box.shadow_color = Color(0.02, 0.04, 0.05, .32)
+	box.shadow_size = 3
+	box.shadow_offset = Vector2(0, 2)
 	return box
 
 static func pixel_frame(margin: float) -> StyleBoxTexture:

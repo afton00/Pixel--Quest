@@ -23,7 +23,6 @@ func _ready() -> void:
 	preview = Stage.new()
 	preview.custom_minimum_size = Vector2(230, 235)
 	preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	preview.panorama = false
 	preview.view_scale = 2.9
 	row.add_child(preview)
 	var right := VBoxContainer.new()

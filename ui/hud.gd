@@ -166,6 +166,7 @@ var chat_panel: PanelContainer
 var chat_history: Label
 var chat_text: Array[String] = []
 var quick_bar: HBoxContainer
+var field_menu: MenuButton
 var actor_locus: Control
 var objective: Label
 var current_objective: String = ""
@@ -173,6 +174,8 @@ var objective_title: Label
 var vigil_text: Label
 var vigil_objective: Label
 var prompt: Label
+var prompt_card: PanelContainer
+var toast_card: PanelContainer
 var toast: Label
 var toast_left: float = 0
 var health: ProgressBar
@@ -210,8 +213,17 @@ func _ready() -> void:
 	combat_book = CombatBook.new()
 	combat_book.command_requested.connect(advanced_command.emit)
 	combat_book.close_requested.connect(close_overlay)
-	make_region(root)
-	make_objective(root)
+	var sidebar := VBoxContainer.new()
+	sidebar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sidebar.add_theme_constant_override("separation", 8)
+	root.add_child(sidebar)
+	sidebar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	sidebar.offset_left = -273
+	sidebar.offset_right = -20
+	sidebar.offset_top = 20
+	register_widget(sidebar, Vector2.RIGHT)
+	make_region(sidebar)
+	make_objective(sidebar)
 	make_target(root)
 	make_controls(root)
 	make_valve(root)
@@ -239,18 +251,11 @@ func _ready() -> void:
 
 func make_region(root: Control) -> void:
 	var block := PanelContainer.new()
-	block.custom_minimum_size.x = 212
-	block.add_theme_stylebox_override("panel", Look.pixel_frame(11.0))
+	block.add_theme_stylebox_override("panel", Look.field_surface(11))
 	root.add_child(block)
-	block.anchor_left = 1
-	block.anchor_right = 1
-	block.offset_left = -236
-	block.offset_right = -20
-	block.offset_top = 20
-	register_widget(block, Vector2.RIGHT)
 	var stack := VBoxContainer.new()
 	block.add_child(stack)
-	region_title = Look.title("VALE DO DESPERTAR", 13, Look.GOLD)
+	region_title = Look.copy("Vale do Despertar", 15, Look.GOLD)
 	stack.add_child(region_title)
 	weather_label = Look.title("", 11, Look.MINT)
 	weather_label.hide()
@@ -259,6 +264,8 @@ func make_region(root: Control) -> void:
 	stack.add_child(map_view)
 	var map_button := Look.button("Mapa-múndi · N")
 	map_button.add_theme_font_size_override("font_size", 13)
+	map_button.custom_minimum_size.y = 28
+	map_button.focus_mode = Control.FOCUS_NONE
 	map_button.pressed.connect(overlay_requested.emit.bind(&"atlas"))
 	stack.add_child(map_button)
 	status_label = Look.title("", 11, Look.MUTED)
@@ -271,17 +278,16 @@ func make_region(root: Control) -> void:
 func make_objective(root: Control) -> void:
 	var block := PanelContainer.new()
 	root.add_child(block)
-	block.anchor_left = 1
-	block.anchor_right = 1
-	block.offset_left = -273
-	block.offset_right = -20
-	block.offset_top = 249
-	register_widget(block, Vector2.RIGHT)
-	block.add_theme_stylebox_override("panel", Look.pixel_frame(15.0))
+	block.add_theme_stylebox_override("panel", Look.field_surface(11))
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 7)
 	block.add_child(stack)
-	stack.add_child(Look.title("◆   DIÁRIO DE MISSÕES    [ L ]", 12, Look.GOLD))
+	var journal := Look.button("Diário de missões · L")
+	journal.add_theme_font_size_override("font_size", 13)
+	journal.custom_minimum_size.y = 28
+	journal.focus_mode = Control.FOCUS_NONE
+	journal.pressed.connect(overlay_requested.emit.bind(&"journal"))
+	stack.add_child(journal)
 	objective_title = Look.copy("Água para o Arquivo", 18, Look.IVORY)
 	stack.add_child(objective_title)
 	objective = Look.title("Encontre a comporta junto às hortas e restaure a irrigação.", 14, Look.MUTED)
@@ -315,12 +321,16 @@ func make_controls(root: Control) -> void:
 	bottom.add_theme_constant_override("separation", 5)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	register_widget(bottom, Vector2(.5, 1))
-	toast = world_label("")
-	bottom.add_child(toast)
-	prompt = world_label("")
-	bottom.add_child(prompt)
+	toast_card = field_notice(bottom)
+	toast = Look.copy("", 15, Look.GOLD)
+	toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	toast_card.add_child(toast)
+	prompt_card = field_notice(bottom)
+	prompt = Look.copy("", 16, Look.IVORY)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt_card.add_child(prompt)
 	var profile := PanelContainer.new()
-	profile.add_theme_stylebox_override("panel", Look.pixel_frame(10.0))
+	profile.add_theme_stylebox_override("panel", Look.field_surface(10))
 	root.add_child(profile)
 	profile.position = Vector2(20, 20)
 	profile.custom_minimum_size.x = 284
@@ -355,7 +365,7 @@ func make_controls(root: Control) -> void:
 
 	var strip := PanelContainer.new()
 	strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	strip.add_theme_stylebox_override("panel", Look.pixel_frame(7.0))
+	strip.add_theme_stylebox_override("panel", Look.field_surface(5))
 	bottom.add_child(strip)
 	var slots := HBoxContainer.new()
 	slots.add_theme_constant_override("separation", 5)
@@ -373,38 +383,67 @@ func make_controls(root: Control) -> void:
 	quick_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	quick_bar.add_theme_constant_override("separation", 6)
 	bottom.add_child(quick_bar)
-	quick_tool("Diário [L]", &"journal")
-	quick_tool("Bolsa [B]", &"bag")
-	quick_tool("Equip. [I]", &"gear")
-	quick_tool("Aparência [U]", &"appearance")
-	quick_tool("Talentos [T]", &"talent")
-	quick_tool("Combate [P]", &"combat")
-	quick_tool("Chat [C]", &"chat")
-	quick_tool("Biblioteca", &"knowledge")
-	quick_tool("Bestiário", &"bestiary")
-	quick_tool("Oficina", &"professions")
-	quick_tool("Opções [V]", &"visual")
-	quick_tool("Menu", &"menu")
-	bottom.add_child(world_label("WASD / setas  mover     ·     E  interagir     ·     rolagem  zoom", 13))
+	quick_tool("Bolsa · B", &"bag")
+	quick_tool("Equipamento · I", &"gear")
+	quick_tool("Combate · P", &"combat")
+	make_field_menu()
 
-func world_label(text: String, size: int = 16) -> Label:
-	var label := Look.title(text, size, Look.IVORY, HORIZONTAL_ALIGNMENT_CENTER)
-	label.add_theme_color_override("font_outline_color", Color("#141321"))
-	label.add_theme_constant_override("outline_size", 6)
-	return label
+func make_field_menu() -> void:
+	field_menu = MenuButton.new()
+	field_menu.text = "Menu · Esc"
+	field_menu.flat = false
+	field_menu.custom_minimum_size.y = 32
+	field_menu.focus_mode = Control.FOCUS_NONE
+	field_menu.add_theme_font_size_override("font_size", 13)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		field_menu.add_theme_stylebox_override(state, Look.button_box(state))
+	quick_bar.add_child(field_menu)
+	var popup := field_menu.get_popup()
+	popup.add_theme_stylebox_override("panel", Look.field_surface(7))
+	popup.add_theme_constant_override("v_separation", 9)
+	for row: Array in [["Diário de missões · L", &"journal"], ["Mapa-múndi · N", &"atlas"],
+			["Biblioteca", &"knowledge"], ["Bestiário", &"bestiary"], ["Oficina", &"professions"],
+			[], ["Aparência · U", &"appearance"], ["Talentos · T", &"talent"], ["Chat · C", &"chat"],
+			["Configurações · V", &"visual"], [], ["Voltar ao menu principal", &"menu"]]:
+		if row.is_empty():
+			popup.add_separator()
+		else:
+			popup.add_item(row[0])
+			popup.set_item_metadata(popup.item_count - 1, row[1])
+	popup.index_pressed.connect(func(index: int) -> void: open_field_tool(popup.get_item_metadata(index)))
+	field_menu.about_to_popup.connect(func() -> void: fit_field_menu.call_deferred())
+
+func fit_field_menu() -> void:
+	var popup := field_menu.get_popup()
+	if not popup.visible:
+		return
+	var top := roundi(field_menu.get_screen_transform().origin.y) - 6
+	popup.max_size.y = maxi(1, top - 8)
+	popup.reset_size()
+	popup.position.y = maxi(8, top - popup.size.y)
+
+func field_notice(parent: Control) -> PanelContainer:
+	var surface := PanelContainer.new()
+	surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	surface.custom_minimum_size.x = 340
+	surface.add_theme_stylebox_override("panel", Look.field_surface(7))
+	parent.add_child(surface)
+	surface.hide()
+	return surface
 
 func quick_tool(text: String, key: StringName) -> void:
 	var action := Look.button(text)
 	action.add_theme_font_size_override("font_size", 13)
 	action.focus_mode = Control.FOCUS_NONE
-	match key:
-		&"combat":
-			action.pressed.connect(toggle_combat_book)
-		&"appearance":
-			action.pressed.connect(toggle_appearance)
-		_:
-			action.pressed.connect(overlay_requested.emit.bind(key))
+	action.pressed.connect(open_field_tool.bind(key))
 	quick_bar.add_child(action)
+
+func open_field_tool(key: StringName) -> void:
+	match key:
+		&"combat": toggle_combat_book()
+		&"appearance": toggle_appearance()
+		_: overlay_requested.emit(key)
 
 func texture(asset: Texture2D, side: int) -> TextureRect:
 	var image := TextureRect.new()
@@ -445,7 +484,7 @@ func input_tile(parent: Control, icon: Texture2D, key: String, name_text: String
 	column.add_theme_constant_override("separation", 0)
 	parent.add_child(column)
 	var button := Look.button(key)
-	button.custom_minimum_size = Vector2(72, 35)
+	button.custom_minimum_size = Vector2(70, 32)
 	button.focus_mode = Control.FOCUS_NONE
 	button.icon = icon
 	button.expand_icon = true
@@ -467,7 +506,7 @@ func input_tile(parent: Control, icon: Texture2D, key: String, name_text: String
 
 func make_target(root: Control) -> void:
 	boss_panel = PanelContainer.new()
-	boss_panel.add_theme_stylebox_override("panel", Look.pixel_frame(10))
+	boss_panel.add_theme_stylebox_override("panel", Look.field_surface(10))
 	root.add_child(boss_panel)
 	boss_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	boss_panel.offset_left = -190
@@ -956,7 +995,7 @@ func show_region_context(title: String, forest: bool, weather: Dictionary) -> vo
 		if not region_heading.is_empty():
 			show_toast("Chegada · " + title)
 		region_heading = title
-		region_title.text = title.get_slice(" · ", 1).to_upper() if " · " in title else title.to_upper()
+		region_title.text = title.get_slice(" · ", 1) if " · " in title else title
 	weather_label.visible = not weather.is_empty()
 	map_view.forest = forest
 	if weather.is_empty():
@@ -968,6 +1007,8 @@ func show_region_context(title: String, forest: bool, weather: Dictionary) -> vo
 func _process(delta: float) -> void:
 	if health != null:
 		update_meters(delta)
+		prompt_card.visible = prompt.visible and not prompt.text.is_empty()
+		toast_card.visible = not toast.text.is_empty()
 	if dialogue_panel != null and dialogue_panel.visible and dialogue_text.visible_ratio < 1.0:
 		dialogue_elapsed += delta
 		dialogue_text.visible_characters = mini(dialogue_text.text.length(), floori(dialogue_elapsed * 65.0))
@@ -1294,7 +1335,7 @@ func show_city_activity(result: Dictionary) -> void:
 func show_city_context(city: City.Plan, actor: CharacterBody3D, population: Node) -> void:
 	var room := city.room_at(actor.position)
 	if room >= 0:
-		region_title.text = String(city.lots[room].name).to_upper()
+		region_title.text = String(city.lots[room].name)
 	objective_title.text = "Exploração urbana"
 	objective.text = "Use a bancada ou a porta para retornar à rua." if room >= 0 else "Procure os moradores. Use R para conversar."
 	var selected: Node3D = population.residents.get(resident_waypoint)

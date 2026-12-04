@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://tools/animation_laboratory/laboratory.tscn" id="1"]
+
+[node name="CharacterAndCreatureShowcase" instance=ExtResource("1")]
+showcase_mode = true

@@ -141,6 +141,12 @@ func _show_caption(title: String, subtitle: String) -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	copy.add_child(line)
 
+func fit_caption(target: Control) -> void:
+	if not is_instance_valid(_caption_layer):
+		return
+	var label := _caption_layer.get_child(0) as Control
+	label.offset_top = maxf(46.0, target.get_global_rect().end.y + 8.0) if target.visible else 46.0
+
 func _finish() -> void:
 	_tween = null
 	stop()

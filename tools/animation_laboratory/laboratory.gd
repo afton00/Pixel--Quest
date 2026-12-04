@@ -1,5 +1,6 @@
 extends Node3D
 
+const HeroAssets = preload("res://characters/hero_assets.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
 const Stage = preload("res://tools/animation_laboratory/stage.gd")
 const Specimen = preload("res://tools/animation_laboratory/subject.gd")
@@ -12,6 +13,12 @@ const LABELS := {"repouso": "Repouso", "observacao": "Observação", "preparo": 
 	"tiro": "Disparo preciso", "orbe": "Orbe arcano", "elemental": "Flecha elemental",
 	"chuva": "Chuva de flechas", "corrente": "Corrente elétrica", "atordoamento": "Atordoamento"}
 
+@export var showcase_mode := false
+
+var view_menu: OptionButton
+var equipment: CheckButton
+var finishes: OptionButton
+var finish_note: Label
 var stage: Stage
 var specimen: Specimen
 var category: OptionButton
@@ -39,7 +46,12 @@ var _track_info: Label
 func _ready() -> void:
 	stage = Stage.new()
 	add_child(stage)
-	stage.build()
+	stage.build(showcase_mode)
+	if showcase_mode:
+		stage.camera.set_process(false)
+		get_viewport().size_changed.connect(func() -> void:
+				if is_instance_valid(specimen):
+					_frame_subject(view_menu.selected))
 	outline = MeshInstance3D.new()
 	var paint := StandardMaterial3D.new()
 	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -72,14 +84,24 @@ func _build_ui() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 6)
 	scroll.add_child(body)
-	body.add_child(Look.title("Animation and VFX", 24, Look.GOLD))
-	body.add_child(Look.title("Laboratory", 24, Look.GOLD))
+	body.add_child(Look.title("Character and Creature" if showcase_mode else "Animation and VFX", 24, Look.GOLD))
+	body.add_child(Look.title("Showcase" if showcase_mode else "Laboratory", 24, Look.GOLD))
 	body.add_child(HSeparator.new())
 	category = _options(body, ["Classes", "Moradores", "Fauna e montaria", "Criaturas", "Minibosses", "Bosses"])
 	category.item_selected.connect(_select_category)
 	subject_menu = _options(body, [])
 	subject_menu.fit_to_longest_item = false
 	subject_menu.item_selected.connect(_select_subject)
+	if showcase_mode:
+		view_menu = _options(body, ["Isométrica", "Frente", "Costas", "Lateral"])
+		view_menu.item_selected.connect(_frame_subject)
+		equipment = _check(body, "Armas nas mãos", true)
+		equipment.toggled.connect(func(_enabled: bool) -> void: _inspect_model(false))
+		finishes = _options(body, [])
+		finishes.fit_to_longest_item = false
+		finishes.item_selected.connect(_show_finish)
+		finish_note = Look.copy("", 13, Look.MINT)
+		body.add_child(finish_note)
 	clip_menu = _options(body, [])
 	clip_menu.item_selected.connect(func(_index: int) -> void: _play(true))
 	var transport := HBoxContainer.new()
@@ -108,6 +130,7 @@ func _build_ui() -> void:
 	collisions = _check(checks, "Hitbox", false)
 	collisions.toggled.connect(func(enabled: bool) -> void: specimen.show_hitbox(enabled))
 	skeleton_visible = _check(checks, "Esqueleto", false)
+	skeleton_visible.toggled.connect(func(_enabled: bool) -> void: _draw_bones())
 	effects = _check(body, "Efeitos durante ataques", true)
 	var attacks := HBoxContainer.new()
 	body.add_child(attacks)
@@ -118,7 +141,10 @@ func _build_ui() -> void:
 		AdvancedFX.show(specimen, {"kind": "atlas_preview", "at": specimen.global_position, "tile": atlas.selected}))
 	body.add_child(HSeparator.new())
 	variants = _options(body, ["Modelo padrão", "Modelo estreito", "Modelo largo"])
-	variants.item_selected.connect(func(index: int) -> void: specimen.variant(index))
+	variants.item_selected.connect(func(index: int) -> void:
+		specimen.variant(index)
+		if showcase_mode:
+			_inspect_model(true))
 	narrative = _options(body, ["Expressão neutra", "Preocupação", "Alegria", "Surpresa"])
 	narrative.item_selected.connect(func(index: int) -> void: specimen.narrative(index))
 	abilities = _options(body, [])
@@ -157,7 +183,7 @@ func _select_subject(index: int) -> void:
 		specimen.queue_free()
 	specimen = Specimen.new()
 	add_child(specimen)
-	specimen.position = Vector3(1.13, 0.0, -.80)
+	specimen.position = Vector3.ZERO if showcase_mode else Vector3(1.13, 0.0, -.80)
 	var labels := specimen.build(category.selected, names[names.keys()[index]])
 	clip_menu.clear()
 	for label in labels:
@@ -180,6 +206,86 @@ func _select_subject(index: int) -> void:
 			abilities.set_item_metadata(abilities.item_count - 1, ability.id)
 		_select_ability(0)
 	_play(false)
+	if showcase_mode:
+		equipment.visible = specimen.hero != null
+		_inspect_model(true)
+
+func _frame_subject(index: int) -> void:
+	var front := Vector3.BACK
+	if specimen.hero != null:
+		front = specimen.hero.heading
+	elif specimen.creature != null:
+		front = specimen.creature.global_basis.z.normalized()
+	elif specimen.resident != null:
+		front = specimen.resident.global_basis.z.normalized()
+	elif specimen.mount != null:
+		front = specimen.mount.global_basis.z.normalized()
+	var offset := front
+	match index:
+		0: offset = front.rotated(Vector3.UP, .64) + Vector3.UP * .56
+		2: offset = -front
+		3: offset = front.rotated(Vector3.UP, PI * .5)
+	var camera := stage.camera
+	var center := specimen.global_position + Vector3.UP * .7
+	var bounds := AABB()
+	for part: MeshInstance3D in specimen.find_children("*", "MeshInstance3D", true, false):
+		if not part.is_visible_in_tree():
+			continue
+		var part_bounds: AABB = part.global_transform * part.get_aabb()
+		bounds = part_bounds if not bounds.has_surface() else bounds.merge(part_bounds)
+	if bounds.has_surface():
+		center = bounds.get_center()
+	var viewport_size := get_viewport().get_visible_rect().size
+	var aspect := viewport_size.x / maxf(1.0, viewport_size.y)
+	var available_width := maxf(.24, (viewport_size.x - 360.0) / viewport_size.y)
+	camera.zoom_target = maxf(maxf(2.1, bounds.size.y * 1.42),
+		Vector2(bounds.size.x, bounds.size.z).length() * 1.22 / available_width)
+	camera.size = camera.zoom_target
+	camera.h_offset = -camera.size * aspect * minf(180.0 / viewport_size.x, .36)
+	camera.position = center + offset.normalized() * 9.0
+	camera.look_at(center)
+
+func _inspect_model(reframe: bool) -> void:
+	if specimen.hero != null:
+		HeroAssets.show_weapons(specimen.hero.skeleton.visual_slots, equipment.button_pressed)
+	var materials: Dictionary[Material, bool] = {}
+	for part: MeshInstance3D in specimen.find_children("*", "MeshInstance3D", true, false):
+		if part.mesh == null or not part.is_visible_in_tree():
+			continue
+		for surface in part.mesh.get_surface_count():
+			var material := part.get_active_material(surface)
+			if material != null:
+				materials[material] = true
+	finishes.clear()
+	for material in materials:
+		var title := material.resource_name
+		if material is ShaderMaterial and material.shader != null:
+			title = material.shader.resource_path.get_file().get_basename()
+		if title.is_empty():
+			title = material.get_class()
+		finishes.add_item("%02d · %s" % [finishes.item_count + 1, title])
+		finishes.set_item_metadata(finishes.item_count - 1, material)
+	finishes.disabled = finishes.item_count == 0
+	if finishes.item_count > 0:
+		finishes.select(0)
+	_show_finish(finishes.selected)
+	if reframe:
+		_frame_subject(view_menu.selected)
+
+func _show_finish(index: int) -> void:
+	finish_note.text = "Sem material associado à malha."
+	if index < 0:
+		return
+	var material := finishes.get_item_metadata(index) as Material
+	if material is ShaderMaterial and material.shader != null:
+		finish_note.text = material.shader.resource_path.get_file()
+		var pigment: Variant = material.get_shader_parameter("pigment")
+		if pigment is Color:
+			finish_note.text += " · #%s" % pigment.to_html(false)
+	elif material is StandardMaterial3D:
+		finish_note.text = "#%s · rugosidade %.2f" % [material.albedo_color.to_html(false), material.roughness]
+	else:
+		finish_note.text = material.get_class()
 
 func _select_ability(index: int) -> void:
 	specimen.skill = specimen.hero.progression.ability(abilities.get_item_metadata(index)) if index > 0 else null

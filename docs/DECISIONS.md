@@ -1,5 +1,13 @@
 # Decisões iniciais
 
+## Apresentação do primeiro acesso e da exploração
+
+A ilustração ocupa as telas de navegação. A prévia usa o rig em tempo real quando a seleção ou personalização exige retorno visual. O menu de campo agrupa os painéis existentes e compartilha o encaminhamento de comandos da HUD. [Revisão da experiência](REVISAO_EXPERIENCIA.md)
+
+## Malhas e inspeção no Prompt 22
+
+O chanfro usa a geometria unitária compartilhada do construtor existente. As peças continuam presas aos encaixes e pivôs de apresentação para que poses, alcance e gravação conservem seus contratos. O palco de inspeção reutiliza o laboratório e os catálogos normais do jogo. [Integração](PROMPT_22.md)
+
 ## Plataformas e aperfeiçoamento no Prompt 23
 
 As passarelas usam o estágio já replicado, rampas estáticas e colisão nativa de corpo animável. O aperfeiçoamento usa a transação da oficina e uma marca por item no progresso do personagem. O material regional vem da especialidade da estação calculada na sessão. [Integração e verificação](PROMPT_23_FECHAMENTO.md)

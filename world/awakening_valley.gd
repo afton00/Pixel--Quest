@@ -1,6 +1,8 @@
 extends Node3D
 
 const Vigil = preload("res://quests/bell_vigil.gd")
+const Resident = preload("res://characters/npcs/resident_rig.gd")
+const Residents = preload("res://characters/npcs/residents.tres")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -27,7 +29,7 @@ const TREE_SPOTS: Array[Vector2] = [
 	Vector2(-6.2, 6.9), Vector2(12.1, -10.8), Vector2(-12.8, 5.5), Vector2(-13.2, -4), Vector2(6.8, 8.5),
 ]
 
-var guide_model: Node3D
+var guide_model: Resident
 var valley_light: WorldEnvironment
 var key_light: DirectionalLight3D
 var valley_scenery: Node3D
@@ -353,11 +355,12 @@ func add_landmarks() -> void:
 		g.rock(self, pos, Vector3(0.89, rng.randf_range(0.35, 0.85), 0.8), stone)
 
 func add_guide() -> void:
-	guide_model = Node3D.new()
+	guide_model = Resident.new()
 	guide_model.position = GUIDE
 	guide_model.rotation.y = 2.74
 	add_child(guide_model)
-	Kit.part(guide_model, &"Iara")
+	guide_model.build(Residents.campaign_member("iara"))
+	guide_model.tool.hide()
 	Geo.marker(self, GUIDE + Vector3(0, 2.02, 0), "◆  IARA VIDAL", GOLD)
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color("#ffa875")

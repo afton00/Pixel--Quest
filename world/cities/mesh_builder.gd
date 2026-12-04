@@ -9,6 +9,7 @@ static var _actor_material: ShaderMaterial
 var use_world_coordinates := true
 static var _box: Array
 static var _bevel: Array
+static var _beveled_mesh: ArrayMesh
 static var _canopy: Array
 static var _drums: Dictionary[int, Array] = {}
 
@@ -24,6 +25,10 @@ func box(at: Vector3, size: Vector3, tint: Color, family: String, turn: Basis = 
 	_add(_box, Transform3D(turn.scaled_local(size), at), tint, family, glow)
 
 func bevel(at: Vector3, size: Vector3, tint: Color, family: String, turn := Basis.IDENTITY) -> void:
+	beveled_mesh()
+	_add(_bevel, Transform3D(turn.scaled_local(size), at), tint, family, 0)
+
+static func beveled_mesh() -> ArrayMesh:
 	if _bevel.is_empty():
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -47,8 +52,9 @@ func bevel(at: Vector3, size: Vector3, tint: Color, family: String, turn := Basi
 				tool.add_vertex(vertex)
 		tool.generate_normals()
 		tool.index()
-		_bevel = tool.commit_to_arrays()
-	_add(_bevel, Transform3D(turn.scaled_local(size), at), tint, family, 0)
+		_beveled_mesh = tool.commit()
+		_bevel = _beveled_mesh.surface_get_arrays(0)
+	return _beveled_mesh
 
 func canopy(at: Vector3, size: Vector3, tint: Color, turn := Basis.IDENTITY) -> void:
 	if _canopy.is_empty():

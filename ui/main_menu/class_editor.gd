@@ -24,6 +24,7 @@ var choices := Appearance.defaults()
 var details_page: VBoxContainer
 var customization_page: VBoxContainer
 var advance: Button
+var class_buttons: Dictionary[String, Button] = {}
 var detail: VBoxContainer
 var alias_input: LineEdit
 var option_inputs: Array[OptionButton] = []
@@ -44,19 +45,33 @@ func _ready() -> void:
 		var definition := Classes.find(id)
 		var button := Look.button(definition.title)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 39
+		button.icon = Look.portrait(id)
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", 19)
+		button.add_theme_font_size_override("font_size", 14)
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.tooltip_text = definition.title
 		button.toggle_mode = true
 		button.button_group = group
 		button.set_pressed_no_signal(id == selected)
 		button.pressed.connect(select_class.bind(id))
 		tabs.add_child(button)
+		class_buttons[id] = button
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	details_page.add_child(actions)
+	advance = Look.button("Personalizar", true)
+	advance.custom_minimum_size.y = 42
+	advance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	advance.pressed.connect(set_step.bind(true))
+	actions.add_child(advance)
+	var demo := Look.button("Demonstrar ataque")
+	demo.custom_minimum_size.y = 42
+	demo.pressed.connect(demo_requested.emit)
+	actions.add_child(demo)
 	detail = VBoxContainer.new()
 	details_page.add_child(detail)
-	var demo := Look.button("Demonstrar ataque")
-	demo.pressed.connect(demo_requested.emit)
-	details_page.add_child(demo)
-	advance = Look.button("Personalizar personagem", true)
-	advance.pressed.connect(set_step.bind(true))
-	details_page.add_child(advance)
 	var back := Look.button("‹ Voltar às classes")
 	back.pressed.connect(set_step.bind(false))
 	customization_page.add_child(back)
@@ -93,13 +108,18 @@ func set_step(customizing: bool) -> void:
 	if customizing:
 		alias_input.grab_focus()
 	else:
-		advance.grab_focus()
+		focus_class()
+
+func focus_class() -> void:
+	class_buttons[selected].grab_focus()
 
 func select_class(id: String) -> void:
 	var definition := Classes.find(id)
 	if id not in Classes.selectable_classes or definition == null:
 		return
+	class_buttons[selected].set_pressed_no_signal(false)
 	selected = id
+	class_buttons[id].set_pressed_no_signal(true)
 	for child in detail.get_children():
 		detail.remove_child(child)
 		child.queue_free()
@@ -122,10 +142,6 @@ func select_class(id: String) -> void:
 	for option in definition.specializations:
 		specs.append(option.title)
 	detail.add_child(Look.copy("Especializações · " + " / ".join(specs), 14))
-	var skills := PackedStringArray()
-	for ability in definition.active_abilities:
-		skills.append(ability.title)
-	detail.add_child(Look.copy("Habilidades · " + ", ".join(skills), 14))
 	for slot in option_inputs.size():
 		var options: Array = AppearancePanel.OPTIONS[slot]
 		if slot == 1:

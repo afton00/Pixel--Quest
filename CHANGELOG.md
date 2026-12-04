@@ -1,5 +1,17 @@
 # Histórico
 
+## Revisão da experiência do jogador
+
+- Reorganiza a entrada em torno de criação, continuação em solo e sessão privada, com ilustração original do Vale.
+- Atualiza a escolha de classe e a prévia 3D. Agrupa no menu de campo os atalhos menos frequentes.
+- Empilha minimapa e objetivos e ajusta o tratamento de cor do mundo 3D. [Revisão da experiência](docs/REVISAO_EXPERIENCIA.md)
+
+## Prompt 22 · primeiro lote
+
+- Acrescenta o Character and Creature Showcase ao menu Animações com quatro vistas, inspeção de materiais e visibilidade das armas.
+- Chanfrados compartilhados nos trajes de classe, moradores, fauna ambiente e criaturas. Guarda-roupa narrativo de Iara, Miro e Ayla com retratos renderizados no Godot.
+- Revisa as placas do Guardião das Marés, a base do Arconte e as colunas do Coro. [Entrega e validação](docs/PROMPT_22.md)
+
 ## Continuação do Prompt 23
 
 - Integra passarelas por ala, carroças em rota e materiais e fachadas da Etapa 08.1.

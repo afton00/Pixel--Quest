@@ -3,6 +3,8 @@ extends Node3D
 const Regions = preload("res://world/regions/catalog.tres")
 const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
+const Resident = preload("res://characters/npcs/resident_rig.gd")
+const Residents = preload("res://characters/npcs/residents.tres")
 const Kit = preload("res://characters/voxel_kit.gd")
 const MIRO := Vector3(-1.6, 0, -5.8)
 const AYLA := Vector3(-7.25, 0, 6.5)
@@ -82,8 +84,8 @@ func show_region(in_cistern: bool) -> void:
 		village_scenery.visible = not in_cistern
 
 func draw_village() -> void:
-	person(MIRO, "MIRO · CARTÓGRAFO", Color("#597771"), 2.68)
-	person(AYLA, "AYLA · HORTELÃ", Color("#946454"), 2.15)
+	person(MIRO, "MIRO · CARTÓGRAFO", "miro", 2.68)
+	person(AYLA, "AYLA · HORTELÃ", "ayla", 2.15)
 	for i in range(MARKS.size()):
 		var marker := Node3D.new()
 		marker.position = MARKS[i]
@@ -109,12 +111,13 @@ func draw_village() -> void:
 	portal = arch(PORTAL, "CISTERNA DAS MARÉS")
 	portal.visible = false
 
-func person(at: Vector3, text: String, pigment: Color, angle: float) -> void:
-	var torso := Node3D.new()
+func person(at: Vector3, text: String, id: String, angle: float) -> void:
+	var torso := Resident.new()
 	torso.position = at
 	torso.rotation.y = angle
 	add_child(torso)
-	Kit.part(torso, &"Miro" if at == MIRO else &"Ayla", pigment)
+	torso.build(Residents.campaign_member(id))
+	torso.tool.hide()
 	villagers.append(torso)
 	Geo.marker(self, at + Vector3(0, 2.26, 0), text, GOLD)
 
