@@ -35,6 +35,10 @@ var _arena_channel := false
 var _arena_warded := false
 var _arena_parts: Array[Node3D] = []
 var _arena_pulse := 0.0
+var _arena_rays: Array[MeshInstance3D] = []
+var _arena_gems: Array[MeshInstance3D] = []
+var _channel_kind := ""
+var _channel_center := Vector3.ZERO
 
 func build(mode: int, draw: bool, palette: Color = Color.TRANSPARENT) -> void:
 	kind = mode
@@ -106,13 +110,39 @@ func _build_arena(tint: Color) -> void:
 		else:
 			var crystal := _g.rock(crown, Vector3.UP * .53, Vector3(.59, 1.23, .63), tint)
 			crystal.material_override = Art.material(tint, "crystal", false, .63)
+			_arena_gems.append(crystal)
+		var ray := _g.box(self, Vector3.ZERO, Vector3(.061,.055,1.0), tint)
+		ray.material_override = StandardMaterial3D.new()
+		ray.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ray.hide()
+		_arena_rays.append(ray)
 
-func show_arena(phase: int, warded: bool, channel: bool) -> void:
+func show_arena(phase: int, warded: bool, channel: bool, pattern: Dictionary = {}) -> void:
 	if _arena_phase != phase and phase >= 0:
 		_arena_pulse = .92
+		if phase > 0 and _arena_phase >= 0 and not _arena_gems.is_empty():
+			_fracture_crystals(phase)
 	_arena_phase = phase
 	_arena_warded = warded
 	_arena_channel = channel
+	_channel_kind = pattern.get("element", "water" if kind == Plan.CISTERN else "arcane")
+	_channel_center = to_local(pattern.at) if pattern.has("slide_from") else Plan.BOSS_AT
+
+func _fracture_crystals(phase: int) -> void:
+	for index in _arena_gems.size():
+		var crystal := _arena_gems[index]
+		crystal.rotation.z += (.26 if index % 2 == 0 else -.26) * phase
+		crystal.scale *= Vector3(.84,.71,.84)
+		for side in [-1, 1]:
+			var from := to_local(crystal.global_position)
+			var chip := _g.rock(self, from, Vector3(.16,.33,.15), _arena_tint.lightened(.28))
+			chip.material_override = crystal.material_override
+			var motion := chip.create_tween().set_parallel()
+			motion.tween_property(chip, "position", from + Vector3(side * .62, -.34, .41), .64).set_trans(Tween.TRANS_QUAD)
+			motion.tween_property(chip, "rotation:z", side * 2.2, .64)
+			motion.tween_property(chip, "scale", Vector3.ONE * .02, .24).set_delay(.40)
+			motion.chain().tween_callback(chip.queue_free)
 
 func _floor(at: Vector3, bounds: Vector3) -> void:
 	Geo.obstacle(self, at, bounds)
@@ -249,6 +279,17 @@ func _process(delta: float) -> void:
 		part.rotation.y = _ambient_phase * (.17 + charge) * (-1 if index % 2 else 1)
 		part.position.y = lerpf(part.position.y, .36 + maxf(0, _arena_phase) * .22 + charge + sin(_ambient_phase * 2.8 + index) * .08, blend)
 		part.scale.y = lerpf(part.scale.y, 1.0 + _arena_pulse * .28, blend)
+		var ray := _arena_rays[index]
+		ray.visible = _arena_phase >= 0 and (_arena_channel or _arena_warded) and (index % 2 == 0 or _arena_phase > 0 or _arena_warded)
+		if ray.visible:
+			var from := to_local(part.global_position) + Vector3.UP * .52
+			var destination := _channel_center + Vector3.UP * (1.12 + .14 * sin(_ambient_phase * 5.0 + index))
+			var distance := from.distance_to(destination)
+			ray.position = from.lerp(destination, .5)
+			ray.look_at(to_global(destination))
+			ray.scale = Vector3(.72 + absf(sin(_ambient_phase * 9.0 + index)) * .48, .70, distance)
+			var tint := Color("#a4eaf0") if _channel_kind in ["water", "ice"] else Color("#f1cb8f") if _channel_kind in ["lightning", "physical"] else Color("#dba2f2")
+			ray.material_override.albedo_color = tint.darkened(.18 if _arena_warded else .07)
 	for index in _circuits.size():
 		var factor := 1.36 if _coil_mask & (1 << index) else 1.0
 		_circuits[index].scale.y = lerpf(_circuits[index].scale.y,

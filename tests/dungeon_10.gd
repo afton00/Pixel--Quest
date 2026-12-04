@@ -72,6 +72,8 @@ func exercise() -> void:
 	place(first.global_position + Vector3(0, 0, .98))
 	actor.heading = Vector3.FORWARD
 	var before: int = first.health
+	# Keep the opening hit below lethal so the same target can exercise its AI.
+	seed(1)
 	session.attack(1)
 	check(first.health < before, "ataque do personagem reduz PV real do alvo")
 	run.update(.04, session.players)

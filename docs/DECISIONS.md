@@ -1,5 +1,9 @@
 # Decisões iniciais
 
+## Conversas e encontros no Prompt 23
+
+O servidor registra o gesto junto da fala aceita, preservando o estado de diálogo privado de cada jogador. Um quadro opcional replica apenas o gesto do morador e o transporte de objetos visível aos demais. O retrato usa uma vista do mesmo rig. Para encontros, o servidor publica capítulo e posição do aviso no quadro da criatura. O centro final calculado para o aviso é o que resolve o acerto. Patas, cascos, transformações e câmera pertencem à apresentação. [Moradores, fauna e chefes](PROMPT_23_NPCS_FAUNA_CHEFES.md)
+
 ## Movimento e contato no Prompt 23
 
 O personagem pode recuar ou andar de lado durante a guarda, e a física de queda abre a janela de golpe aéreo. Os corpos das classes conservam encaixes e o esqueleto compartilhado. Na preparação de um golpe, o servidor registra a direção e o equipamento e resolve o contato com a posição vigente. Enviar o acento de contato e a velocidade de reprodução no evento existente permite que o cliente acompanhe a janela mesmo quando os quadros oscilam. As formas supremas alteram a silhueta e a luz local sem interferir nas colisões. [Movimento e combate](PROMPT_23_MOVIMENTO_COMBATE.md)

@@ -3,6 +3,7 @@ extends CharacterBody3D
 const FX = preload("res://art/combat_fx.gd")
 const Geo = preload("res://world/geometry.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
+const Encounter = preload("res://combat/creatures/encounter_presentation.gd")
 const RADIUS: float = 2.15
 const MAX_HEALTH: int = 55
 const REST: int = 0
@@ -37,6 +38,8 @@ var threat: Dictionary[int, float] = {}
 var stagger_left: float = 0.0
 var slow_left: float = 0.0
 var slow_strength: float = 0.0
+var _encounter: Encounter
+var _shown_health := MAX_HEALTH
 
 func build(draw: bool) -> void:
 	home = position
@@ -77,6 +80,11 @@ func build(draw: bool) -> void:
 	edge.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	edge.albedo_color = Color("#ec775e")
 	ring.material_override = edge
+	if display_name == "Sentinela de Musgo":
+		_encounter = Encounter.new()
+		add_child(_encounter)
+		_encounter.build("moss_sentinel", .87)
+		_encounter.play("entrada")
 	refresh()
 
 func tick(delta: float, players: Array) -> void:
@@ -198,7 +206,12 @@ func synchronize(new_health: int, new_phase: int, at: Vector3, motion: Vector3) 
 func refresh() -> void:
 	if display == null:
 		return
-	display.visible = health > 0
+	if _encounter != null and health <= 0 and _shown_health > 0:
+		_encounter.play("derrota")
+	elif _encounter != null and health > 0 and _shown_health == 0:
+		_encounter.play("entrada")
+	_shown_health = health
+	display.visible = health > 0 or (_encounter != null and _encounter.age < Encounter.CHAPTERS.derrota)
 	warning.visible = phase == WARN
 	tag.visible = health > 0
 	tag.text = "%s  ·  %d PV" % [display_name, health]
@@ -206,6 +219,8 @@ func refresh() -> void:
 	if shown_phase != phase:
 		shown_phase = phase
 		visual_age = 0.0
+		if _encounter != null and phase == WARN:
+			_encounter.play("rugido")
 
 func _process(delta: float) -> void:
 	if display == null:
@@ -213,6 +228,17 @@ func _process(delta: float) -> void:
 	if is_replica:
 		position = position.lerp(replica_at, 1.0 - exp(-20.0 * delta))
 	visual_age += delta
+	if _encounter != null:
+		_encounter.channel = phase == WARN and health > 0
+		_encounter.animate(delta)
+		if health <= 0:
+			var collapse := smoothstep(.0, 1.19, _encounter.age)
+			display.position.y = -.44 * collapse
+			display.rotation.z = collapse * .84
+			display.scale = Vector3.ONE * lerpf(1.0, .55, collapse)
+			display.visible = collapse < 1.0
+			return
+		display.position.y = -.28 * (1.0 - smoothstep(.0, .78, _encounter.age)) if _encounter.chapter == "entrada" else .0
 	display.rotation.y = lerp_angle(display.rotation.y, atan2(-heading.x, -heading.z), 1.0 - exp(-10.0 * delta))
 	if phase == WARN:
 		var charge := clampf(visual_age / .92, 0, 1)

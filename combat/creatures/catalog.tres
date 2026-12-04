@@ -175,10 +175,10 @@ material_item = "loot_arconte_ressonancia"
 rare_item = "ressonancia_lamina"
 experience = 140
 attacks = Array[Dictionary]([
-{"shape": "cone", "reach": 10, "width": 0.66, "damage": 24, "windup": 1.21, "element": "physical"},
+{"shape": "cone", "reach": 10, "width": 0.66, "damage": 24, "windup": 1.21, "element": "physical", "inner": 1.15, "label": "Setor de ressonância"},
 {"shape": "ring", "reach": 9.3, "width": 3.1, "damage": 26, "windup": 1.45, "element": "arcane"},
 {"shape": "cross", "reach": 10.9, "width": 1.0, "damage": 28, "windup": 1.28, "element": "lightning"},
-{"shape": "circle", "reach": 3.1, "width": 0, "damage": 26, "windup": 1.19, "element": "fire", "aimed": true}
+{"shape": "circle", "reach": 3.1, "width": 0, "damage": 26, "windup": 1.19, "element": "fire", "aimed": true, "travel": 3.0, "label": "Fratura em movimento"}
 ])
 
 [sub_resource type="Resource" id="coro_das_cisternas"]
@@ -209,7 +209,7 @@ attacks = Array[Dictionary]([
 {"shape": "rect", "reach": 5.8, "width": 1.47, "damage": 24, "windup": 1.22, "element": "ice"},
 {"shape": "ring", "reach": 9.4, "width": 2.82, "damage": 26, "windup": 1.41, "element": "physical"},
 {"shape": "line", "reach": 11, "width": 1.16, "damage": 28, "windup": 1.17, "element": "lightning"},
-{"shape": "circle", "reach": 3.04, "width": 0, "damage": 24, "windup": 1.1, "element": "arcane", "aimed": true}
+{"shape": "circle", "reach": 3.04, "width": 0, "damage": 24, "windup": 1.1, "element": "arcane", "aimed": true, "travel": 3.8, "label": "Corrente de pressão móvel"}
 ])
 
 [sub_resource type="Resource" id="cervo_do_brejo"]

@@ -28,6 +28,10 @@ var _spawn_elapsed := 0.0
 var _rendered_last := Vector3.ZERO
 var _retry_at := 0.0
 var _last_anchor := Vector3.INF
+var performance: Dictionary = {}
+var cue_age := .0
+var cue_serial := 0
+var carrying := false
 
 func configure(info: Dictionary, plan: Walker, is_replica: bool) -> void:
 	citizen = info
@@ -99,6 +103,8 @@ func _set_position(point: Vector3) -> void:
 func tick_authority(delta: float, active: bool, speaker: Vector3) -> void:
 	if not initialized:
 		return
+	_advance_cue(delta)
+	carrying = false
 	if speaker.is_finite():
 		occupied = true
 		state = Routine.State.GREET
@@ -108,6 +114,10 @@ func tick_authority(delta: float, active: bool, speaker: Vector3) -> void:
 			facing = atan2(look.x, look.z)
 		return
 	occupied = false
+	if performance.get("gesture") == "farewell":
+		state = Routine.State.GREET
+		movement = 0.0
+		return
 	if not active:
 		movement = 0.0
 		return
@@ -138,6 +148,8 @@ func tick_authority(delta: float, active: bool, speaker: Vector3) -> void:
 	offset.y = 0
 	var speed: float = 3.05 if intent == Routine.State.RUN else 1.55 + (citizen.code % 5) * .091
 	state = Routine.State.RUN if intent == Routine.State.RUN else Routine.State.WALK
+	carrying = state == Routine.State.WALK and (intent == Routine.State.MARKET or
+		(intent == Routine.State.WORK and citizen.motion not in ["guard", "read", "write"]))
 	velocity = offset.normalized() * minf(speed, offset.length() / maxf(.001, delta))
 	var start := global_position
 	move_and_slide()
@@ -166,11 +178,36 @@ func receive(at: Vector3, heading: float, activity: int, speed: float) -> void:
 func tick_replica(delta: float) -> void:
 	if not initialized:
 		return
+	_advance_cue(delta)
 	global_position = global_position.lerp(goal_position, 1.0 - exp(-10.0 * delta))
 	facing = lerp_angle(facing, goal_heading, minf(1.0, delta * 12.0))
 	state = goal_state
 	indoor_lot = city.room_at(global_position)
 	movement = goal_motion if global_position.distance_squared_to(goal_position) > .001 else 0.0
+
+func start_cue(command: Dictionary) -> void:
+	cue_serial += 1
+	performance = command
+	cue_age = 0.0
+
+func cue_frame() -> Dictionary:
+	return {"cue": performance, "age": snappedf(cue_age, .05) if not performance.is_empty() else 0.0,
+		"seq": cue_serial, "carry": carrying}
+
+func receive_cue(data: Dictionary) -> void:
+	carrying = bool(data.get("carry", false))
+	var incoming: int = data.get("seq", cue_serial)
+	if incoming != cue_serial:
+		cue_serial = incoming
+		performance = data.get("cue", {})
+		cue_age = float(data.get("age", .0))
+
+func _advance_cue(delta: float) -> void:
+	if performance.is_empty():
+		return
+	cue_age += delta
+	if cue_age >= float(performance.duration):
+		performance = {}
 
 func present(offset: float, observer: Vector3, draw: bool) -> void:
 	var seen := initialized and draw and global_position.distance_squared_to(observer) <= 19.0 * 19.0 		and ((indoor_lot < 0 and city.room_at(observer) < 0) or (indoor_lot >= 0 and city.room_at(observer) == indoor_lot))
@@ -192,5 +229,8 @@ func present(offset: float, observer: Vector3, draw: bool) -> void:
 		marker.visibility_range_end = 4.0
 	var traveled := global_position.distance_to(_rendered_last)
 	pose.rotation.y = facing
+	pose.performance = performance
+	pose.cue_age = cue_age
+	pose.carrying = carrying
 	pose.move_pose(offset, traveled if traveled < 1.2 else 0.0, state, movement)
 	_rendered_last = global_position

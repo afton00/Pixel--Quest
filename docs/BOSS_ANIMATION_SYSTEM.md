@@ -1,8 +1,8 @@
 # Animação dos chefes
 
-- **Guardião das Marés.** Corpo articulado, despertar por levantamento do centro, canalização com abertura dos braços e derrota em colapso. A apresentação distingue pulso circular de cruz com os alcances do encontro original.
-- **Arconte da Ressonância.** Quatro braços seguem defasagens próprias. O prisma separado gira. Mudanças de fase expandem o conjunto e conservam os isoladores e as invocações.
-- **Coro da Salmoura.** Colunas, âncoras e coletor têm rotação e elevação. A transformação segue a fase autoritativa da instância.
-- **Minibosses.** Mestre Dente de Galena acentua broca e escoras. Vigia Salmoural preserva sua silhueta com leque. Ambos usam estados de despertar e preparação compartilhados, com ataques definidos pelo catálogo.
+- **Guardião das Marés.** Correntes prendem os pulsos ao torso. O despertar ergue o centro, a canalização abre os braços e a derrota derruba o núcleo. A apresentação distingue pulso circular de cruz com os alcances do encontro original.
+- **Arconte da Ressonância.** Quatro braços operam com defasagens distintas. O prisma gira e os cristais soltam fragmentos nas rupturas. Placas se abrem e o núcleo muda de exposição conforme a proteção.
+- **Coro da Salmoura.** Condutores convergem sobre o coletor. Colunas, âncoras e cristais variam de acordo com a canalização aquática ou mineral. A fase autoritativa decide a forma.
+- **Minibosses.** Mestre Dente de Galena e Vigia Salmoural têm entrada, rugido, invocação e derrota próprias. A Sentinela de Musgo acorda, anuncia a investida e desaba dentro do encontro original.
 
-A réplica recebe fase, padrão de aviso e última liberação breve. O número de série evita repetir o efeito do mesmo golpe. [Regras e recompensas](BOSS_DESIGN.md) · [Apresentação das Marés](../combat/creatures/tide_presentation.gd)
+A réplica recebe fase, capítulo, padrão de aviso e última liberação breve. O número de série evita repetir o efeito. Os setores e os avisos móveis usam a mesma regra de posição e alcance do dano. [Regras e recompensas](BOSS_DESIGN.md) · [Validação](PROMPT_23_NPCS_FAUNA_CHEFES.md)

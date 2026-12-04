@@ -66,6 +66,7 @@ var visual_class: String = ""
 var _replica_weapon := ""
 var _held_tool: Node3D
 var _saddle_blend := 0.0
+var _mount_approach := 0.0
 var actions: AnimationPlayer
 var pose_weight: float = 0.0
 var pose_combo: int = 1
@@ -169,7 +170,11 @@ func set_mounted(enabled: bool) -> void:
 		visuals.add_child(mount_model)
 		mount_model.build()
 	if mount_model != null and enabled:
+		_mount_approach = 1.0
+		mount_model.position = Vector3(1.24, 0, .78)
 		mount_model.show()
+	elif not enabled:
+		_mount_approach = .0
 	_show_equipped_weapons()
 	if label != null:
 		label.position.y = 3.07 if enabled else 2.19
@@ -250,7 +255,9 @@ func dash() -> bool:
 	dash_cooldown = skill.cooldown
 	return true
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if is_instance_valid(mount_model) and mount_model.visible:
+		mount_model.sample_ground(get_world_3d().direct_space_state, delta)
 	if skeleton == null or mounted:
 		_ground_heights = Vector2.ZERO
 		return
@@ -360,14 +367,27 @@ func _apply_visual_pose(delta: float) -> void:
 		secondary_motion, _reaction * _reaction_side, float(get_instance_id() % 19), _foot_offsets, _off_balance)
 	if is_instance_valid(_ranged_motion):
 		_ranged_motion.animate(pose, phase, weight, idle_time)
-	_saddle_blend = move_toward(_saddle_blend, 1.0 if mounted else 0.0, delta * 4.2)
+	var approaching := mounted and _mount_approach > .0
+	_mount_approach = move_toward(_mount_approach, .0, delta * (2.5 + smoothed_motion * 1.1))
+	_saddle_blend = move_toward(_saddle_blend, 1.0 if mounted and not approaching else 0.0, delta * 4.2)
 	var seated := smoothstep(0.0, 1.0, _saddle_blend)
 	if mount_model != null:
-		var elevation := mount_model.animate(delta, smoothed_motion * seated, visual_wind * secondary_motion)
+		var approach := smoothstep(.0, 1.0, _mount_approach)
+		var departure := (1.0 - seated) * .94 if not mounted else .0
+		mount_model.position = Vector3(1.24 * approach + departure, .0, .78 * approach)
+		mount_model.rotation.y = -.74 * approach + departure * .38
+		var turn := angle_difference(visuals.rotation.y, desired_yaw_for_mount())
+		var elevation := mount_model.animate(delta, maxf(smoothed_motion * seated, .72 if approaching else .0),
+			visual_wind * secondary_motion, turn)
 		skeleton.position.y = (.53 + elevation) * seated
+		skeleton.position.x = sin(PI * seated) * -.20
+		skeleton.rotation = mount_model.incline() * seated * .59
 		if seated > 0.0:
 			skeleton.riding_pose(stride, smoothed_motion, seated)
 		mount_model.visible = mounted or seated > 0.0
+
+func desired_yaw_for_mount() -> float:
+	return atan2(-heading.x, -heading.z)
 
 func projectile_origin(fallback: Vector3) -> Vector3:
 	var base := Weapons.base_family(weapon_family())

@@ -117,6 +117,8 @@ func play() -> void:
 	for phase in [1, 2]:
 		var coil: Vector3 = raid.position + Plan.COILS[role]
 		check(await until(func() -> bool: return raid._boss.phase == phase and raid._boss.warded), "fase blindada %d" % phase)
+		check(await until(func() -> bool: return raid._boss._chapter_event == "ruptura" and raid._boss._scene.phase == phase),
+			"capítulo da ruptura e silhueta da fase %d replicam no cliente" % phase)
 		check(await walk_net(coil), "posição do isolador %d alcançada" % role)
 		session.exp_action(Dungeons.INTERACT, 4 + role)
 		check(await until(func() -> bool: return raid._boss.phase > phase or not raid._boss.warded),

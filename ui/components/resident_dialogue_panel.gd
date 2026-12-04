@@ -7,6 +7,7 @@ const Dialogue = preload("res://characters/npcs/resident_dialogue.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
 const Portraits = preload("res://characters/npcs/resident_portraits.gd")
 const Routine = preload("res://characters/npcs/resident_routine.gd")
+const PortraitStage = preload("res://ui/components/resident_portrait_stage.gd")
 
 var portrait: TextureRect
 var identity: Label
@@ -22,6 +23,7 @@ var _raw_history := PackedStringArray()
 var _last_sent := 0
 var directory: ItemList
 var locate_button: Button
+var _portrait_stage: PortraitStage
 
 func _ready() -> void:
 	var row := HBoxContainer.new()
@@ -126,6 +128,12 @@ func show_page(page: Dictionary, animated: bool) -> void:
 	reset_view()
 	code = 0 if page.has("sample") else int(citizen.code)
 	portrait.texture = Portraits.find(citizen)
+	if page.has("performance") and DisplayServer.get_name() != "headless":
+		if _portrait_stage == null:
+			_portrait_stage = PortraitStage.new()
+			add_child(_portrait_stage)
+		_portrait_stage.display(citizen, page.performance)
+		portrait.texture = _portrait_stage.get_texture()
 	portrait.show()
 	identity.text = citizen.name
 	var trust: int = int(page.get("trust", 0))
@@ -184,7 +192,11 @@ func toggle_history() -> void:
 		history_box.text = "\n\n".join(_raw_history)
 
 func _process(delta: float) -> void:
-	if not _typewriter or not is_visible_in_tree() or line.visible_ratio >= 1.0:
+	if not is_visible_in_tree():
 		return
-	_time += delta
-	line.visible_characters = mini(line.get_total_character_count(), floori(_time * 65.0))
+	var speaking := _typewriter and line.visible_ratio < 1.0
+	if speaking:
+		_time += delta
+		line.visible_characters = mini(line.get_total_character_count(), floori(_time * 65.0))
+	if _portrait_stage != null and portrait.texture is ViewportTexture:
+		_portrait_stage.read_frame(delta, line.visible_characters, speaking)

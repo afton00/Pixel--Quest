@@ -17,6 +17,7 @@
 | Etapa 09/15 · Campanha | Os Registros da Fragmentação, 20 capítulos, 24 missões opcionais, três epílogos e cooperação por personagem. |
 | Etapa 10/15 · Criaturas e expedições | 112 criaturas, encontros no mundo aberto, duas masmorras instanciadas e raid para 2–4 aventureiros. |
 | Prompt 23 · Movimento, combate e supremas | Dez classes jogáveis, três variantes lendárias, movimento em desníveis, janelas de combate autoritativas e formas supremas temporárias. [Verificação](PROMPT_23_MOVIMENTO_COMBATE.md) |
+| Prompt 23 · Moradores, fauna e chefes | Conversas animadas, fauna ambiente em seis regiões, capítulo replicado de encontro e avisos alinhados ao acerto. [Verificação](PROMPT_23_NPCS_FAUNA_CHEFES.md) |
 | Demais etapas · Conteúdo e operação | Testar classes e atividades com jogadores, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 
 Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)

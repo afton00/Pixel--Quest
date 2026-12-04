@@ -6,6 +6,7 @@ const Experiments = preload("res://education/residents/bench_experiments.gd")
 const Lessons = preload("res://education/residents/resident_lessons.gd")
 const Routine = preload("res://characters/npcs/resident_routine.gd")
 const Regions = preload("res://world/regions/catalog.tres")
+const LineMotion = preload("res://characters/npcs/resident_performance.gd")
 
 const HELLO := 195
 const OPEN := 19
@@ -47,6 +48,7 @@ func open(peer: int, citizen: Dictionary, actor: Node, hour: float, climate: Dic
 		notes.append("Soube que você andou trabalhando com %s. Aqui vamos conferir as medidas por conta própria." % rival.name)
 	if not notes.is_empty():
 		line = "%s\n\n%s" % [" ".join(notes), line]
+	state.performance = LineMotion.line("ponder" if trust(actor, citizen) <= 0 else "greet", line)
 	return page(peer, citizen, actor, line, archive)
 
 func options(peer: int, citizen: Dictionary, actor: Node, archive: bool) -> Array[Dictionary]:
@@ -103,7 +105,8 @@ func select(peer: int, code: int, citizen: Dictionary, actor: Node, record: RefC
 	var line := ""
 	var changed := false
 	var next := "greeting"
-	match Graph.entry(code).effect:
+	var effect: String = Graph.entry(code).effect
+	match effect:
 		"bio":
 			line = citizen.biography
 			var known := PackedStringArray()
@@ -173,6 +176,7 @@ func select(peer: int, code: int, citizen: Dictionary, actor: Node, record: RefC
 	state.history.append("Você · " + String(picked.label))
 	state.expires = now + WINDOW
 	state.node = next
+	state.performance = LineMotion.line(LineMotion.choice(effect, next), line)
 	return page(peer, citizen, actor, line, archive, changed)
 
 func page(peer: int, citizen: Dictionary, actor: Node, line: String, archive: bool, changed: bool = false) -> Dictionary:
@@ -182,7 +186,7 @@ func page(peer: int, citizen: Dictionary, actor: Node, line: String, archive: bo
 		state.history = state.history.slice(-14)
 	return {"npc": citizen.code, "line": line, "choices": options(peer, citizen, actor, archive),
 		"history": state.history, "trust": trust(actor, citizen), "friendship": friendship(actor, citizen),
-		"reputation": reputation(actor, citizen.region), "changed": changed}
+		"reputation": reputation(actor, citizen.region), "changed": changed, "performance": state.performance}
 
 static func observe(actor: Node, record: RefCounted, citizen: Dictionary, trial: int = -1) -> Dictionary:
 	var region := Regions.find(citizen.region)

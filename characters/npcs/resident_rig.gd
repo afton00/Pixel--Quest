@@ -4,6 +4,8 @@ extends Node3D
 const Builder = preload("res://world/cities/mesh_builder.gd")
 const Routine = preload("res://characters/npcs/resident_routine.gd")
 const Profession = preload("res://characters/npcs/profession_motion.gd")
+const LineMotion = preload("res://characters/npcs/resident_performance.gd")
+const Props = preload("res://characters/npcs/resident_props.gd")
 const BOOT := Color("#43363d")
 const EYE := Color("#292631")
 
@@ -22,11 +24,22 @@ var _work_pose := ""
 var work_override := -1
 var _eyes: Array[Node3D] = []
 var _mouth: Node3D
+var _brows: Array[Node3D] = []
+var performance: Dictionary = {}
+var cue_age := .0
+var carrying := false
+var visible_characters := -1
+var _terrain := ""
+var _seated := .0
+var _stool: Node3D
+var _props: Dictionary[String, Node3D] = {}
+var _current_prop: Node3D
 
 func build(citizen: Dictionary) -> void:
 	var design: Array = citizen.design
 	_signature = int(design[0])
 	_work_pose = Profession.for_resident(citizen)
+	_terrain = citizen.get("region", "")
 	var shape: int = design[1]
 	var hair_mode: int = design[2]
 	var garment: int = design[3]
@@ -115,7 +128,12 @@ func make_face(shape: int, hair_mode: int, accent: int, frame: int, skin: Color,
 		pupil.box(Vector3.ZERO, Vector3(.028, .032, .030), EYE, "skin")
 		pupil.finish(eye, 0, false)
 		_eyes.append(eye)
-		face.box(Vector3(side * .071, .212, .139), Vector3(.071, .021, .026), hair.darkened(.19), "hair")
+		var brow := pivot(head, Vector3(side * .071, .212, .159))
+		var expression := Builder.new()
+		expression.use_world_coordinates = false
+		expression.box(Vector3.ZERO, Vector3(.071, .021, .026), hair.darkened(.19), "hair")
+		expression.finish(brow, 0, false)
+		_brows.append(brow)
 		if accent % 3 == 0:
 			face.box(Vector3(side * width * .61, .099, .035), Vector3(.028, .061, .035), piping, "metal")
 	face.box(Vector3(0, .257, -.055), Vector3(width + .041, .149, .226), hair, "hair")
@@ -193,6 +211,18 @@ func make_accessory(accent: int, piping: Color, coat: Color) -> void:
 func work_actions() -> Array:
 	return Profession.ROUTINES.get(_work_pose, [])
 
+func _show_prop(kind: String) -> void:
+	if _current_prop != null:
+		_current_prop.hide()
+	if kind.is_empty():
+		return
+	if not _props.has(kind):
+		var handle := pivot(hands[1], tool.position)
+		Props.build(handle, kind, _terrain)
+		_props[kind] = handle
+	_current_prop = _props[kind]
+	_current_prop.show()
+
 func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> void:
 	_clock += delta
 	var t := _clock + _signature * .23
@@ -210,8 +240,13 @@ func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> 
 			Routine.State.MARKET: action = "market" if _work_pose == "market" else "eat"
 			Routine.State.SLEEP, Routine.State.REST: action = "rest"
 			Routine.State.WAKE, Routine.State.SHELTER, Routine.State.RUN: action = "react"
-	var occupation := Profession.work_cycle(action, t, work_override)
-	tool.visible = not occupation.is_empty() or action in ["read", "write", "craft", "guard", "experiment", "gather", "eat", "work"]
+	var stage_count: int = Profession.ROUTINES.get(action, []).size()
+	var interval := 3.2 if _terrain in ["mountain_kingdom", "giants_canyon"] else 4.4 if _terrain == "ancestral_marsh" else 4.0
+	var phase := work_override if work_override in range(stage_count) else posmod(floori(t / interval), maxi(1, stage_count))
+	var occupation := Profession.work_cycle(action, t, phase)
+	var prop := Props.for_action(_work_pose, "carry" if carrying and moving else action, phase, _terrain) if stage_count > 0 or action in ["read", "eat"] or (carrying and moving) else ""
+	_show_prop(prop)
+	tool.visible = prop.is_empty() and action in ["write", "craft", "guard", "experiment", "gather", "work"]
 	if moving:
 		_phase = fposmod(_phase + moved / (stride * (1.24 if running else 1.0)), 1.0)
 	var arm := Vector3.ZERO
@@ -267,12 +302,58 @@ func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> 
 		nod = occupation[2]
 		lean = occupation[3]
 		lift = occupation[4]
+	if carrying and moving:
+		arm = Vector3(-.92, .20, -.18)
+		other = Vector3(-.92, -.20, .18)
+		lean = .10
+	var gesture: String = performance.get("gesture", "")
+	var mood := ""
+	if not moving and LineMotion.EXPRESSIONS.has(gesture):
+		var beat := LineMotion.pulse(gesture, cue_age)
+		mood = performance.mood
+		match gesture:
+			"greet", "farewell":
+				arm = arm.lerp(Vector3(-1.85, .17, -.65 + sin(cue_age * 18.0) * .28), beat)
+				nod.x -= beat * .14
+			"ponder":
+				arm = arm.lerp(Vector3(-1.58, -.24, -.16), beat)
+				nod.x += .25 * beat
+			"surprise":
+				arm.x -= 1.14 * beat
+				other.x -= 1.04 * beat
+				nod.x -= .24 * beat
+			"affirm":
+				nod.x += sin(cue_age * 13.0) * beat * .39
+				other.x -= 1.08 * beat
+			_:
+				arm.x -= .56 * beat
+				nod.y += .23 * beat
+	var sitting := state == Routine.State.REST and not moving and gesture.is_empty()
+	_seated = move_toward(_seated, 1.0 if sitting else 0.0, delta * (2.35 if sitting else 2.85))
+	var chair := smoothstep(.0, 1.0, _seated)
+	if chair > .03 and _stool == null:
+		_stool = pivot(self, Vector3(0, 0, -.13))
+		var model := Builder.new()
+		model.use_world_coordinates = false
+		model.box(Vector3(0,.224,0), Vector3(.46,.059,.34), BOOT, "wood")
+		for side in [-1, 1]:
+			model.box(Vector3(side * .15,.111,0), Vector3(.07,.22,.19), BOOT, "wood")
+		model.finish(_stool, 0, false)
+	if _stool != null:
+		_stool.visible = _seated > .03
+	lift -= chair * .19
+	lean += sin(_seated * PI) * .24
 	var blend := 1.0 - exp(-13.0 * delta)
 	var blink := fposmod(t, 3.28 + (_signature % 5) * .27) > 3.16 + (_signature % 5) * .27
-	for eye in _eyes:
-		eye.scale.y = .14 if blink or state == Routine.State.SLEEP else (1.22 if action == "react" else 1.0)
-	var talking := action in ["talk", "teach", "gesture"]
-	_mouth.scale.y = 1.0 + absf(sin(t * 18.0)) * .62 if talking else 1.0
+	for index in _eyes.size():
+		var side := -1.0 if index == 0 else 1.0
+		_eyes[index].scale.y = .14 if blink or state == Routine.State.SLEEP else (1.46 if mood == "surpreso" or action == "react" else .83 if mood == "preocupado" else 1.0)
+		_brows[index].rotation.z = side * (.36 if mood == "preocupado" else -.24 if mood == "alegre" else 0.0)
+		_brows[index].position.y = .227 if mood == "surpreso" else .212
+	var talking := (not gesture.is_empty() and gesture != "farewell") or action in ["talk", "teach", "gesture"]
+	var syllable := sin(t * 18.0) if visible_characters < 0 else sin(float(visible_characters) * .61)
+	_mouth.scale.x = 1.30 if mood == "alegre" else .69 if mood == "surpreso" else 1.0
+	_mouth.scale.y = 1.0 + absf(syllable) * .72 if talking else 1.32 if mood == "surpreso" else 1.0
 	hands[1].rotation = hands[1].rotation.lerp(arm, blend)
 	other.z = -other.z
 	hands[0].rotation = hands[0].rotation.lerp(other, blend)
@@ -289,8 +370,9 @@ func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> 
 			foot.position.z = lerpf(travel * .5, -travel * .5, step / .53) if step <= .53 else lerpf(-travel * .5, travel * .5, lifted)
 			foot.position.y = sin(lifted * PI) * (.15 if running else .093) - hips.position.y
 		else:
-			foot.position.z = lerpf(foot.position.z, 0, blend)
+			foot.position.z = lerpf(foot.position.z, chair * .255, blend)
 			foot.position.y = lerpf(foot.position.y, maxf(0.0, -hips.position.y), blend)
+		foot.rotation.x = lerpf(foot.rotation.x, chair * -.60, blend)
 
 static func pivot(parent: Node3D, at: Vector3) -> Node3D:
 	var joint := Node3D.new()

@@ -10,6 +10,8 @@ var feedback: Label
 var choices: VBoxContainer
 var buttons: Array[Button] = []
 var active_code := -1
+var _elapsed := .0
+var _reveal: Label
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
@@ -28,7 +30,7 @@ func _ready() -> void:
 		choices.add_child(button)
 		buttons.append(button)
 
-func display(page: Dictionary, font_size: int) -> void:
+func display(page: Dictionary, font_size: int, animated := false) -> void:
 	active_code = page.code
 	line.add_theme_font_size_override("font_size", font_size)
 	heading.text = "%s · %s" % [page.speaker, Campaign.KINDS[page.kind]]
@@ -44,8 +46,20 @@ func display(page: Dictionary, font_size: int) -> void:
 		messages.append("%s concluída · +%d XP" % [page.title, page.reward])
 	feedback.visible = not messages.is_empty()
 	feedback.text = "\n\n".join(messages)
+	line.visible_ratio = 1.0
+	feedback.visible_ratio = 1.0
+	_reveal = line if not line.text.is_empty() else feedback
+	_elapsed = .0
+	if animated and not _reveal.text.is_empty():
+		_reveal.visible_characters = 0
 	for index in buttons.size():
 		var button := buttons[index]
 		button.visible = index < page.options.size() and page.blocked.is_empty()
 		if button.visible:
 			button.text = page.options[index]
+
+func _process(delta: float) -> void:
+	if _reveal == null or not is_visible_in_tree() or _reveal.visible_ratio >= 1.0:
+		return
+	_elapsed += delta
+	_reveal.visible_characters = mini(_reveal.get_total_character_count(), floori(_elapsed * 65.0))

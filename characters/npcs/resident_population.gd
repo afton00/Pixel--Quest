@@ -123,6 +123,23 @@ func can_speak(code: int, at: Vector3, city_id: String) -> bool:
 	var actor: Actor = residents.get(code)
 	return actor != null and actor.initialized and actor.city.id == city_id and actor.position.distance_squared_to(at) <= REACH * REACH
 
+func perform(code: int, cue: Dictionary) -> void:
+	if residents.has(code):
+		residents[code].start_cue(cue)
+
+func performances(packet: PackedFloat32Array) -> Dictionary:
+	var result := {}
+	for offset in range(0, packet.size(), PACKET_SIZE):
+		var code := int(packet[offset])
+		var resident := residents[code]
+		if resident.carrying or not resident.performance.is_empty():
+			result[code] = resident.cue_frame()
+	return result
+
+func receive_performances(frame: Dictionary) -> void:
+	for code: int in residents:
+		residents[code].receive_cue(frame.get(code, {}))
+
 func snapshot(at: Vector3, id: String) -> PackedFloat32Array:
 	var result := PackedFloat32Array()
 	for resident: Actor in stages.get(id, []):

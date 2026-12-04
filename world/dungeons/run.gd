@@ -38,6 +38,7 @@ var _clock := 0.0
 var _trap_pulse := -1
 var _warn := false
 var _draw: bool
+var _mini_helpers: Dictionary[int, Enemy] = {}
 var _replica: bool
 var _serial := 0
 var _boss: Enemy
@@ -79,11 +80,14 @@ func _add(species: String, at: Vector3, summoned := false) -> Enemy:
 	add_child(unit)
 	unit.setup(Catalog.find(species), at, _serial, _draw)
 	unit.no_loot = summoned
-	if summoned and _draw:
-		Effect.burst(self, unit.global_position, "arcane")
+	if summoned:
+		unit.announce("invocacao")
+		if _draw:
+			Effect.burst(self, unit.global_position, "water" if kind == Plan.CISTERN else "arcane")
 	unit.strike.connect(_strike)
 	unit.defeated.connect(_defeated)
 	unit.phase_started.connect(_phase_changed)
+	unit.summon_requested.connect(_summon_mini_helper)
 	enemies[_serial] = unit
 	return unit
 
@@ -282,6 +286,14 @@ func _strike(unit: CharacterBody3D, pattern: Dictionary) -> void:
 			impact.emit(peer, unit, int(pattern.damage))
 
 func _defeated(unit: CharacterBody3D, damage: Dictionary) -> void:
+	if _mini_helpers.has(unit.serial):
+		var helper: Enemy = _mini_helpers[unit.serial]
+		_mini_helpers.erase(unit.serial)
+		if helper.health > 0:
+			helper.health = 0
+			helper.combat_enabled = false
+			helper._set_state(Enemy.State.DEAD)
+			helper.announce("derrota")
 	if not unit.no_loot:
 		for peer: int in damage:
 			if not members.has(peer):
@@ -331,6 +343,13 @@ func _phase_changed(unit: CharacterBody3D, phase: int) -> void:
 	unit.warded = true
 	notice = "O campo do núcleo mudou. Derrote os fragmentos e ligue os dois isoladores."
 
+func _summon_mini_helper(unit: Enemy) -> void:
+	if stage != 2 or kind == Plan.TRIAL or _mini_helpers.has(unit.serial):
+		return
+	var helper_id := "carangola_de_mare" if unit.species.id == "vigia_salmoural" else "caranguejo_calcita"
+	var at := unit.position + Vector3(2.1 if unit.position.x < 0 else -2.1, 0, 1.1)
+	_mini_helpers[unit.serial] = _add(helper_id, at, true)
+
 func _update_aura() -> void:
 	if _boss == null or not _boss.warded:
 		return
@@ -370,7 +389,7 @@ func receive_frame(frame: Dictionary) -> void:
 func _present_arena() -> void:
 	if _draw and is_instance_valid(_boss):
 		var active := _boss.health > 0
-		geometry.show_arena(_boss.phase if active else -1, active and _boss.warded, _boss.state == Enemy.State.WINDUP)
+		geometry.show_arena(_boss.phase if active else -1, active and _boss.warded, _boss.state == Enemy.State.WINDUP, _boss.pattern)
 
 func population_count() -> int:
 	return _member_count if _replica else members.size()

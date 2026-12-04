@@ -1,5 +1,12 @@
 # Histórico
 
+## Moradores, fauna e chefes do Prompt 23
+
+- Sincroniza gestos, expressões e retrato 3D com falas e escolhas. Acrescenta assentos, despedidas, cargas e ferramentas de rotina.
+- Leva os animais a cinco regiões além da Floresta, articula a aproximação do Cedrilho e ajusta patas e cascos ao piso.
+- Acrescenta busca por última posição conhecida, invocações de minibosses, correntes articuladas, ruptura de cristais e canalizações do Coro.
+- Vincula a apresentação dos chefes, os setores e os avisos móveis aos estados e posições do servidor. [Ensaios](docs/PROMPT_23_NPCS_FAUNA_CHEFES.md)
+
 ## Movimento, combate e supremas do Prompt 23
 
 - Dá às dez classes cadências e repousos próprios, completa sete corpos modulares e integra os acessórios à marcha, ao vento e ao desequilíbrio.

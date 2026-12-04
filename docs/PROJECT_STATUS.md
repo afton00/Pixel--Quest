@@ -1,5 +1,9 @@
 # Estado do projeto
 
+## Moradores, fauna e chefes · 04/12/2026
+
+Falas e escolhas autorizadas dirigem gestos, expressões e retratos. As rotinas usam ferramentas por etapa, transporte e assentos. A fauna ambiente habita seis regiões, com apoio de patas e aproximação do Cedrilho. Os encontros têm capítulos replicados, formas por fase, condutores e avisos que se movem até a posição real de acerto. [Reprodução e limites](PROMPT_23_NPCS_FAUNA_CHEFES.md)
+
 ## Movimento, combate e supremas · 04/12/2026
 
 As dez classes estão jogáveis com repousos particulares e corpos por perfil. Armas equipadas e técnicas ofensivas usam preparação, contato e recuperação determinados pelo servidor. As supremas têm silhuetas temporárias e reações locais de cenário. O laboratório permite rever as poses, escolas, recuo e desequilíbrio. [Controles, ensaios e limites](PROMPT_23_MOVIMENTO_COMBATE.md)

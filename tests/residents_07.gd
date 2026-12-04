@@ -303,6 +303,8 @@ func network_case(lead: bool, reconnect: bool) -> void:
 	check(last_page.get("npc") == 2, "conversa autorizada com a mesma moradora")
 	await send(Talk.CHOOSE, 2 * Talk.CHOICES)
 	check(String(last_page.get("line", "")).contains("Pessoas próximas"), "biografia chega à janela privada")
+	check(await until(func() -> bool: return local.performance.get("gesture") == "explain" and local.cue_serial >= 2),
+		"gesto da biografia chega ao mesmo morador nos dois clientes")
 	if lead:
 		await send(Talk.CHOOSE, 2 * Talk.CHOICES + 1)
 		await send(Talk.CHOOSE, 2 * Talk.CHOICES + 2)

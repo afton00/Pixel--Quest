@@ -23,6 +23,7 @@ func play(base: Camera3D, at: Vector3, actor: CharacterBody3D) -> void:
 
 func play_page(base: Camera3D, page: Dictionary, actor: CharacterBody3D, subject: Node3D, advance: bool) -> void:
 	var sequence := Catalog.sequence(page, advance)
+	sequence.speech = clampf(float(String(page.get("feedback", "") if advance else page.get("line", "")).length()) / 65.0, .80, 2.40)
 	play_scene(base, page.get("point", actor.global_position), sequence.id, sequence.subtitle, actor, subject, sequence)
 
 func play_scene(base: Camera3D, at: Vector3, event: String, subtitle: String = "",
@@ -79,7 +80,7 @@ func play_scene(base: Camera3D, at: Vector3, event: String, subtitle: String = "
 		_gesture = Gesture.new()
 		add_child(_gesture)
 		var style := String(plan.get("gesture", "dialogue"))
-		_gesture.perform(witness, style, int(plan.get("stage", 0)), 1.0 + absf(float(plan.get("angle", 0.0))))
+		_gesture.perform(witness, style, int(plan.get("stage", 0)), float(plan.get("speech", 1.12)) / 1.12)
 	var hold: float = data[3] if subtitle.is_empty() or event != "key_person" else 2.4
 	if not plan.is_empty():
 		var title := String(plan.title)

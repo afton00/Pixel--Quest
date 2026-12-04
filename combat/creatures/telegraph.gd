@@ -4,6 +4,14 @@ const SHADER = preload("res://shaders/creature_warning.gdshader")
 const SIDES := 32
 const FORMS := ["circle", "ring", "cone", "line", "rect", "cross"]
 
+static func center(pattern: Dictionary, remaining: float) -> Vector3:
+	if not pattern.has("slide_from"):
+		return pattern.at
+	var duration := maxf(.01, float(pattern.duration))
+	var progress := smoothstep(.0, .82, 1.0 - clampf(remaining / duration, .0, 1.0))
+	var from: Vector3 = pattern.slide_from
+	return from.lerp(pattern.slide_to, progress)
+
 static func contains(pattern: Dictionary, at: Vector3) -> bool:
 	var from: Vector3 = pattern.at
 	if absf(at.y - from.y) > 1.5:
@@ -21,7 +29,8 @@ static func contains(pattern: Dictionary, at: Vector3) -> bool:
 			var measure := delta.length_squared()
 			return measure <= reach * reach and measure >= width * width
 		"cone":
-			return delta.length_squared() <= reach * reach and along >= delta.length() * cos(width)
+			var inner := float(pattern.get("inner", .0))
+			return delta.length_squared() <= reach * reach and delta.length_squared() >= inner * inner and along >= delta.length() * cos(width)
 		"line":
 			return along >= 0 and along <= reach and absf(across) <= width
 		"rect":
@@ -41,7 +50,7 @@ func display(pattern: Dictionary, at: Vector3) -> void:
 	match pattern.shape:
 		"circle", "ring", "cone":
 			var half_angle := width if pattern.shape == "cone" else PI
-			var near := width if pattern.shape == "ring" else 0.0
+			var near := width if pattern.shape == "ring" else float(pattern.get("inner", .0))
 			for index in SIDES:
 				var a := lerpf(-half_angle, half_angle, float(index) / SIDES)
 				var b := lerpf(-half_angle, half_angle, float(index + 1) / SIDES)
@@ -64,6 +73,8 @@ func display(pattern: Dictionary, at: Vector3) -> void:
 	paint.set_shader_parameter("outline_form", FORMS.find(pattern.shape))
 	paint.set_shader_parameter("span", reach)
 	paint.set_shader_parameter("breadth", width)
+	paint.set_shader_parameter("inner_radius", float(pattern.get("inner", .0)))
+	paint.set_shader_parameter("moving_zone", pattern.has("slide_from"))
 	material_override = paint
 	set_remaining(float(pattern.get("left", .7)), float(pattern.get("duration", .7)))
 

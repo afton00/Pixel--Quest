@@ -16,6 +16,7 @@ const AcademyMap = preload("res://world/academy/layout.gd")
 const Campus = preload("res://world/academy/campus.gd")
 const Residents = preload("res://characters/npcs/resident_dialogue.gd")
 const Ranger = preload("res://world/forest_ambient_actors.gd")
+const AmbientHabitats = preload("res://world/fauna/habitats.gd")
 const Cities = preload("res://world/cities/city_commands.gd")
 const Settlement = preload("res://world/cities/settlement.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -67,6 +68,7 @@ var workshop_panel: WorkshopPanel
 var _landmarks: Landmarks
 var _landmark_region := ""
 var regional_weather: Weather
+var _frontier_fauna: AmbientHabitats
 var _city_view: Settlement
 var _forest_wind: float = -1.0
 var _scenic_region := ""
@@ -145,6 +147,8 @@ func _ready() -> void:
 		Preferences.apply(Preferences.load_values())
 		configure_input()
 		regional_weather = Weather.new()
+		_frontier_fauna = AmbientHabitats.new()
+		add_child(_frontier_fauna)
 		regional_weather.configure(world.valley_light, world.key_light)
 		add_child(regional_weather)
 		camera = CameraRig.new()
@@ -334,6 +338,8 @@ func _physics_process(delta: float) -> void:
 	hud.show_actor(actor, camera)
 	var instance := _player_dungeon()
 	if instance != null and DungeonPlan.slot_at(actor.position) == instance.slot:
+		if _frontier_fauna != null:
+			_frontier_fauna.update(actor.position, .0, .0, "dungeon", delta)
 		_show_dungeon(actor, instance, delta)
 		return
 	hud.map_view.dungeon_slot = -1
@@ -343,6 +349,13 @@ func _physics_process(delta: float) -> void:
 	session.population.target_observer = actor.position
 	var in_forest := region.id == World.FOREST
 	var in_cistern := region.id == "tide_cistern"
+	if in_cistern and session.expedition.boss.active and session.expedition.boss.health == 0:
+		_play_defeat_shot(session.expedition.boss, "Guardião das Marés", actor)
+	elif region.id == "awakening_valley":
+		if session.sentinel.health == 0:
+			_play_defeat_shot(session.sentinel, session.sentinel.display_name, actor, "miniboss")
+		else:
+			_scenic_targets.erase(session.sentinel.get_instance_id())
 	var in_academy := region.id == AcademyMap.ID
 	hud.academy_allowed = session.academy_available()
 	hud.saga_allowed = session.campaign_available()
@@ -375,6 +388,9 @@ func _physics_process(delta: float) -> void:
 		world.update_biome(false)
 	update_regional_weather(weather_region, actor.position, epoch, delta, climate if not weather_region.is_empty() else {})
 	var visible_epoch := animation_demo.clock if animation_demo != null and animation_demo.clock >= .0 else epoch
+	if _frontier_fauna != null:
+		var wildlife_weather := Weather.sample_for(region.id, visible_epoch, actor.position.y)
+		_frontier_fauna.update(actor.position, visible_epoch, float(wildlife_weather.get("shelter", .0)), "" if in_forest else region.id, delta)
 	_update_landmarks(region, actor.position, visible_epoch, delta)
 	world.update_biome(in_cistern)
 	if world.valley_scenery != null:
@@ -1063,7 +1079,7 @@ func show_saga_page(page: Dictionary) -> void:
 				hud.mission_book.tracking = next
 	elif page.get("blocked", "").is_empty():
 		hud.mission_book.tracking = page.id
-	hud.saga_dialogue.display(page, hud.preferences.text_size)
+	hud.saga_dialogue.display(page, hud.preferences.text_size, hud.preferences.motion)
 
 func _player_dungeon() -> Dungeons.Run:
 	return session.dungeons.replica if session.mode == Session.Mode.CLIENT else session.dungeons.run_for(1)
@@ -1082,11 +1098,23 @@ func _show_dungeon(actor: CharacterBody3D, instance: Dungeons.Run, delta: float)
 	hud.map_view.companions = companion_positions(actor)
 	saga_stations.clear_view()
 	hud.prompt.text = campaign_interaction(actor, false)
+	for unit: Dungeons.Enemy in instance.enemies.values():
+		if unit.health <= 0 and unit.species.rank in ["mini", "boss"] and unit._chapter_age < 1.55:
+			_play_defeat_shot(unit, unit.species.title, actor, "miniboss" if unit.species.rank == "mini" else "boss")
 	var target := instance.unit_near(actor.position)
 	if target == null:
 		hud.show_target("", "", 0, 1, "")
 		return
 	_show_creature_target(target)
+
+func _play_defeat_shot(unit: Node3D, title: String, actor: Node3D, category := "boss") -> void:
+	if session.mode != Session.Mode.SOLO or not _cinematic_preference or actor.global_position.distance_squared_to(unit.global_position) > 56.0:
+		return
+	var id := unit.get_instance_id()
+	if _scenic_targets.get(id, -1) == -2:
+		return
+	_scenic_targets[id] = -2
+	_show_story_cut(category, unit.global_position, title + " · vitória", unit)
 
 func _show_creature_target(target: Dungeons.Enemy) -> void:
 	if session.mode == Session.Mode.SOLO and target.species.rank in ["boss", "mini"] and _cinematic_preference:

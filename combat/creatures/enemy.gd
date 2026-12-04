@@ -3,6 +3,7 @@ extends CharacterBody3D
 signal strike(source: CharacterBody3D, pattern: Dictionary)
 signal defeated(enemy: CharacterBody3D, contributors: Dictionary)
 signal phase_started(enemy: CharacterBody3D, phase: int)
+signal summon_requested(enemy: CharacterBody3D)
 
 const Species = preload("res://combat/creatures/species.gd")
 const Model = preload("res://combat/creatures/rig.gd")
@@ -11,6 +12,8 @@ const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
 const ConditionVisual = preload("res://art/condition_visual.gd")
 const Effect = preload("res://combat/creatures/effect.gd")
+const Encounter = preload("res://combat/creatures/encounter_presentation.gd")
+const CHAPTER_POSES := {"entrada": "despertar", "rugido": "rugido", "invocacao": "especial", "ruptura": "transformacao", "derrota": "derrota"}
 
 enum State { PATROL, WATCH, CHASE, WINDUP, STRIKE, RECOVER, GUARD, FLEE, RETURN, STAGGER, DEAD }
 const PHASES := [.66, .32]
@@ -60,6 +63,14 @@ var _release: Dictionary = {}
 var _seen_release := 0
 var _cue_left := 0.0
 var _visual_step := 0.0
+var _last_seen := Vector3.INF
+var _search_left := .0
+var _scene: Encounter
+var _chapter_event := ""
+var _chapter_seq := 0
+var _chapter_age := .0
+var _summoned := false
+var _introduced := false
 
 func setup(definition: Species, at: Vector3, id: int, draw: bool, replica := false) -> void:
 	species = definition
@@ -86,9 +97,12 @@ func setup(definition: Species, at: Vector3, id: int, draw: bool, replica := fal
 		_tag = Geo.marker(self, Vector3.UP * (definition.size * (1.72 if definition.body in ["resonator", "chorus"] else 1.38)), "", Color("#fff0d4"))
 		_tag.visibility_range_end = 14
 		_refresh_tag()
-		if not replica and species.rank in ["mini", "boss"]:
-			_chapter_pose = "despertar"
-			_chapter_left = .84
+		if Encounter.PROFILES.has(definition.id):
+			_scene = Encounter.new()
+			add_child(_scene)
+			_scene.build(definition.id, definition.size)
+	if not replica and species.rank in ["mini", "boss"]:
+		announce("entrada")
 	set_process(draw and replica)
 
 func _process(delta: float) -> void:
@@ -103,6 +117,7 @@ func update(delta: float, players: Dictionary, peers: Dictionary) -> void:
 	_decay_conditions(delta)
 	if is_replica:
 		return
+	_chapter_age += delta
 	timer -= delta
 	slow_left = maxf(0.0, slow_left - delta)
 	stagger_left = maxf(0.0, stagger_left - delta)
@@ -119,6 +134,7 @@ func update(delta: float, players: Dictionary, peers: Dictionary) -> void:
 		_set_state(State.RECOVER, .26)
 	if state == State.WINDUP:
 		pattern.left = maxf(0.0, timer)
+		pattern.at = Cue.center(pattern, pattern.left)
 		if timer <= 0:
 			var released := pattern.duplicate()
 			_release = released
@@ -148,11 +164,18 @@ func update(delta: float, players: Dictionary, peers: Dictionary) -> void:
 		else:
 			_go(home, species.speed * 1.15, delta)
 	elif focus_target == null:
-		if _flat(position - home).length_squared() > 9.0:
+		if _last_seen.is_finite() and _search_left > 0.0 and species.rank == "common":
+			_search(delta)
+		elif _flat(position - home).length_squared() > 9.0:
 			_set_state(State.RETURN)
 		else:
 			_patrol(delta)
 	else:
+		if not _introduced and phase == 0 and not warded and species.rank in ["mini", "boss"] and _chapter_age >= Encounter.CHAPTERS.entrada:
+			_introduced = true
+			announce("rugido")
+		_last_seen = focus_target.global_position - (global_position - position)
+		_search_left = 2.2 if species.behavior in ["ambush", "pack"] else 1.55
 		_engage(focus_target, delta)
 	_visual(delta)
 
@@ -175,14 +198,19 @@ func hit_by(peer: int, actor: CharacterBody3D, amount: int) -> int:
 	alert(actor, dealt * 1.35)
 	if health == 0:
 		_set_state(State.DEAD)
+		if species.rank in ["mini", "boss"]:
+			announce("derrota")
 		collision_mask = 0
 		defeated.emit(self, damage_by_peer.duplicate())
 	elif species.rank == "boss" and phase < 2 and health <= roundi(species.vitality * PHASES[phase]):
 		phase += 1
 		_set_state(State.RECOVER, .82)
-		_chapter_pose = "transformacao"
-		_chapter_left = .82
+		announce("ruptura")
 		phase_started.emit(self, phase)
+	elif species.rank == "mini" and not _summoned and health <= species.vitality * .52:
+		_summoned = true
+		announce("invocacao")
+		summon_requested.emit(self)
 	elif state not in [State.WINDUP, State.STRIKE, State.STAGGER, State.GUARD] and _rig != null:
 		_flinch = .23
 	_refresh_tag()
@@ -205,6 +233,15 @@ func clear_combat_effects() -> void:
 	stagger_left = 0.0
 	slow_left = 0.0
 
+func announce(chapter: String, age: float = .0) -> void:
+	_chapter_event = chapter
+	_chapter_seq += 1
+	_chapter_age = age
+	_chapter_pose = CHAPTER_POSES[chapter]
+	_chapter_left = maxf(.0, float(Encounter.CHAPTERS[chapter]) - age)
+	if _scene != null:
+		_scene.play(chapter, age)
+
 func snapshot() -> Dictionary:
 	var frame := {"id": serial, "species": species.id, "at": global_position, "heading": heading,
 		"health": health, "state": state, "phase": phase, "ward": warded, "pattern": pattern, "strike": _strike_index}
@@ -215,6 +252,8 @@ func snapshot() -> Dictionary:
 		frame["conditions"] = visual
 	if state in [State.STRIKE, State.RECOVER] and not _release.is_empty():
 		frame["release"] = _release
+	if _chapter_age <= float(Encounter.CHAPTERS.get(_chapter_event, .0)) and _chapter_seq > 0:
+		frame["chapter"] = [_chapter_seq, _chapter_event, snappedf(_chapter_age, .05)]
 	return frame
 
 func receive_frame(frame: Dictionary) -> void:
@@ -235,11 +274,18 @@ func receive_frame(frame: Dictionary) -> void:
 	_conditions.assign(frame.get("conditions", {}))
 	var before: Dictionary = pattern
 	pattern = frame.pattern
+	var chapter: Array = frame.get("chapter", [])
+	if chapter.size() == 3 and int(chapter[0]) != _chapter_seq and CHAPTER_POSES.has(chapter[1]):
+		announce(chapter[1], float(chapter[2]))
+		_chapter_seq = int(chapter[0])
+	elif not already_present and state == State.DEAD and _scene != null:
+		announce("derrota", float(Encounter.CHAPTERS.derrota))
 	if state == State.WINDUP and not pattern.is_empty():
 		_cue_left = float(pattern.left)
-	if already_present and phase > previous_phase:
-		_chapter_pose = "transformacao"
-		_chapter_left = .82
+	if phase > previous_phase and chapter.is_empty():
+		var last_confirmed := _chapter_seq
+		announce("ruptura", .0 if already_present else float(Encounter.CHAPTERS.ruptura))
+		_chapter_seq = last_confirmed
 	if _rig != null and hurt and state not in [State.WINDUP, State.STRIKE, State.DEAD]:
 		_flinch = .23
 	var released: Dictionary = frame.get("release", {})
@@ -292,6 +338,13 @@ func _engage(target: CharacterBody3D, delta: float) -> void:
 		"reach": reach, "width": choice.width, "duration": windup, "left": windup, "damage": choice.damage,
 		"element": choice.element, "color": COLORS.get(choice.element, COLORS.physical),
 		"special": (_strike_index % 2 == 0 or phase > 0), "aimed": choice.get("aimed", false), "charge": choice.get("charge", 0.0), "label": choice.get("label", "Golpe iminente")}
+	if choice.has("inner"):
+		pattern.inner = float(choice.inner)
+	if choice.has("travel"):
+		var toward := _flat(at - global_position)
+		pattern.slide_from = at - toward.normalized() * minf(float(choice.travel), toward.length())
+		pattern.slide_to = at
+		pattern.at = pattern.slide_from
 
 func attack_distance(choice: Dictionary) -> float:
 	var reach: float = choice.reach
@@ -349,6 +402,18 @@ func _go(to: Vector3, speed: float, delta: float) -> void:
 	move_and_slide()
 	_failed_steps = _failed_steps + 1 if _flat(position - previous).length_squared() < .00001 else 0
 
+func _search(delta: float) -> void:
+	_search_left = maxf(.0, _search_left - delta)
+	var offset := _flat(_last_seen - home).limit_length(species.leash * .84)
+	var trail := home + offset
+	if _flat(trail - position).length_squared() > .38 and _failed_steps < 12 and species.body not in ["resonator", "chorus"]:
+		_set_state(State.CHASE)
+		_go(trail, species.speed * .61, delta)
+	else:
+		_set_state(State.WATCH, .38)
+		var scan := sin(_search_left * 3.7) * delta * 2.1
+		heading = heading.rotated(Vector3.UP, scan)
+
 func _patrol(delta: float) -> void:
 	if species.body in ["resonator", "chorus"] or (species.behavior == "ambush" and _lure <= 0) or (state == State.WATCH and timer > 0):
 		if state != State.WATCH:
@@ -375,6 +440,8 @@ func _reset_at_home() -> void:
 	threat.clear()
 	damage_by_peer.clear()
 	_retreated = false
+	_last_seen = Vector3.INF
+	_search_left = .0
 	_set_state(State.WATCH, .50)
 	_refresh_tag()
 
@@ -395,6 +462,11 @@ func _visual(delta: float) -> void:
 	if _rig == null:
 		return
 	_chapter_left = maxf(0.0, _chapter_left - delta)
+	if _scene != null:
+		_scene.phase = phase
+		_scene.warded = warded
+		_scene.channel = state == State.WINDUP
+		_scene.animate(delta)
 	var camera := get_viewport().get_camera_3d()
 	var distant := camera != null and species.rank == "common" and camera.global_position.distance_squared_to(global_position) > 729.0
 	_rig.animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if distant else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
@@ -431,11 +503,11 @@ func _visual(delta: float) -> void:
 			_cue.set_meta("serial", pattern.serial)
 			add_child(_cue)
 			_cue.display(pattern, global_position)
-		_cue.position = pattern.at - global_position + Vector3.UP * .041
 		if is_replica:
 			_cue_left = maxf(0.0, _cue_left - delta)
 		else:
 			_cue_left = float(pattern.left)
+		_cue.position = Cue.center(pattern, _cue_left) - global_position + Vector3.UP * .041
 		_cue.set_remaining(_cue_left, pattern.duration)
 	elif _cue != null:
 		_cue.queue_free()
@@ -465,6 +537,8 @@ func _visual(delta: float) -> void:
 		var progress := 1.0 - _cue_left / maxf(.01, duration) if state == State.WINDUP else (.29 if state == State.STRIKE else .0)
 		_rig.pose(pose_name, duration, progress)
 		_last_pose = pose_name
+	if delta > 0.0:
+		_rig.ground_pose(get_world_3d().direct_space_state, global_position.y, delta, not distant)
 
 static func _flat(offset: Vector3) -> Vector3:
 	return Vector3(offset.x, 0, offset.z)

@@ -6,6 +6,8 @@ uniform float charge : hint_range(0.0, 1.0) = 0.0;
 uniform int outline_form = 0;
 uniform float span = 4.0;
 uniform float breadth = 1.0;
+uniform float inner_radius = 0.0;
+uniform bool moving_zone = false;
 varying vec2 floor_grid;
 varying vec2 shape_point;
 
@@ -21,6 +23,9 @@ float boundary(vec2 point) {
 		edge = min(edge, radial - breadth);
 	} else if (outline_form == 2) {
 		edge = min(edge, radial * (breadth - atan(abs(point.x), point.y)));
+		if (inner_radius > 0.0) {
+			edge = min(edge, radial - inner_radius);
+		}
 	} else if (outline_form == 3) {
 		edge = min(breadth - abs(point.x), min(point.y, span - point.y));
 	} else if (outline_form == 4) {
@@ -35,6 +40,9 @@ float boundary(vec2 point) {
 void fragment() {
 	vec2 pixel = floor(floor_grid * 10.0);
 	float marks = step(2.0, mod(pixel.x + pixel.y, 5.0));
+	if (moving_zone) {
+		marks = max(marks * 0.72, step(6.0, mod(pixel.x - pixel.y - floor(charge * 34.0), 9.0)));
+	}
 	float edge = boundary(shape_point);
 	float border = 1.0 - step(0.13, edge);
 	float ink = step(0.13, edge) * (1.0 - step(0.23, edge));

@@ -8,13 +8,17 @@ const CUES := {
 	"block": Vector3(390, .16, .25), "parry": Vector3(850, .22, .13),
 	"summon": Vector3(430, .30, .09), "riposte": Vector3(245, .19, .54),
 }
+const ENCOUNTER := {
+	"roar_drill": Vector3(64, .64, .27), "roar_brine": Vector3(123, .56, .32),
+	"roar_prism": Vector3(195, .72, .12), "roar_chorus": Vector3(84, .83, .36),
+}
 static var clips: Dictionary[String, AudioStreamWAV] = {}
 
 static func play(parent: Node3D, cue: String, at: Vector3) -> void:
-	if not CUES.has(cue) or DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or (not CUES.has(cue) and not ENCOUNTER.has(cue)):
 		return
 	if not clips.has(cue):
-		clips[cue] = _synthesize(cue, CUES[cue])
+		clips[cue] = _synthesize(cue, CUES.get(cue, ENCOUNTER.get(cue)))
 	var voice := AudioStreamPlayer3D.new()
 	voice.stream = clips[cue]
 	voice.volume_db = -11.0

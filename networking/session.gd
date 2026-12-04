@@ -58,6 +58,7 @@ const Academy = preload("res://education/academy/workshop.gd")
 const AcademyGround = preload("res://world/academy/layout.gd")
 const Campus = preload("res://world/academy/campus.gd")
 const Residents = preload("res://characters/npcs/resident_dialogue.gd")
+const ResidentPerformance = preload("res://characters/npcs/resident_performance.gd")
 const Population = preload("res://characters/npcs/resident_population.gd")
 const City = preload("res://world/cities/city_commands.gd")
 const Valley = preload("res://world/awakening_valley.gd")
@@ -138,6 +139,7 @@ var _academy_ready := false
 var _academy_bridge := false
 var _academy_rate: Dictionary[Vector2i, int] = {}
 var _resident_packets: Dictionary[int, PackedFloat32Array] = {}
+var _resident_performance: Dictionary[int, Dictionary] = {}
 var _resident_elapsed := 0.0
 var _resident_round := 0
 var _resident_time := 0.0
@@ -390,6 +392,7 @@ func despawn(id: int) -> void:
 		_academy_rate.erase(Vector2i(id, command))
 	academy.close(id)
 	_resident_packets.erase(id)
+	_resident_performance.erase(id)
 	_resident_action_at.erase(id)
 	resident_dialogue.close(id)
 	_city_station_at.erase(Vector2i(id, City.ANSWER))
@@ -1252,6 +1255,7 @@ func apply_bag(state: Dictionary) -> void:
 	if state.has("residents"):
 		if population != null and _resident_available:
 			population.receive(state.residents)
+			population.receive_performances(state.get("resident_performance", {}))
 		return
 	if state.has("combat_events"):
 		for event: Dictionary in state.combat_events:
@@ -1590,6 +1594,16 @@ func _city_service(id: int, actor: Explorer, kind: String) -> String:
 func residents_available() -> bool:
 	return mode == Mode.SOLO or _resident_available
 
+func _close_resident_dialogue(id: int) -> void:
+	var code := resident_dialogue.current(id)
+	resident_dialogue.close(id)
+	if code == 0 or population == null:
+		return
+	for other: int in resident_dialogue.conversations:
+		if resident_dialogue.current(other) == code and resident_dialogue.is_open(other, _resident_time):
+			return
+	population.perform(code, ResidentPerformance.farewell())
+
 func _tick_residents(delta: float) -> void:
 	if population == null or region_runtime == null:
 		return
@@ -1600,19 +1614,19 @@ func _tick_residents(delta: float) -> void:
 		var walker: Explorer = players[id]
 		var region := region_runtime.catalog.region_at(walker.position)
 		if region.city == null:
-			resident_dialogue.close(id)
+			_close_resident_dialogue(id)
 			continue
 		var anchors: Array = by_city.get_or_add(region.id, [])
 		anchors.append(walker.position)
 		if not resident_dialogue.is_open(id, _resident_time):
-			resident_dialogue.close(id)
+			_close_resident_dialogue(id)
 			continue
 		var code := resident_dialogue.current(id)
 		if population.can_speak(code, walker.position, region.id):
 			if not speakers.has(code):
 				speakers[code] = walker.position
 		else:
-			resident_dialogue.close(id)
+			_close_resident_dialogue(id)
 	var epoch := float(resident_clock.call()) if resident_clock.is_valid() else world_epoch()
 	population.tick(delta, epoch, by_city, speakers, archive_open)
 	if mode != Mode.SERVER:
@@ -1628,15 +1642,17 @@ func _tick_residents(delta: float) -> void:
 		var walker: Explorer = players[id]
 		var city := region_runtime.catalog.region_at(walker.position).id
 		var frame := population.snapshot(walker.position, city)
-		if _resident_round == 0 or _resident_packets.get(id, PackedFloat32Array()) != frame:
+		var performance := population.performances(frame)
+		if _resident_round == 0 or _resident_packets.get(id, PackedFloat32Array()) != frame or _resident_performance.get(id, {}) != performance:
 			_resident_packets[id] = frame
-			apply_bag.rpc_id(id, {"residents": frame})
+			_resident_performance[id] = performance
+			apply_bag.rpc_id(id, {"residents": frame, "resident_performance": performance})
 
 func _apply_resident_command(id: int, actor: Explorer, action: int, target: int) -> bool:
 	if region_runtime == null or population == null or target < 0 or target > 2048 		or (mode == Mode.SERVER and not _resident_peers.has(id)):
 		return false
 	if action == Residents.CLOSE:
-		resident_dialogue.close(id)
+		_close_resident_dialogue(id)
 		return true
 	var now := Time.get_ticks_msec()
 	if mode == Mode.SERVER and now - _resident_action_at.get(id, -1000) < 130:
@@ -1651,7 +1667,7 @@ func _apply_resident_command(id: int, actor: Explorer, action: int, target: int)
 	if citizen.is_empty() or citizen.region != region.id:
 		return false
 	if action not in [Residents.OBSERVE, Residents.TRIAL] and not population.can_speak(code, actor.position, region.id):
-		resident_dialogue.close(id)
+		_close_resident_dialogue(id)
 		return false
 	var lesson: Irrigation = quests.lessons.get(id)
 	var result: Dictionary
@@ -1671,6 +1687,8 @@ func _apply_resident_command(id: int, actor: Explorer, action: int, target: int)
 			result = Residents.observe(actor, lesson.learning, citizen, target % 2 if action == Residents.TRIAL else -1)
 	if result.is_empty():
 		return false
+	if result.has("performance"):
+		population.perform(code, result.performance)
 	_resident_action_at[id] = now
 	if result.get("changed", false):
 		mark_progress(actor)

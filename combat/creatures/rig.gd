@@ -4,6 +4,7 @@ const Species = preload("res://combat/creatures/species.gd")
 const Art = preload("res://art/surfaces.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Motion = preload("res://combat/creatures/motion_library.gd")
+const Ground = preload("res://world/ground_contact.gd")
 const CLIPS := Motion.CLIPS
 var skeleton := Skeleton3D.new()
 var animation := AnimationPlayer.new()
@@ -14,6 +15,10 @@ var stone: Material
 var mineral: Material
 var trim: Material
 var active_pose := ""
+var _feet_ids: Array[int] = []
+var _foot_ends: Array[Vector3] = []
+var _foot_offsets := PackedFloat32Array()
+var _sample_in := .0
 
 func build(definition: Species) -> void:
 	model = definition
@@ -39,6 +44,7 @@ func build(definition: Species) -> void:
 			_anatomy()
 	_accessory()
 	_add_adaptation()
+	_foot_offsets.resize(_feet_ids.size())
 	var rests: Array[Vector3] = []
 	for index in bones.size():
 		rests.append(skeleton.get_bone_rest(index).origin)
@@ -102,6 +108,28 @@ func _feet(count: int, span: float, length: float, depth: float, towering := fal
 			thigh.rotation.z = -.34 * side
 			var shin := _part(joint, Vector3(side * length * .65, -.35, -.03), Vector3(.18, .61 if towering else .47, .20), trim, "blade")
 			shin.rotation.z = .18 * side
+			_feet_ids.append(joint.bone_idx)
+			_foot_ends.append(Vector3(side * length * .65, -.57 if not towering else -.66, -.03))
+
+func ground_pose(space: PhysicsDirectSpaceState3D, reference_y: float, delta: float, near := true) -> void:
+	if _feet_ids.is_empty():
+		return
+	var applies := near and active_pose in ["repouso", "observacao", "patrulha", "caminhada", "corrida", "fuga", "defesa", "respiracao"]
+	_sample_in -= delta
+	if applies and _sample_in <= .0:
+		_sample_in = .10
+		for index in _feet_ids.size():
+			var bone := _feet_ids[index]
+			var point := skeleton.to_global(skeleton.get_bone_global_pose(bone) * _foot_ends[index])
+			point.y = reference_y
+			_foot_offsets[index] = clampf(Ground.offset(space, point, .32, .39) / scale.y, -.19, .20)
+	for index in _feet_ids.size():
+		var bone := _feet_ids[index]
+		var rest := skeleton.get_bone_rest(bone).origin
+		var foot_pose := skeleton.get_bone_pose_position(bone)
+		var target := rest.y + (_foot_offsets[index] if applies else .0)
+		foot_pose.y = lerpf(foot_pose.y, target, 1.0 - exp(-17.0 * delta))
+		skeleton.set_bone_pose_position(bone, foot_pose)
 
 func _eyes(parent: Node3D, y: float, z: float, span: float) -> void:
 	for side: int in [-1, 1]:

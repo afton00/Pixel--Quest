@@ -1,5 +1,7 @@
 extends Node3D
 
+const Ground = preload("res://world/ground_contact.gd")
+
 const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
 const SPECIES := {
@@ -28,6 +30,10 @@ var _leg_length := .0
 var _pose := "repouso"
 var _clock := .0
 var _flight := .0
+var _pace := .0
+var _gait := .0
+var _support_clock := .0
+var _supports := PackedFloat32Array()
 
 func build(id: String) -> void:
 	var data: Array = SPECIES[id]
@@ -76,17 +82,24 @@ func build(id: String) -> void:
 	var tail_length := .43 if kind in ["lizard","fox","fish","water"] else .18
 	_box(tail, Vector3(0,0,-tail_length * .44), Vector3(.14 if kind == "fox" else .087,.13,tail_length), fur)
 	_box(tail, Vector3(0,0,-tail_length * .85), Vector3(.11,.14,.13), accent)
+	_supports.resize(legs.size())
 
 func animate(time: float, motion: String, dt: float = .016) -> float:
 	if motion != _pose:
 		_pose = motion
 		_clock = 0.0
 	_clock += maxf(dt, 0.0)
-	var pace := float({"caminhada": .43, "corrida": .82, "fuga": 1.0, "natação": .62}.get(motion, 0.0))
+	var desired := float({"caminhada": .43, "corrida": .82, "fuga": 1.0, "natação": .62}.get(motion, 0.0))
+	_pace = lerpf(_pace, desired, 1.0 - exp(-7.0 * dt))
+	var pace := _pace
 	var air := motion in ["voo", "decolagem"]
-	var afloat := motion == "natação"
-	_flight = lerpf(_flight, 1.0 if air else 0.0, 1.0 - exp(-5.0 * dt))
-	var angle := time * lerpf(4.8, 11.0, pace)
+	var afloat := kind in ["water", "fish"] and (motion in ["natação", "fuga"] or kind == "fish")
+	var target_height := smoothstep(.0, .52, _clock) if motion == "decolagem" else 1.0 if air else 0.0
+	var speed := 9.2 if kind == "bug" else 3.9
+	_flight = lerpf(_flight, target_height, 1.0 - exp(-speed * dt))
+	var step_rate := 1.38 if kind in ["rabbit", "lizard"] else .84 if kind == "horse" else 1.0
+	_gait = fposmod(_gait + dt * lerpf(4.8, 11.0, pace) * step_rate, TAU)
+	var angle := _gait
 	var bounce := absf(sin(angle)) * pace * (.14 if kind == "rabbit" else .044)
 	var rest := -.10 if motion == "descanso" else .0
 	trunk.position.y = _rest + sin(time * 2.35) * .018 + bounce + rest + sin(time * 4.5) * .05 * float(afloat)
@@ -96,14 +109,28 @@ func animate(time: float, motion: String, dt: float = .016) -> float:
 	for i in ears.size():
 		ears[i].rotation.x = sin(time * 4.0 + i) * (.33 if motion in ["fuga", "observação"] else .12)
 	for i in legs.size():
-		var shift := 0.0 if kind == "rabbit" else PI if i % 3 != 0 else 0.0
+		var shift := float(i % 2) * .42 if kind == "rabbit" else float(i) * 1.82 if kind == "lizard" else PI if i % 3 != 0 else 0.0
 		legs[i].rotation.x = sin(angle + shift) * pace * (.71 if afloat else 1.15)
 		legs[i].rotation.z = (.31 if i < legs.size() * .5 else -.31) * float(afloat)
+		legs[i].position.y = -.02 + float(_supports[i]) * (1.0 - maxf(.0, sin(angle + shift)) * pace)
 	for i in wings.size():
 		var flap := sin(time * (18.0 if kind == "bug" else 10.5)) * maxf(_flight, pace * .45)
 		wings[i].rotation.z = flap * (1.0 if i == 0 else -1.0)
 	tail.rotation.y = sin(time * (3.0 + pace * 8.0)) * (.89 if afloat else .33 + pace * .18)
-	return _flight * (.83 + sin(time * 2.5) * .17)
+	return _flight * ((.58 if kind == "bug" else 1.1) + sin(time * 2.5) * .14)
+
+func support_due(delta: float) -> bool:
+	_support_clock -= delta
+	if _support_clock > .0 or legs.is_empty():
+		return false
+	_support_clock = .12
+	return true
+
+func follow_ground(space: PhysicsDirectSpaceState3D) -> void:
+	for index in legs.size():
+		var at := legs[index].to_global(Vector3(0, -_leg_length, .04))
+		at.y = global_position.y
+		_supports[index] = clampf(Ground.offset(space, at, .27, .38) / scale.y, -.18, .20)
 
 static func _pivot(parent: Node3D, at: Vector3) -> Node3D:
 	var joint := Node3D.new()
