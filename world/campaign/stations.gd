@@ -2,6 +2,7 @@ extends Node3D
 
 const Campaign = preload("res://quests/campaign/runtime.gd")
 const Geo = preload("res://world/geometry.gd")
+const Valley = preload("res://world/awakening_valley.gd")
 const DISTANCE := 30.0
 const GOLD := Color("#f0cc85")
 const MINT := Color("#91e1c5")
@@ -84,14 +85,26 @@ func _create(entry: Dictionary) -> Node3D:
 					Vector3(.12, .30 + index * .13, .14), MINT.darkened(.35))
 				gauge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		"rescue", "escort", "dialogue", "choice":
-			var witness := figurine(plinth, tint.darkened(.30))
-			witness.position = Vector3(.53, 0, .22)
+			if not uses_valley_guide(entry.speaker, entry.point):
+				var witness := figurine(plinth, speaker_color(entry.speaker))
+				witness.name = "Testemunha"
+				witness.position = Vector3(.53, 0, .22)
 	return plinth
 
-func show_result(page: Dictionary, motion: bool) -> void:
+static func uses_valley_guide(speaker: String, at: Vector3) -> bool:
+	return speaker == "Iara Vidal" and at.distance_squared_to(Valley.GUIDE) < 28.0
+
+func scene_subject(code: int) -> Node3D:
+	var plinth: Node3D = _points.get(code)
+	if not is_instance_valid(plinth):
+		return null
+	var witness := plinth.get_node_or_null("Testemunha") as Node3D
+	return witness if is_instance_valid(witness) else plinth
+
+func show_result(page: Dictionary, motion: bool) -> Node3D:
 	var kind: String = page.kind
 	if not page.has("readings") and kind not in ["experiment", "build", "solve", "rescue"]:
-		return
+		return null
 	var result := Node3D.new()
 	add_child(result)
 	result.position = page.point + Vector3(0, 0, -.50)
@@ -123,6 +136,7 @@ func show_result(page: Dictionary, motion: bool) -> void:
 	var lifetime := result.create_tween()
 	lifetime.tween_interval(3.2)
 	lifetime.tween_callback(result.queue_free)
+	return result
 
 func _rise(result: Node3D, x: float, height: float, tint: Color, motion: bool) -> void:
 	var bar := _geometry.box(result, Vector3(x, .09 + height * .5, 0), Vector3(.25, height, .26), tint)
@@ -150,6 +164,12 @@ func _update_archive(actor: Node3D) -> void:
 	_geometry.box(_archive, Vector3(0, .67, 0), Vector3(.78, .10, .56), tint.darkened(.17))
 	Geo.marker(_archive, Vector3(0, 1.48, 0), EPILOGUES[route], tint)
 
+static func speaker_color(speaker: String) -> Color:
+	var first := speaker.get_slice(" ", 0)
+	var known := {"Iara": "#766286", "Miro": "#a57654", "Dina": "#589884", "Yara": "#60849a", "Nico": "#4a7584",
+		"Janaína": "#a66e77", "Heloísa": "#7d6ba9", "Íris": "#6d9866", "Ivan": "#93735c"}
+	return Color(known.get(first, "#628785")).lightened(float(posmod(speaker.hash(), 8)) * .013)
+
 static func figurine(parent: Node3D, color: Color) -> Node3D:
 	var model := Node3D.new()
 	parent.add_child(model)
@@ -158,7 +178,12 @@ static func figurine(parent: Node3D, color: Color) -> Node3D:
 	geo.box(model, Vector3(-.12, .25, 0), Vector3(.13, .46, .14), color.darkened(.4))
 	geo.box(model, Vector3(.12, .25, 0), Vector3(.13, .46, .14), color.darkened(.4))
 	for side: float in [-1.0, 1.0]:
-		geo.box(model, Vector3(side * .24, .61, 0), Vector3(.11, .37, .12), color.darkened(.20))
+		var hand := Node3D.new()
+		hand.name = "MaoE" if side < 0 else "MaoD"
+		hand.position = Vector3(side * .24, .78, 0)
+		model.add_child(hand)
+		geo.box(hand, Vector3(0, -.125, 0), Vector3(.11, .26, .12), color.darkened(.20))
+		geo.box(hand, Vector3(0, -.28, 0), Vector3(.099, .087, .108), Color("#ba8e68"))
 	var head := Node3D.new()
 	head.name = "Cabeca"
 	head.position = Vector3(0, 1.01, 0)

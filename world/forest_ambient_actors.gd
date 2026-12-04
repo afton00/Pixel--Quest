@@ -1,5 +1,7 @@
 extends Node3D
 
+const Fauna = preload("res://world/fauna/ambient_rig.gd")
+const Habitats = preload("res://world/fauna/habitats.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
 const DEER_GLADE := Vector3(14.8, 0.0, 69.7)
@@ -13,6 +15,7 @@ const LUME_REFUGE := Vector3(8.90, 0.0, 79.75)
 const LOAD_DISTANCE := 19.0
 const KEEP_DISTANCE := 23.0
 
+var _habitats: Habitats
 var _parts := BoxMesh.new()
 var _actors: Dictionary[String, Node3D] = {}
 var _lume_core: ShaderMaterial
@@ -56,6 +59,48 @@ func update_nearby(focus: Vector3, epoch: float, shelter: float, hour: float) ->
 			bird.get_node("AsaE").rotation.z = flap * 0.7
 			bird.get_node("AsaD").rotation.z = -flap * 0.7
 	_update_lume(focus, epoch, shelter, hour)
+	if _habitats == null:
+		_habitats = Habitats.new()
+		add_child(_habitats)
+	_habitats.update(focus, epoch, shelter)
+
+func preview(id: String) -> Node3D:
+	if Fauna.SPECIES.has(id):
+		var animal := Fauna.new()
+		add_child(animal)
+		animal.build(id)
+		return animal
+	var actor := Node3D.new()
+	actor.name = id
+	add_child(actor)
+	match id:
+		"CervoDoMusgo": _build_deer(actor)
+		"LumeDeResina": _build_lume(actor)
+		_: _build_bird(actor)
+	return actor
+
+func preview_motion(actor: Node3D, time: float, pose: String, delta: float = .016) -> void:
+	if actor is Fauna:
+		actor.position.y = actor.animate(time, pose, delta)
+		actor.rotation.y = .62
+		return
+	if actor.name == &"CervoDoMusgo":
+		var pace := .73 if pose == "movimento" else .0
+		actor.rotation.y = .55
+		actor.rotation.x = sin(time * 3.1) * .044 + (.12 if pose == "abrigo" else .0)
+		for index in 4:
+			var shift := PI if index in [1, 2] else 0.0
+			actor.get_node("Perna%d" % index).rotation.x = sin(time * 8.4 + shift) * pace
+	elif actor.name == &"LumeDeResina":
+		actor.position.y = .18 + sin(time * 2.9) * .11 if pose != "abrigo" else .04
+		actor.get_node("PataE").rotation.z = sin(time * 5.0) * .26
+		actor.get_node("PataD").rotation.z = -actor.get_node("PataE").rotation.z
+	else:
+		var flying := pose == "movimento"
+		actor.position.y = lerpf(actor.position.y, 1.0 + sin(time * 4.5) * .15 if flying else .05, .13)
+		var flap := sin(time * 17.0) * .84 if flying else .0
+		actor.get_node("AsaE").rotation.z = flap
+		actor.get_node("AsaD").rotation.z = -flap
 
 func _update_lume(focus: Vector3, epoch: float, shelter: float, hour: float) -> void:
 	var darkness := 1.0 - smoothstep(-0.15, 0.3, sin((hour - 6.0) * TAU / 24.0))

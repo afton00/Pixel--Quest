@@ -7,6 +7,7 @@ const ARRIVAL := ORIGIN + Vector3(0, .08, 30)
 const RETURN_POST := ORIGIN + Vector3(0, 0, 34)
 const LIBRARY := ORIGIN + Vector3(-5.8, 0, 22.0)
 const BOARD := ORIGIN + Vector3(5.8, 0, 22.0)
+const PHENOMENA := ORIGIN + Vector3(0, 0, 17.75)
 const CREW_NORTH := ORIGIN + Vector3(2.4, 0, -5.4)
 const CREW_SOUTH := ORIGIN + Vector3(-2.4, 0, 5.4)
 const GATE_ROUTE := 0

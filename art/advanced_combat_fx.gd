@@ -7,23 +7,44 @@ const ELEMENTS := {
 	"ice": [&"gelo", Color("#9fe0f5")],
 	"lightning": [&"eletricidade", Color("#fff1a8")],
 	"arcane": [&"arcano", Color("#d7adf9")],
+	"nature": [&"vento", Color("#a2d57e")], "life": [&"cura", Color("#8fe6b5")],
+	"time": [&"energia", Color("#f5cf88")], "astral": [&"arcano", Color("#b7a6ff")],
+	"wind": [&"vento", Color("#c1eee7")], "earth": [&"terra", Color("#e0b090")],
+	"water": [&"gelo", Color("#79d9ed")],
 }
 const STATUS := {
 	"burn": "QUEIMADURA", "freeze": "CONGELAMENTO", "stun": "ATORDOAMENTO", "slow": "LENTIDÃO",
+}
+const SURFACE_COLORS := {"wood": Color("#d7a475"), "stone": Color("#c2b7a9"),
+	"metal": Color("#ffe6a5"), "crystal": Color("#9aeee7")}
+const RARITIES := {
+	"common": Color("#b8d9ad"), "uncommon": Color("#7ad6d0"),
+	"rare": Color("#a8a4f6"), "epic": Color("#e1a4ed"), "legendary": Color("#ffd886"),
 }
 const MAX_ACTIVE := 36
 static var active := 0
 static var cube: BoxMesh
 
-static func show(parent: Node3D, event: Dictionary) -> void:
-	if DisplayServer.get_name() == "headless" or active >= MAX_ACTIVE or not parent.is_inside_tree():
+static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> void:
+	if DisplayServer.get_name() == "headless" or not parent.is_inside_tree():
 		return
-	var kind := str(event.get("kind", ""))
+	var kind := String(event.get("kind", ""))
 	var at: Vector3 = event.get("at", Vector3.ZERO)
+	var identity := int(event.get("flight", 0))
+	if kind == "projectile_end":
+		var flights: Dictionary = parent.get_meta(&"visible_flights", {})
+		var carrier: Node3D = flights.get(identity)
+		if is_instance_valid(carrier):
+			carrier.queue_free()
+		return
+	if active >= MAX_ACTIVE:
+		return
 	var destination: Vector3 = event.get("to", at)
 	var element: Array = ELEMENTS.get(str(event.get("element", "physical")), ELEMENTS["physical"])
 	var glyph: StringName = element[0]
 	var color: Color = element[1]
+	if event.get("element", "physical") == "physical":
+		color = SURFACE_COLORS.get(event.get("surface", ""), color)
 	var duration := clampf(float(event.get("duration", 0.45)), 0.10, 15.0)
 	var radius := clampf(float(event.get("radius", 1.25)), 0.36, 8.0)
 	var amount := int(event.get("amount", 0))
@@ -38,6 +59,11 @@ static func show(parent: Node3D, event: Dictionary) -> void:
 	match kind:
 		"launch":
 			lifetime = launch(effect, effect.to_local(destination), color, float(event.get("speed", 8.0)))
+			if identity > 0:
+				var flights: Dictionary = parent.get_meta(&"visible_flights", {})
+				flights[identity] = effect
+				parent.set_meta(&"visible_flights", flights)
+				effect.tree_exited.connect(func() -> void: flights.erase(identity), CONNECT_ONE_SHOT)
 		"telegraph":
 			lifetime = duration
 			ground_mark(effect, radius, Color("#f57c70"), lifetime)
@@ -60,21 +86,36 @@ static func show(parent: Node3D, event: Dictionary) -> void:
 		"impact", "critical":
 			var critical := kind == "critical"
 			lifetime = 0.86
-			PixelFX.emit_at(effect, Vector3.UP * 0.12, &"explosao" if critical else glyph,
-				radius * (2.35 if critical else 1.65), 0.49)
-			burst(effect, color, 13 if critical else 7, radius, 0.42)
+			if density > .44:
+				PixelFX.emit_at(effect, Vector3.UP * 0.12, &"explosao" if critical else glyph,
+					radius * (2.35 if critical else 1.65), 0.49)
+			burst(effect, color, ceili((13.0 if critical else 7.0) * density), radius, 0.42)
 			if amount > 0:
 				caption(effect, "%d!" % amount if critical else str(amount), Color("#ffe38f") if critical else Color("#fff2d8"), critical)
+		"guard_break":
+			burst(effect, Color("#e2a173"), ceili(11.0 * density), radius, .42)
+			caption(effect, "GUARDA QUEBRADA", Color("#ffcc99"))
+		"reward", "equip", "consume", "level", "achievement", "arrive":
+			color = RARITIES.get(event.get("rarity", "common"), RARITIES.common)
+			var milestone := kind in ["level", "achievement"]
+			var symbol := &"cura" if kind == "consume" else &"vento" if kind == "arrive" else &"energia"
+			PixelFX.emit_at(effect, Vector3.UP * .08, symbol, 2.70 if milestone else 1.75, .49)
+			burst(effect, color, ceili((13.0 if milestone else 7.0) * density), 1.3 if milestone else .82, .44, kind == "equip")
+			if milestone:
+				caption(effect, str(event.get("label", "")), color, true)
 		"parry", "block":
 			var parry := kind == "parry"
 			var guard_color := Color("#a2eaf1") if parry else Color("#a0c7f5")
 			PixelFX.emit_at(effect, Vector3.UP * 0.10, &"escudo", radius * 1.8, 0.46)
-			burst(effect, guard_color, 10 if parry else 5, radius * 0.7, 0.37)
+			burst(effect, guard_color, ceili((10.0 if parry else 5.0) * density), radius * 0.7, 0.37)
 			caption(effect, "APARO" if parry else "BLOQUEIO", guard_color)
 		"heal", "buff", "summon":
+			if kind == "summon" and event.get("mechanic") == "turret":
+				lifetime = duration
+				deploy_sentry(effect, color, duration, event.get("element") == "nature")
 			var remedy := Color("#a1e5ac")
 			PixelFX.emit_at(effect, Vector3.UP * 0.10, &"cura" if kind == "heal" else glyph, radius * 2.0, 0.48)
-			burst(effect, remedy if kind == "heal" else color, 9, radius * 0.54, 0.55)
+			burst(effect, remedy if kind == "heal" else color, ceili(9.0 * density), radius * 0.54, 0.55)
 			if kind == "heal" and amount > 0:
 				caption(effect, "+%d" % amount, remedy)
 		"status":
@@ -86,6 +127,28 @@ static func show(parent: Node3D, event: Dictionary) -> void:
 			effect.queue_free()
 			return
 	effect.create_tween().tween_callback(effect.queue_free).set_delay(lifetime)
+
+static func deploy_sentry(effect: Node3D, color: Color, duration: float, organic: bool) -> void:
+	var mound := pixel(effect, Color("#73534f") if organic else Color("#68696f"), Vector3(.46,.21,.42))
+	mound.position.y = .11
+	var head := Node3D.new()
+	head.position.y = .22
+	effect.add_child(head)
+	var stand := pixel(head, color.darkened(.33), Vector3(.16,.31,.16))
+	stand.position.y = .15
+	var orb := pixel(head, color, Vector3(.32,.24,.31))
+	orb.position.y = .36
+	if organic:
+		for side: float in [-1, 1]:
+			var leaf := pixel(head, color.darkened(.09), Vector3(.29,.07,.16))
+			leaf.position = Vector3(side * .19,.22,.02)
+			leaf.rotation.z = side * .46
+	else:
+		pixel(head, color.lightened(.18), Vector3(.10,.086,.34)).position = Vector3(0,.34,-.24)
+	head.rotation.y = -.42
+	var motion := head.create_tween().set_parallel(true)
+	motion.tween_property(head, "rotation:y", TAU, duration * .96)
+	motion.tween_property(head, "position:y", -.22, .24).set_delay(maxf(0.0, duration - .24))
 
 static func launch(effect: Node3D, destination: Vector3, color: Color, speed: float) -> float:
 	var travel := clampf(destination.length() / maxf(0.1, speed), 0.12, 2.0)

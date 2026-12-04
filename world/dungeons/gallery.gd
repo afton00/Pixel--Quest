@@ -3,6 +3,7 @@ extends Node3D
 const Plan = preload("res://world/dungeons/layout.gd")
 const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
+const Cue = preload("res://combat/creatures/telegraph.gd")
 const Build = preload("res://world/cities/mesh_builder.gd")
 const WALL := Color("#4f575c")
 const FLOOR := Color("#434553")
@@ -12,15 +13,28 @@ const AQUA := Color("#6cdcca")
 
 var _g := Geo.new()
 var _gates: Array[StaticBody3D] = []
+var _gate_visuals: Array[Node3D] = []
+var _gate_tweens: Dictionary[int, Tween] = {}
 var _routes: Array[Label3D] = []
 var _chest: Node3D
 var _records: Label3D
-var _warning: MeshInstance3D
+var _warning: Cue
+var _lid: Node3D
+var _open_treasure := false
+var _cue_age := 0.0
+var _ambient_phase := 0.0
+var _coil_mask := 0
 var _circuits: Array[MeshInstance3D] = []
 var kind: int
 var scene_label := ""
 var _frame_armed := [true, true, true]
 var _room_light: OmniLight3D
+var _arena_tint: Color
+var _arena_phase := -1
+var _arena_channel := false
+var _arena_warded := false
+var _arena_parts: Array[Node3D] = []
+var _arena_pulse := 0.0
 
 func build(mode: int, draw: bool, palette: Color = Color.TRANSPARENT) -> void:
 	kind = mode
@@ -50,7 +64,10 @@ func build(mode: int, draw: bool, palette: Color = Color.TRANSPARENT) -> void:
 				painter.box(Vector3(x * .52, -.06, 0), Vector3(.16, 2.12, .24), CALCITE, "metal")
 			for bar: float in [-.72, .72]:
 				painter.box(Vector3(0, bar, 0), Vector3(6.12, .13, .42), mineral, "crystal", Basis.IDENTITY, .47)
-			painter.finish(gate, 90.0)
+			var bars := Node3D.new()
+			gate.add_child(bars)
+			painter.finish(bars, 90.0)
+			_gate_visuals.append(bars)
 	if wet:
 		_plumbing(stone, mineral, draw)
 	if not draw:
@@ -64,6 +81,38 @@ func build(mode: int, draw: bool, palette: Color = Color.TRANSPARENT) -> void:
 	room_light.light_color = mineral
 	room_light.light_energy = 1.28
 	_room_light = room_light
+	_arena_tint = mineral
+	if mode != Plan.TRIAL:
+		_build_arena(mineral)
+
+func _build_arena(tint: Color) -> void:
+	for index in range(4):
+		var frame := Node3D.new()
+		frame.name = "Condutor%d" % index
+		add_child(frame)
+		frame.position = Plan.BOSS_AT + Vector3(-6.7 if index % 2 == 0 else 6.7, 0, -3.5 if index >= 2 else 2.3)
+		_g.cylinder(frame, Vector3.UP * .14, .58, .28, WALL)
+		var crown := Node3D.new()
+		frame.add_child(crown)
+		crown.position.y = .36
+		_arena_parts.append(crown)
+		if kind == Plan.CISTERN:
+			for link in 4:
+				var ring := _g.box(crown, Vector3(0, 1.2 - .21 * link, 0), Vector3(.19, .26, .11), CALCITE)
+				ring.rotation.y = link * PI * .5
+				ring.material_override = Art.material(CALCITE, "ore")
+			var sluice := _g.box(crown, Vector3.UP * .07, Vector3(.58, .46, .44), tint)
+			sluice.material_override = Art.material(tint, "crystal", false, .45)
+		else:
+			var crystal := _g.rock(crown, Vector3.UP * .53, Vector3(.59, 1.23, .63), tint)
+			crystal.material_override = Art.material(tint, "crystal", false, .63)
+
+func show_arena(phase: int, warded: bool, channel: bool) -> void:
+	if _arena_phase != phase and phase >= 0:
+		_arena_pulse = .92
+	_arena_phase = phase
+	_arena_warded = warded
+	_arena_channel = channel
 
 func _floor(at: Vector3, bounds: Vector3) -> void:
 	Geo.obstacle(self, at, bounds)
@@ -130,10 +179,16 @@ func _objects(tint: Color) -> void:
 	add_child(_chest)
 	_chest.position = Plan.CHEST
 	_g.box(_chest, Vector3(0, .26, 0), Vector3(.94, .45, .55), CALCITE)
-	_g.box(_chest, Vector3(0, .48, 0), Vector3(1.01, .17, .58), tint)
+	_lid = Node3D.new()
+	_lid.position = Vector3(0, .48, -.27)
+	_chest.add_child(_lid)
+	_g.box(_lid, Vector3(0, 0, .26), Vector3(1.01, .17, .58), tint)
 	Geo.marker(_chest, Vector3(0, 1.41, 0), "Acervo recuperado", AMBER)
 	_chest.hide()
-	_warning = _g.box(self, Vector3(0, .036, -13.2), Vector3(17.1, .022, 1.64), Color("#f76a42"))
+	_warning = Cue.new()
+	add_child(_warning)
+	_warning.display({"at": global_position + Vector3(0, 0, -13.2), "heading": Vector3.BACK,
+		"shape": "rect", "width": 9.0, "reach": .82, "color": "#f76a42"}, global_position)
 	_warning.hide()
 	for index in range(4):
 		var beam := _g.box(self, Vector3(-6.6 + index * 4.4, .37, -13.2), Vector3(.22, .72, .26), CALCITE)
@@ -152,14 +207,52 @@ func state_changed(stage: int, weights: Vector2i, ratio: Vector3i, coils: int, t
 		if _frame_armed[index] == opened:
 			_frame_armed[index] = not opened
 			_gates[index].set_deferred("collision_layer", 0 if opened else 1)
-			_gates[index].visible = not opened
+			if index < _gate_visuals.size():
+				if _gate_tweens.has(index):
+					_gate_tweens[index].kill()
+				var tween := create_tween()
+				tween.tween_property(_gate_visuals[index], "position:y", 2.70 if opened else 0.0, .46).set_trans(Tween.TRANS_CUBIC)
+				_gate_tweens[index] = tween
 	if _records == null:
 		return
 	_routes[0].text = "A · %d N" % weights.x
 	_routes[1].text = "B · %d N" % weights.y
 	_records.text = "A + B = %d N  ·  B × %d = %d N·m" % [ratio.x, ratio.y, ratio.x * ratio.z]
+	if not _chest.visible and stage == 4:
+		_open_treasure = false
+		_lid.rotation.x = 0.0
 	_chest.visible = stage == 4
+	if trap and not _warning.visible:
+		_cue_age = 0.0
 	_warning.visible = trap
+	_coil_mask = coils
+
+func show_claim() -> void:
+	if not is_instance_valid(_lid) or _open_treasure:
+		return
+	_open_treasure = true
+	create_tween().tween_property(_lid, "rotation:x", -1.23, .43).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func _process(delta: float) -> void:
+	if _room_light == null:
+		return
+	_ambient_phase += delta
+	_arena_pulse = move_toward(_arena_pulse, 0.0, delta)
+	var blend := 1.0 - exp(-6.0 * delta)
+	var charge := .50 if _arena_warded else .24 if _arena_channel else 0.0
+	var glow := 1.20 + charge + (_arena_pulse * .38) + (.44 if _coil_mask > 0 else 0.0)
+	var accent := _arena_tint.lerp(Color("#dfb2f1") if kind == Plan.CISTERN else Color("#f2aa74"), maxf(.0,_arena_phase * .28))
+	_room_light.light_energy = lerpf(_room_light.light_energy, glow, blend)
+	_room_light.light_color = _room_light.light_color.lerp(accent, blend)
+	for index in _arena_parts.size():
+		var part := _arena_parts[index]
+		part.rotation.y = _ambient_phase * (.17 + charge) * (-1 if index % 2 else 1)
+		part.position.y = lerpf(part.position.y, .36 + maxf(0, _arena_phase) * .22 + charge + sin(_ambient_phase * 2.8 + index) * .08, blend)
+		part.scale.y = lerpf(part.scale.y, 1.0 + _arena_pulse * .28, blend)
 	for index in _circuits.size():
-		_circuits[index].scale.y = 1.36 if coils & (1 << index) else 1.0
-	_room_light.light_energy = 2.15 if coils > 0 else 1.2
+		var factor := 1.36 if _coil_mask & (1 << index) else 1.0
+		_circuits[index].scale.y = lerpf(_circuits[index].scale.y,
+			factor + sin(_ambient_phase * 2.7 + index * 1.1) * .056, 1.0 - exp(-6.0 * delta))
+	if _warning.visible:
+		_cue_age += delta
+		_warning.set_remaining(maxf(0.0, 1.14 - _cue_age), 1.14)

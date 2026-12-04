@@ -2,6 +2,8 @@ extends Skeleton3D
 
 const Kit = preload("res://characters/voxel_kit.gd")
 const Motion = preload("res://characters/animation/hero_motion.gd")
+const WeaponPoses = preload("res://characters/animation/weapon_poses.gd")
+const AbilityPoses = preload("res://characters/animation/ability_poses.gd")
 const ANKLE_GROUND := .132
 const NEUTRAL := {}
 const UPPER_LEG: float = .245
@@ -15,6 +17,8 @@ var spine: int
 var head: int
 var cape: int
 var hips: int
+var hair: int
+var carry: int
 var legs: Array[Vector3i] = []
 var shoulders: Array[int] = []
 var elbows: Array[int] = []
@@ -31,6 +35,10 @@ func build(accent: Color) -> void:
 	head = joint("Cabeça", spine, Vector3(0, .53, 0))
 	var face := slot_part("head", head, &"Head", accent)
 	face.position.y = -1.36
+	hair = joint("Cabelo", head, Vector3.ZERO)
+	visual_slots["hair"] = attachment(hair)
+	carry = joint("Acessorio", spine, Vector3.ZERO)
+	visual_slots["carry"] = attachment(carry)
 	cape = joint("Capa", spine, Vector3(0, .42, .26))
 	cloak = slot_part("cape", cape, &"Cape", accent)
 
@@ -87,7 +95,9 @@ func attachment(index: int) -> BoneAttachment3D:
 
 func locomotion(distance: float, movement: float, seconds: float, action: StringName,
 		weight: float, guard: float, visual_class: String = "", action_phase: float = 0.0,
-		combo: int = 1) -> void:
+		combo: int = 1, variant: StringName = &"", travel: Vector3 = Vector3.BACK, turn_error: float = 0.0,
+		pace_change: float = 0.0, wind: float = 0.0, detail: float = 1.0, reaction: float = 0.0,
+		idle_seed: float = 0.0, ground: Vector2 = Vector2.ZERO) -> void:
 	var style: Vector4 = Motion.GAIT.get(visual_class, Motion.GAIT[""])
 	var idle: Dictionary = Motion.IDLE.get(visual_class, NEUTRAL)
 	var run := smoothstep(.95, 1.29, movement)
@@ -101,14 +111,27 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 	var key := Motion.key_for(action, visual_class, combo)
 	var target: Dictionary = Motion.ACTION.get(key, NEUTRAL)
 	var prepare: Dictionary = Motion.PREPARE.get(key, NEUTRAL)
+	if AbilityPoses.PAIRS.has(variant):
+		var poses: Array = AbilityPoses.PAIRS[variant]
+		prepare = poses[0]
+		target = poses[1]
+	elif WeaponPoses.accepts(variant):
+		prepare = WeaponPoses.pose(variant, combo, false)
+		target = WeaponPoses.pose(variant, combo, true)
 	var clip: Vector2 = Motion.CLIPS.get(action, Vector2.ONE)
 	var contact := smoothstep(0.0, clip.y / clip.x, action_phase)
 	var ward := guard * (1.0 - weight)
 	var defense: Dictionary = Motion.ACTION[&"bloqueio"]
 	var settle := (1.0 - moving * .74) * (1.0 - maxf(weight, ward) * .78)
 
+	var travel_yaw := atan2(travel.x, travel.z)
+	var idle_cycle := fposmod(seconds + idle_seed * 1.71, 7.4 + idle_seed * .18)
+	var fidget := sin(PI * clampf((idle_cycle - 5.5) / 1.45, 0.0, 1.0)) * settle * (1.0 - moving) * detail
+	var lateral := sin(travel_yaw) * moving
+	var reverse := maxf(0.0, -cos(travel_yaw)) * moving
+	var sway := clampf(turn_error, -.9, .9) * moving
 	var bob := sin(_cycle * TAU * 2.0) * .011 * moving + sin(seconds * 3.2) * .009 * (1.0 - moving)
-	var hips_pose := Vector3(0, bob - lerpf(.075, .083, run) * moving, 0)
+	var hips_pose := Vector3(lateral * .027, bob + minf(ground.x, ground.y) * .39 - lerpf(.075, .083, run) * moving, 0)
 	hips_pose += Motion.offset(target, prepare, &"hips", contact, weight)
 	hips_pose += Motion.offset(defense, NEUTRAL, &"hips", 1.0, ward)
 	set_bone_pose_position(hips, hips_pose)
@@ -117,14 +140,20 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 	var spine_pose := Vector3(style.z * lerpf(.34, 1.0, run) * moving, sin(_cycle * TAU) * .115 * moving, 0)
 	spine_pose += spine_idle * settle + Motion.offset(target, prepare, &"spine", contact, weight)
 	spine_pose += Motion.offset(defense, NEUTRAL, &"spine", 1.0, ward)
+	spine_pose += Vector3(pace_change * .17 - absf(reaction) * .12, fidget * .24, sway * .19 + reaction * .17 + lateral * .12)
+	spine_pose.x -= reverse * .16
 	turn(spine, Vector3(-spine_pose.x, spine_pose.y, spine_pose.z))
 	var head_idle: Vector3 = idle.get(&"head", Vector3.ZERO)
 	var head_pose := Vector3(-.065 * run + sin(seconds * 2.0) * .019, sin(seconds * 1.37) * .033 * (1.0 - moving), 0)
 	head_pose += head_idle * settle + Motion.offset(target, prepare, &"head", contact, weight)
 	head_pose += Motion.offset(defense, NEUTRAL, &"head", 1.0, ward)
+	head_pose += Vector3(fidget * (.30 if visual_class == "arcanist" else .18), fidget * -.28, -sway * .11)
 	turn(head, Vector3(-head_pose.x, head_pose.y, head_pose.z))
-	var cape_pose := Vector3(-.10 - movement * .28 + sin(seconds * 5.0) * .05, 0, sin(_cycle * TAU) * .055 * moving)
+	var flutter := sin(seconds * 5.0 + idle_seed) * (.05 + wind * .08) * detail
+	var cape_pose := Vector3(-.10 - movement * .28 + flutter - pace_change * .18, wind * .09, sway * .22)
 	turn(cape, cape_pose + Motion.offset(target, prepare, &"cape", contact, weight))
+	turn(hair, Vector3(flutter * .32, 0, (sway * .13 + wind * .05) * detail))
+	turn(carry, Vector3((flutter - pace_change * .12) * .42, 0, sway * .10 * detail))
 
 	var stance := lerpf(.59, .50, run)
 	for side in range(2):
@@ -144,7 +173,8 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 		var foot_delta := Motion.offset(target, prepare, foot_key, contact, weight)
 		foot_delta += Motion.offset(defense, NEUTRAL, foot_key, 1.0, ward)
 		place_foot(legs[side], reach * moving + foot_delta.z - hips_pose.z,
-			ANKLE_GROUND - get_bone_rest(legs[side].x).origin.y - hips_pose.y + lift * moving + foot_delta.y, pitch * moving)
+			ANKLE_GROUND - get_bone_rest(legs[side].x).origin.y - hips_pose.y + lift * moving + foot_delta.y + ground[side] * (1.0 - weight * .7),
+			pitch * moving, travel_yaw * (1.0 - maxf(weight, ward) * .75))
 
 		var arm_key := &"left_arm" if side == 0 else &"right_arm"
 		var elbow_key := &"left_elbow" if side == 0 else &"right_elbow"
@@ -155,31 +185,39 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 		var arm_pose := Vector3(-swing_arm, 0, side_direction * .07) + arm_idle * settle
 		arm_pose += Motion.offset(target, prepare, arm_key, contact, weight)
 		arm_pose += Motion.offset(defense, NEUTRAL, arm_key, 1.0, ward)
-		turn(shoulders[side], Vector3(-arm_pose.x, arm_pose.y, arm_pose.z))
 		var elbow_pose := Vector3(-.16 - run * .36, 0, 0) + elbow_idle * settle
+		var inspect := (side == 0 and visual_class in ["guardian", "explorer"]) or (side == 1 and visual_class == "arcanist")
+		if inspect:
+			arm_pose += Vector3(-.43, .34 * side_direction, .18 * side_direction) * fidget
+			elbow_pose.x -= .46 * fidget
 		elbow_pose += Motion.offset(target, prepare, elbow_key, contact, weight)
 		elbow_pose += Motion.offset(defense, NEUTRAL, elbow_key, 1.0, ward)
+		turn(shoulders[side], Vector3(-arm_pose.x, arm_pose.y, arm_pose.z))
 		turn(elbows[side], Vector3(-elbow_pose.x, elbow_pose.y, elbow_pose.z))
 
-func riding_pose(distance: float, movement: float) -> void:
-	set_bone_pose_position(hips, Vector3(0, sin(distance * 7.0) * movement * .023, .12))
-	turn(spine, Vector3(.11, 0, 0))
+func riding_pose(distance: float, movement: float, mix: float = 1.0) -> void:
+	var seat := Vector3(0, sin(distance * 7.0) * movement * .023, .12)
+	set_bone_pose_position(hips, get_bone_pose_position(hips).lerp(seat, mix))
+	_mix_joint(spine, Vector3(.11, 0, 0), mix)
 	for side in range(2):
 		var direction := -1.0 if side == 0 else 1.0
 		var leg := legs[side]
-		turn(leg.x, Vector3(.61, 0, direction * .53))
-		turn(leg.y, Vector3(-.89, 0, -direction * .26))
-		turn(leg.z, Vector3(.23, 0, 0))
-		turn(shoulders[side], Vector3(.52, 0, 0))
-		turn(elbows[side], Vector3(.48, 0, 0))
+		_mix_joint(leg.x, Vector3(.61, 0, direction * .53), mix)
+		_mix_joint(leg.y, Vector3(-.89, 0, -direction * .26), mix)
+		_mix_joint(leg.z, Vector3(.23, 0, 0), mix)
+		_mix_joint(shoulders[side], Vector3(.52, 0, 0), mix)
+		_mix_joint(elbows[side], Vector3(.48, 0, 0), mix)
 
-func place_foot(chain: Vector3i, z: float, y: float, pitch: float) -> void:
+func _mix_joint(index: int, angles: Vector3, weight: float) -> void:
+	set_bone_pose_rotation(index, get_bone_pose_rotation(index).slerp(Quaternion.from_euler(angles), weight))
+
+func place_foot(chain: Vector3i, z: float, y: float, pitch: float, yaw: float = 0.0) -> void:
 	var span := clampf(Vector2(z, y).length(), .06, UPPER_LEG + LOWER_LEG - .004)
 	var hip_angle := atan2(-z, -y) + acos(clampf((UPPER_LEG * UPPER_LEG + span * span - LOWER_LEG * LOWER_LEG) / (2 * UPPER_LEG * span), -1, 1))
 	var knee_angle := acos(clampf((UPPER_LEG * UPPER_LEG + LOWER_LEG * LOWER_LEG - span * span) / (2 * UPPER_LEG * LOWER_LEG), -1, 1)) - PI
-	turn(chain.x, Vector3(hip_angle, 0, 0))
+	set_bone_pose_rotation(chain.x, Quaternion(Vector3.UP, yaw) * Quaternion(Vector3.RIGHT, hip_angle))
 	turn(chain.y, Vector3(knee_angle, 0, 0))
-	turn(chain.z, Vector3(-hip_angle - knee_angle + pitch, 0, 0))
+	set_bone_pose_rotation(chain.z, Quaternion(Vector3.RIGHT, -hip_angle - knee_angle + pitch) * Quaternion(Vector3.UP, -yaw))
 
 func turn(index: int, angles: Vector3) -> void:
 	set_bone_pose_rotation(index, Quaternion.from_euler(angles))

@@ -68,8 +68,11 @@ func run() -> void:
 	check(revisited != null and revisited != lume and revisited.position.is_equal_approx(dusk_lume),
 		"lume retorna em estado determinístico, independente da posição e do histórico do cliente")
 	weather.update_view("awakening_valley", Vector3.ZERO, 605.0, 0.016)
+	check(atmosphere.environment != initial and not weather.get_node("FaunaETurno").visible,
+		"o Vale tem iluminação própria sem fauna da floresta")
+	weather.update_view("unknown", Vector3.ZERO, 605.0, 0.016)
 	check(atmosphere.environment == initial and is_equal_approx(sun.light_energy, 0.88) and sun.light_color == Color("#ffd1a2"),
-		"saída restaura a atmosfera do Vale")
+		"saída restaura a atmosfera original")
 	check(weather.get_child_count() == 0 and weather.wind_strength == 0.0, "saída libera os nós e o vento local")
 	weather.free()
 	atmosphere.free()

@@ -412,7 +412,7 @@ func update_hotbar() -> void:
 		cooldowns[index].value = clampf(remaining / total_cooldown * 100.0, 0.0, 100.0)
 		var class_index := class_ids.find(str(state.get("class", "")))
 		if class_index >= 0:
-			slot.icon = Icons.icon(str(ability.get("id", "")), CLASS_ICONS[class_index])
+			slot.icon = Icons.icon(str(ability.get("id", "")), CLASS_ICONS[class_index % CLASS_ICONS.size()])
 			slot.expand_icon = true
 			slot.add_theme_constant_override("icon_max_width", 21)
 		var readiness := "%.1f s" % remaining if remaining > 0.02 else ""

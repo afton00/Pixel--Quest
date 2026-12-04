@@ -24,14 +24,21 @@ const Session = preload("res://networking/session.gd")
 const CameraRig = preload("res://client/follow_camera.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const PixelRender = preload("res://art/pixel_render.gd")
+const AudioFX = preload("res://art/combat_audio.gd")
 const AdvancedFX = preload("res://art/advanced_combat_fx.gd")
 const StageCombat = preload("res://networking/stage_combat.gd")
 const World = preload("res://world/exploration.gd")
+const Landmarks = preload("res://world/ambience/landmarks.gd")
+const Work = preload("res://world/professions/catalog.gd")
+const WorkshopPanel = preload("res://ui/components/workshop_panel.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Weather = preload("res://world/regional_weather.gd")
 const PixelFX = preload("res://art/combat_fx.gd")
 const Transfer = preload("res://ui/loading/scene_transfer.gd")
 const Preferences = preload("res://ui/settings/preferences.gd")
+const Explorer = preload("res://characters/explorer.gd")
+const AnimationDemo = preload("res://tools/animation_laboratory/demo.gd")
+const DemoProgress = preload("res://tools/animation_laboratory/demo_progress.gd")
 const HUD = preload("res://ui/hud.gd")
 
 var saga_stations: SagaStations
@@ -43,14 +50,26 @@ var camera: CameraRig
 var hud: HUD
 var pixel_render: PixelRender
 var last_health: int = 100
+var _shown_bag: Dictionary = {}
+var _shown_achievements: Dictionary = {}
+var _shown_level := 1
+var _previous_player_position := Vector3.INF
 var last_guard: bool = false
 var irrigation: Irrigation
 var quest_stage: int = 0
 var departing: bool = false
 var save_dir_override: String = ""
+var animation_demo: AnimationDemo
+var workshop_panel: WorkshopPanel
+var _landmarks: Landmarks
+var _landmark_region := ""
 var regional_weather: Weather
 var _city_view: Settlement
 var _forest_wind: float = -1.0
+var _scenic_region := ""
+var _scenic_targets: Dictionary[int, int] = {}
+var _noted_archive := false
+var _cinematic_preference := true
 
 func _ready() -> void:
 	var from_menu := get_tree().has_meta("nexoria_profile")
@@ -88,6 +107,9 @@ func _ready() -> void:
 	if get_tree().has_meta("nexoria_remote"):
 		remote_url = get_tree().get_meta("nexoria_remote")
 		get_tree().remove_meta("nexoria_remote")
+	var demonstration := mode == Session.Mode.SOLO and get_tree().has_meta("nexoria_animation_demo")
+	if get_tree().has_meta("nexoria_animation_demo"):
+		get_tree().remove_meta("nexoria_animation_demo")
 	var dedicated := mode == Session.Mode.SERVER
 	var region_runtime := RegionRuntime.new(Regions, self, not dedicated)
 	if region_runtime.mount_initial() != OK:
@@ -101,6 +123,8 @@ func _ready() -> void:
 	session.region_runtime = region_runtime
 	session.name = "Session"
 	session.save_dir_override = save_dir_override
+	if demonstration:
+		session.progress.repository = DemoProgress.new()
 	session.remote_url = remote_url
 	session.tls_certificate = tls_certificate
 	session.tls_key = tls_key
@@ -132,6 +156,14 @@ func _ready() -> void:
 		hud = HUD.new()
 		add_child(hud)
 		hud.set_visual_settings(pixel_render.profile, pixel_render.dithering)
+		workshop_panel = WorkshopPanel.new()
+		workshop_panel.name = "BancadaDeOficios"
+		hud.shade.add_child(workshop_panel)
+		workshop_panel.hide()
+		workshop_panel.command.connect(func(action: int, index: int) -> void: session.exp_action(action, index))
+		workshop_panel.close_requested.connect(hud.close_overlay)
+		session.bag_changed.connect(workshop_panel.refresh)
+		session.bag_changed.connect(_show_inventory_change)
 		hud.saga_panel.visibility_changed.connect(func() -> void:
 			if not hud.saga_panel.visible:
 				saga_cinematic.stop())
@@ -188,6 +220,10 @@ func _ready() -> void:
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 	var result := session.start(mode, port, not dedicated)
+	if result == OK and demonstration:
+		animation_demo = AnimationDemo.new()
+		add_child(animation_demo)
+		animation_demo.start(self)
 	if result != OK:
 		printerr("Nexoria: falha ao iniciar modo %s na porta %d (%s)" % [mode, port, error_string(result)])
 		if dedicated:
@@ -269,6 +305,9 @@ func _physics_process(delta: float) -> void:
 	var actor := session.own_player()
 	if actor == null:
 		return
+	camera.motion_effects = hud.preferences.combat_motion
+	_cinematic_preference = hud.preferences.motion
+	actor.secondary_motion = [.47, .83, 1.0][pixel_render.profile] if hud.preferences.combat_fx else .35
 	var modal := hud.shade.visible
 	var direction := Vector2.ZERO
 	if not modal:
@@ -282,6 +321,13 @@ func _physics_process(delta: float) -> void:
 	if actor.guarding and not last_guard:
 		PixelFX.emit_at(self, actor.position + Vector3.UP * .16, &"escudo", 1.78, .36)
 	last_guard = actor.guarding
+	var level := 1 + floori(actor.experience / 100.0)
+	if level > _shown_level:
+		_presentation_effect(actor, "level", "legendary", "NÍVEL %d" % level)
+	_shown_level = level
+	if _previous_player_position.is_finite() and _previous_player_position.distance_squared_to(actor.position) > 16.0 * 16.0:
+		_presentation_effect(actor, "arrive", "uncommon")
+	_previous_player_position = actor.position
 	hud.show_actor(actor, camera)
 	var instance := _player_dungeon()
 	if instance != null and DungeonPlan.slot_at(actor.position) == instance.slot:
@@ -290,6 +336,7 @@ func _physics_process(delta: float) -> void:
 	hud.map_view.dungeon_slot = -1
 	camera.encounter_zoom = 0.0
 	var region := Regions.region_at(actor.position)
+	_update_travel_scene(actor, region)
 	session.population.target_observer = actor.position
 	var in_forest := region.id == World.FOREST
 	var in_cistern := region.id == "tide_cistern"
@@ -317,11 +364,15 @@ func _physics_process(delta: float) -> void:
 		if session.mode == Session.Mode.SOLO and session.resident_clock.is_valid():
 			epoch = float(session.resident_clock.call())
 		climate = Weather.sample_urban(region.city, epoch)
+		if is_instance_valid(_city_view):
+			_city_view.animate_at(actor.position, climate.hour, pixel_render.profile, hud.preferences.motion, delta)
 		if region.city.room_at(actor.position) >= 0:
 			weather_region = ""
 	if in_forest or frontier != null or region.city != null:
 		world.update_biome(false)
 	update_regional_weather(weather_region, actor.position, epoch, delta, climate if not weather_region.is_empty() else {})
+	var visible_epoch := animation_demo.clock if animation_demo != null and animation_demo.clock >= .0 else epoch
+	_update_landmarks(region, actor.position, visible_epoch, delta)
 	world.update_biome(in_cistern)
 	if world.valley_scenery != null:
 		world.valley_scenery.visible = not in_cistern and not in_academy and (region.city == null or
@@ -371,6 +422,13 @@ func _update_city_view(region: Resource, at: Vector3) -> void:
 		city.show_at(at)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if camera != null and event.is_action_pressed("ui_cancel"):
+		camera.dismiss_intro()
+		if saga_cinematic != null and saga_cinematic.active():
+			saga_cinematic.stop()
+			if not hud.shade.visible:
+				get_viewport().set_input_as_handled()
+				return
 	if hud == null:
 		return
 	if event.is_action_pressed("combat_book"):
@@ -485,6 +543,10 @@ func update_world_irrigation() -> void:
 	world.set_bells_visible(session.mode == Session.Mode.CLIENT and session.archive_open)
 
 func on_player_change(body: CharacterBody3D) -> void:
+	_shown_bag = body.bag.encode() if body != null else {}
+	_shown_achievements = body.exploration.duplicate() if body != null else {}
+	_shown_level = 1 + floori(body.experience / 100.0) if body != null else 1
+	_previous_player_position = Vector3.INF
 	if body == null:
 		session.population.target_observer = Vector3.INF
 		hud.close_overlay()
@@ -498,8 +560,54 @@ func on_player_change(body: CharacterBody3D) -> void:
 		var fingerprint := key.sha256_text() if not key.is_empty() else String(session.profile.alias).sha256_text()
 		hud.academy_journal.account(fingerprint)
 
+func _show_inventory_change() -> void:
+	var actor := session.own_player()
+	if actor == null:
+		return
+	var current := actor.bag.encode()
+	var gained := ""
+	var used := ""
+	var worn := ""
+	if not _shown_bag.is_empty():
+		for slot: String in current.equipment:
+			if current.equipment[slot] != _shown_bag.equipment.get(slot, ""):
+				worn = current.equipment[slot]
+				break
+		for id: String in current.stacks:
+			if int(current.stacks[id]) > int(_shown_bag.stacks.get(id, 0)):
+				gained = id
+				if actor.bag.item_definition(id).rarity == "rare":
+					break
+		for id: String in _shown_bag.stacks:
+			if int(current.stacks.get(id, 0)) < int(_shown_bag.stacks[id]) and actor.bag.item_definition(id).category == "consumable":
+				used = id
+				break
+	_shown_bag = current
+	for id: String in actor.exploration:
+		if id.begins_with("achievement_") and not _shown_achievements.has(id):
+			_shown_achievements[id] = actor.exploration[id]
+			_presentation_effect(actor, "achievement", "rare", "CONQUISTA DESBLOQUEADA")
+			return
+	var item_id := worn if not worn.is_empty() else gained if not gained.is_empty() else used
+	if not item_id.is_empty():
+		var event := "equip" if not worn.is_empty() else "reward" if not gained.is_empty() else "consume"
+		_presentation_effect(actor, event, actor.bag.item_definition(item_id).rarity)
+
+func _presentation_effect(actor: CharacterBody3D, event: String, rarity: String, label_text: String = "") -> void:
+	var density: float = [.44, .75, 1.0][pixel_render.profile] if hud.preferences.combat_fx else .30
+	AdvancedFX.show(self, {"kind": event, "at": actor.global_position, "rarity": rarity, "label": label_text}, density)
+
 func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float, climate: Dictionary = {}) -> void:
+	if animation_demo != null and animation_demo.clock >= 0.0:
+		epoch = animation_demo.clock
+		if not climate.is_empty():
+			climate = climate.duplicate()
+			climate.hour = Weather.sample(epoch).hour
+	regional_weather.visual_quality = pixel_render.profile
+	regional_weather.lightning_allowed = hud.preferences.combat_fx
 	regional_weather.update_view(region_id, focus, epoch, delta, climate)
+	for actor: Explorer in session.players.values():
+		actor.visual_wind = regional_weather.wind_strength
 	var habitat := session.region_runtime.get_scene(region_id)
 	if is_instance_valid(habitat) and habitat.has_method("atmosphere"):
 		habitat.call("atmosphere", focus, epoch, Weather.sample_for(region_id, epoch, focus.y))
@@ -631,6 +739,13 @@ func companion_positions(own: CharacterBody3D) -> Array[Vector3]:
 func update_target(actor: CharacterBody3D, in_cistern: bool) -> void:
 	var boss := session.expedition.boss
 	if in_cistern and boss.active:
+		var phase := 1 if boss.health <= boss.MAX_HEALTH * .5 else 0
+		var key := boss.get_instance_id()
+		if boss.health > 0 and boss.position.distance_squared_to(actor.position) < 42.0 and session.mode == Session.Mode.SOLO:
+			var old := int(_scenic_targets.get(key, -1))
+			if old != phase:
+				_scenic_targets[key] = phase
+				_show_story_cut("boss" if old < 0 else "transformation", boss.position, "Guardião das Marés", boss)
 		var alert := " · Evite a corrente!" if boss.cross_attack else " · Afaste-se do pulso!"
 		hud.show_target("warden", "Guardião das Marés", boss.health, boss.MAX_HEALTH,
 			"Fase %d%s" % [2 if boss.health <= boss.MAX_HEALTH * .5 else 1, alert if boss.windup else ""])
@@ -663,9 +778,29 @@ func chat(index: int) -> void:
 			session.quick_phrase(index)
 
 func show_advanced_effect(event: Dictionary) -> void:
-	if event.get("kind") == "actor_pose":
+	var kind := String(event.get("kind", ""))
+	if kind == "actor_pose":
 		return
-	AdvancedFX.show(self, event)
+	var source: Explorer = session.players.get(event.get("peer", 0))
+	var shown := event
+	var at: Vector3 = event.get("at", Vector3.ZERO)
+	if kind == "launch" and source != null and event.has("flight"):
+		shown = event.duplicate()
+		shown.at = source.projectile_origin(at)
+	var own := session.own_player()
+	var vivid := bool(hud.preferences.combat_fx)
+	var density := float([.44, .75, 1.0][pixel_render.profile]) if vivid else .30
+	if source != null and vivid and pixel_render.profile > 0 and kind in ["swing", "riposte"]:
+		var palette: Array = AdvancedFX.ELEMENTS.get(event.get("element", "physical"), AdvancedFX.ELEMENTS.physical)
+		source.show_weapon_trail(palette[1])
+	if own != null and vivid and hud.preferences.motion and kind in ["critical", "parry"]:
+		if source == own or own.global_position.distance_squared_to(at) < .65:
+			own.pause_visual(.060 if kind == "critical" else .038)
+	AdvancedFX.show(self, shown, density)
+	AudioFX.play(self, kind, at)
+	if own != null and ((source == own and kind in ["parry", "critical", "block"]) or
+			(kind == "critical" and own.global_position.distance_squared_to(at) < 4.0)):
+		camera.impact(.075 if kind == "critical" else .042)
 	if session.hero_available():
 		return
 	var actor: CharacterBody3D = session.players.get(event.get("peer", 0))
@@ -706,6 +841,12 @@ func campaign_interaction(actor: CharacterBody3D, activate: bool) -> String:
 		if portal >= 0:
 			return exp_prompt(activate, Dungeons.LOBBY, portal, DungeonPlan.TITLES[portal])
 	var region := Regions.region_at(at)
+	var station := Work.station_for(region)
+	if station.is_finite() and at.distance_squared_to(station) <= Work.REACH * Work.REACH:
+		if activate:
+			workshop_panel.present(actor, region.id)
+			hud.open_overlay(workshop_panel)
+		return "[ E ] Casa dos Ofícios"
 	if session.campaign_available():
 		var site := Saga.nearby(actor, session.mode == Session.Mode.CLIENT, hud.mission_book.tracking)
 		if not site.is_empty():
@@ -820,6 +961,10 @@ func academy_interaction(actor: CharacterBody3D, region: String, activate: bool)
 	if region == AcademyMap.ID:
 		if AcademyMap.close(at, AcademyMap.RETURN_POST):
 			return exp_prompt(activate, Academy.TRAVEL, AcademyMap.RETURN_ROUTE, "Regressar ao Vale")
+		if AcademyMap.close(at, AcademyMap.PHENOMENA):
+			if activate:
+				hud.open_overlay(hud.phenomena_panel)
+			return "[ E ] Explorar a Bancada de fenômenos"
 		if AcademyMap.close(at, AcademyMap.BOARD) or AcademyMap.close(at, AcademyMap.LIBRARY):
 			if activate:
 				hud.show_academy_journal()
@@ -853,11 +998,18 @@ func show_saga_page(page: Dictionary) -> void:
 		hud.open_overlay(hud.saga_panel)
 		if page.scene and hud.preferences.motion:
 			hud.saga_panel.offset_top = -46.0
-			saga_cinematic.play(camera, page.point, actor)
+			var subject := saga_stations.scene_subject(page.code)
+			if saga_stations.uses_valley_guide(page.speaker, page.point) and is_instance_valid(world.guide_model):
+				subject = world.guide_model
+				world.greet()
+			saga_cinematic.play_page(camera, page, actor, subject, false)
 		else:
 			hud.saga_panel.offset_top = -230.0
+	var result_model: Node3D
 	if page.has("readings") or page.get("advanced", false):
-		saga_stations.show_result(page, hud.preferences.motion)
+		result_model = saga_stations.show_result(page, hud.preferences.motion)
+	if page.get("advanced", false) and hud.preferences.motion and session.mode == Session.Mode.SOLO:
+		saga_cinematic.play_page(camera, page, actor, result_model, true)
 	if page.get("advanced", false):
 		if page.get("completed", false):
 			var next := Saga.select_main(actor)
@@ -871,7 +1023,9 @@ func _player_dungeon() -> Dungeons.Run:
 	return session.dungeons.replica if session.mode == Session.Mode.CLIENT else session.dungeons.run_for(1)
 
 func _show_dungeon(actor: CharacterBody3D, instance: Dungeons.Run, delta: float) -> void:
-	update_regional_weather("", actor.position, session.world_epoch(), delta)
+	if is_instance_valid(_landmarks):
+		_landmarks.hide()
+	update_regional_weather("dungeon", actor.position, session.world_epoch(), delta)
 	if world.valley_scenery != null:
 		world.valley_scenery.visible = false
 	campaign.show_region(false)
@@ -889,7 +1043,46 @@ func _show_dungeon(actor: CharacterBody3D, instance: Dungeons.Run, delta: float)
 	_show_creature_target(target)
 
 func _show_creature_target(target: Dungeons.Enemy) -> void:
+	if session.mode == Session.Mode.SOLO and target.species.rank in ["boss", "mini"] and _cinematic_preference:
+		var actor := session.own_player()
+		var id := target.get_instance_id()
+		if target.global_position.distance_squared_to(actor.global_position) < 42.0:
+			var old := int(_scenic_targets.get(id, -1))
+			if old != target.phase:
+				_scenic_targets[id] = target.phase
+				var event := "transformation" if old >= 0 else "boss" if target.species.rank == "boss" else "miniboss"
+				_show_story_cut(event, target.global_position, target.species.title, target)
 	var text := "Núcleo protegido" if target.warded else "Fase %d" % (target.phase + 1) if target.species.rank == "boss" else ""
 	if target.state == Dungeons.Enemy.State.WINDUP:
 		text = String(target.pattern.get("label", "Golpe iminente"))
 	hud.show_target(target.species.id, target.species.title, target.health, target.species.vitality, text)
+
+func _update_travel_scene(actor: CharacterBody3D, region: Resource) -> void:
+	if animation_demo != null or session.mode != Session.Mode.SOLO or not _cinematic_preference:
+		return
+	if region.id != _scenic_region:
+		var event := "intro" if _scenic_region.is_empty() else "city" if region.city != null else "region"
+		_scenic_region = region.id
+		_show_story_cut(event, actor.global_position, region.title, actor)
+	if session.archive_open and not _noted_archive:
+		_noted_archive = true
+		_show_story_cut("major_event", actor.global_position, "O canal volta a mover a comporta.", actor)
+
+func _show_story_cut(event: String, at: Vector3, title: String, subject: Node3D = null) -> void:
+	if not camera.is_inside_tree() or not _cinematic_preference or (hud.shade.visible and not hud.saga_panel.visible):
+		return
+	if DisplayServer.get_name() == "headless":
+		return
+	saga_cinematic.play_scene(camera, at, event, title, session.own_player(), subject)
+
+func _update_landmarks(region: Resource, at: Vector3, epoch: float, delta: float) -> void:
+	if _landmark_region != region.id:
+		_landmark_region = region.id
+		if is_instance_valid(_landmarks):
+			_landmarks.queue_free()
+		_landmarks = Landmarks.new()
+		_landmarks.name = "AmbienteRegional"
+		add_child(_landmarks)
+		_landmarks.build(region)
+	var indoors: bool = region.city != null and region.city.room_at(at) >= 0
+	_landmarks.update(at, epoch, regional_weather.wind_strength, pixel_render.profile, indoors, delta)

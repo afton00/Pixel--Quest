@@ -6,7 +6,9 @@ signal training_event(peer: int, event: String, measure: float)
 
 const InstanceEnemy = preload("res://combat/creatures/enemy.gd")
 const Explorer = preload("res://characters/explorer.gd")
+const Poses = preload("res://characters/animation/ability_poses.gd")
 const Ability = preload("res://characters/progression/ability.gd")
+const Weapons = preload("res://characters/equipment/weapon_families.gd")
 const Dummy = preload("res://combat/training_dummy.gd")
 const Sentinel = preload("res://combat/stone_sentinel.gd")
 const Warden = preload("res://combat/tide_warden.gd")
@@ -39,6 +41,9 @@ class Fighter:
 	var protector: Explorer
 	var protection_peer: int = 0
 	var shield_until: float = 0.0
+	var guard_broken_until: float = 0.0
+	var haste_until: float = 0.0
+	var haste: float = 0.0
 	var dash_attack: Strike
 	var dash_origin: Vector3
 
@@ -59,6 +64,7 @@ class Strike:
 	var guaranteed_crit: bool
 
 class Projectile:
+	var serial: int
 	var strike: Strike
 	var position: Vector3
 	var direction: Vector3
@@ -93,6 +99,7 @@ var _projectiles: Array[Projectile] = []
 var _fields: Array[Field] = []
 var _burns: Array[Burn] = []
 var _clock: float = 0.0
+var _flight_serial := 0
 var _dummy_windup: bool = false
 var _dummy_ready: float = 0.0
 
@@ -115,7 +122,8 @@ func tick(players: Dictionary, delta: float) -> void:
 		var state: Fighter = _fighters[actor]
 		if state.charge_start >= 0.0 and _clock - state.charge_start > MAX_CHARGE + 1.6:
 			state.charge_start = -1.0
-		actor.combat_move_factor = .6 if state.charge_start >= 0.0 else 1.0
+		var haste := 1.0 + state.haste if state.haste_until > _clock else 1.0
+		actor.combat_move_factor = haste * (.6 if state.charge_start >= 0.0 else 1.0)
 		_update_dash(actor, state)
 	for shot in _projectiles.duplicate():
 		if not _advance_projectile(shot, delta):
@@ -152,9 +160,12 @@ func cancel_owned(actor: Explorer) -> void:
 		state.counter = null
 		state.evade_until = 0.0
 		state.shield_until = 0.0
+		state.haste_until = 0.0
+		actor.combat_move_factor = 1.0
 		state.protected_until = 0.0
 	for shot in _projectiles.duplicate():
 		if shot.strike.actor == actor:
+			_stop_projectile(shot, shot.position)
 			_projectiles.erase(shot)
 	for field in _fields.duplicate():
 		if field.strike.actor == actor:
@@ -175,7 +186,7 @@ func active_effects(actor: Explorer) -> Dictionary:
 		return {}
 	var effects := {}
 	for pair: Array in [["Proteção", state.protected_until], ["Escudo", state.shield_until],
-			["Aparo", state.parry_until], ["Resposta", state.riposte_until], ["Esquiva", state.evade_until],
+			["Aceleração", state.haste_until], ["Aparo", state.parry_until], ["Resposta", state.riposte_until], ["Esquiva", state.evade_until],
 			["Contra-ataque", state.counter_until]]:
 		if pair[1] > _clock:
 			effects[pair[0]] = pair[1] - _clock
@@ -197,8 +208,19 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 	var heading := actor.heading
 	_cast_pose(strike)
 	match strike.mechanic:
-		"melee":
-			_swing(strike, 0.30, 2)
+		"melee", "thrust":
+			_swing(strike, .86 if strike.mechanic == "thrust" else .30, 1 if strike.mechanic == "thrust" else 2)
+		"heal":
+			_protect_party(strike, origin, true)
+		"haste":
+			_haste(strike, origin)
+		"flurry":
+			_show("zone", strike, origin)
+			_field(strike, origin, strike.duration / strike.count, strike.count, .03)
+		"turret", "stasis":
+			var placement := _aim_point(actor, strike.reach)
+			_show("summon" if strike.mechanic == "turret" else "zone", strike, placement)
+			_field(strike, placement, strike.duration / strike.count, strike.count, .10)
 		"shield":
 			state.shield_until = _clock + strike.duration
 			_swing(strike, .68, 1)
@@ -274,20 +296,24 @@ func basic(actor: Explorer, peer: int) -> bool:
 	var step := state.combo % 3 + 1 if _clock < state.combo_until else 1
 	var riposte := _clock < state.riposte_until
 	state.riposte_until = 0.0
-	actor.attack_cooldown = skill.cooldown * (1.24 if step == 3 else .92)
+	var weapon := actor.equipped_weapon()
+	var profile: Array = Weapons.ROWS.get(weapon, [])
+	var cadence := skill.cooldown if profile.is_empty() else float(profile[4])
+	actor.attack_cooldown = cadence * (1.24 if step == 3 else .92)
 	strike.damage = roundi(strike.damage * (1.65 if riposte else 1.0 + (step - 1) * .16))
 	strike.guaranteed_crit = riposte or step == 3
 	strike.mechanic = "riposte" if riposte else "basic"
 	var basic_pose := "golpe"
 	if strike.speed > 0.0:
 		basic_pose = _projectile_pose(actor)
-	_pose(actor, peer, "contra" if riposte else basic_pose, CONTACT_PHASE, step)
+	_pose(actor, peer, "contra" if riposte else basic_pose, CONTACT_PHASE, step, _weapon_pose(actor) if not riposte else &"")
 	if strike.speed > 0.0:
 		state.combo = step
 		state.combo_until = _clock + 1.4
 		_launch(strike, actor.heading)
 		return true
-	var hit := _swing(strike, .40, 1)
+	var pattern := Weapons.pattern(_combat_weapon(actor))
+	var hit := _swing(strike, .81 if pattern in ["thrust", "pike"] else .40, 2 if pattern in ["heavy", "chop", "dual", "slam", "sweep"] else 1)
 	if hit:
 		state.combo = step
 		state.combo_until = _clock + 1.4
@@ -326,7 +352,7 @@ func release_charge(actor: Explorer, peer: int) -> bool:
 	strike.damage = roundi(strike.damage * lerpf(1.06, 2.15, fraction))
 	strike.mechanic = "charged_attack"
 	strike.strength = fraction
-	_pose(actor, peer, "carregado", CONTACT_PHASE)
+	_pose(actor, peer, "carregado", CONTACT_PHASE, 1, _weapon_pose(actor))
 	if strike.speed > 0.0:
 		strike.reach *= lerpf(.7, 1.4, fraction)
 		strike.speed *= 1.15
@@ -406,16 +432,30 @@ func _skill_strike(actor: Explorer, peer: int, ability: Ability) -> Strike:
 	strike.strength = actor.progression.ability_value(ability.id, "strength")
 	strike.speed = actor.progression.ability_value(ability.id, "speed")
 	strike.count = maxi(1, roundi(actor.progression.ability_value(ability.id, "count")))
+	if ability.id == "basic_attack" and not actor.equipped_weapon().is_empty():
+		var profile: Array = Weapons.ROWS[actor.equipped_weapon()]
+		strike.reach = float(profile[3])
+		strike.damage = roundi(strike.damage * float(profile[5]))
+		strike.speed = float(profile[6])
 	return strike
 
+func _combat_weapon(actor: Explorer) -> String:
+	var equipped := actor.equipped_weapon()
+	return actor.progression.definition.default_weapon if equipped.is_empty() else equipped
+
 func _projectile_pose(actor: Explorer) -> String:
-	return "arco" if actor.progression.definition.id == "explorer" else "selo"
+	return "arco" if _combat_weapon(actor) in ["bow", "crossbow"] else "selo"
+
+func _weapon_pose(actor: Explorer) -> StringName:
+	if actor.equipped_weapon().is_empty() and not Weapons.COSTUMES.has(actor.progression.definition.id):
+		return &""
+	return StringName(Weapons.pattern(_combat_weapon(actor)))
 
 func _cast_pose(strike: Strike) -> void:
 	var pose := "selo"
 	var phase := CONTACT_PHASE
 	match strike.mechanic:
-		"melee", "quake":
+		"melee", "quake", "flurry", "thrust":
 			pose = "golpe"
 		"shield":
 			pose = "bloqueio"
@@ -436,19 +476,40 @@ func _cast_pose(strike: Strike) -> void:
 		"trap":
 			pose = "interagir"
 			phase = .0
-	_pose(strike.actor, strike.peer, pose, phase)
+	var variant: StringName = Poses.BY_MECHANIC.get(strike.mechanic, &"")
+	match strike.mechanic:
+		"thrust": variant = &"thrust"
+		"heal": variant = &"life"
+		"haste", "stasis": variant = &"time"
+		"turret": variant = &"deploy"
+		"flurry": variant = &"dual"
+		"melee", "projectile", "pierce", "bolt":
+			if Weapons.COSTUMES.has(strike.actor.progression.definition.id):
+				variant = _weapon_pose(strike.actor)
+	_pose(strike.actor, strike.peer, pose, phase, 1, variant)
 
-func _pose(actor: Explorer, peer: int, pose: String, phase: float = .0, combo: int = 1) -> void:
+func _pose(actor: Explorer, peer: int, pose: String, phase: float = .0, combo: int = 1,
+		variant: StringName = &"", reaction_side: float = 1.0) -> void:
 	if peer > 0:
-		effect.emit({"kind": "actor_pose", "peer": peer, "at": actor.global_position,
-			"pose": pose, "phase": phase, "combo": combo})
+		var cue := {"kind": "actor_pose", "peer": peer, "at": actor.global_position,
+			"pose": pose, "phase": phase, "combo": combo}
+		if variant != &"":
+			cue["variant"] = variant
+		if pose in ["dano", "dano_costas"]:
+			cue["side"] = reaction_side
+		effect.emit(cue)
 
-func _show(kind: String, strike: Strike, at: Vector3, to: Vector3 = Vector3.INF, amount: int = 0) -> void:
+func _show(kind: String, strike: Strike, at: Vector3, to: Vector3 = Vector3.INF, amount: int = 0,
+		flight: int = 0, surface: String = "") -> void:
 	var event := {"kind": kind, "at": at, "element": strike.element, "mechanic": strike.mechanic,
 		"peer": strike.peer, "amount": amount, "status": strike.status, "duration": strike.duration,
 		"radius": strike.radius, "speed": strike.speed}
 	if to.is_finite():
 		event["to"] = to
+	if flight > 0:
+		event["flight"] = flight
+	if not surface.is_empty():
+		event["surface"] = surface
 	effect.emit(event)
 
 func _targets(at: Vector3) -> Array[Node3D]:
@@ -557,7 +618,11 @@ func _damage(strike: Strike, target: Node3D, periodic: bool = false) -> int:
 	var dealt: int = before - target.health
 	if target is Sentinel and target.health > 0:
 		target.add_threat(strike.actor, dealt * 1.25)
-	_show("critical" if critical else "impact", strike, target.global_position, Vector3.INF, dealt)
+	var surface := "wood" if target == dummy else "stone"
+	if target is InstanceEnemy:
+		surface = "metal" if target.species.body in ["mole", "automaton", "guardian"] else (
+			"crystal" if target.species.body in ["resonator", "chorus", "astral", "arcane", "elemental"] else "stone")
+	_show("critical" if critical else "impact", strike, target.global_position, Vector3.INF, dealt, 0, surface)
 	if critical and target == dummy and not periodic:
 		training_event.emit(strike.peer, "critical", dealt)
 		training_sample.emit(strike.peer, "critical", base, base_critical)
@@ -624,6 +689,8 @@ func _update_burn(burn: Burn) -> bool:
 
 func _launch(strike: Strike, direction: Vector3, practice: bool = false) -> void:
 	var shot := Projectile.new()
+	_flight_serial += 1
+	shot.serial = _flight_serial
 	shot.strike = strike
 	shot.position = strike.actor.global_position
 	shot.direction = _flat(direction).normalized()
@@ -631,11 +698,12 @@ func _launch(strike: Strike, direction: Vector3, practice: bool = false) -> void
 	shot.practice = practice
 	_projectiles.append(shot)
 	var drawn_at := shot.position + Vector3.UP * IMPACT_HEIGHT
-	_show("launch", strike, drawn_at, drawn_at + shot.direction * shot.remaining)
+	_show("launch", strike, drawn_at, drawn_at + shot.direction * shot.remaining, 0, shot.serial)
 
 func _advance_projectile(shot: Projectile, delta: float) -> bool:
 	var strike := shot.strike
 	if not _alive(strike.actor):
+		_stop_projectile(shot, shot.position)
 		return false
 	var distance := minf(shot.remaining, strike.speed * delta)
 	var world_limit := _world_sweep(shot.position, shot.direction * distance)
@@ -668,16 +736,21 @@ func _advance_projectile(shot: Projectile, delta: float) -> bool:
 			if shot.practice:
 				training_sample.emit(strike.peer, "projectile_hit", flown, flown / strike.speed)
 		if strike.mechanic != "pierce" or shot.contacts.size() >= strike.count:
+			_stop_projectile(shot, shot.position + shot.direction * float(contact.distance))
 			return false
 	shot.position += shot.direction * step_limit
 	shot.traveled += step_limit
 	shot.remaining -= step_limit
 	if world_limit < 1.0 or shot.remaining <= .001:
 		_show("impact", strike, shot.position)
+		_stop_projectile(shot, shot.position)
 		if shot.practice:
 			training_sample.emit(strike.peer, "projectile_miss", shot.traveled, shot.traveled / strike.speed)
 		return false
 	return true
+
+func _stop_projectile(shot: Projectile, point: Vector3) -> void:
+	_show("projectile_end", shot.strike, point + Vector3.UP * IMPACT_HEIGHT, Vector3.INF, 0, shot.serial)
 
 func _world_sweep(start: Vector3, displacement: Vector3) -> float:
 	var shape := SphereShape3D.new()
@@ -755,9 +828,12 @@ func _update_field(field: Field) -> bool:
 				_protect_party(strike, field.origin, true)
 			"wall":
 				_wall_pulse(field)
-			"storm":
-				_show("impact", strike, field.origin)
-				_area(strike, field.origin, strike.radius)
+			"storm", "stasis", "flurry":
+				var center := strike.actor.global_position if strike.mechanic == "flurry" else field.origin
+				_show("impact", strike, center)
+				_area(strike, center, strike.radius)
+			"turret":
+				_turret_pulse(field)
 			"volley":
 				var across := field.heading.cross(Vector3.UP)
 				for row in range(-1, 2):
@@ -767,6 +843,31 @@ func _update_field(field: Field) -> bool:
 		field.next_pulse += field.interval
 		field.pulses -= 1
 	return _clock < field.expires and field.pulses > 0
+
+func _turret_pulse(field: Field) -> void:
+	var nearest: Node3D
+	var best := field.strike.radius * field.strike.radius
+	for target in _targets(field.origin):
+		var distance := target.global_position.distance_squared_to(field.origin)
+		if distance <= best and _sight(field.origin, target.global_position):
+			best = distance
+			nearest = target
+	if nearest == null:
+		return
+	_show("launch", field.strike, field.origin + Vector3.UP * .59, nearest.global_position + Vector3.UP * .76)
+	_damage(field.strike, nearest)
+
+func _haste(strike: Strike, center: Vector3) -> void:
+	var candidates := _players.values()
+	if strike.actor not in candidates:
+		candidates.append(strike.actor)
+	for actor: Explorer in candidates:
+		if _alive(actor) and _reaches(center, actor, strike.radius) and _sight(center, actor.global_position):
+			var state := _fighter(actor)
+			if state.haste_until <= _clock or strike.strength >= state.haste:
+				state.haste = clampf(strike.strength, 0.0, .30)
+				state.haste_until = _clock + strike.duration
+				_show("buff", strike, actor.global_position)
 
 func _wall_pulse(field: Field) -> void:
 	var edge := field.heading.cross(Vector3.UP)
@@ -863,7 +964,7 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 			if legacy_amount < raw_damage:
 				_credit_protection(actor, state)
 		actor.take_damage(legacy_amount)
-		_hit_pose(actor, peer, before)
+		_hit_pose(actor, peer, before, source)
 		return
 	var attack := Strike.new()
 	attack.actor = actor
@@ -897,7 +998,12 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 		_show("riposte", counter, actor.global_position, source.global_position)
 		_damage(counter, source)
 	var shield := front and _clock < state.shield_until
-	var guarded := front and (actor.guarding or shield) and _spend(actor, "energy", 6.0 if shield else 10.0)
+	var attempted := front and (actor.guarding or shield) and _clock >= state.guard_broken_until
+	var guarded := attempted and _spend(actor, "energy", 6.0 if shield else 10.0)
+	var broken := attempted and not guarded
+	if broken:
+		state.guard_broken_until = _clock + .46
+		_show("guard_break", attack, actor.global_position, source.global_position)
 	if guarded:
 		damage *= (1.0 - clampf(actor.progression.attribute("block_strength", .70), 0.0, .95)) * (.7 if shield else 1.0)
 		_show("block", attack, actor.global_position, source.global_position)
@@ -909,18 +1015,22 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 		_pose(actor, peer, "contra", CONTACT_PHASE)
 	elif guarded:
 		_pose(actor, peer, "bloqueio", CONTACT_PHASE)
+	elif broken:
+		_pose(actor, peer, "guarda_quebrada", CONTACT_PHASE)
 	else:
-		_hit_pose(actor, peer, before)
+		_hit_pose(actor, peer, before, source)
 	if source == dummy:
 		training_sample.emit(attack.peer, "guard" if guarded else "telegraph_hit", raw_damage, applied)
 
-func _hit_pose(actor: Explorer, peer: int, before: int) -> void:
+func _hit_pose(actor: Explorer, peer: int, before: int, source: Node3D) -> void:
 	if actor.health <= 0:
 		_pose(actor, peer, "derrota")
 	elif before - actor.health >= 26:
 		_pose(actor, peer, "atordoado")
 	else:
-		_pose(actor, peer, "dano")
+		var direction := _flat(source.global_position - actor.global_position).normalized()
+		var pose := "dano_costas" if actor.heading.dot(direction) < -.55 else "dano"
+		_pose(actor, peer, pose, .0, 1, &"", actor.heading.cross(Vector3.UP).dot(direction))
 
 func _credit_protection(actor: Explorer, state: Fighter) -> void:
 	if _alive(state.protector) and state.protector != actor:

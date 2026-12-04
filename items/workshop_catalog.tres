@@ -1,0 +1,250 @@
+[gd_resource type="Resource" load_steps=35 format=3]
+
+[ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://items/item_definition.gd" id="2"]
+
+[sub_resource type="Resource" id="work_ore"]
+script = ExtResource("2")
+id = "work_ore"
+title = "Minério de Bancada"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_crop"]
+script = ExtResource("2")
+id = "work_crop"
+title = "Colheita do Vale"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_fish"]
+script = ExtResource("2")
+id = "work_fish"
+title = "Peixe de Lagoa"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_wood"]
+script = ExtResource("2")
+id = "work_wood"
+title = "Madeira de Poda"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_frame"]
+script = ExtResource("2")
+id = "work_frame"
+title = "Moldura de Madeira"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_ingot"]
+script = ExtResource("2")
+id = "work_ingot"
+title = "Lingote da Vigília"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_joint"]
+script = ExtResource("2")
+id = "work_joint"
+title = "Encaixe Articulado"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_pigment"]
+script = ExtResource("2")
+id = "work_pigment"
+title = "Pigmento Fictício"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_gear"]
+script = ExtResource("2")
+id = "work_gear"
+title = "Engrenagem Calibrada"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_meal"]
+script = ExtResource("2")
+id = "work_meal"
+title = "Caldeirada do Vale"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_relic"]
+script = ExtResource("2")
+id = "work_relic"
+title = "Fragmento Escovado"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_survey"]
+script = ExtResource("2")
+id = "work_survey"
+title = "Croqui das Camadas"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_note"]
+script = ExtResource("2")
+id = "work_note"
+title = "Registro de Observação"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_cloth"]
+script = ExtResource("2")
+id = "work_cloth"
+title = "Tecido do Canal"
+category = "material"
+stack_limit = 99
+
+[sub_resource type="Resource" id="weapon_sword"]
+script = ExtResource("2")
+id = "weapon_sword"
+title = "Espada"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_greatsword"]
+script = ExtResource("2")
+id = "weapon_greatsword"
+title = "Espadão"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_dagger"]
+script = ExtResource("2")
+id = "weapon_dagger"
+title = "Adaga"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_rapier"]
+script = ExtResource("2")
+id = "weapon_rapier"
+title = "Florete"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_axe"]
+script = ExtResource("2")
+id = "weapon_axe"
+title = "Machado"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_hammer"]
+script = ExtResource("2")
+id = "weapon_hammer"
+title = "Martelo"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_spear"]
+script = ExtResource("2")
+id = "weapon_spear"
+title = "Lança"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_halberd"]
+script = ExtResource("2")
+id = "weapon_halberd"
+title = "Alabarda"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_shield"]
+script = ExtResource("2")
+id = "weapon_shield"
+title = "Escudo"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_dual"]
+script = ExtResource("2")
+id = "weapon_dual"
+title = "Lâminas duplas"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_relic"]
+script = ExtResource("2")
+id = "weapon_relic"
+title = "Relíquia de combate"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_bow"]
+script = ExtResource("2")
+id = "weapon_bow"
+title = "Arco"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_crossbow"]
+script = ExtResource("2")
+id = "weapon_crossbow"
+title = "Besta"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_throwing"]
+script = ExtResource("2")
+id = "weapon_throwing"
+title = "Bumerangue ritual"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_staff"]
+script = ExtResource("2")
+id = "weapon_staff"
+title = "Cajado"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_vial"]
+script = ExtResource("2")
+id = "weapon_vial"
+title = "Ampola"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_focus"]
+script = ExtResource("2")
+id = "weapon_focus"
+title = "Catalisador"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[sub_resource type="Resource" id="weapon_device"]
+script = ExtResource("2")
+id = "weapon_device"
+title = "Dispositivo tecnológico"
+category = "equipment"
+stack_limit = 1
+equipment_slot = "weapon"
+
+[resource]
+script = ExtResource("1")
+definitions = Array[ExtResource("2")]([SubResource("work_ore"), SubResource("work_crop"), SubResource("work_fish"), SubResource("work_wood"), SubResource("work_frame"), SubResource("work_ingot"), SubResource("work_joint"), SubResource("work_pigment"), SubResource("work_gear"), SubResource("work_meal"), SubResource("work_relic"), SubResource("work_survey"), SubResource("work_note"), SubResource("work_cloth"), SubResource("weapon_sword"), SubResource("weapon_greatsword"), SubResource("weapon_dagger"), SubResource("weapon_rapier"), SubResource("weapon_axe"), SubResource("weapon_hammer"), SubResource("weapon_spear"), SubResource("weapon_halberd"), SubResource("weapon_shield"), SubResource("weapon_dual"), SubResource("weapon_relic"), SubResource("weapon_bow"), SubResource("weapon_crossbow"), SubResource("weapon_throwing"), SubResource("weapon_staff"), SubResource("weapon_vial"), SubResource("weapon_focus"), SubResource("weapon_device")])

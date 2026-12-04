@@ -54,8 +54,7 @@ static func interaction(plan: Plan, at: Vector3) -> Dictionary:
 	return {}
 
 static func near_front(plan: Plan, at: Vector3, index: int) -> bool:
-	var relative := (at - plan.center - plan.lot_origin(index)).rotated(Vector3.UP, -plan.turn(index))
-	return relative.z >= plan.dimensions(index).z * .5 - .13 and near(at, plan.doorstep(index))
+	return plan.near_front(at, index)
 
 static func door_destination(plan: Plan, at: Vector3, index: int) -> Vector3:
 	if index not in range(plan.lots.size()) or not plan.has_interior(index):

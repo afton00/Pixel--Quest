@@ -4,9 +4,14 @@ const Build = preload("res://characters/progression/character_build.gd")
 const Journal = preload("res://quests/mission_journal.gd")
 const Bag = preload("res://items/bag.gd")
 const Rig = preload("res://characters/explorer_rig.gd")
+const WeaponTrail = preload("res://art/weapon_trail.gd")
+const WorkTools = preload("res://world/professions/tool_visuals.gd")
+const Weapons = preload("res://characters/equipment/weapon_families.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const HeroAssets = preload("res://characters/hero_assets.gd")
 const HeroMotion = preload("res://characters/animation/hero_motion.gd")
+const WeaponPoses = preload("res://characters/animation/weapon_poses.gd")
+const AbilityPoses = preload("res://characters/animation/ability_poses.gd")
 const TrailMount = preload("res://characters/trail_mount.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Profiles = preload("res://characters/profiles.gd")
@@ -57,11 +62,27 @@ var shield_socket: Node3D
 var weapon: MeshInstance3D
 var shield: MeshInstance3D
 var visual_class: String = ""
+var _replica_weapon := ""
+var _held_tool: Node3D
+var _saddle_blend := 0.0
 var actions: AnimationPlayer
 var pose_weight: float = 0.0
 var pose_combo: int = 1
+var pose_variant: StringName
+var visual_wind := 0.0
+var secondary_motion := 1.0
+var _gait_direction := Vector3.BACK
+var _pace_change := 0.0
+var _reaction := 0.0
+var _reaction_side := 1.0
 var _charge_fade_weight: float
 var _last_stride_at := Vector3.ZERO
+var _ground_heights := Vector2.ZERO
+var _foot_offsets := Vector2.ZERO
+var _fall_time := 0.0
+var _visual_pause := 0.0
+var _trail: WeaponTrail
+var _ranged_motion: Weapons.RangedMotion
 var smoothed_motion: float = 0.0
 var idle_time: float = 0.0
 var guard_weight: float = 0.0
@@ -81,18 +102,37 @@ var label: Label3D
 var ring: MeshInstance3D
 
 func restore_bag(state: Dictionary) -> void:
+	var before := equipped_weapon()
 	bag.restore(state)
+	if before != equipped_weapon():
+		_refresh_hero_model()
 	set_tide_charm_appearance(bag.charm)
 	# Legacy snapshots and files expose expedition stages through the bag.
 	missions.set_stage(Bag.CARTOGRAPHY.id, bag.map_stage)
 	missions.set_stage(Bag.CISTERN_MISSION.id, int(bag.cleared))
 
 func model_family() -> String:
-	if visual_class in Appearance.CLASS_MODELS:
+	if visual_class in Appearance.CLASS_MODELS or Weapons.COSTUMES.has(visual_class):
 		return visual_class
 	if not appearance.is_empty():
 		return "explorer" if kit == 1 else "guardian"
 	return ""
+
+func equipped_weapon() -> String:
+	return Weapons.family_for_item(bag.equipped_item("weapon"))
+
+func weapon_family() -> String:
+	var equipped := _replica_weapon if not _replica_weapon.is_empty() else equipped_weapon()
+	return Weapons.default_for(visual_class) if equipped.is_empty() else equipped
+
+func refresh_equipment() -> void:
+	_refresh_hero_model()
+
+func apply_weapon_style(value: String) -> void:
+	var family := value if Weapons.ROWS.has(value) else ""
+	if _replica_weapon != family:
+		_replica_weapon = family
+		refresh_equipment()
 
 func restore_appearance(raw: Variant) -> void:
 	if Appearance.valid(raw) and appearance != raw:
@@ -122,9 +162,8 @@ func set_mounted(enabled: bool) -> void:
 		mount_model = TrailMount.new()
 		visuals.add_child(mount_model)
 		mount_model.build()
-	if mount_model != null:
-		mount_model.visible = enabled
-	skeleton.position.y = .53 if enabled else 0.0
+	if mount_model != null and enabled:
+		mount_model.show()
 	_show_equipped_weapons()
 	if label != null:
 		label.position.y = 3.07 if enabled else 2.19
@@ -199,17 +238,93 @@ func dash() -> bool:
 	dash_cooldown = skill.cooldown
 	return true
 
+func _physics_process(_delta: float) -> void:
+	if skeleton == null or mounted:
+		_ground_heights = Vector2.ZERO
+		return
+	var space := get_world_3d().direct_space_state
+	for side in 2:
+		var ankle := skeleton.to_global(skeleton.get_bone_global_pose(skeleton.legs[side].z).origin)
+		ankle.y = global_position.y
+		var ray := PhysicsRayQueryParameters3D.create(ankle + Vector3.UP * .24, ankle - Vector3.UP * .38, collision_mask)
+		var hit := space.intersect_ray(ray)
+		_ground_heights[side] = clampf(float(hit.position.y) - ankle.y, -.17, .18) if not hit.is_empty() and hit.normal.y > .64 else 0.0
+
+func pause_visual(seconds: float) -> void:
+	if actions != null:
+		_visual_pause = maxf(_visual_pause, clampf(seconds, 0.0, .085))
+		actions.speed_scale = 0.0
+
+func show_weapon_trail(tint: Color) -> void:
+	if skeleton == null or mounted or is_instance_valid(_held_tool):
+		return
+	var family := weapon_family()
+	var profile: Array = Weapons.ROWS.get(family, [])
+	if profile.is_empty() or profile[6] > 0.0:
+		return
+	var hand: Node3D = skeleton.visual_slots.left_hand if family == "shield" else skeleton.visual_slots.right_hand
+	var held := hand.get_node_or_null("HeroPiece") as Node3D
+	var tip := Vector3(0, .77, 0)
+	if held == null:
+		held = weapon_socket
+	else:
+		match family:
+			"shield": tip = Vector3(0, .19, -.14)
+			"dagger", "dual": tip.y = .55
+			"greatsword": tip.y = 1.09
+			"spear", "halberd": tip.y = 1.22
+			"relic": tip = Vector3(0, .08, -.28)
+	if not is_instance_valid(_trail):
+		_trail = WeaponTrail.new()
+		_trail.top_level = true
+		add_child(_trail)
+		_trail.global_transform = Transform3D.IDENTITY
+	_trail.begin(held, tip, tint)
+
 func _process(delta: float) -> void:
 	if visuals == null:
 		return
-	visuals.rotation.y = lerp_angle(visuals.rotation.y, atan2(-heading.x, -heading.z), 1.0 - exp(-19.0 * delta))
-	smoothed_motion = lerpf(smoothed_motion, motion, 1.0 - exp(-13.0 * delta))
-	idle_time += delta
-	var step := Vector2(global_position.x - _last_stride_at.x, global_position.z - _last_stride_at.z).length()
+	if _visual_pause > 0.0:
+		_visual_pause = maxf(0.0, _visual_pause - delta)
+		if _visual_pause > 0.0:
+			return
+		actions.speed_scale = 1.0
+		_last_stride_at = global_position
+	var desired_yaw := atan2(-heading.x, -heading.z)
+	visuals.rotation.y = lerp_angle(visuals.rotation.y, desired_yaw, 1.0 - exp(-19.0 * delta))
+	var offset := global_position - _last_stride_at
 	_last_stride_at = global_position
+	if offset.length_squared() > 1.0 or mounted:
+		_fall_time = 0.0
+	elif offset.y < -2.6 * delta:
+		_fall_time += delta
+	else:
+		if _fall_time > .09 and is_on_floor() and not actions.is_playing():
+			play_pose(&"pouso")
+		_fall_time = 0.0
+	_foot_offsets = _foot_offsets.lerp(_ground_heights, 1.0 - exp(-22.0 * delta))
+	var travel := Vector3(offset.x, 0, offset.z)
+	var step := travel.length()
 	if step <= .72:
 		stride += step
+		if step > .001:
+			_gait_direction = visuals.global_basis.inverse() * -travel / step
+	else:
+		_gait_direction = Vector3.BACK
+	_pace_change = lerpf(_pace_change, motion - smoothed_motion, 1.0 - exp(-9.0 * delta))
+	smoothed_motion = lerpf(smoothed_motion, motion, 1.0 - exp(-13.0 * delta))
+	idle_time += delta
+	_reaction = move_toward(_reaction, 0.0, delta * 4.8)
+	guard_weight = lerpf(guard_weight, 1.0 if guarding else 0.0, 1.0 - exp(-16.0 * delta))
+	_apply_visual_pose(delta)
+	if ring != null:
+		ring.scale.x = 1.0 + pose_weight * 0.10 + guard_weight * 0.13
+		ring.scale.z = ring.scale.x
+
+func _apply_visual_pose(delta: float) -> void:
 	var pose := actions.current_animation
+	if pose != &"oficio" and is_instance_valid(_held_tool):
+		_clear_tool()
 	var phase := 0.0
 	var weight := clampf(pose_weight, 0.0, 1.0)
 	if pose != &"":
@@ -220,23 +335,52 @@ func _process(delta: float) -> void:
 		pose = &"carga"
 		phase = 1.0
 		weight = _charge_fade_weight
-	guard_weight = lerpf(guard_weight, 1.0 if guarding else 0.0, 1.0 - exp(-16.0 * delta))
-	var style := visual_class if visual_class in Appearance.CLASS_MODELS else ""
+	var style := visual_class if visual_class in Appearance.CLASS_MODELS else str(Weapons.COSTUMES.get(visual_class, [""])[0])
 	skeleton.locomotion(stride, 0.0 if mounted else smoothed_motion, idle_time, pose,
-		weight, guard_weight, style, phase, pose_combo)
-	if mounted and mount_model != null:
-		mount_model.animate(delta, smoothed_motion)
-		skeleton.riding_pose(stride, smoothed_motion)
-	if ring != null:
-		ring.scale.x = 1.0 + pose_weight * 0.10 + guard_weight * 0.13
-		ring.scale.z = ring.scale.x
+		weight, guard_weight, style, phase, pose_combo, pose_variant, _gait_direction,
+		angle_difference(visuals.rotation.y, atan2(-heading.x, -heading.z)), _pace_change, visual_wind,
+		secondary_motion, _reaction * _reaction_side, float(get_instance_id() % 19), _foot_offsets)
+	if is_instance_valid(_ranged_motion):
+		_ranged_motion.animate(pose, phase, weight, idle_time)
+	_saddle_blend = move_toward(_saddle_blend, 1.0 if mounted else 0.0, delta * 4.2)
+	var seated := smoothstep(0.0, 1.0, _saddle_blend)
+	if mount_model != null:
+		var elevation := mount_model.animate(delta, smoothed_motion * seated, visual_wind * secondary_motion)
+		skeleton.position.y = (.53 + elevation) * seated
+		if seated > 0.0:
+			skeleton.riding_pose(stride, smoothed_motion, seated)
+		mount_model.visible = mounted or seated > 0.0
+
+func projectile_origin(fallback: Vector3) -> Vector3:
+	if skeleton == null or mounted or weapon_family() not in ["bow", "crossbow", "throwing", "staff", "vial", "focus", "device"]:
+		return fallback
+	_apply_visual_pose(0.0)
+	var hand := skeleton.shield_hand if weapon_family() == "bow" else skeleton.sword_hand
+	var wrist := skeleton.get_bone_global_pose(hand.bone_idx)
+	var point := skeleton.to_global(wrist * Vector3(0, 0, -.18))
+	if is_instance_valid(_ranged_motion):
+		skeleton.force_update_all_bone_transforms()
+		point = _ranged_motion.muzzle.global_position
+	# Keep interpolation from placing the projectile behind the chest on turning or delayed snapshots.
+	return point if point.distance_squared_to(fallback) <= 2.25 else fallback
 
 func pose_attack() -> void:
 	play_pose(&"golpe", 0.0, 1, true)
 
-func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: bool = false) -> void:
+func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: bool = false,
+		variant: StringName = &"", reaction_side: float = 1.0) -> void:
 	if actions == null:
 		return
+	if action == &"encerrar_oficio":
+		if actions.current_animation == &"oficio":
+			actions.stop()
+			pose_weight = 0.0
+		_clear_tool()
+		return
+	if action == &"oficio" and WorkTools.HANDLES.has(variant):
+		_clear_tool()
+		_held_tool = WorkTools.new_tool(skeleton.sword_hand, variant)
+		_show_equipped_weapons()
 	if action == &"cancelar_carga":
 		if actions.current_animation == &"carga":
 			_charge_fade_weight = clampf(pose_weight, 0.0, 1.0)
@@ -245,7 +389,14 @@ func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: 
 		return
 	if not HeroMotion.CLIPS.has(action):
 		return
+	if action in [&"dano", &"dano_costas"]:
+		_reaction = .74
+		_reaction_side = clampf(reaction_side, -1.0, 1.0)
+		# Light hits add a recoil without replacing an action still in flight.
+		if actions.is_playing() and actions.current_animation not in [&"dano", &"dano_costas", &"gesto", &"interagir", &"pouso"]:
+			return
 	_charge_fade_weight = 0.0
+	pose_variant = variant if AbilityPoses.PAIRS.has(variant) or WeaponPoses.accepts(variant) else &""
 	pose_combo = clampi(combo, 1, 3)
 	var timing: Vector2 = HeroMotion.CLIPS[action]
 	var start := timing.y if contact else timing.x * clampf(phase, 0.0, 0.99)
@@ -253,7 +404,7 @@ func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: 
 	actions.seek(start, true)
 
 func react_pose_active() -> bool:
-	return actions != null and actions.current_animation in [&"dano", &"derrota", &"atordoado", &"bloqueio", &"aparo", &"contra"]
+	return actions != null and actions.current_animation in [&"dano", &"dano_costas", &"derrota", &"atordoado", &"bloqueio", &"guarda_quebrada", &"aparo", &"contra"]
 
 func take_damage(amount: int, use_legacy_guard: bool = true) -> void:
 	if use_legacy_guard and guarding and energy >= 12:
@@ -319,6 +470,11 @@ func add_clip(clips: AnimationLibrary, title: StringName, duration: float, accen
 	clip.track_insert_key(track, accent, 1.0)
 	if title == &"carga":
 		clip.track_insert_key(track, 2.90, 1.0)
+	elif title == &"oficio":
+		clip.track_insert_key(track, .24, .60)
+		clip.track_insert_key(track, .48, .32)
+		clip.track_insert_key(track, 1.03, .38)
+		clip.track_insert_key(track, 1.29, .83)
 	clip.track_insert_key(track, clip.length, 0.0)
 	clips.add_animation(title, clip)
 
@@ -349,17 +505,25 @@ func _refresh_hero_model() -> void:
 	var family := model_family()
 	skeleton.show_legacy_parts(family.is_empty())
 	if not family.is_empty():
-		HeroAssets.mount(skeleton.visual_slots, family, appearance if not appearance.is_empty() else Appearance.defaults())
+		HeroAssets.mount(skeleton.visual_slots, family, appearance if not appearance.is_empty() else Appearance.defaults(), weapon_family())
 	else:
 		HeroAssets.unmount(skeleton.visual_slots)
 	HeroAssets.show_tide_charm(skeleton.visual_slots, _show_tide_charm)
+	var armed: Node3D = skeleton.visual_slots.left_hand if weapon_family() == "bow" else skeleton.visual_slots.right_hand
+	_ranged_motion = armed.get_node_or_null("HeroPiece/Mecanismo") as Weapons.RangedMotion
 	_show_equipped_weapons()
 
+func _clear_tool() -> void:
+	if is_instance_valid(_held_tool):
+		_held_tool.queue_free()
+		_held_tool = null
+		_show_equipped_weapons()
+
 func _show_equipped_weapons() -> void:
-	var advanced_model := visual_class in Appearance.CLASS_MODELS
-	weapon_socket.visible = not mounted and not advanced_model
+	var advanced_model := visual_class in Appearance.CLASS_MODELS or Weapons.COSTUMES.has(visual_class)
+	weapon_socket.visible = not mounted and not advanced_model and not is_instance_valid(_held_tool)
 	shield_socket.visible = weapon_socket.visible
-	HeroAssets.show_weapons(skeleton.visual_slots, not mounted and advanced_model)
+	HeroAssets.show_weapons(skeleton.visual_slots, not mounted and advanced_model and not is_instance_valid(_held_tool))
 
 func mount_equipment() -> void:
 	if is_instance_valid(weapon):

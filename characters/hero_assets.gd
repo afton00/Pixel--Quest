@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Weapons = preload("res://characters/equipment/weapon_families.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const SOURCE := "res://assets/heroes/hero_kit.glb"
 const ATLAS_PATH := "res://assets/heroes/hero_atlas.png"
@@ -16,7 +17,11 @@ static var _geometry: Dictionary[String, Mesh] = {}
 static var _assembly_cache: Dictionary[String, Mesh] = {}
 static var _shade: ShaderMaterial
 
-static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array) -> void:
+static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array, weapon_family: String = "") -> void:
+	var identity := class_id
+	if Weapons.COSTUMES.has(class_id):
+		class_id = Weapons.COSTUMES[class_id][0]
+	var custom_kit := identity != class_id or weapon_family == "bow" or (not weapon_family.is_empty() and weapon_family != Weapons.default_for(identity))
 	if class_id not in KITS:
 		unmount(slots)
 		return
@@ -33,13 +38,14 @@ static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array)
 	var gloves := _choice(values, 9)
 	var accessory := _choice(values, 10)
 	var prefix := class_id + "_"
-	var head_parts := PackedStringArray(["face%d" % face, prefix + "hair%d" % hair])
+	var head_parts := PackedStringArray(["face%d" % face])
 	if helmet > 0:
 		head_parts.append(prefix + "helmet%d" % helmet)
 	var plan := {
 		"head": head_parts,
-		"torso": PackedStringArray([prefix + "body", prefix + "clothes%d" % clothes,
-			prefix + "armor%d" % armor, prefix + "accessory%d" % accessory]),
+		"hair": PackedStringArray([prefix + "hair%d" % hair]),
+		"carry": PackedStringArray([prefix + "accessory%d" % accessory]),
+		"torso": PackedStringArray([prefix + "body", prefix + "clothes%d" % clothes, prefix + "armor%d" % armor]),
 		"cape": PackedStringArray([prefix + "cape"]),
 	}
 	for side: String in ["left", "right"]:
@@ -56,27 +62,40 @@ static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array)
 			plan.left_hand = PackedStringArray(["explorer_bow"])
 		"arcanist":
 			plan.right_hand = PackedStringArray(["arcanist_staff"])
+	if custom_kit:
+		plan.erase("left_hand")
+		plan.erase("right_hand")
 	for key: Variant in slots:
 		var point := slots[key] as Node3D
 		if point == null:
 			continue
 		_remove_piece(point, PIECE_NODE)
+		_remove_piece(point, "ClassInsignia")
 		var parts: PackedStringArray = plan.get(key, PackedStringArray())
 		if parts.is_empty():
 			continue
 		var item := _place(point, PIECE_NODE, _assemble(parts), skin, eyes, key in OUTLINES)
-		if item != null and key != "head" and key not in HANDS:
+		if item != null and key not in ["head", "hair"] and key not in HANDS:
 			item.scale.x = float(FRAME_WIDTHS[form])
+		if item != null:
+			item.set_instance_shader_parameter("class_tint", Weapons.tint(identity))
+	if custom_kit:
+		Weapons.build(slots, weapon_family, identity)
+		Weapons.costume(slots, identity)
+		return
 	# Tips rest beside the head. The arm controls attack and cast arcs.
 	var right: Node3D = slots.get("right_hand")
 	if right != null:
 		var held := right.get_node_or_null(PIECE_NODE) as Node3D
 		if held != null:
 			held.rotation_degrees = Vector3(-39, 0, -48) if class_id == "guardian" else Vector3(-64, 0, -28)
+			if weapon_family == "staff":
+				Weapons.install_ranged(held, weapon_family, Color("#9b78c1"))
 
 static func unmount(slots: Dictionary) -> void:
 	for point: Node3D in slots.values():
 		_remove_piece(point, PIECE_NODE)
+		_remove_piece(point, "ClassInsignia")
 
 static func show_weapons(slots: Dictionary, visible: bool) -> void:
 	for hand: String in HANDS:

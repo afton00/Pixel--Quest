@@ -189,6 +189,7 @@ id = "explorer"
 title = "Explorador"
 role = "Precisão à distância e controle de terreno"
 weapon_style = "Arco longo"
+default_weapon = "bow"
 attributes = Dictionary[String, float]({"max_health": 100.0, "max_mana": 65.0, "max_energy": 108.0, "speed": 5.75, "mana_regen": 6.0, "energy_regen": 22.0, "dash_speed": 12.0, "dash_duration": 0.19, "crit_chance": 0.18, "crit_multiplier": 1.65})
 abilities = Array[ExtResource("2")]([SubResource("class_basic"), ExtResource("5"), ExtResource("6")])
 active_abilities = Array[ExtResource("2")]([SubResource("disparo"), SubResource("perfurante"), SubResource("chuva"), SubResource("armadilha"), SubResource("salto"), SubResource("elemental")])

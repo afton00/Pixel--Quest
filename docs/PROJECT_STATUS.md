@@ -1,4 +1,57 @@
-# Estado do projeto · Criaturas e expedições
+# Estado do projeto
+
+## Ensaios prioritários do Prompt 23 · 04/12/2026
+
+Foram medidos os três perfis gráficos em software e o sinal digital de oito sons. Dois perfis de atraso e perda simulados passaram nas 27 verificações em ENet. A sincronização do relógio usa uma medida de ida e volta. A regressão local em WSS passou 63/63. A avaliação humana tem tarefas, gabarito e registro de sessão preparados. [Validação e pendências reais](PROMPT_23_PRIORIDADES.md)
+
+## Animações e comparativos · 04/12/2026
+
+A revisão acrescenta mecanismos nas sete famílias à distância, 20 clipes em cada um dos 112 rigs, 19 perfis anatômicos e objetos cinematográficos dos 20 capítulos. Foram gravados os 20 temas do comparativo, incluindo dois clientes autenticados e sincronizados em cada versão. [Verificação e limites](PROMPT_23_VALIDACAO.md)
+
+## Revisão de animação, ambiente e aprendizagem · 04/12/2026
+
+- Oficinas regionais, ambientação e iluminação das cidades seguem o mundo e o relógio de jogo.
+- A Academia oferece onze experimentos adicionais com controles, leituras e diagramas interativos. A simulação pedagógica original continua integrada aos registros de aprendizagem.
+- A apresentação deriva 171 planos de etapa a partir da campanha. A câmera segue o propósito, o local e o ator ou objeto da cena.
+- Pouso, contato de pé com o piso, rastro de arma, pausa visual, quebra de guarda e condutores por fase estão em jogo.
+- O Prompt 23 integral segue parcial. A matriz do PDF separa o que foi incorporado dos acabamentos e ensaios pendentes. [Relatório das 60 seções](PROMPT_23.md)
+
+## Expansão dos repertórios · 04/12/2026
+
+As sete classes adicionais, 18 famílias de armas, 13 ofícios com coleta complementar de madeira, 39 etapas de trabalho dos NPCs, nove novos animais de ambientação e 11 tipos de plano cinematográfico foram integrados ao jogo e à demonstração. As classes usam 42 habilidades, 21 talentos próprios e 14 especializações. A demonstração agora tem 15 destinos.
+
+| Ensaio | Resultado |
+| --- | --- |
+| Expansão em solo, incluindo salvamento | 483/483 |
+| Demonstração, rigs, projéteis e laboratório | 39/39 |
+| Duas novas classes, produção, equipamento remoto e reinício | 20/20 em ENet e 20/20 em WSS |
+| Expedições, dois clientes e reinício | 63/63 em cada transporte |
+| Combate legado entre dois clientes | 21/21 |
+| Execução gráfica das Galerias, Vale e Cisterna em três perfis | 12/12 em Mesa llvmpipe |
+
+O modo de jogo e o diretório de trabalho continuam locais. [Controles, decisões e limites da expansão](REPERTORIES.md)
+
+## Prompt Super Mestre 23 · Animações, combate e ambientação
+
+Entrega parcial no ramo local `nexoria-prompt-23`, a partir de `3cff433` (Etapa 10). A campanha existente segue disponível pelo menu **Jogar**. No menu **Animações**, há uma demonstração com 13 destinos e progresso descartável, além do laboratório de poses e VFX. Este bloco registra a primeira rodada de implementação, anterior à expansão das classes e às revisões acima.
+
+- Três classes jogáveis, 16 variações de habilidade, efeitos de impacto por superfície, câmera/áudio e revisão do apoio e dos acessórios.
+- 112 criaturas com clipes e ramificações por rig, dois minibosses da Etapa 10 e três bosses na demonstração, incluindo o Guardião das Marés segmentado.
+- 51 moradores com poses por família de profissão, olhos e boca articulados; vegetação, água, clima, válvulas, portões, cristais e experimentos com mudanças visíveis de estado.
+- Compatibilidade preservada no formato dos saves. A revisão das 51 missões de moradores verificou cada identificador; o ensaio anterior que contava o catálogo inteiro falhava também na base por incluir novas missões da campanha. A verificação atual se baseia nos IDs dos quatro moradores legados.
+
+| Verificação executada | Resultado |
+| --- | --- |
+| Ensaio do Prompt 23 | 37/37 |
+| Criaturas e expedições solo | 595/595 e 91/91 |
+| Rig, modelos, personalização e acentos de ataque | 68/68, 49/49, 34/34 e 32/32 |
+| Campanha, Academia, moradores e clima | 769/769, 348/348, 238/238 e 22/22 |
+| Combate, jogabilidade, fundação e interfaces | 81/81, 25/25, 44/44 e 32/32 |
+| Instâncias, dois clientes e reinício em loopback | 63/63 em ENet e 63/63 em WSS |
+| Combate e apresentação entre dois clientes ENet | 21/21 e 30/30 |
+| Três perfis gráficos e cenários de regressão | 12/12 no renderizador Mesa llvmpipe |
+
+[Relatório das 60 seções](PROMPT_23.md) · [Laboratório](ANIMATION_LABORATORY.md) · [Auditoria](ANIMATION_AUDIT.md) · [Benchmark](ANIMATION_BENCHMARK.md)
 
 ## Etapa 10/15 · Criaturas, masmorras e raid
 

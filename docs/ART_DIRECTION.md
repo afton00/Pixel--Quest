@@ -51,3 +51,7 @@ O Bairro do Canal usa pedra quente, telha ferrugem e ferragens turquesa. A Capit
 As construções usam malhas originais no Godot e as máscaras Pixel Art já presentes no projeto. A malha agrupa as peças de um lote em uma superfície indexada. Cada vértice indica cor, camada de textura e emissão. O shader usa projeção por face dominante, amostragem nearest e iluminação em faixas. Telhados inclinados, colunatas, chaminés, cúpulas, terraços e serrilhas mudam a silhueta antes da aplicação de textura.
 
 Nos interiores, as paredes do fundo e da esquerda permanecem altas. As paredes do primeiro plano aparecem em corte para a câmera oblíqua, com limites físicos. Luminárias locais assinalam bancada e saída. A referência pública de PixShard forneceu contexto de leitura em vista oblíqua para o gênero. As plantas, geometrias e ocupações do novo bairro foram desenhadas para Nexoria. [Referência](https://pixshard.com/?lang=pt) · [Bairro do Canal em execução](capturas/etapa-06/01-vale_bairro.png)
+
+## Prompt Super Mestre 23
+
+O contato de armas, a guarda baixa, o giro de prisma, a expansão de elementos radiais e a leitura da correnteza foram estudados na prancha autoral do lote. Os recursos executáveis usam volumes rígidos das malhas e materiais nativos. O laboratório usa a câmera ortográfica e a pós-produção de pixels do jogo. [Prancha de movimento](referencias/estudo-de-poses-prompt-23.png)

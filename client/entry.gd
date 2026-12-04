@@ -4,6 +4,7 @@ const Recovery = preload("res://persistence/recovery.gd")
 const ProgressStore = preload("res://persistence/progress_store.gd")
 const Profiles = preload("res://characters/profiles.gd")
 const Classes = preload("res://characters/progression/catalog.tres")
+const Weapons = preload("res://characters/equipment/weapon_families.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
 const Stage = preload("res://ui/main_menu/stage.gd")
 const ClassEditor = preload("res://ui/main_menu/class_editor.gd")
@@ -51,6 +52,9 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if get_tree().has_meta("nexoria_returning"):
 		get_tree().remove_meta("nexoria_returning")
+	elif "--animation-demo" in args and "--server" not in args and "--join" not in args:
+		_open_animation_demo()
+		return
 	elif "--server" in args or "--join" in args:
 		get_tree().change_scene_to_file.call_deferred("res://client/main.tscn")
 		return
@@ -120,6 +124,10 @@ func build_menu() -> void:
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
 	build_home(page(body, "home", "O Universo do Conhecimento"))
+	var animation := page(body, "animation", "Animações de Nexoria")
+	action(animation, "Abrir demonstração jogável", _open_animation_demo, true)
+	action(animation, "Animation and VFX Laboratory",
+		func() -> void: get_tree().change_scene_to_file.call_deferred("res://tools/animation_laboratory/laboratory.tscn"))
 	build_roster(page(body, "roster", "Meus personagens"))
 	build_creation(page(body, "creation", "Seleção de classe"))
 	build_servers(page(body, "servers", "Selecionar servidor"))
@@ -176,6 +184,7 @@ func build_home(panel: VBoxContainer) -> void:
 	panel.add_child(Look.copy("Parta do Vale do Despertar e desvende os caminhos do Arquivo.", 17))
 	action(panel, "Jogar", open_play, true)
 	action(panel, "Meus personagens", show_page.bind("roster"))
+	action(panel, "Animações", show_page.bind("animation"))
 	action(panel, "Selecionar servidor", show_page.bind("servers"))
 	var account := HBoxContainer.new()
 	panel.add_child(account)
@@ -190,6 +199,10 @@ func build_home(panel: VBoxContainer) -> void:
 	for button in [action(support, "Configurações", show_page.bind("settings")), action(support, "Novidades", show_page.bind("news")),
 			action(support, "Créditos", show_page.bind("credits")), action(support, "Sair", get_tree().quit)]:
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
+
+func _open_animation_demo() -> void:
+	get_tree().set_meta("nexoria_animation_demo", true)
+	get_tree().change_scene_to_file.call_deferred("res://client/main.tscn")
 
 func build_roster(panel: VBoxContainer) -> void:
 	roster = ItemList.new()
@@ -217,7 +230,12 @@ func build_creation(panel: VBoxContainer) -> void:
 		var pose := &"selo" if editor.selected == "arcanist" else &"golpe"
 		if editor.selected == "explorer":
 			pose = &"arco"
-		stage.hero.play_pose(pose))
+		if Weapons.COSTUMES.has(editor.selected):
+			var family := Weapons.default_for(editor.selected)
+			pose = &"selo" if float(Weapons.ROWS[family][6]) > 0.0 else &"golpe"
+			stage.hero.play_pose(pose, 0.0, 1, false, StringName(Weapons.pattern(family)))
+		else:
+			stage.hero.play_pose(pose))
 	editor.create_requested.connect(create_character)
 	editor.step_changed.connect(func(customizing: bool) -> void:
 		var heading := panel.get_child(0) as Label

@@ -60,10 +60,17 @@ func outside(parent: Node3D, index: int, draw: bool) -> Node3D:
 		for panel in 2:
 			window(Vector3(side * (width * .5 + .13), height * .54, (panel - .5) * depth * .52), side * PI * .5)
 		model.box(Vector3(side * .88, 1.14, depth * .5 + .15), Vector3(.20, 2.08, .30), stone.darkened(.26), "wood")
-	model.box(Vector3(0, 1.05, depth * .5 + .013), Vector3(1.48, 2.07, .17), OAK.darkened(.22), "wood")
+	model.box(Vector3(0, 1.05, depth * .5 + .013), Vector3(1.49, 2.08, .05), Color("#292332"), "plaster")
+	var hinge := Node3D.new()
+	hinge.name = "Porta"
+	hinge.position = Vector3(-.74, 0, depth * .5 + .085)
+	lot.add_child(hinge)
+	var door := Meshwork.new()
+	door.box(Vector3(.74, 1.05, 0), Vector3(1.48, 2.07, .13), OAK.darkened(.22), "wood")
 	for stripe in 4:
-		model.box(Vector3(-.51 + stripe * .34, 1.05, depth * .5 + .10), Vector3(.30, 1.91, .055), OAK.lightened(stripe * .021), "wood")
-	model.box(Vector3(.51, 1.05, depth * .5 + .15), Vector3(.11, .12, .08), WARM, "metal")
+		door.box(Vector3(.23 + stripe * .34, 1.05, .084), Vector3(.30, 1.91, .04), OAK.lightened(stripe * .021), "wood")
+	door.box(Vector3(1.25, 1.05, .117), Vector3(.11, .12, .08), WARM, "metal")
+	door.finish(hinge, 60.0)
 	model.box(Vector3(0, .06, depth * .5 + .24), Vector3(1.86, .12, .70), stone.darkened(.24), "brick")
 	model.box(Vector3(0, 2.27, depth * .5 + .15), Vector3(1.99, .24, .43), trim, masonry)
 	lantern(Vector3(.97, 1.88, depth * .5 + .28))

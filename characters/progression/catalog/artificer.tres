@@ -1,0 +1,200 @@
+[gd_resource type="Resource" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://characters/progression/ability.gd" id="2"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/dash.tres" id="3"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/area_seal.tres" id="4"]
+[ext_resource type="Script" path="res://characters/progression/talent.gd" id="5"]
+[ext_resource type="Script" path="res://characters/progression/specialization.gd" id="6"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/trail_step.tres" id="7"]
+
+[sub_resource type="Resource" id="skill0"]
+script = ExtResource("2")
+id = "basic_attack"
+title = "Lançador mecânico"
+description = "Ataque comum da classe."
+mechanic = ""
+element = "physical"
+resource = "mana"
+cooldown = 0.46
+cost = 0.0
+damage = 17
+healing = 0
+reach = 8.7
+radius = 0.0
+speed = 19.0
+duration = 0.0
+status = ""
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill1"]
+script = ExtResource("2")
+id = "artificer_skill_1"
+title = "Pino de Engate"
+description = "O disparo pode atingir mais de um alvo em linha."
+mechanic = "pierce"
+element = "physical"
+resource = "mana"
+cooldown = 4.4
+cost = 12.0
+damage = 24
+healing = 0
+reach = 10.0
+radius = 0.0
+speed = 21.0
+duration = 0.0
+status = ""
+strength = 0.0
+count = 2
+
+[sub_resource type="Resource" id="skill2"]
+script = ExtResource("2")
+id = "artificer_skill_2"
+title = "Torreta de Cobre"
+description = "Posiciona um emissor que escolhe alvos em linha de visão a cada pulso."
+mechanic = "turret"
+element = "lightning"
+resource = "mana"
+cooldown = 9.0
+cost = 20.0
+damage = 11
+healing = 0
+reach = 6.0
+radius = 4.2
+speed = 16.0
+duration = 4.2
+status = ""
+strength = 0.0
+count = 5
+
+[sub_resource type="Resource" id="skill3"]
+script = ExtResource("2")
+id = "artificer_skill_3"
+title = "Mola de Contenção"
+description = "Cria uma marca que dispara ao primeiro contato."
+mechanic = "trap"
+element = "earth"
+resource = "mana"
+cooldown = 8.0
+cost = 16.0
+damage = 23
+healing = 0
+reach = 6.0
+radius = 2.0
+speed = 0.0
+duration = 4.0
+status = "stun"
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill4"]
+script = ExtResource("2")
+id = "artificer_skill_4"
+title = "Reparo de Campo"
+description = "Restaura PV seus e de aliados próximos em linha de visão."
+mechanic = "heal"
+element = "life"
+resource = "mana"
+cooldown = 11.0
+cost = 22.0
+damage = 0
+healing = 21
+reach = 0.0
+radius = 3.2
+speed = 0.0
+duration = 0.0
+status = ""
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill5"]
+script = ExtResource("2")
+id = "artificer_skill_5"
+title = "Bobina Resonante"
+description = "Salta entre alvos próximos visíveis."
+mechanic = "chain"
+element = "lightning"
+resource = "mana"
+cooldown = 10.0
+cost = 23.0
+damage = 27
+healing = 0
+reach = 7.8
+radius = 3.0
+speed = 0.0
+duration = 0.8
+status = "stun"
+strength = 0.0
+count = 3
+
+[sub_resource type="Resource" id="skill6"]
+script = ExtResource("2")
+id = "artificer_skill_6"
+title = "Autômato da Aurora"
+description = "Posiciona um emissor que escolhe alvos em linha de visão a cada pulso."
+mechanic = "turret"
+element = "lightning"
+resource = "mana"
+cooldown = 22.0
+cost = 38.0
+damage = 16
+healing = 0
+reach = 7.0
+radius = 5.1
+speed = 19.0
+duration = 6.0
+status = "slow"
+strength = 0.24
+count = 7
+
+[sub_resource type="Resource" id="talent0"]
+script = ExtResource("5")
+id = "artificer_talent_1"
+title = "Técnica de Ofício"
+description = "Aprimora Pino de Engate."
+required_experience = 0
+modifiers = Dictionary[String, float]({"artificer_skill_1_damage": 4.0})
+
+[sub_resource type="Resource" id="talent1"]
+script = ExtResource("5")
+id = "artificer_talent_2"
+title = "Fôlego de Jornada"
+description = "Aprimora Reparo de Campo."
+required_experience = 60
+modifiers = Dictionary[String, float]({"artificer_skill_4_cost": -3.0})
+
+[sub_resource type="Resource" id="talent2"]
+script = ExtResource("5")
+id = "artificer_talent_3"
+title = "Forma Magistral"
+description = "Aprimora Autômato da Aurora."
+required_experience = 85
+modifiers = Dictionary[String, float]({"artificer_skill_6_cooldown": -2.0})
+
+[sub_resource type="Resource" id="spec0"]
+script = ExtResource("6")
+id = "artificer_path_1"
+title = "Engrenagem Viva"
+required_talent = "artificer_talent_2"
+attributes = Dictionary[String, float]({"max_health": 12.0, "block_strength": 0.04})
+
+[sub_resource type="Resource" id="spec1"]
+script = ExtResource("6")
+id = "artificer_path_2"
+title = "Vigia de Bronze"
+required_talent = "artificer_talent_3"
+attributes = Dictionary[String, float]({"speed": 0.35, "mana_regen": 1.5, "energy_regen": 1.0})
+
+[resource]
+script = ExtResource("1")
+id = "artificer"
+title = "Artífice"
+role = "Dispositivos, torretas e apoio"
+weapon_style = "Lançador mecânico"
+default_weapon = "device"
+attributes = Dictionary[String, float]({"max_health": 110.0, "max_mana": 100.0, "max_energy": 96.0, "speed": 5.3, "mana_regen": 7.4, "energy_regen": 22.0, "block_strength": 0.59, "block_arc": 93.0, "crit_chance": 0.07})
+abilities = Array[ExtResource("2")]([SubResource("skill0"), ExtResource("3"), ExtResource("4")])
+active_abilities = Array[ExtResource("2")]([SubResource("skill1"), SubResource("skill2"), SubResource("skill3"), SubResource("skill4"), SubResource("skill5"), SubResource("skill6")])
+talents = Array[ExtResource("5")]([ExtResource("7"), SubResource("talent0"), SubResource("talent1"), SubResource("talent2")])
+specializations = Array[ExtResource("6")]([SubResource("spec0"), SubResource("spec1")])

@@ -50,6 +50,8 @@ const Dummy = preload("res://combat/training_dummy.gd")
 const RegionRuntime = preload("res://world/region_runtime.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const World = preload("res://world/exploration.gd")
+const Work = preload("res://world/professions/catalog.gd")
+const Workshop = preload("res://world/professions/workshop.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Cistern = preload("res://world/cistern.gd")
 const Academy = preload("res://education/academy/workshop.gd")
@@ -115,6 +117,7 @@ var stage_combat := StageCombat.new()
 var advanced_peers: Dictionary[int, bool] = {}
 var owner_combat_view: Dictionary = {}
 var _sent_combat: Dictionary[int, Dictionary] = {}
+var workshop := Workshop.new()
 var _advanced_queue: Dictionary[int, Array] = {}
 var _combat_events: Array[Dictionary] = []
 var _combat_state_elapsed: float = 0.0
@@ -145,6 +148,14 @@ var _world_peers: Dictionary[int, bool] = {}
 var _world_clock_origin: float = -1.0
 var _world_clock_received: int
 var _world_clock_elapsed: float = 0.0
+const CLOCK_PROBE_BASE := 1 << 32
+const CLOCK_PROBE_COUNT := 32
+var _clock_probe_supported := false
+var _clock_probe_number := 0
+var _clock_probe_sent := -1
+var _clock_probe_next := 0
+var _clock_probe_best := -1
+var _clock_probe_limit: Dictionary[int, int] = {}
 var _world_marks: Dictionary = {}
 var _hero_peers: Dictionary[int, bool] = {}
 var _hero_style_at: Dictionary[int, int] = {}
@@ -197,6 +208,9 @@ func start(requested_mode: Mode, port: int, render_models: bool) -> Error:
 		roster.respawn_at = _respawn_position
 		roster.respawning.connect(_on_respawn)
 		advanced.effect.connect(_queue_combat_visual)
+		workshop.cue.connect(_workshop_cue)
+		workshop.completed.connect(_workshop_completed)
+		workshop.equipped.connect(_workshop_equipped)
 		advanced.training_sample.connect(_on_training_sample)
 		stage_combat.runtime = advanced
 		stage_combat.practice_at = dummy.position
@@ -270,6 +284,10 @@ func disconnected(message: String) -> void:
 	multiplayer.multiplayer_peer = null
 	owner_combat_view = {}
 	_world_clock_origin = -1.0
+	_clock_probe_supported = false
+	_clock_probe_sent = -1
+	_clock_probe_next = 0
+	_clock_probe_best = -1
 	_frontier_ready = false
 	_city_ready = false
 	_resident_available = false
@@ -359,6 +377,7 @@ func despawn(id: int) -> void:
 	identity.release(id)
 	advanced_peers.erase(id)
 	_world_peers.erase(id)
+	_clock_probe_limit.erase(id)
 	_frontier_peers.erase(id)
 	_city_peers.erase(id)
 	_resident_peers.erase(id)
@@ -382,6 +401,7 @@ func despawn(id: int) -> void:
 	_hero_styles_changed = true
 	_sent_combat.erase(id)
 	_advanced_queue.erase(id)
+	workshop.cancel(id)
 	stage_combat.detach(id)
 	var actor: Explorer = players.get(id)
 	if actor == null:
@@ -433,7 +453,8 @@ func dash(id: int) -> void:
 	if actor != null and actor.health > 0:
 		actor.set_mounted(false)
 		if actor.dash():
-			var advanced_model := actor.progression.definition.id in Appearance.CLASS_MODELS
+			workshop.cancel(id)
+			var advanced_model := actor.progression.definition.id in StageCombat.Catalog.selectable_classes
 			broadcast_pose(id, &"dash" if advanced_model else &"esquiva")
 
 func request_magic() -> void:
@@ -667,6 +688,7 @@ func attack(id: int) -> bool:
 	var actor: Explorer = players.get(id)
 	if actor == null or actor.health <= 0 or actor.attack_cooldown > 0:
 		return false
+	workshop.cancel(id)
 	actor.set_mounted(false)
 	if advanced != null and actor.progression.definition.id in StageCombat.Catalog.selectable_classes:
 		return advanced.basic(actor, id)
@@ -711,6 +733,7 @@ func _physics_process(delta: float) -> void:
 		if actor.mounted and (actor.guarding or not World.in_mount_range(actor.position)):
 			actor.set_mounted(false)
 	advanced.tick(players, delta)
+	workshop.tick(players, delta)
 	_run_advanced_queue()
 	if region_runtime != null:
 		var positions: Array[Vector3] = []
@@ -759,6 +782,8 @@ func set_vigil_state(mask: int, amount: float) -> void:
 func update_client(delta: float) -> void:
 	if not connected:
 		return
+	if _clock_probe_supported:
+		_probe_world_clock()
 	to_send += delta
 	if to_send >= 0.032:
 		to_send = 0.0
@@ -807,6 +832,12 @@ func receive_action(action: int) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if not identity.registered.has(id):
+		return
+	if action >= CLOCK_PROBE_BASE and action < CLOCK_PROBE_BASE + CLOCK_PROBE_COUNT:
+		var now := Time.get_ticks_msec()
+		if _world_peers.has(id) and now >= _clock_probe_limit.get(id, 0):
+			_clock_probe_limit[id] = now + 320
+			apply_bag.rpc_id(id, {"clock_probe": action - CLOCK_PROBE_BASE, "epoch": world_epoch()})
 		return
 	match action:
 		0:
@@ -912,6 +943,15 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 	var actor: Explorer = players.get(id)
 	if actor == null or actor.health <= 0:
 		return false
+	if action in [Work.BEGIN, Work.EQUIP, Work.FORGE]:
+		if dungeons.run_for(id) != null:
+			return false
+		var region := region_runtime.catalog.region_at(actor.position) if region_runtime != null else null
+		var station := Work.station_for(region) if region != null else Work.STATION
+		var started := workshop.request(id, actor, action, target, station, Work.specialty_index(region.id) if region != null else -1)
+		if not started and mode == Mode.SOLO:
+			expedition_note.emit("Confira os materiais, o espaço na bolsa e a distância da bancada.")
+		return started
 	if action == Dungeons.EQUIP:
 		return _equip_expedition(id, actor, target)
 	if action in Dungeons.ACTIONS:
@@ -958,6 +998,7 @@ func travel(actor: Explorer, code: int) -> bool:
 	return true
 
 func _relocate(actor: Explorer, at: Vector3) -> void:
+	workshop.cancel(roster.peer_for(actor))
 	resident_dialogue.close(roster.peer_for(actor))
 	saga.close(roster.peer_for(actor))
 	academy.close(roster.peer_for(actor))
@@ -991,6 +1032,35 @@ func world_epoch() -> float:
 	if mode == Mode.CLIENT and _world_clock_origin >= 0.0:
 		return _world_clock_origin + float(Time.get_ticks_msec() - _world_clock_received) / 1000.0
 	return Time.get_unix_time_from_system()
+
+func _probe_world_clock() -> void:
+	var now := Time.get_ticks_msec()
+	if now < _clock_probe_next or (_clock_probe_sent >= 0 and now - _clock_probe_sent < 2500):
+		return
+	_clock_probe_number = (_clock_probe_number + 1) % CLOCK_PROBE_COUNT
+	_clock_probe_sent = now
+	_clock_probe_next = now + (650 if _clock_probe_best < 0 else 4000)
+	receive_action.rpc_id(1, CLOCK_PROBE_BASE + _clock_probe_number)
+
+func _accept_clock_probe(state: Dictionary) -> void:
+	if _clock_probe_sent < 0 or state.clock_probe != _clock_probe_number:
+		return
+	var epoch: Variant = state.get("epoch")
+	if epoch is not float or not is_finite(epoch) or epoch < 0.0:
+		return
+	var now := Time.get_ticks_msec()
+	var round_trip := now - _clock_probe_sent
+	_clock_probe_sent = -1
+	if round_trip > 2500:
+		return
+	if _clock_probe_best >= 0:
+		# A retransmission adds queue time. Keep a previous better sample and allow it to age.
+		_clock_probe_best = mini(2500, _clock_probe_best + 35)
+		if round_trip > _clock_probe_best + 60:
+			return
+	_clock_probe_best = round_trip
+	_world_clock_origin = epoch + round_trip / 2000.0
+	_world_clock_received = now
 
 func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> bool:
 	if mode == Mode.SERVER:
@@ -1026,7 +1096,7 @@ func apply_world_command(id: int, actor: Explorer, action: int, target: int) -> 
 
 func _send_world_state(id: int, actor: Explorer, result: Dictionary = {}) -> void:
 	var payload := {"world_clock": world_epoch(), "world_marks": actor.exploration, "world_result": result,
-		"frontier_ready": _frontier_peers.has(id), "city_ready": _city_peers.has(id)}
+		"frontier_ready": _frontier_peers.has(id), "city_ready": _city_peers.has(id), "world_clock_probe": true}
 	if _resident_peers.has(id):
 		var journal := {}
 		for key: String in actor.missions.encode():
@@ -1106,8 +1176,8 @@ func _hero_payload() -> Dictionary:
 	var styles: Dictionary = {}
 	for id: int in identity.registered:
 		var actor := players[id]
-		if not actor.appearance.is_empty() or actor.bag.charm:
-			styles[id] = {"options": actor.appearance, "charm": actor.bag.charm}
+		if not actor.appearance.is_empty() or actor.bag.charm or not actor.equipped_weapon().is_empty():
+			styles[id] = {"options": actor.appearance, "charm": actor.bag.charm, "weapon": actor.equipped_weapon()}
 	return {"hero_styles": styles}
 
 func _receive_hero_styles(styles: Variant) -> void:
@@ -1130,17 +1200,22 @@ func _receive_hero_styles(styles: Variant) -> void:
 func _apply_hero_to(actor: Explorer, look: Dictionary) -> void:
 	actor.restore_appearance(look.get("options", PackedInt32Array()))
 	actor.set_tide_charm_appearance(look.get("charm", false))
+	actor.apply_weapon_style(str(look.get("weapon", "")))
 
 func _receive_hero_pose(event: Dictionary) -> void:
 	var actor: Explorer = players.get(event.get("peer", 0))
 	if actor != null:
 		var phase := float(event.get("phase", 0.0))
 		var contact := is_equal_approx(phase, 0.45)
-		actor.play_pose(StringName(event.get("pose", "")), phase, int(event.get("combo", 1)), contact)
+		actor.play_pose(StringName(event.get("pose", "")), phase, int(event.get("combo", 1)), contact,
+			StringName(event.get("variant", &"")), float(event.get("side", 1.0)))
 
 @rpc("authority", "call_remote", "reliable", 2)
 func apply_bag(state: Dictionary) -> void:
 	if mode != Mode.CLIENT:
+		return
+	if state.has("clock_probe"):
+		_accept_clock_probe(state)
 		return
 	if state.has("dungeons10"):
 		_dungeon_ready = true
@@ -1190,10 +1265,11 @@ func apply_bag(state: Dictionary) -> void:
 		_apply_combat_state(state.combat_state, state.get("combat_classes", {}))
 		return
 	if state.has("world_clock"):
+		_clock_probe_supported = state.get("world_clock_probe", false) == true
 		_frontier_ready = state.get("frontier_ready", false) == true
 		_city_ready = state.get("city_ready", false) == true
 		var clock: Variant = state.world_clock
-		if clock is float and is_finite(clock) and clock >= 0.0:
+		if _clock_probe_best < 0 and clock is float and is_finite(clock) and clock >= 0.0:
 			_world_clock_origin = clock
 			_world_clock_received = Time.get_ticks_msec()
 		var marks: Variant = state.get("world_marks")
@@ -1264,6 +1340,8 @@ func request_advanced(code: int) -> void:
 func perform_advanced(id: int, code: int) -> bool:
 	if mode == Mode.CLIENT or (mode == Mode.SERVER and not identity.registered.has(id)):
 		return false
+	if code == 0 or code in range(StageCombat.CAST_FIRST, StageCombat.PARRY + 1):
+		workshop.cancel(id)
 	if code == 0:
 		return attack(id)
 	var actor: Explorer = players.get(id)
@@ -1281,12 +1359,50 @@ func _enqueue_advanced(id: int, code: int) -> void:
 		pending.append(code)
 
 func _run_advanced_queue() -> void:
-	for id: int in _advanced_queue:
-		for code: int in _advanced_queue[id]:
-			perform_advanced(id, code)
+	var commands := _advanced_queue.duplicate()
 	_advanced_queue.clear()
+	for id: int in commands:
+		var actor: Explorer = players.get(id)
+		if actor == null or actor.health <= 0:
+			continue
+		var buffered := false
+		for code: int in commands[id]:
+			if code == 0 and actor.attack_cooldown > 0.0 and actor.attack_cooldown <= .14:
+				buffered = true
+				continue
+			if code == 0:
+				buffered = false
+			perform_advanced(id, code)
+		if buffered:
+			_enqueue_advanced(id, 0)
+
+func _workshop_cue(peer: int, variant: StringName) -> void:
+	var worker: Explorer = players.get(peer)
+	if worker != null:
+		_queue_combat_visual({"kind": "actor_pose", "peer": peer, "at": worker.global_position,
+			"pose": "oficio" if variant != &"" else "encerrar_oficio", "variant": variant})
+
+func _workshop_completed(peer: int, message: String) -> void:
+	_workshop_equipped(peer)
+	if mode == Mode.SERVER:
+		_send_world_state(peer, players[peer])
+		client_expedition_note.rpc_id(peer, message)
+	else:
+		expedition_note.emit(message)
+
+func _workshop_equipped(peer: int) -> void:
+	var actor: Explorer = players.get(peer)
+	if actor == null:
+		return
+	_hero_styles_changed = true
+	mark_progress(actor)
+	if mode == Mode.SERVER:
+		send_owner_state(peer, actor)
+	else:
+		bag_changed.emit()
 
 func _on_respawn(actor: Explorer) -> void:
+	workshop.cancel(roster.peer_for(actor))
 	saga.close(roster.peer_for(actor))
 	advanced.cancel_owned(actor)
 	stage_combat.detach(roster.peer_for(actor))

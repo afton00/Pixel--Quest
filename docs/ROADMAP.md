@@ -21,3 +21,13 @@
 Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)
 
 O mapa atualiza as ligações jogáveis e organiza as quinze regiões restantes nas ondas seguintes. [Entrega da Etapa 01](ETAPA_01.md) · [Mapa do continente](WORLD_MAP.md)
+
+## Prompt Super Mestre 23
+
+A rodada de testes priorizou os perfis gráficos, o som no mixer, a rede com atraso e perda e o roteiro de avaliação humana. As sessões em GPU física, redes independentes e com participantes continuam abertas. [Ensaios](PROMPT_23_PRIORIDADES.md)
+
+A demonstração e o laboratório estão disponíveis. Os 20 comparativos estão disponíveis. As pendências incluem validação em GPU física e rede externa e revisão de acabamento por variante e episódio. As pendências por seção e as dependências conhecidas seguem na matriz de cobertura. [Prompt 23](PROMPT_23.md)
+
+## Repertórios ampliados
+
+As sete classes adicionais, armas, Casa dos Ofícios, fauna e planos cinematográficos estão jogáveis. As oficinas regionais, as simulações da Academia e os enquadramentos das missões estão integrados. O acabamento inclui variantes de malhas, autoria por cena e medição em GPU física. [Implementação](REPERTORIES.md)

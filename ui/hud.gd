@@ -33,6 +33,7 @@ const AppearancePanel = preload("res://ui/components/appearance_panel.gd")
 const Academy = preload("res://education/academy/workshop.gd")
 const AcademyPlan = preload("res://world/academy/layout.gd")
 const AcademyLab = preload("res://ui/components/academy_lab.gd")
+const Phenomena = preload("res://ui/components/phenomena_panel.gd")
 const AcademyJournal = preload("res://ui/journals/academy_journal.gd")
 const Residents = preload("res://characters/npcs/resident_dialogue.gd")
 const ResidentPanel = preload("res://ui/components/resident_dialogue_panel.gd")
@@ -74,6 +75,7 @@ var academy_journal_panel: PanelContainer
 var academy_journal: AcademyJournal
 var academy_lab_panel: PanelContainer
 var academy_lab: AcademyLab
+var phenomena_panel: PanelContainer
 var academy_allowed := false
 var academy_marker := -1
 var knowledge_panel: PanelContainer
@@ -690,6 +692,9 @@ func make_overlays() -> void:
 	academy_lab = AcademyLab.new()
 	academy_lab_panel.get_node("Conteudo").add_child(academy_lab)
 	academy_lab.command.connect(exp_requested.emit)
+	phenomena_panel = overlay("Bancada de fenômenos")
+	phenomena_panel.offset_top = -210.0
+	phenomena_panel.get_node("Conteudo").add_child(Phenomena.new())
 	resident_panel = overlay("Conversas do bairro")
 	resident_view = ResidentPanel.new()
 	resident_panel.get_node("Conteudo").add_child(resident_view)
@@ -751,9 +756,12 @@ func wrapped(text: String, font_size: int) -> Label:
 func close_overlay() -> void:
 	if resident_panel != null and resident_panel.visible and resident_view.code > 0:
 		exp_requested.emit(Residents.CLOSE, resident_view.code)
-	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel, saga_panel, dungeon_panel]:
+	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel, phenomena_panel, saga_panel, dungeon_panel]:
 		if panel != null:
 			panel.hide()
+	for child in shade.get_children():
+		if child.name == &"BancadaDeOficios":
+			child.hide()
 	shade.hide()
 	guard_held = false
 	prompt.show()
@@ -1127,7 +1135,7 @@ func make_codices() -> void:
 	craft_button.disabled = true
 	craft_button.pressed.connect(craft_requested.emit)
 	workshop.add_child(craft_button)
-	workshop.add_child(Look.copy("Profissões futuras · Agricultura, Mineração, Pesca, Ferraria, Alquimia, Engenharia, Carpintaria, Culinária, Arqueologia, Cartografia e Pesquisa Científica.", 14))
+	workshop.add_child(Look.copy("A Casa dos Ofícios fica a sudeste do pátio do Vale. Lá é possível coletar, produzir materiais e equipar armas fabricadas.", 14))
 
 func update_mission_book(actor: CharacterBody3D, phase: int, switches: int, online: bool, underground: bool) -> void:
 	var stages: Dictionary = actor.missions.encode()

@@ -70,3 +70,36 @@
 - O combate novo expõe alvos à mesma resolução de alcance, direção, colisão, dano elemental e apoio usada pelas classes. Um único parâmetro é usado para o aviso e o contato geométrico.
 - O diretor possui a geometria, a população e os mecanismos de cada célula física do grupo. A negociação de capacidade e os comandos de expedição usam os canais de sessão. A camada de progresso guarda as conquistas por personagem.
 - A construção dos modelos usa primitivas facetadas, rig nativo e texturas Pixel Art. A aparência combina anatomia, partes e movimentos específicos por silhueta. Primeiro foram testadas a família cristalina e a rota do Arconte. Depois foram integrados os arquétipos adicionais.
+
+## Prompt Super Mestre 23
+
+- A Etapa 10 é a base de conteúdo. A linha gráfica 08.1 diverge após a Academia e foi auditada em separado. O ramo local ficou sem publicação.
+- O laboratório instancia os rigs do jogo e a demonstração usa a sessão solo com um repositório em memória. As duas cenas ficam disponíveis pelo menu.
+- Adições de rede usam campos opcionais nas mensagens de apresentação já existentes. A trajetória autoritativa e os resultados de combate independem do renderizador.
+
+## Expansão dos repertórios
+
+- O catálogo acrescenta classes e equipamentos sem reordenar os códigos antigos de seleção. As famílias de armas alteram o ataque comum sem mudar a barra de habilidades de classe.
+- A Casa dos Ofícios valida posição, recursos e capacidade pela sessão. O trabalho em andamento vive em memória; a bolsa e a maestria persistem após a conclusão.
+- A fauna de observação é local à apresentação. A câmera cinematográfica coopera com o controle de movimento e com a preferência de acessibilidade.
+
+
+## Atmosfera, aprendizagem e cenas por etapa
+
+- A oficina regional resolve o ponto de trabalho e a especialidade pelo catálogo existente, na autoridade. Em uma especialidade há dois produtos por ordem concluída e uma unidade de maestria.
+- A Bancada de fenômenos é uma exploração livre e local. As tarefas avaliadas, evidências e persistência permanecem no currículo autoritativo da Academia.
+- A câmera, o rastro de arma, a pausa no rig e as reações do cenário usam informações já aceitas pelo jogo. A quebra de guarda usa a tentativa de defesa e a energia verificadas no combate autoritativo.
+- A bancada do Vale foi deslocada para a borda sul do pátio depois que a validação encontrou interferência na rota para o Bairro do Canal.
+
+
+## Armas, anatomias e gravações comparadas
+
+- O ponto móvel de emissão é amostrado após o acento da pose. A simulação mantém o alcance, o dano, a colisão e o encerramento que já resolvia na autoridade.
+- O preparo e a liberação à distância acompanham o ataque de dados da criatura. A réplica lê a mesma descrição de ataque que a autoridade.
+- A camada cinematográfica usa objetos locais, gestos restauráveis e os pontos da campanha. Registros de progressão e a autoridade da missão continuam na sessão.
+- As duas revisões do comparativo rodam o mesmo roteiro. O ensaio multiplayer abre processos distintos de servidor e clientes e preserva os logs de cada um.
+
+
+## Relógio do mundo em sessões com atraso
+
+O estado confiável de admissão pode chegar atrasado quando há retransmissão. O cliente mede ida e volta e ancora o relógio monotônico no horário da resposta. Amostras com tempo alto em relação à melhor leitura recente são descartadas. A autoridade limita pedidos por jogador. A capacidade é anunciada pelo estado do mundo e as assinaturas RPC permanecem estáveis.

@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Art = preload("res://art/surfaces.gd")
-const COLORS := {"fire": "#ff943c", "ice": "#a1edff", "lightning": "#fff8a3", "arcane": "#cb8cff", "physical": "#ffc074", "nature": "#80e6ac"}
+const COLORS := {"fire": "#ff943c", "ice": "#a1edff", "lightning": "#fff8a3", "arcane": "#cb8cff", "physical": "#ffc074", "nature": "#80e6ac", "water": "#6de9e9"}
 
 static func burst(parent: Node3D, at: Vector3, element: String) -> void:
 	var emitter := GPUParticles3D.new()

@@ -188,6 +188,7 @@ func update(delta: float, players: Dictionary) -> void:
 		_coil_authors.assign([0, 0])
 	_update_aura()
 	geometry.state_changed(stage, weights, expected, coils, _warn)
+	_present_arena()
 
 func support(peer: int, actor: CharacterBody3D, ally: CharacterBody3D, credit: int) -> void:
 	if _players == null or not members.has(peer) or _players.get(peer) != actor or actor == ally or not active():
@@ -248,6 +249,8 @@ func _claim(peer: int) -> String:
 	if _contributors.get(peer, 0) < 16:
 		return "Participe do combate ou dos mecanismos para registrar a recompensa."
 	_claimed[peer] = true
+	if _draw:
+		geometry.show_claim()
 	var items := PackedStringArray(["ressonancia_selo"])
 	if kind == Plan.RAID:
 		items.append("ressonancia_raid")
@@ -340,7 +343,7 @@ func packet() -> Dictionary:
 	for unit: Enemy in enemies.values():
 		frames.append(unit.snapshot())
 	return {"id": id, "slot": slot, "kind": kind, "stage": stage, "weights": weights, "coils": coils, "specimen": specimen,
-		"trap": _warn, "notice": notice, "members": members.size(), "enemies": frames}
+		"trap": _warn, "notice": notice, "members": members.size(), "enemies": frames, "chest_open": not _claimed.is_empty()}
 
 func receive_frame(frame: Dictionary) -> void:
 	stage = frame.stage
@@ -360,6 +363,14 @@ func receive_frame(frame: Dictionary) -> void:
 		if existing.species.rank == "boss":
 			_boss = existing
 	geometry.state_changed(stage, weights, expected, coils, frame.trap)
+	_present_arena()
+	if frame.get("chest_open", false):
+		geometry.show_claim()
+
+func _present_arena() -> void:
+	if _draw and is_instance_valid(_boss):
+		var active := _boss.health > 0
+		geometry.show_arena(_boss.phase if active else -1, active and _boss.warded, _boss.state == Enemy.State.WINDUP)
 
 func population_count() -> int:
 	return _member_count if _replica else members.size()

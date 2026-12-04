@@ -4,6 +4,7 @@ const Vigil = preload("res://quests/bell_vigil.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Art = preload("res://art/surfaces.gd")
 const Geo = preload("res://world/geometry.gd")
+const Workshop = preload("res://world/professions/catalog.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const AcademyPlan = preload("res://world/academy/layout.gd")
 const CityRoad = preload("res://world/cities/vale_connection.gd")
@@ -58,6 +59,7 @@ func build(draw: bool) -> void:
 	for rail_z in [3.02, 4.92]:
 		Geo.obstacle(self, Vector3(-10.1, 0.25, rail_z), Vector3(3.7, 0.5, 0.14))
 	Geo.obstacle(self, GUIDE + Vector3(0, 0.51, 0), Vector3(0.48, 1.02, 0.34))
+	Geo.obstacle(self, Workshop.STATION + Vector3.UP * .33, Vector3(1.56, .66, .63))
 	Geo.obstacle(self, Appearance.WORKBENCH + Vector3(0, .34, 0), Vector3(.83, .68, .68))
 	Geo.obstacle(self, Vector3(-5.6, 1.3, -7.85), Vector3(3.3, 2.6, 2.5))
 	Geo.obstacle(self, Vector3(10.2, 1.2, -8.8), Vector3(7.6, 2.4, 3.6))
@@ -89,6 +91,7 @@ func build(draw: bool) -> void:
 	add_guide()
 	add_bridge()
 	add_market()
+	_add_workshop()
 	add_forest_detail()
 	add_field_surveys()
 	batch_static_geometry()
@@ -587,3 +590,18 @@ func add_field_surveys() -> void:
 		var label := Geo.marker(self, at + Vector3.UP * 1.30, title[index], IVORY)
 		label.pixel_size = .0037
 		label.visibility_range_end = 9.0
+
+func _add_workshop() -> void:
+	var at := Workshop.STATION
+	g.family_override = "wood"
+	g.box(self, at + Vector3(0, .61, 0), Vector3(1.56, .12, .63), Color("#875f4a"))
+	for x: float in [-.61, .61]:
+		g.box(self, at + Vector3(x, .28, 0), Vector3(.13, .56, .51), Color("#6b493c"))
+	g.family_override = "metal"
+	g.box(self, at + Vector3(.42, .77, .03), Vector3(.41,.20,.35), Color("#556c77"))
+	g.box(self, at + Vector3(.46, .91, .03), Vector3(.50,.11,.30), Color("#91a7a8"))
+	for index in 4:
+		g.box(self, at + Vector3(-.59 + index * .17, .72, -.02), Vector3(.086,.10,.15), Color("#d9ad72"))
+	g.family_override = ""
+	var title := Geo.marker(self, at + Vector3.UP * 1.44, "CASA DOS OFÍCIOS", Color("#f7d399"))
+	title.visibility_range_end = 6.5

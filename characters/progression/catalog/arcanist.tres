@@ -188,6 +188,7 @@ id = "arcanist"
 title = "Arcanista"
 role = "Magia ofensiva e controle de área"
 weapon_style = "Cajado"
+default_weapon = "staff"
 attributes = Dictionary[String, float]({"max_health": 84.0, "max_mana": 115.0, "max_energy": 95.0, "speed": 5.15, "mana_regen": 10.5, "energy_regen": 19.0, "dash_speed": 11.0, "dash_duration": 0.18, "crit_chance": 0.12, "crit_multiplier": 1.6})
 abilities = Array[ExtResource("2")]([SubResource("class_basic"), ExtResource("5"), ExtResource("6")])
 active_abilities = Array[ExtResource("2")]([SubResource("projetil"), SubResource("explosao"), SubResource("muralha"), SubResource("corrente"), SubResource("barreira"), SubResource("tempestade")])

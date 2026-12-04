@@ -30,6 +30,9 @@ var shutter: Node3D
 var treasure: Node3D
 var portal: Node3D
 var showing_phase: int = -1
+var _shutter_tween: Tween
+var _lid: Node3D
+var _claimed := false
 var showing_switches: int = -1
 var g := Geo.new()
 var villagers: Array[Node3D] = []
@@ -187,7 +190,10 @@ func draw_rooms() -> void:
 	add_child(treasure)
 	g.family_override = "wood"
 	g.box(treasure, Vector3(0, .28, 0), Vector3(1.03, .56, .74), Color("#816151"))
-	g.box(treasure, Vector3(0, .57, 0), Vector3(1.13, .25, .82), GOLD)
+	_lid = Node3D.new()
+	_lid.position = Vector3(0, .56, -.36)
+	treasure.add_child(_lid)
+	g.box(_lid, Vector3(0, .01, .36), Vector3(1.13, .25, .82), GOLD)
 	luminous(treasure, Vector3(0, .83, 0), Color("#b590ef"), .21)
 	Geo.marker(treasure, Vector3(0, 1.22, 0), "TESOURO DAS MARÉS", GOLD)
 	g.family_override = ""
@@ -203,14 +209,24 @@ func show_encounter(phase: int, mask: int) -> void:
 		showing_phase = phase
 		gate_body.set_deferred("collision_layer", 1 if phase < 2 else 0)
 		if shutter != null:
-			shutter.visible = phase < 2
+			if _shutter_tween != null:
+				_shutter_tween.kill()
+			_shutter_tween = create_tween()
+			_shutter_tween.tween_property(shutter, "position:y", 2.56 if phase >= 2 else .0, .52).set_trans(Tween.TRANS_CUBIC)
 			treasure.visible = phase == 3
+			if phase != 3:
+				_claimed = false
+				_lid.rotation.x = .0
 	if mask != showing_switches:
 		showing_switches = mask
 		for i in range(switches.size()):
 			switches[i].material_override = Kit.material(GOLD if mask & (1 << i) else WATER, .58)
+			create_tween().tween_property(switches[i], "rotation:y", PI * .5 if mask & (1 << i) else 0.0, .31)
 
 func show_profile(state: RefCounted, unlocked: bool) -> void:
+	if is_instance_valid(_lid) and treasure.visible and state.cleared and not _claimed:
+		_claimed = true
+		create_tween().tween_property(_lid, "rotation:x", -1.19, .38).set_trans(Tween.TRANS_CUBIC)
 	for i in range(loot_nodes.size()):
 		loot_nodes[i].visible = (state.collected & (1 << i)) == 0
 	for i in range(marker_nodes.size()):

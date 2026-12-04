@@ -175,6 +175,7 @@ id = "guardian"
 title = "Guardião"
 role = "Defesa e combate corpo a corpo"
 weapon_style = "Espada e escudo"
+default_weapon = "sword"
 attributes = Dictionary[String, float]({"max_health": 142.0, "max_mana": 55.0, "max_energy": 110.0, "speed": 4.9, "mana_regen": 5.0, "energy_regen": 19.0, "dash_speed": 10.8, "dash_duration": 0.18, "crit_chance": 0.08, "crit_multiplier": 1.55, "block_strength": 0.7, "block_arc": 110.0})
 abilities = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
 active_abilities = Array[ExtResource("2")]([SubResource("corte"), SubResource("impacto"), SubResource("investida"), SubResource("contra_ataque"), SubResource("sismico"), SubResource("fortaleza")])

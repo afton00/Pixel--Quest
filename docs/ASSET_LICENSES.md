@@ -34,3 +34,11 @@ A prancha de grama aluvial, granito, turfa e arenito foi criada para Nexoria Onl
 ## Etapa 10/15 · Criaturas e expedições
 
 A folha conceitual da família cristalina e a amostra Calcita foram geradas para Nexoria com GPT Image Generator. O Godot reduziu a amostra a 64 × 64 com amostragem pelo vizinho mais próximo. As criaturas, os esqueletos, as máscaras de perigo e a geometria das masmorras foram construídos no projeto. As imagens do Arconte e da Galeria são capturas da execução nativa. [Conceitos](capturas/etapa-10/conceitos-cristalinos.png) · [Textura](../assets/textures/equipment/calcite.png)
+
+## Prompt Super Mestre 23
+
+A prancha de poses, efeitos, biomas e mecanismos em `docs/referencias` foi produzida com GPT Image Generator para fins de direção artística. Nenhum recurso do PixShard integra as alterações. Os clipes procedurais, a geometria do novo Guardião das Marés, a síntese sonora e o laboratório foram implementados no projeto com recursos nativos. [Prancha autoral](referencias/estudo-de-poses-prompt-23.png)
+
+## Retratos da expansão de repertórios
+
+O atlas `assets/ui/chronicle/expanded_classes.png` contém sete retratos originais criados com GPT Image Generator para o menu, a seleção de classe e a HUD. O Godot exibe as regiões do atlas diretamente. Malhas modulares, acessórios, ferramentas, fauna e enquadramentos são recursos nativos do projeto.

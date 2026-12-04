@@ -3,6 +3,7 @@ extends Node3D
 
 const Builder = preload("res://world/cities/mesh_builder.gd")
 const Routine = preload("res://characters/npcs/resident_routine.gd")
+const Profession = preload("res://characters/npcs/profession_motion.gd")
 const BOOT := Color("#43363d")
 const EYE := Color("#292631")
 
@@ -17,12 +18,15 @@ var leg := .44
 var _phase := 0.0
 var _clock := 0.0
 var _signature := 0
-var _behavior := ""
+var _work_pose := ""
+var work_override := -1
+var _eyes: Array[Node3D] = []
+var _mouth: Node3D
 
 func build(citizen: Dictionary) -> void:
 	var design: Array = citizen.design
 	_signature = int(design[0])
-	_behavior = citizen.motion
+	_work_pose = Profession.for_resident(citizen)
 	var shape: int = design[1]
 	var hair_mode: int = design[2]
 	var garment: int = design[3]
@@ -97,11 +101,20 @@ func make_face(shape: int, hair_mode: int, accent: int, frame: int, skin: Color,
 	var width := .263 + frame * .022
 	face.box(Vector3(0, .143, 0), Vector3(width, .288 + shape * .003, .257), skin, "skin")
 	face.box(Vector3(0, .134, .147), Vector3(.076, .081, .072), skin.lightened(.12), "skin")
-	face.box(Vector3(0, .062, .143), Vector3(.086, .022, .021), skin.darkened(.39), "skin")
+	_mouth = pivot(head, Vector3(0, .062, .151))
+	var mouth_mesh := Builder.new()
+	mouth_mesh.use_world_coordinates = false
+	mouth_mesh.box(Vector3.ZERO, Vector3(.084, .023, .026), skin.darkened(.41), "skin")
+	mouth_mesh.finish(_mouth, 0, false)
 	for side: float in [-1.0, 1.0]:
 		face.box(Vector3(side * width * .55, .136, .02), Vector3(.051, .088, .100), skin, "skin")
 		face.box(Vector3(side * .072, .176, .139), Vector3(.061, .031, .025), Color("#d0b9a0"), "skin")
-		face.box(Vector3(side * .081, .177, .157), Vector3(.027, .032, .025), EYE, "skin")
+		var eye := pivot(head, Vector3(side * .081, .177, .164))
+		var pupil := Builder.new()
+		pupil.use_world_coordinates = false
+		pupil.box(Vector3.ZERO, Vector3(.028, .032, .030), EYE, "skin")
+		pupil.finish(eye, 0, false)
+		_eyes.append(eye)
 		face.box(Vector3(side * .071, .212, .139), Vector3(.071, .021, .026), hair.darkened(.19), "hair")
 		if accent % 3 == 0:
 			face.box(Vector3(side * width * .61, .099, .035), Vector3(.028, .061, .035), piping, "metal")
@@ -154,24 +167,31 @@ func make_accessory(accent: int, piping: Color, coat: Color) -> void:
 	tool = pivot(hands[1], Vector3(0, -.318, .06))
 	var outfit := Builder.new()
 	outfit.use_world_coordinates = false
-	match _behavior:
-		"read", "write":
+	match _work_pose:
+		"read", "write", "teach":
 			outfit.box(Vector3(0, .02, .076), Vector3(.233, .043, .25), coat.darkened(.21), "leather")
 			outfit.box(Vector3(0, .049, .071), Vector3(.211, .035, .22), piping.lightened(.27), "linen")
 			outfit.box(Vector3(.017, .071, .07), Vector3(.033, .012, .217), coat, "leather")
-		"craft", "guard":
+		"craft", "forge", "guard", "engineer", "patrol":
 			outfit.box(Vector3(0, .017, .14), Vector3(.076, .078, .34), BOOT, "wood")
 			outfit.box(Vector3(0, .026, .28), Vector3(.225, .113, .134), piping, "metal")
-		"experiment":
+		"experiment", "research":
 			outfit.drum(Vector3(0, .062, .081), Vector3(.112, .18, .11), Color("#6eaba2"), "crystal", 6)
 			outfit.box(Vector3(0, .164, .081), Vector3(.063, .035, .063), piping, "wood")
-		"gather", "eat":
+		"gather", "eat", "market":
 			outfit.drum(Vector3(0, .105, .095), Vector3(.223, .174, .214), piping, "wood", 6)
 			for n in 3:
 				outfit.box(Vector3((n - 1) * .051, .218, .081), Vector3(.045, .098, .047), Color("#819755").lightened(n * .05), "leaves")
+		"farm", "fish":
+			outfit.box(Vector3(0, .025, .15), Vector3(.048, .058, .59), BOOT, "wood")
+			if _work_pose == "farm":
+				outfit.box(Vector3(0, .03, .43), Vector3(.22, .077, .10), piping, "metal")
 		_:
 			outfit.box(Vector3(0, .03, .13), Vector3(.093, .091, .215 + .014 * (accent % 4)), piping, "linen")
 	outfit.finish(tool, 0, false)
+
+func work_actions() -> Array:
+	return Profession.ROUTINES.get(_work_pose, [])
 
 func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> void:
 	_clock += delta
@@ -183,13 +203,15 @@ func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> 
 		action = "run" if running else "walk"
 	else:
 		match state:
-			Routine.State.WORK, Routine.State.GUARD: action = _behavior
-			Routine.State.TALK, Routine.State.GREET, Routine.State.MEET: action = "talk"
+			Routine.State.WORK, Routine.State.GUARD: action = _work_pose
+			Routine.State.TALK, Routine.State.MEET: action = "talk"
+			Routine.State.GREET: action = "gesture"
 			Routine.State.STUDY: action = "read"
-			Routine.State.MARKET: action = "eat"
+			Routine.State.MARKET: action = "market" if _work_pose == "market" else "eat"
 			Routine.State.SLEEP, Routine.State.REST: action = "rest"
 			Routine.State.WAKE, Routine.State.SHELTER, Routine.State.RUN: action = "react"
-	tool.visible = action in ["read", "write", "craft", "guard", "experiment", "gather", "eat", "work"]
+	var occupation := Profession.work_cycle(action, t, work_override)
+	tool.visible = not occupation.is_empty() or action in ["read", "write", "craft", "guard", "experiment", "gather", "eat", "work"]
 	if moving:
 		_phase = fposmod(_phase + moved / (stride * (1.24 if running else 1.0)), 1.0)
 	var arm := Vector3.ZERO
@@ -239,7 +261,18 @@ func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> 
 			lift = .17 if state == Routine.State.SLEEP else -.072
 			lean = .26
 			nod.x = .27 + sin(t * .96) * .035
+	if not occupation.is_empty():
+		arm = occupation[0]
+		other = occupation[1]
+		nod = occupation[2]
+		lean = occupation[3]
+		lift = occupation[4]
 	var blend := 1.0 - exp(-13.0 * delta)
+	var blink := fposmod(t, 3.28 + (_signature % 5) * .27) > 3.16 + (_signature % 5) * .27
+	for eye in _eyes:
+		eye.scale.y = .14 if blink or state == Routine.State.SLEEP else (1.22 if action == "react" else 1.0)
+	var talking := action in ["talk", "teach", "gesture"]
+	_mouth.scale.y = 1.0 + absf(sin(t * 18.0)) * .62 if talking else 1.0
 	hands[1].rotation = hands[1].rotation.lerp(arm, blend)
 	other.z = -other.z
 	hands[0].rotation = hands[0].rotation.lerp(other, blend)
@@ -251,7 +284,7 @@ func move_pose(delta: float, moved: float, state: int, walking_speed: float) -> 
 		var foot := feet[index]
 		if moving:
 			var step := fposmod(_phase + index * .5, 1.0)
-			var travel := stride * (1.24 if running else 1.0) * .50
+			var travel := stride * (1.24 if running else 1.0) * .53
 			var lifted := maxf(0, (step - .53) / .47)
 			foot.position.z = lerpf(travel * .5, -travel * .5, step / .53) if step <= .53 else lerpf(-travel * .5, travel * .5, lifted)
 			foot.position.y = sin(lifted * PI) * (.15 if running else .093) - hips.position.y

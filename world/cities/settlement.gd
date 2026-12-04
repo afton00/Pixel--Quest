@@ -17,6 +17,9 @@ var _meshes := Geometry.new()
 var _blocks: Array[Rect2] = []
 var _rooms: Dictionary[int, Node3D] = {}
 var _visible_room := -1
+var _doors: Dictionary[int, Node3D] = {}
+var _window_glow: StandardMaterial3D
+var _street_lamps: Array[OmniLight3D] = []
 
 func configure(source: Plan) -> void:
 	plan = source
@@ -30,7 +33,9 @@ func build(draw: bool) -> void:
 	ground()
 	for index in plan.lots.size():
 		var building := Buildings.new(plan, index)
-		building.outside(exterior, index, draw)
+		var facade := building.outside(exterior, index, draw)
+		if draw and plan.has_interior(index):
+			_doors[index] = facade.get_node("Porta")
 		var at := plan.lot_origin(index)
 		var structure := plan.dimensions(index)
 		if not plan.has_interior(index):
@@ -40,6 +45,8 @@ func build(draw: bool) -> void:
 	civic_square()
 	landscape()
 	local_landmark()
+	if draw:
+		_build_window_lights()
 	_meshes.finish(exterior)
 	make_navigation()
 
@@ -67,6 +74,50 @@ func show_at(at: Vector3) -> void:
 	exterior.visible = room < 0
 	for key in _rooms:
 		_rooms[key].visible = key == room
+
+func animate_at(at: Vector3, hour: float, profile: int, motion: bool, delta: float) -> void:
+	if not _drawing or not exterior.visible:
+		return
+	var night := 1.0 - smoothstep(-.21, .15, sin((hour - 6.0) / 24.0 * TAU))
+	_window_glow.emission_energy_multiplier = night * 1.25
+	_window_glow.albedo_color = Color("#ddab68").lerp(Color("#ffdb93"), night)
+	for lamp: OmniLight3D in _street_lamps:
+		lamp.visible = night > .08 and at.distance_squared_to(lamp.global_position) < 84.0
+		lamp.light_energy = night * (.60 if profile > 0 else .36)
+	var blend := 1.0 - exp(-10.0 * delta)
+	for index: int in _doors:
+		var opened := motion and plan.near_front(at, index)
+		var hinge: Node3D = _doors[index]
+		hinge.rotation.y = lerpf(hinge.rotation.y, -1.06 if opened else 0.0, blend)
+
+func _build_window_lights() -> void:
+	var panes: Array[Transform3D] = []
+	for index: int in _doors:
+		var size := plan.dimensions(index)
+		var axis := Basis(Vector3.UP, plan.turn(index))
+		for side: float in [-1.0, 1.0]:
+			var offset := Vector3(side * size.x * .25 - .16, size.y * .49 + .18, size.z * .5 + .274)
+			panes.append(Transform3D(axis, plan.lot_origin(index) + axis * offset))
+			offset.x += .32
+			panes.append(Transform3D(axis, plan.lot_origin(index) + axis * offset))
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	var pane := BoxMesh.new()
+	pane.size = Vector3(.22, .25, .012)
+	batch.mesh = pane
+	batch.instance_count = panes.size()
+	for index in panes.size():
+		batch.set_instance_transform(index, panes[index])
+	var windows := MultiMeshInstance3D.new()
+	windows.name = "JanelasDoAnoitecer"
+	windows.multimesh = batch
+	windows.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_window_glow = StandardMaterial3D.new()
+	_window_glow.emission_enabled = true
+	_window_glow.emission = Color("#ffc477")
+	_window_glow.emission_energy_multiplier = 0.0
+	windows.material_override = _window_glow
+	exterior.add_child(windows)
 
 func ground() -> void:
 	var waterway := plan.style == "riverside"
@@ -180,6 +231,7 @@ func civic_square() -> void:
 		light.light_energy = .37
 		light.omni_range = 3.2
 		exterior.add_child(light)
+		_street_lamps.append(light)
 
 func canal() -> void:
 	_slab(0, 13, 2.0, 18) # Canal bed and bridge supports.

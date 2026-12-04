@@ -12,9 +12,8 @@ const Art = preload("res://art/surfaces.gd")
 const Effect = preload("res://combat/creatures/effect.gd")
 
 enum State { PATROL, WATCH, CHASE, WINDUP, STRIKE, RECOVER, GUARD, FLEE, RETURN, STAGGER, DEAD }
-const CONTACT_ARC := .39
 const PHASES := [.66, .32]
-const POSES := ["patrulha", "repouso", "corrida", "preparo", "ataque", "repouso", "defesa", "fuga", "caminhada", "atordoamento", "derrota"]
+const POSES := ["patrulha", "observacao", "corrida", "preparo", "ataque", "recuperacao", "defesa", "fuga", "caminhada", "atordoamento", "derrota"]
 const COLORS := {"fire": "#ff9e4e", "ice": "#79ddff", "lightning": "#f4ed7f", "arcane": "#ed93fc", "physical": "#ff875f", "nature": "#86f3ac"}
 
 var species: Species
@@ -50,6 +49,14 @@ var _cue: Cue
 var _tag: Label3D
 var _shield: MeshInstance3D
 var _last_pose := ""
+var _visual_state := -1
+var _roar_left := .0
+var _chapter_pose := ""
+var _chapter_left := 0.0
+var _release: Dictionary = {}
+var _seen_release := 0
+var _cue_left := 0.0
+var _visual_step := 0.0
 
 func setup(definition: Species, at: Vector3, id: int, draw: bool, replica := false) -> void:
 	species = definition
@@ -76,6 +83,9 @@ func setup(definition: Species, at: Vector3, id: int, draw: bool, replica := fal
 		_tag = Geo.marker(self, Vector3.UP * (definition.size * (1.72 if definition.body in ["resonator", "chorus"] else 1.38)), "", Color("#fff0d4"))
 		_tag.visibility_range_end = 14
 		_refresh_tag()
+		if not replica and species.rank in ["mini", "boss"]:
+			_chapter_pose = "despertar"
+			_chapter_left = .84
 	set_process(draw and replica)
 
 func _process(delta: float) -> void:
@@ -106,6 +116,7 @@ func update(delta: float, players: Dictionary, peers: Dictionary) -> void:
 		pattern.left = maxf(0.0, timer)
 		if timer <= 0:
 			var released := pattern.duplicate()
+			_release = released
 			_set_state(State.STRIKE, .23)
 			_charge = float(released.charge)
 			strike.emit(self, released)
@@ -164,6 +175,8 @@ func hit_by(peer: int, actor: CharacterBody3D, amount: int) -> int:
 	elif species.rank == "boss" and phase < 2 and health <= roundi(species.vitality * PHASES[phase]):
 		phase += 1
 		_set_state(State.RECOVER, .82)
+		_chapter_pose = "transformacao"
+		_chapter_left = .82
 		phase_started.emit(self, phase)
 	elif state not in [State.WINDUP, State.STRIKE, State.STAGGER, State.GUARD] and _rig != null:
 		_flinch = .23
@@ -175,14 +188,19 @@ func clear_combat_effects() -> void:
 	slow_left = 0.0
 
 func snapshot() -> Dictionary:
-	return {"id": serial, "species": species.id, "at": global_position, "heading": heading,
+	var frame := {"id": serial, "species": species.id, "at": global_position, "heading": heading,
 		"health": health, "state": state, "phase": phase, "ward": warded, "pattern": pattern, "strike": _strike_index}
+	if state in [State.STRIKE, State.RECOVER] and not _release.is_empty():
+		frame["release"] = _release
+	return frame
 
 func receive_frame(frame: Dictionary) -> void:
 	_target_position = frame.at - get_parent_node_3d().global_position
 	if not _has_remote or position.distance_squared_to(_target_position) > 20.0:
 		position = _target_position
+	var already_present := _has_remote
 	_has_remote = true
+	var previous_phase := phase
 	var hurt: bool = frame.health < health
 	health = frame.health
 	heading = frame.heading
@@ -193,10 +211,22 @@ func receive_frame(frame: Dictionary) -> void:
 	warded = frame.ward
 	var before: Dictionary = pattern
 	pattern = frame.pattern
+	if state == State.WINDUP and not pattern.is_empty():
+		_cue_left = float(pattern.left)
+	if already_present and phase > previous_phase:
+		_chapter_pose = "transformacao"
+		_chapter_left = .82
 	if _rig != null and hurt and state not in [State.WINDUP, State.STRIKE, State.DEAD]:
 		_flinch = .23
-	if previous == State.WINDUP and state == State.STRIKE and _rig != null:
-		Effect.strike(get_parent(), before) if not before.is_empty() else Effect.burst(get_parent(), global_position, "physical")
+	var released: Dictionary = frame.get("release", {})
+	_release = released
+	if released.is_empty() and previous == State.WINDUP and state == State.STRIKE:
+		released = before
+	if _rig != null and not released.is_empty():
+		var serial_no := int(released.serial)
+		if already_present and serial_no != _seen_release:
+			Effect.strike(get_parent(), released)
+		_seen_release = serial_no
 	_refresh_tag()
 	_visual(0.0)
 
@@ -237,7 +267,7 @@ func _engage(target: CharacterBody3D, delta: float) -> void:
 	pattern = {"serial": _strike_index, "at": at, "heading": heading, "shape": choice.shape,
 		"reach": reach, "width": choice.width, "duration": windup, "left": windup, "damage": choice.damage,
 		"element": choice.element, "color": COLORS.get(choice.element, COLORS.physical),
-		"special": (_strike_index % 2 == 0 or phase > 0), "charge": choice.get("charge", 0.0), "label": choice.get("label", "Golpe iminente")}
+		"special": (_strike_index % 2 == 0 or phase > 0), "aimed": choice.get("aimed", false), "charge": choice.get("charge", 0.0), "label": choice.get("label", "Golpe iminente")}
 
 func attack_distance(choice: Dictionary) -> float:
 	var reach: float = choice.reach
@@ -315,6 +345,8 @@ func _reset_at_home() -> void:
 	position = home
 	health = species.vitality
 	phase = 0
+	_release = {}
+	_chapter_left = 0.0
 	warded = false
 	threat.clear()
 	damage_by_peer.clear()
@@ -327,6 +359,8 @@ func _set_state(next: State, hold: float = 0.0) -> void:
 	timer = hold
 	if next != State.WINDUP:
 		pattern = {}
+	else:
+		_release = {}
 
 func _refresh_tag() -> void:
 	if _tag != null:
@@ -336,11 +370,34 @@ func _refresh_tag() -> void:
 func _visual(delta: float) -> void:
 	if _rig == null:
 		return
+	_chapter_left = maxf(0.0, _chapter_left - delta)
+	var camera := get_viewport().get_camera_3d()
+	var distant := camera != null and species.rank == "common" and camera.global_position.distance_squared_to(global_position) > 729.0
+	_rig.animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL if distant else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	if distant:
+		_visual_step += delta
+		if _visual_step >= .066:
+			_rig.animation.advance(_visual_step)
+			_visual_step = 0.0
+	else:
+		_visual_step = 0.0
 	var yaw := atan2(heading.x, heading.z)
 	_rig.rotation.y = lerp_angle(_rig.rotation.y, yaw, 1.0 - exp(-22.0 * maxf(delta, 0.012)))
 	var pose_name: String = "dano" if _flinch > 0 and state in [State.PATROL, State.WATCH, State.CHASE, State.RECOVER] else POSES[state]
-	if state == State.STRIKE and _strike_index % 2 == 0:
-		pose_name = "especial"
+	if state == State.CHASE and _visual_state in [State.PATROL, State.WATCH] and species.behavior != "skittish":
+		_roar_left = .38 if species.rank == "common" else .64
+	_visual_state = state
+	_roar_left = maxf(0.0, _roar_left - delta)
+	if state == State.STRIKE:
+		pose_name = "distancia" if _release.get("aimed", false) else ("especial" if _release.get("special", false) else "ataque")
+	elif state == State.WINDUP and pattern.get("aimed", false):
+		pose_name = "mira"
+	elif _chapter_left > .0 and state in [State.WATCH, State.PATROL, State.RECOVER]:
+		pose_name = _chapter_pose
+	elif _roar_left > .0 and state == State.CHASE:
+		pose_name = "rugido"
+	elif state == State.WATCH and phase == 0 and (species.behavior == "ambush" or species.rank == "boss"):
+		pose_name = "respiracao"
 	if state == State.WINDUP and _cue != null and not pattern.is_empty() and _cue.get_meta("serial") != pattern.serial:
 		_cue.queue_free()
 		_cue = null
@@ -351,7 +408,11 @@ func _visual(delta: float) -> void:
 			add_child(_cue)
 			_cue.display(pattern, global_position)
 		_cue.position = pattern.at - global_position + Vector3.UP * .041
-		_cue.set_remaining(pattern.left, pattern.duration)
+		if is_replica:
+			_cue_left = maxf(0.0, _cue_left - delta)
+		else:
+			_cue_left = float(pattern.left)
+		_cue.set_remaining(_cue_left, pattern.duration)
 	elif _cue != null:
 		_cue.queue_free()
 		_cue = null
@@ -362,7 +423,8 @@ func _visual(delta: float) -> void:
 		_shield = null
 	if _last_pose != pose_name:
 		var duration := float(pattern.get("duration", .0)) if state == State.WINDUP else .0
-		_rig.pose(pose_name, duration)
+		var progress := 1.0 - _cue_left / maxf(.01, duration) if state == State.WINDUP else (.29 if state == State.STRIKE else .0)
+		_rig.pose(pose_name, duration, progress)
 		_last_pose = pose_name
 
 static func _flat(offset: Vector3) -> Vector3:

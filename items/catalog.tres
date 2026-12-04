@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=16 format=3]
+[gd_resource type="Resource" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://items/item_definition.gd" id="2"]
@@ -19,7 +19,10 @@
 
 [ext_resource type="Resource" path="res://items/creature_loot.tres" id="expedition_loot"]
 
+[ext_resource type="Resource" path="res://items/workshop_catalog.tres" id="workshop"]
+
 [resource]
 script = ExtResource("1")
 supplements = ExtResource("expedition_loot")
+workshop = ExtResource("workshop")
 definitions = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("mill_grain"), ExtResource("seed_capsule"), ExtResource("mica_sample"), ExtResource("reed_fiber"), ExtResource("ochre_sample"), ExtResource("community_seal")])

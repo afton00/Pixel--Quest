@@ -28,3 +28,9 @@ Nexoria é um MMORPG educacional 3D original em desenvolvimento. O jogo integra 
 
 - Use o [sistema visual](docs/UI_DESIGN_SYSTEM.md), as [diretrizes de UX](docs/UI_UX_GUIDELINES.md) e o [catálogo de interfaces](docs/INTERFACE_CATALOG.md). Valide a entrada por perfil legado e novo, a HUD e a navegação antes de alterar as cenas.
 - Execute `tests/ui_04.gd` em solo e use `-- --output=/diretorio` em execução gráfica para registrar os painéis da [Etapa 04](docs/FASE_04.md). As artes desta etapa usam o GPT Image Generator, Godot e recorte local.
+
+## Animações do Prompt 23
+
+- Mantenha geometria, dano e recompensas sob autoridade da sessão. As poses usam nomes semânticos estáveis. Identificadores adicionais e reprodução de VFX pertencem à apresentação.
+- Abra a demo pelo menu **Animações**. Ela usa progresso temporário em memória. Use o laboratório para reproduzir o mesmo rig e `tests/animation_23.gd` para conferir os destinos, poses e controles da bancada.
+- Registre resultados e dependências de acabamento em [Prompt 23](docs/PROMPT_23.md). Vincule as capturas reais aos ensaios de execução gráfica.

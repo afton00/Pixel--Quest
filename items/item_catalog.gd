@@ -3,13 +3,19 @@ extends Resource
 const Item = preload("res://items/item_definition.gd")
 
 @export var supplements: Resource
+@export var workshop: Resource
 @export var definitions: Array[Item] = []
 
 var _items: Dictionary[String, Item] = {}
 var _indexed: bool = false
 
 func entries() -> Array[Item]:
-	return definitions + supplements.definitions if supplements != null else definitions
+	var result := definitions.duplicate()
+	if supplements != null:
+		result.append_array(supplements.definitions)
+	if workshop != null:
+		result.append_array(workshop.definitions)
+	return result
 
 func find(id: String) -> Item:
 	if not _indexed:

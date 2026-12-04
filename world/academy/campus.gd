@@ -1,7 +1,7 @@
 extends Node3D
 
 const Plan = preload("res://world/academy/layout.gd")
-const Solver = preload("res://education/academy/simulator.gd")
+const Viz = preload("res://education/academy/experiment_motion.gd")
 const Curr = preload("res://education/academy/curriculum.tres")
 const Build = preload("res://world/cities/mesh_builder.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -263,6 +263,7 @@ func plaza() -> void:
 	for landmark: Array in [
 		[Plan.RETURN_POST, "REGRESSO AO VALE", TEAL],
 		[Plan.BOARD, "CONSELHO DAS ÁGUAS", GOLD],
+		[Plan.PHENOMENA, "BANCADA DE FENÔMENOS", TEAL],
 		[Plan.LIBRARY, "BIBLIOTECA PESSOAL", TEAL],
 		[Plan.CREW_NORTH, "APOIO NORTE", GOLD],
 		[Plan.CREW_SOUTH, "APOIO SUL", GOLD],
@@ -308,32 +309,7 @@ func preview(page: Dictionary) -> void:
 	var group := Node3D.new()
 	group.position = Plan.station(code) - Plan.ORIGIN + Vector3(0, 1.15, -1.37)
 	add_child(group)
-	var model := Build.new()
-	var tint := TEAL if page.passed else Color("#f18768")
-	model.box(Vector3(.75, .19, .03), Vector3(.19, .19, .19), tint, "crystal", Basis.IDENTITY, .62)
-	match activity.mechanic:
-		"water", "restore":
-			for channel in page.values.size():
-				var level := float(page.values[channel]) / activity.limit
-				model.box(Vector3((channel - 1.0) * .39, .15 * level, 0), Vector3(.29, .04 + .29 * level, .27),
-					TEAL.lerp(GOLD, channel * .30), "crystal")
-		"lever", "beam":
-			var tilt := -.23 if not page.passed else .0
-			model.box(Vector3(-.10, .27, .02), Vector3(1.03, .075, .085), GOLD, "metal", Basis(Vector3.BACK, tilt))
-			model.box(Vector3(-.10, .13, .02), Vector3(.08, .28, .25), WOOD, "wood")
-		"ph":
-			for index in page.values.size():
-				var number: int = reference.params[page.values[index]]
-				model.drum(Vector3((index - 1.0) * .31, .13, 0), Vector3(.24, .25, .26),
-					Color("#e19679").lerp(Color("#78c5a3"), clampf(float(number - 2) / 10.0, 0, 1)), "crystal", 6)
-		"robot":
-			var motion := Solver.trajectory(reference, page.values)
-			for spot: Vector2i in motion.path:
-				model.box(Vector3(-.62 + spot.x * .19, .04, -.31 + spot.y * .14), Vector3(.095, .11, .08), tint, "metal")
-		_:
-			for index in page.values.size():
-				model.box(Vector3(-.61 + index * .24, .035, .02), Vector3(.15, .04 + page.values[index] * .028, .19), tint, "linen")
-	model.finish(group, 30.0)
+	Viz.draw(group, activity, reference, page.values, page.passed)
 	_scenes[code] = group
 
 func furnish() -> void:

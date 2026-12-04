@@ -1,5 +1,42 @@
 # Histórico
 
+## Ensaios prioritários do Prompt 23
+
+- Mede o percurso em três perfis gráficos e captura as zonas de perigo sobrepostas.
+- Verifica os oito sons no mixer digital e documenta a validação com áudio e GPU físicos.
+- Mede atraso, perda, entrada tardia, acerto e reconexão com processos reais em rede local. Corrige a ancoragem do relógio do clima pela medição de ida e volta.
+- Prepara o roteiro para avaliação com jogadores e para aplicação das atividades em turma. [Ensaios e limites](docs/PROMPT_23_PRIORIDADES.md)
+
+## Animações e comparativos do Prompt 23
+
+- Acrescenta cordas, flexão, munição, recuo e recarga nas armas de disparo, com marcadores de emissão na geometria das armas.
+- Amplia o repertório para 20 clipes, com 19 perfis anatômicos, ataques à distância e extremidades articuladas nas famílias adequadas.
+- Anima os instrumentos dos 20 capítulos e os gestos das testemunhas nas cinemáticas.
+- Entrega capturas e vídeos dos 20 comparativos, com uma sessão real de dois clientes em cada revisão. [Validação](docs/PROMPT_23_VALIDACAO.md)
+
+## Revisão complementar do Prompt 23
+
+- Adiciona oficinas regionais com especialidades e validações de capacidade e proximidade.
+- Acrescenta onze experimentos interativos na Bancada de fenômenos.
+- Anima portas e janelas nas cidades e condutores e iluminação nas arenas de chefe.
+- Integra apoio de pés em desníveis, pouso, rastros de arma, pausa visual, quebra de guarda e efeitos de itens.
+- Enquadra etapas da campanha com testemunhas, instrumentos e pontos reais de missão. [Cobertura e testes](docs/PROMPT_23.md)
+
+## Expansão dos repertórios do Prompt 23
+
+- Acrescenta Alquimista, Duelista, Artífice, Druida, Cronomante, Sentinela e Tecelão Astral, com 42 habilidades, talentos e especializações.
+- Abre a Casa dos Ofícios e integra receitas, equipamento de 18 famílias de arma, salvamento e poses com ferramentas.
+- Amplia fauna de campo, transição de montaria, atividades dos moradores e gatilhos cinematográficos.
+- Inclui dois destinos e reprodução de planos na demonstração. [Expansão e testes](docs/REPERTORIES.md)
+
+## Prompt Super Mestre 23 · Animações e combate
+
+- Adiciona demonstração local e bancada de inspeção a partir do menu **Animações**.
+- Orienta o apoio do herói pelo deslocamento real. Melhora câmera, acessórios, montaria, poses de combate e efeitos.
+- Amplia a biblioteca de criaturas para 16 clipes por rig e anima os três chefes por fase e anatomia.
+- Atualiza movimentos de moradores, clima, masmorras e demonstrações 3D da Academia.
+- Registra a cobertura parcial do Prompt 23, as medições e os resultados de multiplayer. [Relatório](docs/PROMPT_23.md)
+
 ## Etapa 10/15 · Criaturas e expedições
 
 - Adiciona 112 criaturas funcionais com malhas, esqueletos, animações, atributos, habitats e materiais próprios.

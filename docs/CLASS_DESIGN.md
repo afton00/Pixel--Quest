@@ -1,6 +1,6 @@
 # Classes e progressão
 
-A Etapa 02 oferece três classes com seis habilidades ativas cada. Pressione P perto do alvo no Vale para confirmar a classe de um personagem legado. A escolha é vinculada ao personagem. A classe define o estilo de arma, os atributos iniciais e a árvore de talentos. Equipar outra arma não troca a classe gravada no personagem.
+O jogo oferece dez classes com seis habilidades ativas cada. A tabela abaixo reúne as três da Etapa 02. Pressione P perto do alvo no Vale para confirmar a classe de um personagem legado. A escolha é vinculada ao personagem. A classe define o estilo de arma, os atributos iniciais e a árvore de talentos. Equipar outra arma não troca a classe gravada no personagem.
 
 | Classe | ID | Arma | Função | Vida | Mana | Energia |
 | --- | --- | --- | --- | ---: | ---: | ---: |
@@ -27,11 +27,13 @@ A interface permite fixar uma especialização por personagem após aprender o t
 
 Vigia da Cinza (`ash_warden`) e Batedor do Musgo (`moss_scout`) continuam registrados para personagens anteriores. Passo da Trilha permanece ligado à missão de irrigação. Os novos limiares de talentos consultam o XP de progressão, enquanto os resultados educacionais ficam no histórico de aprendizagem.
 
-## Papéis para expansão
+## Sete classes adicionadas no Prompt 23
 
-Estes sete papéis orientam novos recursos de classe e cenários de teste. Cada proposta inclui a contribuição de combate que precisa ser demonstrada antes de entrar no catálogo jogável.
+Todas as classes abaixo são selecionáveis. As descrições a seguir registram o papel original, e as mecânicas em jogo estão no catálogo da expansão. [Repertório jogável](REPERTORIES.md)
 
-| Proposta | Nicho | Critério de protótipo |
+A tabela conserva os papéis de referência usados no desenho das classes. As duas especializações de cada classe acrescentada pedem 60 ou 85 XP e um talento correspondente.
+
+| Classe | Nicho | Critério de desenho |
 | --- | --- | --- |
 | Alquimista | Reações de reagentes e preparação de misturas aplicáveis ao grupo. | Preparar uma mistura que altere um efeito e consuma um reagente rastreável. |
 | Duelista | Combate móvel de lâminas leves e foco em um alvo. | Conseguir punir uma abertura com posicionamento e tempo de reação. |

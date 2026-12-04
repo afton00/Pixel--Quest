@@ -25,7 +25,7 @@ func run() -> void:
 		verify(false, "rig expõe slots para os módulos de personagem")
 		finish()
 		return
-	verify(slots.size() == 15, "quinze encaixes no esqueleto compartilhado")
+	verify(slots.size() == 17 and slots.has("hair") and slots.has("carry"), "encaixes originais e pivôs independentes de cabelo e acessórios")
 	for slot in slots.values():
 		verify(slot is BoneAttachment3D and slot.get_parent() == rig, "cada encaixe segue os ossos")
 	rig.show_legacy_parts(false)

@@ -3,12 +3,8 @@ extends Node3D
 const Species = preload("res://combat/creatures/species.gd")
 const Art = preload("res://art/surfaces.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
-const CLIPS := {
-	"repouso": [1.8, .03, true], "caminhada": [.78, .24, true], "corrida": [.48, .43, true],
-	"patrulha": [1.0, .19, true], "ataque": [.38, .62, false], "especial": [.60, .85, false],
-	"preparo": [.84, .48, false], "defesa": [.56, .34, false], "dano": [.30, .30, false],
-	"atordoamento": [.56, .31, true], "fuga": [.45, .53, true], "derrota": [.75, 1.22, false],
-}
+const Motion = preload("res://combat/creatures/motion_library.gd")
+const CLIPS := Motion.CLIPS
 var skeleton := Skeleton3D.new()
 var animation := AnimationPlayer.new()
 var bones: Array[String] = []
@@ -43,19 +39,23 @@ func build(definition: Species) -> void:
 			_anatomy()
 	_accessory()
 	_add_adaptation()
-	var bank := AnimationLibrary.new()
-	for label: String in CLIPS:
-		bank.add_animation(label, _clip(label))
+	var rests: Array[Vector3] = []
+	for index in bones.size():
+		rests.append(skeleton.get_bone_rest(index).origin)
+	var bank := Motion.library(model.body, model.rank, bones, rests)
 	animation.add_animation_library("", bank)
 	add_child(animation)
 	pose("repouso")
 
-func pose(name_text: String, duration: float = 0.0) -> void:
-	if active_pose == name_text:
+func pose(name_text: String, duration: float = 0.0, progress: float = 0.0) -> void:
+	if active_pose == name_text or not animation.has_animation(name_text):
 		return
 	active_pose = name_text
 	var length := animation.get_animation(name_text).length
-	animation.play(name_text, .085, length / duration if duration > .01 else 1.0)
+	var blend := .0 if name_text in ["preparo", "mira", "ataque", "distancia", "especial", "transformacao"] else .095
+	animation.play(name_text, blend, length / duration if duration > .01 else 1.0)
+	if progress > 0.0:
+		animation.seek(length * clampf(progress, 0.0, .99), true)
 
 func _joint(label: String, at: Vector3, parent := -1) -> BoneAttachment3D:
 	var index := skeleton.add_bone(label)
@@ -145,8 +145,9 @@ func _mole() -> void:
 		_part(core, Vector3(0, .68, -.23), Vector3(.59, .33, .46), mineral, "round")
 
 func _resonator() -> void:
-	_part(core, Vector3(0, .72, 0), Vector3(.48, 1.78, .48), mineral, "gem")
-	_part(core, Vector3(0, .64, 0), Vector3(.57, .70, .57), mineral, "gem").rotation.x = PI
+	var prism := _joint("prisma", Vector3(0, .67, 0), 0)
+	_part(prism, Vector3(0, .05, 0), Vector3(.48, 1.78, .48), mineral, "gem")
+	_part(prism, Vector3(0, -.03, 0), Vector3(.57, .70, .57), mineral, "gem").rotation.x = PI
 	_part(core, Vector3(0, -.42, 0), Vector3(1.61, .44, 1.61), trim, "round")
 	for index in 4:
 		var angle := index * TAU / 4.0
@@ -162,6 +163,9 @@ func _resonator() -> void:
 func _brine_chorus() -> void:
 	_part(core, Vector3(0, -.37, 0), Vector3(1.72, .31, 1.49), trim, "round")
 	_part(core, Vector3(0, -.13, 0), Vector3(1.41, .22, 1.22), stone, "round")
+	var collector := _joint("coletor", Vector3(0, .31, 0), 0)
+	_part(collector, Vector3.ZERO, Vector3(.55, .56, .55), trim, "round")
+	_part(collector, Vector3.UP * .21, Vector3(.36, .51, .36), mineral, "gem")
 	for index in 3:
 		var angle := index * TAU / 3.0
 		var branch := Vector3(sin(angle), 0, cos(angle))
@@ -176,6 +180,11 @@ func _brine_chorus() -> void:
 		arm.rotation.y = angle
 		arm.rotation.x = -.31
 		_part(claw, branch * .45 - Vector3.UP * .26, Vector3(.31, .30, .31), mineral, "gem")
+		var parent := claw.bone_idx
+		for segment in 2:
+			var tentacle := _joint("tentaculo_%d" % (index * 2 + segment), branch * .32 - Vector3.UP * .085, parent)
+			_part(tentacle, branch * .14, Vector3(.20, .18, .31), stone, "round").rotation.y = angle
+			parent = tentacle.bone_idx
 
 func _anatomy() -> void:
 	match model.body:
@@ -185,6 +194,8 @@ func _anatomy() -> void:
 			var skull := _joint("focinho", Vector3(0, .16, .57), 0)
 			_part(skull, Vector3.ZERO, Vector3(.47, .46, .59), stone, "blade")
 			_eyes(skull, .10, .28, .16)
+			var jaw := _joint("mandibula", Vector3(0, -.17, .02), skull.bone_idx)
+			_part(jaw, Vector3(0, -.03, .10), Vector3(.37, .12, .37), trim, "blade")
 			_tail()
 			if model.body == "dragon":
 				_wings(.72, true)
@@ -231,9 +242,13 @@ func _anatomy() -> void:
 			_eyes(core, .34, .28, .15)
 
 func _tail() -> void:
-	for index in 3:
-		var joint := _joint("cauda_%d" % index, Vector3(0, .08 + index * .05, -.61 - index * .25), 0)
-		_part(joint, Vector3.ZERO, Vector3(.32 - index * .06, .24, .50), trim)
+	var parent := 0
+	var segments := 5 if model.body == "dragon" else 3
+	for index in segments:
+		var rest := Vector3(0, .08, -.61) if index == 0 else Vector3(0, .045, -.26)
+		var joint := _joint("cauda_%d" % index, rest, parent)
+		_part(joint, Vector3(0, 0, -.095), Vector3(.32 - index * .048, .24 - .027 * index, .37), trim)
+		parent = joint.bone_idx
 
 func _wings(span: float, broad: bool) -> void:
 	for side: int in [-1, 1]:
@@ -292,44 +307,3 @@ func _add_adaptation() -> void:
 					var prism := _part(joint, Vector3(0, .13, 0), Vector3(width, .35 + .03 * form, width), mineral, "gem")
 					prism.rotation.x = .34 + .09 * row
 					prism.rotation.z = -.31 * center
-
-func _clip(label: String) -> Animation:
-	var settings: Array = CLIPS[label]
-	var clip := Animation.new()
-	clip.length = float(settings[0]) * (1.16 if model.body in ["mole", "golem", "resonator"] else 1.0)
-	clip.loop_mode = Animation.LOOP_LINEAR if settings[2] else Animation.LOOP_NONE
-	var amplitude := float(settings[1])
-	var trunk_track := clip.add_track(Animation.TYPE_POSITION_3D)
-	clip.track_set_path(trunk_track, NodePath("Esqueleto:tronco"))
-	var float_body := model.body in ["astral", "elemental", "arcane", "resonator", "chorus", "fish"]
-	var bob := .13 if float_body else (amplitude * .23)
-	var stance := Vector3(0, .64, 0)
-	var contraction := -.20 if label in ["defesa", "preparo", "fuga"] else bob
-	clip.position_track_insert_key(trunk_track, 0.0, stance)
-	clip.position_track_insert_key(trunk_track, clip.length * .40, stance + Vector3.UP * contraction)
-	clip.position_track_insert_key(trunk_track, clip.length, stance - (Vector3.UP * .38 if label == "derrota" else Vector3.ZERO))
-	for index in bones.size():
-		var bone := bones[index]
-		var track := clip.add_track(Animation.TYPE_ROTATION_3D)
-		clip.track_set_path(track, NodePath("Esqueleto:" + bone))
-		var sign_axis := 1.0 if index % 2 == 0 else -1.0
-		var axis := Vector3.FORWARD if bone.begins_with("asa") or bone.begins_with("orbita") else Vector3.RIGHT
-		var arc := amplitude * (1.0 if index > 0 else .31)
-		if bone.begins_with("ornamento"):
-			arc *= .21
-		if bone.begins_with("asa") and label in ["corrida", "fuga", "especial"]:
-			arc *= 1.62
-		if (bone.begins_with("lamina") or bone == "garra" or bone.begins_with("braco")) and label in ["ataque", "especial"]:
-			arc *= 1.25
-		if bone == "broca" and label in ["preparo", "ataque", "especial"]:
-			axis = Vector3.FORWARD
-			arc *= 2.0
-		if label == "derrota":
-			clip.rotation_track_insert_key(track, 0, Quaternion.IDENTITY)
-			clip.rotation_track_insert_key(track, clip.length, Quaternion(Vector3.FORWARD, amplitude if index == 0 else arc * sign_axis))
-		else:
-			clip.rotation_track_insert_key(track, 0, Quaternion.IDENTITY)
-			clip.rotation_track_insert_key(track, clip.length * .25, Quaternion(axis, arc * sign_axis))
-			clip.rotation_track_insert_key(track, clip.length * .68, Quaternion(axis, -arc * sign_axis * (.58 if settings[2] else .24)))
-			clip.rotation_track_insert_key(track, clip.length, Quaternion.IDENTITY)
-	return clip

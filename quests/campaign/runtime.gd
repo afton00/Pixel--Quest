@@ -162,7 +162,8 @@ func _page(actor: Node3D, mission: Episode, step: Dictionary, base: int, role: i
 		var value: String = actor.campaign_choices.get(key, "")
 		line += "\n\n" + String(step.reactions[key].get(value, ""))
 	return {"code": base, "id": mission.id, "title": mission.title, "speaker": step.speaker,
-		"line": line, "kind": step.kind, "options": step.get("alt_options", step.options) if role == 1 else step.options,
+		"line": line, "kind": step.kind, "chapter": mission.chapter,
+		"label": step.get("alt_label", step.label) if role == 1 else step.label, "options": step.get("alt_options", step.options) if role == 1 else step.options,
 		"point": point(mission, (base % STRIDE) / STEP_CODES, role),
 		"blocked": "" if condition_met(actor, gate) else step.get("blocked", "Conclua o requisito no diário."),
 		"hint": Evidence.guidance(mission, step, record),

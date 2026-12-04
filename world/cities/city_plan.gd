@@ -64,6 +64,10 @@ func station(index: int) -> Vector3:
 		return doorstep(index)
 	return interior_origin(index) + Vector3(0, .04, -.41)
 
+func near_front(at: Vector3, index: int) -> bool:
+	var relative := (at - center - lot_origin(index)).rotated(Vector3.UP, -turn(index))
+	return relative.z >= dimensions(index).z * .5 - .13 and at.distance_squared_to(doorstep(index)) <= REACH * REACH
+
 func room_at(at: Vector3) -> int:
 	if absf(at.y - center.y - INTERIOR_HEIGHT) > 3.0:
 		return -1

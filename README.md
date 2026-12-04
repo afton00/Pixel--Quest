@@ -4,6 +4,12 @@
 
 [Menu](docs/capturas/fase-2/menu.png) · [Vale e HUD](docs/capturas/pixel-3d/vale.png) · [Cisterna](docs/capturas/pixel-3d/cisterna.png) · [Auditoria Pixel Art 3D](docs/ART_AUDIT_PIXEL_STYLE.md)
 
+## Destaque · demonstração de animações
+
+Abra `project.godot` com Godot 4.7.2 e pressione **F5** para abrir o menu. Entre em **Animações** para abrir a demonstração jogável ou o **Animation and VFX Laboratory**. Use **F8** na demonstração para escolher classe e encontro.
+
+[Controles e uso](docs/ANIMATION_LABORATORY.md) · [Classes, armas e ofícios](docs/REPERTORIES.md) · [Relatório do Prompt 23](docs/PROMPT_23.md)
+
 ## Jogar no Godot
 
 1. No Godot 4.7.2, importe `project.godot` e pressione **F5**.

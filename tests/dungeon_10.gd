@@ -66,8 +66,8 @@ func exercise() -> void:
 	await physics_frame
 	var first := run.enemies[1]
 	var second := run.enemies[2]
-	check(first._rig.skeleton.get_bone_count() >= 5 and first._rig.animation.get_animation_list().size() == 12,
-		"malha articulada da família com doze clipes")
+	check(first._rig.skeleton.get_bone_count() >= 5 and first._rig.animation.get_animation_list().size() >= 20,
+		"malha articulada da família com repertório de ataque e locomoção")
 	check(not session.exp_action(Dungeons.INTERACT, 3), "alavanca remota rejeitada")
 	place(first.global_position + Vector3(0, 0, .98))
 	actor.heading = Vector3.FORWARD

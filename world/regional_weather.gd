@@ -1,5 +1,6 @@
 extends Node3D
 
+const AtmosphereBits = preload("res://world/ambience/atmosphere_particles.gd")
 const Survey = preload("res://education/field/regional_survey.gd")
 const Layout = preload("res://world/frontier/layout.gd")
 const AmbientActors = preload("res://world/forest_ambient_actors.gd")
@@ -17,6 +18,13 @@ const DROP_COUNT := 134
 const MOTE_COUNT := 35
 
 var wind_strength: float = 0.0
+var visual_quality := 2
+var lightning_allowed := true
+var _air: AtmosphereBits
+var _original_shadow := true
+var _view_epoch := -INF
+var _view_region := ""
+var _view_blend: Dictionary = {}
 var _environment: WorldEnvironment
 var _sun: DirectionalLight3D
 var _original_atmosphere: Environment
@@ -61,8 +69,12 @@ static func _weather_slot(epoch: float, day: int) -> int:
 	return posmod(floori(fposmod(epoch, DAY_SECONDS) / WEATHER_SECONDS) + day, WEATHER.size())
 
 static func sample_for(region_id: String, epoch: float, elevation: float = 0.0) -> Dictionary:
-	if region_id == FOREST:
+	if region_id in [FOREST, "awakening_valley", "knowledge_academy"]:
 		return sample(epoch)
+	if region_id == "tide_cistern" or region_id.begins_with("dungeon"):
+		var cellar := sample(epoch)
+		cellar.merge({"vault": true, "rain": 0.0, "wind": .08, "fog": .016, "weather": "cave"}, true)
+		return cellar
 	var field := Survey.layout_for(region_id)
 	if field == null:
 		return {}
@@ -120,7 +132,7 @@ static func sample_urban(plan: Resource, epoch: float) -> Dictionary:
 		state["vault"] = true
 	return state
 
-func update_view(region_id: String, focus: Vector3, epoch: float, _delta: float, override: Dictionary = {}) -> void:
+func update_view(region_id: String, focus: Vector3, epoch: float, delta: float, override: Dictionary = {}) -> void:
 	var state := override if not override.is_empty() else sample_for(region_id, epoch, focus.y)
 	if state.is_empty():
 		_deactivate()
@@ -129,10 +141,20 @@ func update_view(region_id: String, focus: Vector3, epoch: float, _delta: float,
 		return
 	if not is_finite(epoch):
 		epoch = 0.0
+	state = state.duplicate()
+	var continuous := region_id == _view_region and absf(epoch - _view_epoch) < 1.5
+	_view_epoch = epoch
+	_view_region = region_id
+	var blend := 1.0 - exp(-3.8 * delta) if continuous else 1.0
+	for key: String in ["wind", "rain", "fog"]:
+		state[key] = lerpf(float(_view_blend.get(key, state[key])), float(state[key]), blend)
+		_view_blend[key] = state[key]
 	wind_strength = state.wind
 	_update_lighting(state)
 	_update_rain(focus, epoch, state)
 	_update_motes(focus, epoch, state)
+	_air.update(focus, epoch, delta, region_id, state, visual_quality, lightning_allowed)
+	_sun.shadow_enabled = _original_shadow and (visual_quality > 0 or not state.get("vault", false))
 	_actors.visible = region_id == FOREST
 	if _actors.visible:
 		_actors.update_nearby(focus, epoch, state.shelter, state.hour)
@@ -149,6 +171,9 @@ func _activate() -> bool:
 	_original_sun_rotation = _sun.rotation_degrees
 	_original_sun_color = _sun.light_color
 	_original_sun_energy = _sun.light_energy
+	_original_shadow = _sun.shadow_enabled
+	_air = AtmosphereBits.new()
+	add_child(_air)
 	_actors = AmbientActors.new()
 	_actors.name = "FaunaETurno"
 	add_child(_actors)
@@ -161,13 +186,16 @@ func _activate() -> bool:
 	return true
 
 func _deactivate() -> void:
+	_view_blend.clear()
+	wind_strength = 0.0
 	if _atmosphere == null:
 		return
 	_restore_lighting()
-	for effect: Node3D in [_actors, _rain, _motes]:
+	for effect: Node3D in [_actors, _rain, _motes, _air]:
 		remove_child(effect)
 		effect.queue_free()
 	_actors = null
+	_air = null
 	_rain = null
 	_motes = null
 	_drop_offsets.clear()
@@ -188,6 +216,7 @@ func _restore_lighting() -> void:
 		_sun.rotation_degrees = _original_sun_rotation
 		_sun.light_color = _original_sun_color
 		_sun.light_energy = _original_sun_energy
+		_sun.shadow_enabled = _original_shadow
 
 func _update_lighting(state: Dictionary) -> void:
 	if state.get("vault", false):
@@ -221,7 +250,7 @@ func _update_lighting(state: Dictionary) -> void:
 	_sun.rotation_degrees = Vector3(lerpf(-30.0, -63.0, maxf(0.0, altitude)), -66.0 + float(state.hour) * 3.0, 0.0)
 
 func _update_rain(focus: Vector3, epoch: float, state: Dictionary) -> void:
-	var count := floori(DROP_COUNT * float(state.rain))
+	var count := floori(DROP_COUNT * float(state.rain) * _particle_scale())
 	_rain.visible = count > 0
 	if not _rain.visible:
 		return
@@ -248,7 +277,7 @@ func _update_rain(focus: Vector3, epoch: float, state: Dictionary) -> void:
 		_rain.multimesh.set_instance_transform(index, Transform3D(hidden if under_roof else shapes[index % 3], at))
 
 func _update_motes(focus: Vector3, epoch: float, state: Dictionary) -> void:
-	var count := floori(MOTE_COUNT * wind_strength * (1.0 - float(state.rain)))
+	var count := floori(MOTE_COUNT * wind_strength * (1.0 - float(state.rain)) * _particle_scale())
 	_motes.visible = count > 0
 	if not _motes.visible:
 		return
@@ -261,6 +290,9 @@ func _update_motes(focus: Vector3, epoch: float, state: Dictionary) -> void:
 		var size := Vector3(0.080, 0.027, 0.043) if index % 3 == 0 else Vector3(0.045, 0.033, 0.039)
 		var turn := Basis(Vector3.BACK, sin(epoch * 3.5 + seed.y) * 1.0)
 		_motes.multimesh.set_instance_transform(index, Transform3D(turn.scaled(size), at))
+
+func _particle_scale() -> float:
+	return float([.42, .72, 1.0][clampi(visual_quality, 0, 2)])
 
 static func _weather_origin(focus: Vector3) -> Vector3:
 	return Vector3(snappedf(focus.x, 2.0), floorf(focus.y) - 0.15, snappedf(focus.z, 2.0))

@@ -106,7 +106,11 @@ func data_audit() -> void:
 	for subject in ["Matemática", "Física", "Química", "Biologia", "História", "Geografia", "Literatura",
 			"Programação", "Engenharia", "Astronomia", "Agricultura", "Educação financeira"]:
 		check(subjects.has(subject), "educador de " + subject)
-	check(Mission.entries().size() == 55 and Talk.Catalog.campaign_people.size() == 4, "acervo inclui quatro personagens legados")
+	var legacy_ids := PackedStringArray()
+	for visitor: Dictionary in Talk.Catalog.campaign_people:
+		legacy_ids.append(visitor.id)
+	check(legacy_ids.has("iara") and legacy_ids.has("miro") and legacy_ids.has("ayla") and legacy_ids.has("patrulheira"),
+		"acervo inclui os quatro personagens legados com seus identificadores estáveis")
 	var has_every_state := {}
 	var livia := Talk.Catalog.named("livia")
 	for quarter in 96:

@@ -1,0 +1,116 @@
+extends Node3D
+
+const Geo = preload("res://world/geometry.gd")
+const Art = preload("res://art/surfaces.gd")
+const SPECIES := {
+	"horse": ["Cavalo de Campo", "horse", "#97613d", "#dbb78d", 1.31],
+	"fox": ["Raposa do Amieiro", "fox", "#b86342", "#edc4a0", .72],
+	"rabbit": ["Coelho dos Lírios", "rabbit", "#a9958f", "#e2d3bb", .50],
+	"goat": ["Cabra dos Degraus", "goat", "#938579", "#ddd2aa", .92],
+	"fish": ["Peixe-das-Fitas", "fish", "#548c9e", "#92e0cf", .61],
+	"beetle": ["Besouro Âmbar", "bug", "#614049", "#d9a95b", .64],
+	"lizard": ["Lagarto Esmeralda", "lizard", "#527a50", "#9eb663", .53],
+	"otter": ["Lontra-de-Junco", "water", "#785745", "#d5b88e", .78],
+	"glider": ["Planador de Vidro", "glider", "#6b578a", "#9ecebc", .61],
+}
+const POSES := ["repouso", "caminhada", "corrida", "alimentação", "observação", "fuga",
+	"descanso", "natação", "voo", "pouso", "decolagem"]
+
+var trunk: Node3D
+var head: Node3D
+var tail: Node3D
+var ears: Array[Node3D] = []
+var legs: Array[Node3D] = []
+var wings: Array[Node3D] = []
+var kind := ""
+var _rest := 0.0
+var _leg_length := .0
+var _pose := "repouso"
+var _clock := .0
+var _flight := .0
+
+func build(id: String) -> void:
+	var data: Array = SPECIES[id]
+	kind = data[1]
+	scale = Vector3.ONE * float(data[4])
+	var fur := Color(data[2])
+	var accent := Color(data[3])
+	var swimming := kind in ["water", "fish"]
+	var flying := kind in ["bug", "glider"]
+	var small := kind in ["rabbit", "bug", "lizard"]
+	var length := .84 if kind in ["fox", "horse", "water", "lizard"] else .64
+	var wide := .42 if kind in ["goat", "horse"] else .26
+	_rest = .21 if swimming or flying or small else (.63 if kind == "horse" else .44)
+	_leg_length = _rest - .07
+	trunk = _pivot(self, Vector3.UP * _rest)
+	_box(trunk, Vector3.ZERO, Vector3(wide, .28 if small else .41, length), fur)
+	_box(trunk, Vector3(0,-.085,.035), Vector3(wide * .8,.145,length * .81), accent)
+	head = _pivot(trunk, Vector3(0,.17 if kind in ["goat", "horse"] else .065, length * .49))
+	_box(head, Vector3(0,.058,.092), Vector3(wide * .74,.26,.30), fur)
+	_box(head, Vector3(0,.028,.232), Vector3(wide * .66,.14,.17), accent)
+	for sign_x: float in [-1.0, 1.0]:
+		_box(head, Vector3(sign_x * wide * .36,.11,.179), Vector3(.043,.048,.044), Color("#25282c"))
+		if kind not in ["fish", "lizard", "water"]:
+			var ear := _pivot(head, Vector3(sign_x * wide * .24,.16,.023))
+			var ear_length := .37 if kind == "rabbit" else .22 if kind in ["fox","goat"] else .12
+			_box(ear, Vector3(0, ear_length * .40, 0), Vector3(.085,ear_length,.075), accent)
+			ears.append(ear)
+		if kind != "fish" and not flying:
+			for z: float in [-1.0, 1.0]:
+				var joint := _pivot(trunk, Vector3(sign_x * wide * .39,-.02,z * length * .38))
+				var width := .093 if small else .119
+				_box(joint, Vector3(0,-_leg_length * .49,0), Vector3(width,_leg_length,width), fur)
+				_box(joint, Vector3(0,-_leg_length,.042), Vector3(width * 1.12,.081,.155 if kind == "water" else .113), accent)
+				legs.append(joint)
+		elif kind == "fish" or flying:
+			var wing := _pivot(trunk, Vector3(sign_x * wide * .40,.042,-.10))
+			var span := .43 if flying else .23
+			_box(wing, Vector3(sign_x * span * .45,.0,-.038), Vector3(span,.049,.32 if flying else .117), accent)
+			wings.append(wing)
+			if kind == "bug":
+				for offset: float in [-.18,.0,.16]:
+					var leg := _pivot(trunk, Vector3(sign_x * .12,-.03,offset))
+					_box(leg, Vector3(sign_x * .069,-.09,0), Vector3(.15,.065,.043), fur)
+					legs.append(leg)
+	tail = _pivot(trunk, Vector3(0,0,-length * .47))
+	var tail_length := .43 if kind in ["lizard","fox","fish","water"] else .18
+	_box(tail, Vector3(0,0,-tail_length * .44), Vector3(.14 if kind == "fox" else .087,.13,tail_length), fur)
+	_box(tail, Vector3(0,0,-tail_length * .85), Vector3(.11,.14,.13), accent)
+
+func animate(time: float, motion: String, dt: float = .016) -> float:
+	if motion != _pose:
+		_pose = motion
+		_clock = 0.0
+	_clock += maxf(dt, 0.0)
+	var pace := float({"caminhada": .43, "corrida": .82, "fuga": 1.0, "natação": .62}.get(motion, 0.0))
+	var air := motion in ["voo", "decolagem"]
+	var afloat := motion == "natação"
+	_flight = lerpf(_flight, 1.0 if air else 0.0, 1.0 - exp(-5.0 * dt))
+	var angle := time * lerpf(4.8, 11.0, pace)
+	var bounce := absf(sin(angle)) * pace * (.14 if kind == "rabbit" else .044)
+	var rest := -.10 if motion == "descanso" else .0
+	trunk.position.y = _rest + sin(time * 2.35) * .018 + bounce + rest + sin(time * 4.5) * .05 * float(afloat)
+	var bend := .38 + .16 * sin(time * 6.2) if motion == "alimentação" else -.20 if motion == "observação" else .04
+	head.rotation.x = lerpf(head.rotation.x, bend + sin(angle * .49) * pace * .09, 1.0 - exp(-11.0 * dt))
+	head.rotation.y = sin(time * 1.32) * (.28 if motion == "observação" else .08)
+	for i in ears.size():
+		ears[i].rotation.x = sin(time * 4.0 + i) * (.33 if motion in ["fuga", "observação"] else .12)
+	for i in legs.size():
+		var shift := 0.0 if kind == "rabbit" else PI if i % 3 != 0 else 0.0
+		legs[i].rotation.x = sin(angle + shift) * pace * (.71 if afloat else 1.15)
+		legs[i].rotation.z = (.31 if i < legs.size() * .5 else -.31) * float(afloat)
+	for i in wings.size():
+		var flap := sin(time * (18.0 if kind == "bug" else 10.5)) * maxf(_flight, pace * .45)
+		wings[i].rotation.z = flap * (1.0 if i == 0 else -1.0)
+	tail.rotation.y = sin(time * (3.0 + pace * 8.0)) * (.89 if afloat else .33 + pace * .18)
+	return _flight * (.83 + sin(time * 2.5) * .17)
+
+static func _pivot(parent: Node3D, at: Vector3) -> Node3D:
+	var joint := Node3D.new()
+	joint.position = at
+	parent.add_child(joint)
+	return joint
+
+static func _box(parent: Node3D, at: Vector3, dimensions: Vector3, hue: Color) -> void:
+	var part := Geo.new().box(parent, at, dimensions, hue)
+	part.material_override = Art.material(hue, "leather")

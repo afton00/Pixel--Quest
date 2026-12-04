@@ -1,5 +1,6 @@
 extends RefCounted
 
+const NEW_PORTRAIT_ATLAS = preload("res://assets/ui/chronicle/expanded_classes.png")
 const FRAME = preload("res://assets/textures/interface/bronze_frame.png")
 const GOLD := Color("#ebbf80")
 const IVORY := Color("#fff0d4")
@@ -16,7 +17,19 @@ const PORTRAITS := {
 	"ayla": preload("res://assets/ui/chronicle/ayla.png"),
 }
 
+const NEW_PORTRAITS := ["alchemist", "duelist", "artificer", "druid", "chronomancer", "sentinel", "astral_weaver"]
+static var _class_portraits: Dictionary[String, AtlasTexture] = {}
+
 static func portrait(id: String) -> Texture2D:
+	var index := NEW_PORTRAITS.find(id)
+	if index >= 0:
+		if not _class_portraits.has(id):
+			var tile := AtlasTexture.new()
+			tile.atlas = NEW_PORTRAIT_ATLAS
+			tile.region = Rect2((index % 4) * 384 + 2, floori(index / 4.0) * 512 + 46, 380, 380)
+			tile.filter_clip = true
+			_class_portraits[id] = tile
+		return _class_portraits[id]
 	if id == "ash_warden":
 		return PORTRAITS.guardian
 	return PORTRAITS.get(id, PORTRAITS.explorer)

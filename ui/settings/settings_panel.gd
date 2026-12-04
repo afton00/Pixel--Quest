@@ -16,6 +16,8 @@ func _ready() -> void:
 	slider("Volume geral", "volume", 0, 100)
 	add_child(Look.title("Interface e leitura", 20, Look.GOLD))
 	check("Animações de interface", "motion")
+	check("Tremor de câmera", "combat_motion")
+	check("Efeitos de combate intensos", "combat_fx")
 	check("Digitação nos diálogos", "typing")
 	check("Minimapa acompanha a direção", "heading")
 	slider("Zoom do minimapa", "map_zoom", 100, 180)

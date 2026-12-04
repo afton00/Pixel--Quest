@@ -5,7 +5,7 @@ const VIDEO_PATH := "user://aparencia.cfg"
 const RESOLUTIONS := [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(2560, 1080)]
 const FPS_LIMITS := [0, 30, 60, 120]
 const DEFAULTS := {"fullscreen": false, "resolution": -1, "fps": 0, "volume": 100,
-	"motion": true, "typing": true, "heading": false, "map_zoom": 100, "text_size": 16,
+	"motion": true, "combat_motion": true, "combat_fx": true, "typing": true, "heading": false, "map_zoom": 100, "text_size": 16,
 	"hud_scale": 100, "hud_opacity": 100}
 
 static func load_values() -> Dictionary:

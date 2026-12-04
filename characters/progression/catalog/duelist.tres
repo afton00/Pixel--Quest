@@ -1,0 +1,200 @@
+[gd_resource type="Resource" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://characters/progression/class_definition.gd" id="1"]
+[ext_resource type="Script" path="res://characters/progression/ability.gd" id="2"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/dash.tres" id="3"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/area_seal.tres" id="4"]
+[ext_resource type="Script" path="res://characters/progression/talent.gd" id="5"]
+[ext_resource type="Script" path="res://characters/progression/specialization.gd" id="6"]
+[ext_resource type="Resource" path="res://characters/progression/catalog/trail_step.tres" id="7"]
+
+[sub_resource type="Resource" id="skill0"]
+script = ExtResource("2")
+id = "basic_attack"
+title = "Florete"
+description = "Ataque comum da classe."
+mechanic = ""
+element = "physical"
+resource = "energy"
+cooldown = 0.42
+cost = 0.0
+damage = 18
+healing = 0
+reach = 2.35
+radius = 0.0
+speed = 0.0
+duration = 0.0
+status = ""
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill1"]
+script = ExtResource("2")
+id = "duelist_skill_1"
+title = "Estocada de Prata"
+description = "Estocada estreita de maior alcance."
+mechanic = "thrust"
+element = "physical"
+resource = "energy"
+cooldown = 4.0
+cost = 12.0
+damage = 30
+healing = 0
+reach = 3.15
+radius = 0.0
+speed = 0.0
+duration = 0.0
+status = ""
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill2"]
+script = ExtResource("2")
+id = "duelist_skill_2"
+title = "Finta Lateral"
+description = "Recua com uma breve janela de evasão."
+mechanic = "evade"
+element = "wind"
+resource = "energy"
+cooldown = 6.0
+cost = 13.0
+damage = 0
+healing = 0
+reach = 0.0
+radius = 0.0
+speed = 15.0
+duration = 0.29
+status = ""
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill3"]
+script = ExtResource("2")
+id = "duelist_skill_3"
+title = "Desarme em Arco"
+description = "Atinge em arco à frente."
+mechanic = "melee"
+element = "physical"
+resource = "energy"
+cooldown = 7.0
+cost = 18.0
+damage = 26
+healing = 0
+reach = 2.25
+radius = 0.0
+speed = 0.0
+duration = 0.61
+status = "stun"
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill4"]
+script = ExtResource("2")
+id = "duelist_skill_4"
+title = "Guarda da Rosa"
+description = "Prepara uma resposta a um golpe frontal."
+mechanic = "counter"
+element = "physical"
+resource = "energy"
+cooldown = 8.0
+cost = 16.0
+damage = 31
+healing = 0
+reach = 2.6
+radius = 0.0
+speed = 0.0
+duration = 1.0
+status = ""
+strength = 0.49
+count = 1
+
+[sub_resource type="Resource" id="skill5"]
+script = ExtResource("2")
+id = "duelist_skill_5"
+title = "Travessia de Lâmina"
+description = "Avança e atinge o primeiro alvo no trajeto."
+mechanic = "dash_hit"
+element = "wind"
+resource = "energy"
+cooldown = 9.0
+cost = 18.0
+damage = 30
+healing = 0
+reach = 2.5
+radius = 0.0
+speed = 15.0
+duration = 0.24
+status = ""
+strength = 0.0
+count = 1
+
+[sub_resource type="Resource" id="skill6"]
+script = ExtResource("2")
+id = "duelist_skill_6"
+title = "Dança dos Três Cortes"
+description = "Executa três impactos sucessivos em área ao redor do duelista."
+mechanic = "flurry"
+element = "physical"
+resource = "energy"
+cooldown = 17.0
+cost = 32.0
+damage = 22
+healing = 0
+reach = 0.0
+radius = 2.75
+speed = 0.0
+duration = 1.5
+status = ""
+strength = 0.0
+count = 3
+
+[sub_resource type="Resource" id="talent0"]
+script = ExtResource("5")
+id = "duelist_talent_1"
+title = "Técnica de Ofício"
+description = "Aprimora Estocada de Prata."
+required_experience = 0
+modifiers = Dictionary[String, float]({"duelist_skill_1_damage": 4.0})
+
+[sub_resource type="Resource" id="talent1"]
+script = ExtResource("5")
+id = "duelist_talent_2"
+title = "Fôlego de Jornada"
+description = "Aprimora Guarda da Rosa."
+required_experience = 60
+modifiers = Dictionary[String, float]({"duelist_skill_4_cost": -3.0})
+
+[sub_resource type="Resource" id="talent2"]
+script = ExtResource("5")
+id = "duelist_talent_3"
+title = "Forma Magistral"
+description = "Aprimora Dança dos Três Cortes."
+required_experience = 85
+modifiers = Dictionary[String, float]({"duelist_skill_6_cooldown": -2.0})
+
+[sub_resource type="Resource" id="spec0"]
+script = ExtResource("6")
+id = "duelist_path_1"
+title = "Mestre da Rosa"
+required_talent = "duelist_talent_2"
+attributes = Dictionary[String, float]({"max_health": 12.0, "block_strength": 0.04})
+
+[sub_resource type="Resource" id="spec1"]
+script = ExtResource("6")
+id = "duelist_path_2"
+title = "Lâmina do Vento"
+required_talent = "duelist_talent_3"
+attributes = Dictionary[String, float]({"speed": 0.35, "mana_regen": 1.5, "energy_regen": 1.0})
+
+[resource]
+script = ExtResource("1")
+id = "duelist"
+title = "Duelista"
+role = "Fintas, estocadas e ripostas"
+weapon_style = "Florete"
+default_weapon = "rapier"
+attributes = Dictionary[String, float]({"max_health": 105.0, "max_mana": 54.0, "max_energy": 120.0, "speed": 5.8, "mana_regen": 5.0, "energy_regen": 22.0, "block_strength": 0.59, "block_arc": 93.0, "crit_chance": 0.15})
+abilities = Array[ExtResource("2")]([SubResource("skill0"), ExtResource("3"), ExtResource("4")])
+active_abilities = Array[ExtResource("2")]([SubResource("skill1"), SubResource("skill2"), SubResource("skill3"), SubResource("skill4"), SubResource("skill5"), SubResource("skill6")])
+talents = Array[ExtResource("5")]([ExtResource("7"), SubResource("talent0"), SubResource("talent1"), SubResource("talent2")])
+specializations = Array[ExtResource("6")]([SubResource("spec0"), SubResource("spec1")])

@@ -36,7 +36,7 @@ func verify() -> void:
 		var rig := Rig.new()
 		host.add_child(rig)
 		rig.build(species)
-		check(rig.skeleton.get_bone_count() >= 4 and rig.animation.get_animation_list().size() == 12,
+		check(rig.skeleton.get_bone_count() >= 4 and rig.animation.get_animation_list().size() == Rig.CLIPS.size() and rig.animation.has_animation("distancia"),
 			species.id + " possui esqueleto e clipes")
 		var geometry := PackedStringArray()
 		for index in rig.skeleton.get_bone_count():

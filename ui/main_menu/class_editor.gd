@@ -17,7 +17,7 @@ const LORE := {
 	"arcanist": ["Os Arcanistas do Arquivo estudam como os selos alteram o curso das forças naturais.",
 		"Avançada · Controle de área e suporte", "As conjurações usam mana e exigem tempo."],
 }
-const FUTURE := "Alquimista, Duelista, Artífice, Druida, Cronomante, Sentinela e Tecelão Astral"
+
 
 var selected := "explorer"
 var choices := Appearance.defaults()
@@ -36,7 +36,8 @@ func _ready() -> void:
 	customization_page = VBoxContainer.new()
 	customization_page.add_theme_constant_override("separation", 8)
 	add_child(customization_page)
-	var tabs := HBoxContainer.new()
+	var tabs := GridContainer.new()
+	tabs.columns = 3
 	details_page.add_child(tabs)
 	var group := ButtonGroup.new()
 	for id in Classes.selectable_classes:
@@ -56,7 +57,6 @@ func _ready() -> void:
 	advance = Look.button("Personalizar personagem", true)
 	advance.pressed.connect(set_step.bind(true))
 	details_page.add_child(advance)
-	details_page.add_child(Look.copy("Classes futuras · " + FUTURE, 13))
 	var back := Look.button("‹ Voltar às classes")
 	back.pressed.connect(set_step.bind(false))
 	customization_page.add_child(back)
@@ -111,11 +111,13 @@ func select_class(id: String) -> void:
 	heading.add_child(words)
 	words.add_child(Look.title(definition.title, 24, Look.IVORY))
 	words.add_child(Look.copy(definition.role, 15, Look.MINT))
-	words.add_child(Look.copy(LORE[id][0], 14))
+	if LORE.has(id):
+		words.add_child(Look.copy(LORE[id][0], 14))
 	var stats := "%d PV · %d PM · %d EN" % [definition.attributes.get("max_health", 100),
 		definition.attributes.get("max_mana", 80), definition.attributes.get("max_energy", 100)]
 	detail.add_child(Look.copy(stats + " · " + definition.weapon_style, 15, Look.GOLD))
-	detail.add_child(Look.copy("Dificuldade e forças · %s\nLimitações · %s" % [LORE[id][1], LORE[id][2]], 14))
+	if LORE.has(id):
+		detail.add_child(Look.copy("Dificuldade e forças · %s\nLimitações · %s" % [LORE[id][1], LORE[id][2]], 14))
 	var specs := PackedStringArray()
 	for option in definition.specializations:
 		specs.append(option.title)
