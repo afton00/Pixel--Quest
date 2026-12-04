@@ -33,6 +33,9 @@ func _init(source: Plan, index: int) -> void:
 	stone = plan.stone.lightened(tone)
 	roof = plan.roof.lightened(-tone)
 	trim = plan.trim
+	if plan.style in ["capital", "academic"]:
+		stone = stone.lerp(Color("#a59c84"), .24)
+		roof = roof.lerp(Color("#3c5069"), .33)
 
 func outside(parent: Node3D, index: int, draw: bool) -> Node3D:
 	var lot := Node3D.new()
@@ -94,6 +97,8 @@ func outside(parent: Node3D, index: int, draw: bool) -> Node3D:
 			else:
 				gabled(.87, false)
 			awning()
+			if kind in ["market", "stable"]:
+				_parked_cart(lot)
 			if kind == "farm":
 				planter(Vector3(width * .33, .11, depth * .5 + .60), .98)
 		"museum", "academy", "library", "school", "research":
@@ -111,6 +116,8 @@ func outside(parent: Node3D, index: int, draw: bool) -> Node3D:
 				gabled(.93, false)
 			model.box(Vector3(-width * .27, height + .75, -depth * .23), Vector3(.57, 1.85, .64), IRON, "brick")
 			model.box(Vector3(-width * .27, height + 1.67, -depth * .23), Vector3(.72, .17, .77), trim, "metal")
+			if kind in ["workshop", "smithy"]:
+				_chimney(lot)
 		_:
 			if plan.style in ["ancient", "cave"]:
 				terrace(.22)
@@ -122,11 +129,68 @@ func outside(parent: Node3D, index: int, draw: bool) -> Node3D:
 				awning()
 			if kind == "house":
 				planter(Vector3(width * .31, .33, depth * .5 + .22), 1.13)
+	dress_facade()
 	model.finish(lot, 60.0)
-	var plaque := Geo.marker(lot, Vector3(0, 2.59, depth * .5 + .36), display_name, PAPER)
+	var signpost := Node3D.new()
+	signpost.name = "PlacaSuspensa"
+	signpost.position = Vector3(0, 2.83, depth * .5 + .48)
+	lot.add_child(signpost)
+	var sign_model := Meshwork.new()
+	for side: float in [-.56, .56]:
+		sign_model.box(Vector3(side, -.14, 0), Vector3(.045, .27, .050), IRON, "metal")
+	sign_model.box(Vector3(0, -.36, 0), Vector3(1.51, .30, .10), OAK.darkened(.27), "wood")
+	sign_model.finish(signpost, 19.0)
+	var plaque := Geo.marker(signpost, Vector3(0, -.36, .075), display_name, PAPER.lerp(trim, .18))
 	plaque.pixel_size = .0036
 	plaque.visibility_range_end = 11
 	return lot
+
+func _chimney(lot: Node3D) -> void:
+	var chimney := Node3D.new()
+	chimney.name = "FumacaDaOficina"
+	chimney.position = Vector3(-width * .27, height + 1.78, -depth * .23)
+	lot.add_child(chimney)
+	var geo := Geo.new()
+	for index in 4:
+		var puff := geo.box(chimney, Vector3.UP * index * .21, Vector3.ONE * .23, Color("#a6a5a0"))
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		puff.visibility_range_end = 24.0
+
+func _parked_cart(lot: Node3D) -> void:
+	var frame := Meshwork.new()
+	var at := Vector3(-width * .29, 0, depth * .5 + .82)
+	frame.box(at + Vector3.UP * .45, Vector3(.84, .16, .89), OAK, "wood")
+	for side: float in [-1.0, 1.0]:
+		frame.box(at + Vector3(side * .35, .59, 0), Vector3(.11, .25, .88), trim, "wood")
+		frame.box(at + Vector3(side * .29, .39, .63), Vector3(.062, .065, .65), OAK, "wood")
+		frame.drum(at + Vector3(side * .44, .23, 0), Vector3(.46, .10, .46), IRON, "wood", 10, Basis(Vector3.BACK, PI * .5))
+	frame.finish(lot, 29.0)
+
+func dress_facade() -> void:
+	var public_lot := kind in ["library", "school", "museum", "academy", "castle", "research", "observatory"]
+	var frontage := depth * .5
+	for side: float in [-1, 1]:
+		var x := (width * .5 - .21) * side
+		if plan.style in ["capital", "academic", "ancient"] or public_lot:
+			var pedestal := Vector3(x, .32, frontage + .19)
+			model.bevel(pedestal, Vector3(.63, .44, .52), stone.darkened(.16), "brick")
+			model.drum(Vector3(x, height * .51, frontage + .22), Vector3(.39, height - .32, .42),
+				stone.lightened(.08), "plaster", 8)
+			model.bevel(Vector3(x, height - .34, frontage + .22), Vector3(.61, .25, .56), trim.darkened(.18), "brick")
+			model.bevel(Vector3(x * .54, height - .40, frontage + .23), Vector3(.28, .58, .13),
+				trim.darkened(.24), "linen")
+		else:
+			var end := Vector3(x, height - .48, frontage + .15)
+			for direction: float in [-1, 1]:
+				model.bevel(end + Vector3(-side * .29, -.23 - direction * .16, 0),
+					Vector3(.13, .65, .107), OAK.darkened(.19), "wood", Basis(Vector3.BACK, side * .63 * direction))
+			model.bevel(Vector3(x, .49, frontage + .21), Vector3(.47, .22, .35), stone.lightened(.14), "brick")
+		if kind in ["market", "inn", "workshop", "smithy"]:
+			var sign_at := Vector3(side * 1.42, 2.50, frontage + .47)
+			model.bevel(sign_at, Vector3(.49, .45, .13), OAK.darkened(.25), "wood")
+			model.bevel(sign_at + Vector3(0, .02, .083), Vector3(.30, .23, .06), trim, "metal", Basis(Vector3.BACK, PI * .25))
+	model.bevel(Vector3(0, 2.31, frontage + .23), Vector3(1.79, .18, .24), stone.lightened(.27), "brick")
+
 
 func window(at: Vector3, angle: float) -> void:
 	var axis := Basis(Vector3.UP, angle)

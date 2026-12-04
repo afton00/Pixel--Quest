@@ -79,8 +79,23 @@ static func sample_for(region_id: String, epoch: float, elevation: float = 0.0) 
 	if field == null:
 		return {}
 	var state := sample(epoch)
-	var day := _weather_day(epoch) if is_finite(epoch) else 0
-	var phase := _weather_slot(epoch if is_finite(epoch) else 0.0, day)
+	var clock := epoch if is_finite(epoch) else 0.0
+	var phase := _weather_slot(clock, _weather_day(clock))
+	var previous_epoch := clock - WEATHER_SECONDS
+	var previous_phase := _weather_slot(previous_epoch, _weather_day(previous_epoch))
+	var previous := state.duplicate()
+	_frontier_weather(previous, field, previous_phase, elevation)
+	_frontier_weather(state, field, phase, elevation)
+	var blend := smoothstep(0.0, WEATHER_TRANSITION, fposmod(clock, WEATHER_SECONDS))
+	for metric: String in ["rain", "wind", "fog", "shelter"]:
+		state[metric] = lerpf(float(previous[metric]), float(state[metric]), blend)
+	# Preserve the outgoing precipitation type while its intensity fades.
+	if blend < .5:
+		state.weather = previous.weather
+		state.snow = previous.snow
+	return state
+
+static func _frontier_weather(state: Dictionary, field: Layout, phase: int, elevation: float) -> void:
 	state["snow"] = false
 	state["sky"] = field.ground_color.lerp(Color("#879bad"), .45)
 	match field.biome:
@@ -101,9 +116,13 @@ static func sample_for(region_id: String, epoch: float, elevation: float = 0.0) 
 				state.wind = .93
 				state.fog = .047
 				state.shelter = 1.0
-			elif phase == 0 or state.hour < 8.0:
-				state.weather = "mist"
-				state.fog = .058
+			else:
+				var hour := float(state.hour)
+				var dawn_mist := maxf(smoothstep(22.7, 24.0, hour), 1.0 - smoothstep(7.4, 8.0, hour))
+				var mist := 1.0 if phase == 0 else dawn_mist
+				if mist > .5:
+					state.weather = "mist"
+				state.fog = lerpf(float(state.fog), .058, mist)
 		Layout.Biome.CANYON:
 			state.sky = Color("#b58b7f")
 			state.rain = 0.0
@@ -118,7 +137,6 @@ static func sample_for(region_id: String, epoch: float, elevation: float = 0.0) 
 				state.wind = .92
 				state.fog = .034
 				state.shelter = .94
-	return state
 
 static func sample_urban(plan: Resource, epoch: float) -> Dictionary:
 	var state := sample(epoch)
@@ -247,7 +265,7 @@ func _update_lighting(state: Dictionary) -> void:
 	_atmosphere.fog_light_color = Color("#283958").lerp(Color("#8ba991"), daylight).lerp(Color("#7c979c"), overcast)
 	_sun.light_color = Color("#9fb8f0").lerp(Color("#ffe1ac"), daylight).lerp(Color("#ffc08d"), twilight * 0.5)
 	_sun.light_energy = lerpf(0.26, 0.84 if state.has("sky") else .98, daylight) * (1.0 - overcast * 0.55)
-	_sun.rotation_degrees = Vector3(lerpf(-30.0, -63.0, maxf(0.0, altitude)), -66.0 + float(state.hour) * 3.0, 0.0)
+	_sun.rotation_degrees = Vector3(lerpf(-30.0, -63.0, maxf(0.0, altitude)), -42.0 - 24.0 * cos(solar_angle), 0.0)
 
 func _update_rain(focus: Vector3, epoch: float, state: Dictionary) -> void:
 	var count := floori(DROP_COUNT * float(state.rain) * _particle_scale())

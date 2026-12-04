@@ -7,6 +7,8 @@ const CUES := {
 	"impact": Vector3(145, .16, .40), "critical": Vector3(92, .23, .38),
 	"block": Vector3(390, .16, .25), "parry": Vector3(850, .22, .13),
 	"summon": Vector3(430, .30, .09), "riposte": Vector3(245, .19, .54),
+	"recipe": Vector3(740, .25, .07), "refinement": Vector3(480, .26, .24),
+	"equip_armor": Vector3(260, .16, .39),
 }
 const ENCOUNTER := {
 	"roar_drill": Vector3(64, .64, .27), "roar_brine": Vector3(123, .56, .32),

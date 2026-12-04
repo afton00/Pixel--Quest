@@ -5,6 +5,7 @@ const Flora = preload("res://world/forest/primordial_flora.gd")
 const Landmarks = preload("res://world/forest/primordial_landmarks.gd")
 const SURFACE := preload("res://world/forest/primordial_surface.gdshader")
 const WATER := preload("res://world/forest/primordial_water.gdshader")
+const Art = preload("res://art/surfaces.gd")
 const DAPPLE := preload("res://world/forest/primordial_dapple.png")
 const FIBER := preload("res://world/forest/primordial_fiber.png")
 
@@ -16,7 +17,8 @@ func build(draw: bool) -> void:
 	if draw:
 		terrain.surface = textured(DAPPLE, Color.WHITE, .0, .75)
 		terrain.water = flowing(false)
-		flora.foliage = textured(DAPPLE, Color.WHITE, .16, 1.05)
+		flora.foliage = textured(Art.texture("leaves"), Color.WHITE, .16, .78)
+		flora.foliage.set_shader_parameter("vary_canopy", true)
 		flora.small_foliage = textured(DAPPLE, Color.WHITE, .04, 1.50)
 		flora.bark = textured(FIBER, Color("#735d4c"), .0, .83)
 		flora.stone = textured(DAPPLE, Color("#808778"), .0, 1.58)

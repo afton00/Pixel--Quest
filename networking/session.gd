@@ -947,12 +947,12 @@ func apply_expedition(id: int, action: int, target: int) -> bool:
 	var actor: Explorer = players.get(id)
 	if actor == null or actor.health <= 0:
 		return false
-	if action in [Work.BEGIN, Work.EQUIP, Work.FORGE]:
+	if action in [Work.BEGIN, Work.EQUIP, Work.FORGE, Work.REFINE_WEAPON, Work.REFINE_ARMOR]:
 		if dungeons.run_for(id) != null:
 			return false
 		var region := region_runtime.catalog.region_at(actor.position) if region_runtime != null else null
 		var station := Work.station_for(region) if region != null else Work.STATION
-		var started := workshop.request(id, actor, action, target, station, Work.specialty_index(region.id) if region != null else -1)
+		var started := workshop.request(id, actor, action, target, station, String(region.id) if region != null else "")
 		if not started and mode == Mode.SOLO:
 			expedition_note.emit("Confira os materiais, o espaço na bolsa e a distância da bancada.")
 		return started
@@ -1388,13 +1388,16 @@ func _workshop_cue(peer: int, variant: StringName) -> void:
 		_queue_combat_visual({"kind": "actor_pose", "peer": peer, "at": worker.global_position,
 			"pose": "oficio" if variant != &"" else "encerrar_oficio", "variant": variant})
 
-func _workshop_completed(peer: int, message: String) -> void:
+func _workshop_completed(peer: int, message: String, result: Dictionary) -> void:
 	_workshop_equipped(peer)
 	if mode == Mode.SERVER:
-		_send_world_state(peer, players[peer])
-		client_expedition_note.rpc_id(peer, message)
-	else:
+		_send_world_state(peer, players[peer], result)
+		if result.is_empty():
+			client_expedition_note.rpc_id(peer, message)
+	elif result.is_empty():
 		expedition_note.emit(message)
+	else:
+		exploration_feedback.emit(result)
 
 func _workshop_equipped(peer: int) -> void:
 	var actor: Explorer = players.get(peer)

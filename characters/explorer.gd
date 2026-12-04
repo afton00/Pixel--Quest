@@ -418,7 +418,9 @@ func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: 
 		return
 	if action == &"oficio" and WorkTools.HANDLES.has(variant):
 		_clear_tool()
-		_held_tool = WorkTools.new_tool(skeleton.sword_hand, variant)
+		var regions: Resource = load("res://world/regions/catalog.tres")
+		var region: Resource = regions.region_at(global_position)
+		_held_tool = WorkTools.new_tool(skeleton.sword_hand, variant, region.id)
 		_show_equipped_weapons()
 	if action == &"cancelar_ataque":
 		if actions.current_animation in [&"golpe", &"finalizacao", &"arco", &"selo", &"golpe_aereo", &"suprema", &"interagir"]:

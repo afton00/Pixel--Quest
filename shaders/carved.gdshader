@@ -23,7 +23,7 @@ void fragment() {
 		uv = surface_at.zy;
 	}
 	float drawn_pixel = texture(marks, uv * tile_scale).r;
-	float tone = mix(1.0, 0.46 + drawn_pixel * 0.80, grain);
+	float tone = 1.0 + (drawn_pixel - 0.57) * grain * 0.72;
 	ALBEDO = pigment.rgb * tone;
 	ROUGHNESS = 0.93;
 	EMISSION = ALBEDO * (0.04 + glow);

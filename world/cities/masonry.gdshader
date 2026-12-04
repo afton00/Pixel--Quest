@@ -3,6 +3,9 @@ render_mode diffuse_lambert, specular_disabled;
 
 uniform bool world_coordinates = true;
 uniform sampler2DArray surfaces : repeat_enable, filter_nearest_mipmap;
+uniform float densities[25];
+uniform int grass_layer;
+uniform int leaf_layer;
 varying vec3 world_point;
 varying vec3 world_normal;
 varying vec2 finish;
@@ -21,8 +24,10 @@ void fragment() {
 	} else if (direction.x > direction.z) {
 		grain_uv = world_point.zy;
 	}
-	float mark = texture(surfaces, vec3(grain_uv * .9, finish.x)).r;
-	float tone = mix(1.0, .46 + mark * .80, .86);
+	int layer = int(finish.x + .5);
+	float mark = texture(surfaces, vec3(grain_uv * densities[layer], float(layer))).r;
+	float contrast = layer == grass_layer || layer == leaf_layer ? .98 : .74;
+	float tone = 1.0 + (mark - .57) * contrast;
 	ALBEDO = COLOR.rgb * tone;
 	ROUGHNESS = .93;
 	EMISSION = ALBEDO * (.04 + finish.y);

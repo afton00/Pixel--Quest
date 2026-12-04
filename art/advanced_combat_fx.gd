@@ -4,6 +4,7 @@ const Accent = preload("res://art/spell_accents.gd")
 const Ultimate = preload("res://art/hero_ultimate.gd")
 const Spells = preload("res://characters/animation/spell_motion.gd")
 const PixelFX = preload("res://art/combat_fx.gd")
+const CRAFT_ATLAS = preload("res://assets/effects/oficios_atlas.png")
 const ELEMENTS := {
 	"physical": [&"terra", Color("#e4bc87")],
 	"fire": [&"fogo", Color("#fb835c")],
@@ -123,6 +124,19 @@ static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> voi
 		"guard_break":
 			burst(effect, Color("#e2a173"), ceili(11.0 * density), radius, .42)
 			caption(effect, "GUARDA QUEBRADA", Color("#ffcc99"))
+		"atlas_preview":
+			atlas_accent(effect, clampi(int(event.get("tile", 0)), 0, 7))
+		"recipe", "refinement":
+			color = RARITIES.get(event.get("rarity", "common"), RARITIES.common)
+			atlas_accent(effect, 2 if kind == "refinement" else 0)
+			if kind == "refinement":
+				burst(effect, color, ceili(12 * density), .82, .49, true)
+			caption(effect, String(event.get("label", "")), color, true)
+		"equip_armor":
+			color = RARITIES.get(event.get("rarity", "common"), RARITIES.common)
+			PixelFX.emit_at(effect, Vector3.UP * .82, &"escudo", 1.48, .44)
+			burst(effect, color, ceili(8.0 * density), .64, .43, true)
+			caption(effect, String(event.get("label", "")), color)
 		"reward", "equip", "consume", "level", "achievement", "arrive":
 			color = RARITIES.get(event.get("rarity", "common"), RARITIES.common)
 			var milestone := kind in ["level", "achievement"]
@@ -162,6 +176,25 @@ static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> voi
 			effect.queue_free()
 			return
 	effect.create_tween().tween_callback(effect.queue_free).set_delay(lifetime)
+
+static func atlas_accent(effect: Node3D, index: int) -> void:
+	var sheet := AtlasTexture.new()
+	sheet.atlas = CRAFT_ATLAS
+	var tile := Vector2(CRAFT_ATLAS.get_size()) / Vector2(4, 2)
+	sheet.region = Rect2(Vector2(index % 4, floori(index / 4.0)) * tile, tile)
+	sheet.filter_clip = true
+	var sprite := Sprite3D.new()
+	sprite.texture = sheet
+	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.pixel_size = .0035
+	sprite.position.y = 1.70
+	sprite.scale = Vector3.ONE * .64
+	effect.add_child(sprite)
+	var tween := sprite.create_tween().set_parallel()
+	tween.tween_property(sprite, "scale", Vector3.ONE * 1.25, .44).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "position:y", 2.30, .44)
+	tween.tween_property(sprite, "modulate:a", 0.0, .22).set_delay(.22)
 
 static func deploy_sentry(effect: Node3D, color: Color, duration: float, organic: bool) -> void:
 	var mound := pixel(effect, Color("#73534f") if organic else Color("#68696f"), Vector3(.46,.21,.42))

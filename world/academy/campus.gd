@@ -21,6 +21,10 @@ var bridge_open := false
 var _barriers: Array[StaticBody3D] = []
 var bridge_deck: Node3D
 var _mentors: Array[Dictionary] = []
+const STATION_INSTRUMENTS := [
+	"canal", "mapa", "cartas", "caderno", "placas", "estratos", "balança", "indicadores", "amostras",
+	"gnômon", "pareceres", "bacias", "robô", "sensores", "ponte", "livro-caixa", "mudas", "arquivo", "portas",
+]
 var _near := Vector3.INF
 var _scenes: Dictionary[int, Node3D] = {}
 var _observed: Dictionary = {}
@@ -108,7 +112,7 @@ func river() -> void:
 		shape.size = Vector3(138, .12, 7.41)
 		surface.mesh = shape
 		surface.position = Vector3(0, -.36, 0)
-		surface.material_override = Art.water(Plan.ORIGIN.x, .69, Color("#213f49"), Color("#4e8c83"))
+		surface.material_override = Art.water(Plan.ORIGIN.z, 3.70, Color("#213f49"), Color("#4e8c83"), Vector2.DOWN)
 		surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(surface)
 	bridge_deck = Node3D.new()
@@ -241,11 +245,7 @@ func station(code: int) -> void:
 	if not campus_draw:
 		return
 	model.box(top + Vector3.UP * .94, Vector3(1.84, .12, .97), STONE, "wood")
-	model.box(top + Vector3(.56, 1.08, 0), Vector3(.38, .16, .28), TEAL, "metal")
-	model.box(top + Vector3(-.36, 1.04, .05), Vector3(.68, .035, .42), GOLD, "linen")
-	for piece in 3:
-		model.box(top + Vector3((piece - 1.0) * .34, 1.16, -.19), Vector3(.18, .18 + piece * .07, .17),
-			[TEAL, GOLD, Color("#a47871")][piece], "crystal", Basis.IDENTITY, .11)
+	station_instrument(model, top + Vector3.UP * 1.01, STATION_INSTRUMENTS[code])
 	model.finish(self, 48.0)
 	var notice := Geo.marker(self, top + Vector3.UP * 1.64, activity.title, Color("#f3d9ac"))
 	notice.pixel_size = .0047
@@ -255,7 +255,59 @@ func station(code: int) -> void:
 	npc.rotation.y = -.26
 	npc.visible = false
 	add_child(npc)
-	_mentors.append({"rig": npc, "code": code})
+	var student := Rig.new()
+	student.position = at + Vector3(-1.32, 0, -.64)
+	student.rotation.y = PI * .74
+	student.hide()
+	add_child(student)
+	_mentors.append({"rig": npc, "student": student, "code": code, "study_clock": code * .83})
+
+func station_instrument(model: Build, at: Vector3, instrument: String) -> void:
+	match instrument:
+		"canal", "bacias":
+			for index in 3:
+				var cell := at + Vector3((index - 1) * .38, .06, 0)
+				model.box(cell, Vector3(.34, .12, .42), WOOD, "wood")
+				model.box(cell + Vector3.UP * .066, Vector3(.29, .02, .35), TEAL, "crystal")
+		"balança", "ponte":
+			model.box(at + Vector3(0, .12, 0), Vector3(.15, .24, .25), TEAL, "metal")
+			model.box(at + Vector3(0, .26, 0), Vector3(1.16, .055, .21), GOLD, "wood")
+			for side: float in [-1, 1]:
+				model.box(at + Vector3(.48 * side, .32, 0), Vector3(.19, .10, .19), WOOD, "metal")
+		"gnômon":
+			model.drum(at + Vector3.UP * .028, Vector3(.64, .055, .57), WOOD, "paving", 8)
+			model.box(at + Vector3.UP * .19, Vector3(.035, .34, .035), GOLD, "metal")
+		"indicadores", "amostras", "mudas", "estratos":
+			for index in 3:
+				var cell := at + Vector3((index - 1) * .36, .06, 0)
+				var pigment: Color = [TEAL, GOLD, Color("#a47871")][index]
+				model.box(cell, Vector3(.25, .12, .24), WOOD, "wood")
+				match instrument:
+					"mudas":
+						model.box(cell + Vector3.UP * .18, Vector3(.095, .25, .095), GRASS, "leaves")
+					"estratos":
+						for layer in 3:
+							model.box(cell + Vector3.UP * (.09 + layer * .048), Vector3(.23, .045, .19), pigment.darkened(layer * .16), "ore")
+					_:
+						model.drum(cell + Vector3.UP * .16, Vector3(.14, .19, .14), pigment, "crystal", 8)
+		"robô", "sensores", "portas":
+			for column in 5:
+				for row in 3:
+					var pigment := TEAL if (row + column) % 2 == 0 else MORTAR
+					model.box(at + Vector3((column - 2) * .16, .025, (row - 1) * .14), Vector3(.149, .04, .13), pigment, "metal")
+			var device := Vector3(.32, .14, .02)
+			model.box(at + device, Vector3(.19, .23, .19), GOLD, "metal")
+			model.box(at + device + Vector3(0, .11, .10), Vector3(.12, .055, .036), TEAL, "crystal")
+		_:
+			model.box(at + Vector3(0, .027, 0), Vector3(.90, .052, .49), WOOD, "wood")
+			for side: float in [-1.0, 1.0]:
+				var page := at + Vector3(.20 * side, .06, 0)
+				model.box(page, Vector3(.38, .025, .37), GOLD, "linen")
+				for line in 3:
+					var mark := .12 + (.046 * line if instrument == "mapa" else .068)
+					model.box(page + Vector3(0, .018, (line - 1) * .084), Vector3(mark, .009, .021), TEAL, "linen")
+			if instrument in ["placas", "arquivo", "livro-caixa"]:
+				model.box(at + Vector3(.58, .17, -.08), Vector3(.24, .31, .25), TEAL, "wood")
 
 func plaza() -> void:
 	var model := Build.new()
@@ -281,16 +333,34 @@ func show_near(at: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	for visitor: Dictionary in _mentors:
-		var rig = visitor.rig
+		var rig: Rig = visitor.rig
+		var student: Rig = visitor.student
 		var close: bool = rig.global_position.distance_squared_to(_near) <= 14.0 * 14.0
 		rig.visible = close
+		student.visible = close
 		if not close:
 			continue
 		if not visitor.has("ready"):
 			var person: Dictionary = People.find(1 + visitor.code % 27)
 			rig.build(person)
+			student.build(People.find(1 + (visitor.code * 3 + 11) % 27))
 			visitor.ready = true
-		rig.move_pose(delta, 0.0, Routine.State.WORK, 0.0)
+		var reaction: Dictionary = visitor.get("reaction", {})
+		if not reaction.is_empty():
+			reaction.time = float(reaction.time) + delta
+			var elapsed: float = reaction.time
+			rig.cue_age = elapsed
+			rig.performance = {"gesture": "explain", "mood": "atento"} if elapsed < 1.15 else {}
+			student.cue_age = elapsed - .45
+			student.performance = {"gesture": "affirm", "mood": "alegre"} if reaction.passed else {"gesture": "ponder", "mood": "atento"}
+			if elapsed < .45 or elapsed > 1.48:
+				student.performance = {}
+			if elapsed > 1.48:
+				visitor.erase("reaction")
+		rig.move_pose(delta, 0.0, Routine.State.TALK, 0.0)
+		visitor.study_clock = fposmod(float(visitor.study_clock) + delta, 7.5)
+		var studying: bool = visitor.study_clock < 5.5
+		student.move_pose(delta, 0.0, Routine.State.STUDY if studying else Routine.State.TALK, 0.0)
 
 func preview(page: Dictionary) -> void:
 	if not campus_draw:
@@ -298,7 +368,7 @@ func preview(page: Dictionary) -> void:
 	var code: int = page.academy
 	if code not in range(Plan.STATIONS.size()) or not page.tested:
 		return
-	var fingerprint: Array = [page.case, page.values]
+	var fingerprint: Array = [page.case, page.values, page.passed]
 	if _observed.get(code, []) == fingerprint:
 		return
 	_observed[code] = fingerprint
@@ -311,6 +381,7 @@ func preview(page: Dictionary) -> void:
 	add_child(group)
 	Viz.draw(group, activity, reference, page.values, page.passed)
 	_scenes[code] = group
+	_mentors[code].reaction = {"time": .0, "passed": page.passed}
 
 func furnish() -> void:
 	var model := Build.new()

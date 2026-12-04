@@ -3,6 +3,21 @@ extends RefCounted
 const BEGIN := 820
 const EQUIP := 821
 const FORGE := 822
+const REFINE_WEAPON := 823
+const REFINE_ARMOR := 824
+const ARMOR := "ressonancia_couraca"
+const WEAPON_DAMAGE := 2
+const ARMOR_GUARD := 2
+const REGIONAL_MATERIALS := {
+	"primordial_forest": "work_ironbark",
+	"vale_mill_basin": "work_alluvial_flax",
+	"forest_deep_wood": "work_resinwood",
+	"mountain_kingdom": "work_blue_ore",
+	"ancestral_marsh": "work_black_scale",
+	"giants_canyon": "work_veined_shard",
+}
+const WEAPON_MATERIALS := ["work_ironbark", "work_resinwood", "work_blue_ore", "work_veined_shard"]
+const ARMOR_MATERIALS := ["work_alluvial_flax", "work_blue_ore", "work_black_scale"]
 const STATION := Vector3(3.44, 0.0, 8.05)
 const REACH := 2.15
 const TIME := 1.60
@@ -61,3 +76,10 @@ static func specialty(id: String) -> String:
 
 static func specialty_index(id: String) -> int:
 	return SPECIALTIES.get(id, [-1, ""])[0]
+
+
+static func refinement_key(item_id: String) -> String:
+	return "refine_" + item_id
+
+static func refinement_materials(armor: bool) -> Array:
+	return ARMOR_MATERIALS if armor else WEAPON_MATERIALS

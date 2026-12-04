@@ -7,6 +7,7 @@ const Dungeons = preload("res://world/dungeons/director.gd")
 const Cue = preload("res://combat/creatures/telegraph.gd")
 const Creature = preload("res://combat/creatures/rig.gd")
 const Species = preload("res://combat/creatures/catalog.tres")
+const Camera = preload("res://client/follow_camera.gd")
 const Hero = preload("res://characters/explorer.gd")
 const Enemy = preload("res://combat/creatures/enemy.gd")
 const Academy = preload("res://world/academy/layout.gd")
@@ -30,6 +31,29 @@ func run() -> void:
 	root.add_child(laboratory)
 	check(laboratory.specimen.hero.visual_class == "guardian", "laboratório abre no modelo de Guardião")
 	laboratory.pause.button_pressed = true
+	laboratory.variants.item_selected.emit(2)
+	check(laboratory.specimen.hero.appearance[4] == 2 and laboratory.specimen.age == 0.0,
+		"variante de modelo mantém o tempo da pose")
+	laboratory.abilities.select(4)
+	laboratory.abilities.item_selected.emit(4)
+	laboratory.collisions.button_pressed = true
+	check(laboratory.specimen.skill != null and laboratory.specimen.cue != null,
+		"hitbox usa a habilidade selecionada do catálogo")
+	laboratory.collisions.button_pressed = false
+	var arcanist_index: int = laboratory.names.values().find("arcanist")
+	laboratory.subject_menu.item_selected.emit(arcanist_index)
+	for index in range(1, laboratory.abilities.item_count):
+		laboratory.abilities.item_selected.emit(index)
+		if laboratory.specimen.skill.mechanic == "chain":
+			break
+	check(laboratory.specimen.skill.mechanic == "chain" and laboratory.target_controls.visible,
+		"corrente revela a distância do alvo no laboratório")
+	var jumps: PackedVector3Array = laboratory.specimen.sample_targets()
+	check(jumps.size() >= 2 and jumps[0].distance_to(jumps[1]) <= laboratory.specimen.skill.radius,
+		"prévia de corrente usa o raio real entre alvos")
+	laboratory.target_distance.value = 1.2
+	check(laboratory.specimen.sample_targets().size() == 1,
+		"alvo fora do alcance inicial interrompe os saltos")
 	for index in laboratory.category.item_count:
 		laboratory.category.select(index)
 		laboratory.category.item_selected.emit(index)
@@ -37,6 +61,11 @@ func run() -> void:
 		laboratory.subject_menu.item_selected.emit(laboratory.subject_menu.item_count - 1)
 		laboratory.collisions.button_pressed = true
 		laboratory.skeleton_visible.button_pressed = true
+		if index == 1:
+			var chosen: String = laboratory.specimen.chosen
+			laboratory.narrative.item_selected.emit(2)
+			check(laboratory.specimen.resident.performance.mood == "alegre" and laboratory.specimen.chosen == chosen,
+				"expressão narrativa é independente da pose do morador")
 		var played_at: float = laboratory.specimen.age
 		laboratory._advance(1.0 / 60.0)
 		check(laboratory.specimen.cue != null and laboratory.specimen.age > played_at,
@@ -45,6 +74,27 @@ func run() -> void:
 	check(laboratory.subject_menu.item_count == 3, "três chefes no laboratório")
 	root.remove_child(laboratory)
 	laboratory.queue_free()
+
+	var camera := Camera.new()
+	var traveller := Node3D.new()
+	var group_member := Node3D.new()
+	root.add_child(camera)
+	root.add_child(traveller)
+	root.add_child(group_member)
+	camera.track(traveller)
+	camera.introduce(group_member)
+	camera.impact(.1)
+	camera.encounter_zoom = 13.6
+	camera.motion_effects = false
+	traveller.position = Vector3(300, 1, 400)
+	camera.height_target = 29.5
+	camera._process(1.0 / 60.0)
+	check(is_equal_approx(camera.size, Camera.START_SIZE) and camera.h_offset == 0.0 and camera.v_offset == 0.0 and
+		camera._focus_weight == 0.0 and is_equal_approx(camera.position.y, 31.34),
+		"passagem regional em grupo usa enquadramento fixo sem tremor ou zoom automático")
+	camera.queue_free()
+	traveller.queue_free()
+	group_member.queue_free()
 
 	var arconte := Creature.new()
 	root.add_child(arconte)
@@ -86,9 +136,17 @@ func run() -> void:
 	var game := Game.instantiate()
 	root.add_child(game)
 	var demo: ScriptDemo = game.animation_demo
+	game.hud.preferences.combat_motion = false
 	for index in ScriptDemo.SCENES.size():
 		demo.visit(index)
 		await physics_frame
+		game._physics_process(1.0 / 60.0)
+		game.camera._process(1.0 / 60.0)
+		var view: Camera = game.camera
+		var player: CharacterBody3D = game.session.own_player()
+		check(view.global_position.distance_squared_to(player.global_position) < view.far * view.far
+			and is_equal_approx(view.size, view.zoom_target) and view.h_offset == 0.0 and view.v_offset == 0.0,
+			"destino %d preserva enquadramento e preferência de movimento" % index)
 		var run_instance: Dungeons.Run = game._player_dungeon()
 		if index in [5, 6, 7]:
 			check(run_instance != null and run_instance.specimen != "", "campo de observação %d tem espécime ativo" % index)
@@ -105,6 +163,11 @@ func run() -> void:
 	var campus: Node3D = game.session.region_runtime.get_scene(Academy.ID)
 	var activity := Curriculum.find(6)
 	campus.preview({"academy": 6, "case": 0, "values": activity.cases[0].answer, "tested": true, "passed": true})
+	campus.show_near(Academy.station(6))
+	campus._process(.60)
+	check(campus._mentors[6].student.performance.gesture == "affirm", "estudante reage ao resultado do instrumento")
+	campus._process(1.1)
+	check(campus._mentors[6].student.performance.is_empty(), "estudante volta ao ciclo de estudo após a reação")
 	check(campus._scenes.has(6) and campus._scenes[6].get_child_count() > 1,
 		"resultado da Academia monta as peças da simulação 3D")
 	demo.visit(0)

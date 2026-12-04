@@ -209,6 +209,16 @@ func _ready() -> void:
 		session.expedition_note.connect(hud.show_toast)
 		session.exploration_feedback.connect(hud.show_exploration_feedback)
 		session.exploration_feedback.connect(func(result: Dictionary) -> void:
+			if result.has("recipe") or result.has("refinement"):
+				var actor := session.own_player()
+				if actor != null:
+					var refined := result.has("refinement")
+					var item := actor.bag.item_definition(result.get("refinement", result.get("recipe", "")))
+					if item != null:
+						_presentation_effect(actor, "refinement" if refined else "recipe", item.rarity,
+							"APERFEIÇOADO" if refined else "RECEITA REGISTRADA")
+						workshop_panel.refresh()
+				return
 			var campus := session.region_runtime.get_scene(AcademyMap.ID) as Campus
 			if campus != null and result.has("academy"):
 				campus.preview(result))
@@ -313,7 +323,9 @@ func _physics_process(delta: float) -> void:
 	if actor == null:
 		return
 	camera.motion_effects = hud.preferences.combat_motion
-	_cinematic_preference = hud.preferences.motion
+	_cinematic_preference = hud.preferences.motion and camera.motion_effects
+	if not _cinematic_preference and saga_cinematic.active():
+		saga_cinematic.stop()
 	actor.secondary_motion = [.47, .83, 1.0][pixel_render.profile] if hud.preferences.combat_fx else .35
 	var modal := hud.shade.visible
 	var direction := Vector2.ZERO
@@ -381,7 +393,7 @@ func _physics_process(delta: float) -> void:
 			epoch = float(session.resident_clock.call())
 		climate = Weather.sample_urban(region.city, epoch)
 		if is_instance_valid(_city_view):
-			_city_view.animate_at(actor.position, climate.hour, pixel_render.profile, hud.preferences.motion, delta)
+			_city_view.animate_at(actor.position, climate.hour, pixel_render.profile, hud.preferences.motion, delta, epoch)
 		if region.city.room_at(actor.position) >= 0:
 			weather_region = ""
 	if in_forest or frontier != null or region.city != null:
@@ -610,11 +622,16 @@ func _show_inventory_change() -> void:
 	var item_id := worn if not worn.is_empty() else gained if not gained.is_empty() else used
 	if not item_id.is_empty():
 		var event := "equip" if not worn.is_empty() else "reward" if not gained.is_empty() else "consume"
-		_presentation_effect(actor, event, actor.bag.item_definition(item_id).rarity)
+		var item := actor.bag.item_definition(item_id)
+		if event == "equip" and item.equipment_slot == "armor":
+			_presentation_effect(actor, "equip_armor", item.rarity, item.title)
+		else:
+			_presentation_effect(actor, event, item.rarity)
 
 func _presentation_effect(actor: CharacterBody3D, event: String, rarity: String, label_text: String = "") -> void:
 	var density: float = [.44, .75, 1.0][pixel_render.profile] if hud.preferences.combat_fx else .30
 	AdvancedFX.show(self, {"kind": event, "at": actor.global_position, "rarity": rarity, "label": label_text}, density)
+	AudioFX.play(self, event, actor.global_position)
 
 func update_regional_weather(region_id: String, focus: Vector3, epoch: float, delta: float, climate: Dictionary = {}) -> void:
 	if animation_demo != null and animation_demo.clock >= 0.0:
@@ -1058,7 +1075,7 @@ func show_saga_page(page: Dictionary) -> void:
 		return
 	if not hud.saga_panel.visible:
 		hud.open_overlay(hud.saga_panel)
-		if page.scene and hud.preferences.motion:
+		if page.scene and _cinematic_preference:
 			hud.saga_panel.offset_top = -46.0
 			var subject := saga_stations.scene_subject(page.code)
 			if saga_stations.uses_valley_guide(page.speaker, page.point) and is_instance_valid(world.guide_model):
@@ -1070,7 +1087,7 @@ func show_saga_page(page: Dictionary) -> void:
 	var result_model: Node3D
 	if page.has("readings") or page.get("advanced", false):
 		result_model = saga_stations.show_result(page, hud.preferences.motion)
-	if page.get("advanced", false) and hud.preferences.motion and session.mode == Session.Mode.SOLO:
+	if page.get("advanced", false) and _cinematic_preference and session.mode == Session.Mode.SOLO:
 		saga_cinematic.play_page(camera, page, actor, result_model, true)
 	if page.get("advanced", false):
 		if page.get("completed", false):

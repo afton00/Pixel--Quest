@@ -26,6 +26,13 @@ const PAGE_SHOTS := {
 	"secret": "major_event",
 }
 
+const FINALES := {
+	"field_20": [Vector3(7.8, 7.2, 8.2), 10.5, "#f5d8a1", .96, "O Arquivo se abre ao Vale"],
+	"field_epilogo_rede": [Vector3(5.5, 6.1, 8.3), 9.2, "#a7ded4", .84, "As cópias voltam a circular"],
+	"field_epilogo_custodia": [Vector3(4.6, 5.2, 6.8), 7.6, "#e8aa6c", .88, "O turno passa à próxima guardiã"],
+	"field_epilogo_reparacao": [Vector3(6.6, 6.3, 6.2), 8.2, "#ddb9da", .92, "Os depoimentos ficam em registro"],
+}
+
 static func sequence(page: Dictionary, advance: bool) -> Dictionary:
 	var kind := String(page.get("kind", "dialogue"))
 	var pose := String(PAGE_SHOTS.get(kind, "key_person"))
@@ -36,7 +43,9 @@ static func sequence(page: Dictionary, advance: bool) -> Dictionary:
 	var story := String(page.get("title", ""))
 	var title := "%02d  ·  %s" % [chapter, story] if chapter > 0 else story
 	var stage := (int(page.get("code", 0)) % 256) / 16
-	var art := Motifs.art_for(chapter, kind)
+	var episode := String(page.get("id", ""))
+	var art := Motifs.art_for(chapter, kind, episode)
+	var ending: Array = FINALES.get(episode, FINALES["field_20"] if chapter == 20 else []) if advance and page.get("completed", false) else []
 	var angle := float(art[2]) + (stage % 3 - 1) * .09
 	var detail := kind in ["experiment", "solve", "build", "collect", "investigate", "team", "secret"]
 	var subtitle := label
@@ -44,6 +53,6 @@ static func sequence(page: Dictionary, advance: bool) -> Dictionary:
 		subtitle = String(page.get("speaker", label))
 	return {"id": pose, "title": title, "subtitle": subtitle, "angle": angle,
 		"linger": not advance, "detail": detail, "insert": detail or (advance and page.get("completed", false)),
-		"art": art, "stage": stage, "conclusion": page.get("completed", false),
+		"art": art, "stage": stage, "conclusion": page.get("completed", false), "finale": ending,
 		"gesture": "conclusion" if advance and page.get("completed", false) else kind,
 		"speaker": String(page.get("speaker", ""))}

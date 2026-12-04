@@ -14,6 +14,14 @@ func run() -> void:
 		return
 	var weather: Node3D = weather_script.new()
 	var morning: Dictionary = weather.sample(300.0)
+	for region: String in ["vale_mill_basin", "forest_deep_wood", "mountain_kingdom", "ancestral_marsh", "giants_canyon"]:
+		var continuous := true
+		for threshold in [180.0, 360.0, 540.0, 720.0]:
+			var before: Dictionary = weather.sample_for(region, threshold - .01, 12.0)
+			var after: Dictionary = weather.sample_for(region, threshold + .01, 12.0)
+			for metric in ["fog", "wind", "rain", "shelter"]:
+				continuous = continuous and absf(float(before[metric]) - float(after[metric])) < .004
+		check(continuous, "transições meteorológicas contínuas em " + region)
 	var rain: Dictionary = weather.sample(395.0)
 	var mist: Dictionary = weather.sample(605.0)
 	check(morning.weather == "breeze" and morning.hour == 10.0, "manhã com vento e hora contínua")

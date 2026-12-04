@@ -100,6 +100,7 @@ var dialogue_history: Array[String] = []
 var dialogue_notes: Label
 var dialogue_elapsed := 0.0
 var overlay_fade: Tween
+var fading_panel: PanelContainer
 var mana_value: Label
 var energy_value: Label
 var health_goal := 100.0
@@ -754,6 +755,7 @@ func wrapped(text: String, font_size: int) -> Label:
 	return copy
 
 func close_overlay() -> void:
+	finish_overlay_fade()
 	if resident_panel != null and resident_panel.visible and resident_view.code > 0:
 		exp_requested.emit(Residents.CLOSE, resident_view.code)
 	for panel in [valve_panel, dialogue_panel, journal_panel, gear_panel, talent_panel, chat_panel, bag_panel, field_panel, fieldwork_panel, survey_panel, visual_panel, combat_book, appearance_panel, knowledge_panel, atlas_panel, bestiary_panel, professions_panel, city_panel, city_activity, resident_panel, academy_journal_panel, academy_lab_panel, phenomena_panel, saga_panel, dungeon_panel]:
@@ -782,13 +784,19 @@ func open_overlay(panel: PanelContainer) -> void:
 	var close := panel.find_child("Fechar", true, false) as Button
 	if close != null:
 		close.grab_focus()
+	if preferences.motion:
+		fading_panel = panel
+		panel.modulate.a = .70
+		overlay_fade = create_tween()
+		overlay_fade.tween_property(panel, "modulate:a", 1.0, .12)
+
+func finish_overlay_fade() -> void:
 	if overlay_fade != null:
 		overlay_fade.kill()
-	panel.modulate.a = 1.0
-	if preferences.motion:
-		panel.modulate.a = .50
-		overlay_fade = create_tween()
-		overlay_fade.tween_property(panel, "modulate:a", 1.0, .15)
+		overlay_fade = null
+	if is_instance_valid(fading_panel):
+		fading_panel.modulate.a = 1.0
+	fading_panel = null
 
 func set_appearance(values: PackedInt32Array, available: bool) -> void:
 	appearance_panel.receive(values, available)
@@ -1080,6 +1088,8 @@ func set_visual_settings(index: int, dots: bool) -> void:
 
 func apply_preferences(values: Dictionary) -> void:
 	preferences = values
+	if not preferences.motion:
+		finish_overlay_fade()
 	bestiary.motion = values.motion
 	bestiary.sync_preview()
 	map_view.heading_up = values.heading

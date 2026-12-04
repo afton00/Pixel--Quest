@@ -25,15 +25,32 @@ const CHAPTERS := [
 const SIDE := {"collect": "records", "secret": "calcite", "experiment": "gauge", "build": "gears",
 	"solve": "scales", "investigate": "map", "team": "network", "choice": "records", "explore": "compass"}
 
+const EPISODES := {
+	"field_amina": ["strata", "#c9a48f", -.24], "field_asilo": ["records", "#7bb3c6", .19],
+	"field_breno": ["grain", "#b8bb74", -.17], "field_caio": ["lantern", "#ffc48c", .22],
+	"field_custodia": ["records", "#cf9d82", -.19], "field_academia_dupla": ["network", "#87c6ae", .15],
+	"field_amir": ["bottles", "#9ac4ce", -.25], "field_ayla": ["leaves", "#a6bf7f", .17],
+	"field_caetano": ["grain", "#cab080", -.21], "field_celina": ["records", "#ddc29f", .18],
+	"field_duet": ["calcite", "#93c4cb", -.14], "field_rafa": ["program", "#a9b9cb", .22],
+	"field_ravi": ["strata", "#cf9279", -.24], "field_ivan": ["lantern", "#9ccad7", .23],
+	"field_noemi": ["records", "#ccadc3", -.16], "field_otto": ["gears", "#d6a670", .16],
+	"field_tiago": ["grain", "#e3bf86", -.18], "field_ramon": ["bottles", "#b7a8d9", .22],
+	"field_mateus": ["compass", "#e6bd81", -.21], "field_odete": ["scales", "#d9b295", .20],
+	"field_yuna": ["beam", "#b5bfad", -.23],
+	"field_epilogo_custodia": ["lantern", "#e1b189", .26],
+	"field_epilogo_reparacao": ["scales", "#ecca97", -.26],
+	"field_epilogo_rede": ["archive", "#c4e4d1", .29],
+}
+
 var _geo := Geo.new()
 var _piece: Node3D
 var _move: AnimationPlayer
 var _light: OmniLight3D
 
-static func art_for(chapter: int, kind: String) -> Array:
+static func art_for(chapter: int, kind: String, episode := "") -> Array:
 	if chapter in range(1, CHAPTERS.size() + 1):
 		return CHAPTERS[chapter - 1]
-	return [SIDE.get(kind, "records"), "#d7b397", 0.0]
+	return EPISODES.get(episode, [SIDE.get(kind, "records"), "#d7b397", 0.0])
 
 func build(art: Array, stage: int, conclusion: bool, toward: Vector3) -> void:
 	var pigment := Color(art[1])

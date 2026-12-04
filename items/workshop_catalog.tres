@@ -1,4 +1,4 @@
-[gd_resource type="Resource" load_steps=38 format=3]
+[gd_resource type="Resource" load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://items/item_definition.gd" id="2"]
@@ -272,6 +272,54 @@ category = "equipment"
 rarity = "legendary"
 equipment_slot = "weapon"
 
+[sub_resource type="Resource" id="work_ironbark"]
+script = ExtResource("2")
+id = "work_ironbark"
+title = "Casca-ferro primordial"
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_alluvial_flax"]
+script = ExtResource("2")
+id = "work_alluvial_flax"
+title = "Linho da várzea"
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_resinwood"]
+script = ExtResource("2")
+id = "work_resinwood"
+title = "Resina do Bosque das Nascentes"
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_blue_ore"]
+script = ExtResource("2")
+id = "work_blue_ore"
+title = "Minério azulado das montanhas"
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_black_scale"]
+script = ExtResource("2")
+id = "work_black_scale"
+title = "Escama do Pântano Ancestral"
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+
+[sub_resource type="Resource" id="work_veined_shard"]
+script = ExtResource("2")
+id = "work_veined_shard"
+title = "Fragmento venado do desfiladeiro"
+category = "material"
+rarity = "uncommon"
+stack_limit = 99
+
 [resource]
 script = ExtResource("1")
-definitions = Array[ExtResource("2")]([SubResource("work_ore"), SubResource("work_crop"), SubResource("work_fish"), SubResource("work_wood"), SubResource("work_frame"), SubResource("work_ingot"), SubResource("work_joint"), SubResource("work_pigment"), SubResource("work_gear"), SubResource("work_meal"), SubResource("work_relic"), SubResource("work_survey"), SubResource("work_note"), SubResource("work_cloth"), SubResource("weapon_sword"), SubResource("weapon_greatsword"), SubResource("weapon_dagger"), SubResource("weapon_rapier"), SubResource("weapon_axe"), SubResource("weapon_hammer"), SubResource("weapon_spear"), SubResource("weapon_halberd"), SubResource("weapon_shield"), SubResource("weapon_dual"), SubResource("weapon_relic"), SubResource("weapon_bow"), SubResource("weapon_crossbow"), SubResource("weapon_throwing"), SubResource("weapon_staff"), SubResource("weapon_vial"), SubResource("weapon_focus"), SubResource("weapon_device"), SubResource("weapon_sunblade"), SubResource("weapon_tide_lance"), SubResource("weapon_stellar_bow")])
+definitions = Array[ExtResource("2")]([SubResource("work_ore"), SubResource("work_crop"), SubResource("work_fish"), SubResource("work_wood"), SubResource("work_frame"), SubResource("work_ingot"), SubResource("work_joint"), SubResource("work_pigment"), SubResource("work_gear"), SubResource("work_meal"), SubResource("work_relic"), SubResource("work_survey"), SubResource("work_note"), SubResource("work_cloth"), SubResource("weapon_sword"), SubResource("weapon_greatsword"), SubResource("weapon_dagger"), SubResource("weapon_rapier"), SubResource("weapon_axe"), SubResource("weapon_hammer"), SubResource("weapon_spear"), SubResource("weapon_halberd"), SubResource("weapon_shield"), SubResource("weapon_dual"), SubResource("weapon_relic"), SubResource("weapon_bow"), SubResource("weapon_crossbow"), SubResource("weapon_throwing"), SubResource("weapon_staff"), SubResource("weapon_vial"), SubResource("weapon_focus"), SubResource("weapon_device"), SubResource("weapon_sunblade"), SubResource("weapon_tide_lance"), SubResource("weapon_stellar_bow"), SubResource("work_ironbark"), SubResource("work_alluvial_flax"), SubResource("work_resinwood"), SubResource("work_blue_ore"), SubResource("work_black_scale"), SubResource("work_veined_shard")])

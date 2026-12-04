@@ -6,6 +6,7 @@ signal training_event(peer: int, event: String, measure: float)
 
 const InstanceEnemy = preload("res://combat/creatures/enemy.gd")
 const Explorer = preload("res://characters/explorer.gd")
+const Work = preload("res://world/professions/catalog.gd")
 const WeaponMotion = preload("res://characters/animation/weapon_poses.gd")
 const SpellMotion = preload("res://characters/animation/spell_motion.gd")
 const HeroMotion = preload("res://characters/animation/hero_motion.gd")
@@ -597,6 +598,8 @@ func _skill_strike(actor: Explorer, peer: int, ability: Ability) -> Strike:
 		strike.reach = float(profile[3])
 		strike.damage = roundi(strike.damage * float(profile[5]))
 		strike.speed = float(profile[6])
+		if actor.exploration.has(Work.refinement_key(actor.bag.equipped_item("weapon"))):
+			strike.damage += Work.WEAPON_DAMAGE
 	return strike
 
 func _combat_weapon(actor: Explorer) -> String:
@@ -1248,6 +1251,8 @@ func _peer_for(actor: Explorer) -> int:
 func dungeon_receive_attack(actor: Explorer, source: Node3D, amount: int, in_instance: bool) -> void:
 	if _alive(actor):
 		var protection := actor.bag.equipment_attribute("expedition_armor") if in_instance else 0
+		if in_instance and actor.bag.equipped_item("armor") == Work.ARMOR and actor.exploration.has(Work.refinement_key(Work.ARMOR)):
+			protection += Work.ARMOR_GUARD
 		_incoming(actor, source, maxi(1, amount - protection))
 
 func legacy_expedition_attack(actor: Explorer, peer: int, seal: bool) -> bool:

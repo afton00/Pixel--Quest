@@ -2,6 +2,7 @@ extends VBoxContainer
 
 signal item_requested
 
+const Work = preload("res://world/professions/catalog.gd")
 const Stage = preload("res://ui/main_menu/stage.gd")
 const Look = preload("res://ui/components/hud_theme.gd")
 const Classes = preload("res://characters/progression/catalog.tres")
@@ -70,6 +71,11 @@ func update_actor(actor: CharacterBody3D, motion: bool) -> void:
 		" · +%d dano na Cisterna" % actor.bag.equipment_attribute("cistern_damage") if actor.bag.charm else ""]
 	var expedition_damage: int = actor.bag.equipment_attribute("expedition_damage")
 	var expedition_guard: int = actor.bag.equipment_attribute("expedition_armor")
+	if actor.bag.equipped_item("armor") == Work.ARMOR and actor.exploration.has(Work.refinement_key(Work.ARMOR)):
+		expedition_guard += Work.ARMOR_GUARD
+	var weapon_id: String = actor.bag.equipped_item("weapon")
+	if actor.exploration.has(Work.refinement_key(weapon_id)):
+		stats.text += "\nArma aperfeiçoada · +%d dano básico" % Work.WEAPON_DAMAGE
 	if expedition_damage > 0 or expedition_guard > 0:
 		stats.text += "\nExpedição · +%d dano · +%d proteção" % [expedition_damage, expedition_guard]
 	charm.visible = actor.bag.count("tide_charm") > 0

@@ -4,6 +4,7 @@ const Look = preload("res://ui/components/hud_theme.gd")
 const Stage = preload("res://tools/animation_laboratory/stage.gd")
 const Specimen = preload("res://tools/animation_laboratory/subject.gd")
 const Effect = preload("res://combat/creatures/effect.gd")
+const AdvancedFX = preload("res://art/advanced_combat_fx.gd")
 const PixelRender = preload("res://art/pixel_render.gd")
 const LABELS := {"repouso": "Repouso", "observacao": "Observação", "preparo": "Preparação",
 	"transformacao": "Transformação", "recuperacao": "Recuperação", "sismico": "Golpe sísmico",
@@ -18,6 +19,12 @@ var subject_menu: OptionButton
 var clip_menu: OptionButton
 var weather_menu: OptionButton
 var clock: HSlider
+var variants: OptionButton
+var narrative: OptionButton
+var abilities: OptionButton
+var skill_note: Label
+var target_controls: VBoxContainer
+var target_distance: HSlider
 var time_display: Label
 var progress: ProgressBar
 var pause: CheckButton
@@ -106,7 +113,28 @@ func _build_ui() -> void:
 	body.add_child(attacks)
 	_button(attacks, "Próximo ataque", _next_attack)
 	_button(attacks, "Emitir efeito", func() -> void: Effect.strike(specimen, specimen.attack()))
+	var atlas := _options(body, ["Faíscas", "Espuma", "Gelo", "Anel arcano", "Relâmpago", "Chama", "Vapor", "Folhas"])
+	_button(body, "Testar efeito do atlas", func() -> void:
+		AdvancedFX.show(specimen, {"kind": "atlas_preview", "at": specimen.global_position, "tile": atlas.selected}))
 	body.add_child(HSeparator.new())
+	variants = _options(body, ["Modelo padrão", "Modelo estreito", "Modelo largo"])
+	variants.item_selected.connect(func(index: int) -> void: specimen.variant(index))
+	narrative = _options(body, ["Expressão neutra", "Preocupação", "Alegria", "Surpresa"])
+	narrative.item_selected.connect(func(index: int) -> void: specimen.narrative(index))
+	abilities = _options(body, [])
+	abilities.fit_to_longest_item = false
+	abilities.item_selected.connect(_select_ability)
+	skill_note = Look.copy("", 13, Look.MINT)
+	body.add_child(skill_note)
+	target_controls = VBoxContainer.new()
+	body.add_child(target_controls)
+	target_controls.add_child(Look.copy("Distância do alvo de teste", 14, Look.MINT))
+	target_distance = _slider(target_controls, .25, 1.25, .55, .05)
+	target_distance.value_changed.connect(func(value: float) -> void:
+		if is_instance_valid(specimen):
+			specimen.target_fraction = value
+			specimen.show_hitbox(collisions.button_pressed))
+	target_controls.hide()
 	body.add_child(Look.title("Ambiente", 17, Look.MINT))
 	weather_menu = _options(body, ["Céu limpo", "Vento", "Chuva", "Neblina"])
 	time_display = Look.copy("Hora", 14)
@@ -136,7 +164,34 @@ func _select_subject(index: int) -> void:
 		clip_menu.add_item(LABELS.get(label, label.capitalize()))
 		clip_menu.set_item_metadata(clip_menu.item_count - 1, label)
 	clip_menu.select(0)
+	variants.visible = specimen.hero != null
+	narrative.visible = specimen.resident != null
+	abilities.visible = specimen.hero != null
+	skill_note.visible = abilities.visible
+	target_controls.hide()
+	target_distance.set_value_no_signal(.55)
+	variants.select(0)
+	narrative.select(0)
+	_fill(abilities, ["Aviso padrão"])
+	if specimen.hero != null:
+		var definition := specimen.hero.progression.definition
+		for ability in definition.abilities + definition.active_abilities:
+			abilities.add_item(ability.title)
+			abilities.set_item_metadata(abilities.item_count - 1, ability.id)
+		_select_ability(0)
 	_play(false)
+
+func _select_ability(index: int) -> void:
+	specimen.skill = specimen.hero.progression.ability(abilities.get_item_metadata(index)) if index > 0 else null
+	var pattern := specimen.skill_pattern() if specimen.skill != null else {}
+	var uses_target := specimen.skill != null and specimen.skill.mechanic in ["chain", "burst", "volley"]
+	target_controls.visible = uses_target
+	if uses_target:
+		skill_note.text = "Ative Hitbox para testar o alcance e as áreas de contato."
+	else:
+		skill_note.text = "Forma inicial em terreno livre." if not pattern.is_empty() else (
+			"Sem área fixa para exibir." if index > 0 else "Escolha uma habilidade para inspecionar.")
+	specimen.show_hitbox(collisions.button_pressed)
 
 func _play(transition: bool) -> void:
 	if specimen == null:

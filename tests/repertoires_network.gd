@@ -54,6 +54,8 @@ func run() -> void:
 			"classe reaparece após reinício")
 		expect(await wait_for(func() -> bool: return actor.equipped_weapon() == "sword" and actor.bag.count("work_ore") == 1),
 			"arma e materiais persistem")
+		expect(await wait_for(func() -> bool: return actor.exploration.has(Work.refinement_key("weapon_sword"))),
+			"arma aperfeiçoada reaparece após reinício")
 	else:
 		expect(await wait_for(func() -> bool:
 			return session.players.size() == 2 and actor.position.distance_squared_to(Work.STATION) < 4.0),
@@ -75,6 +77,13 @@ func run() -> void:
 		session.exp_action(Work.FORGE, 0)
 		expect(await wait_for(func() -> bool: return actor.bag.count("weapon_sword") == 1),
 			"receita validada na autoridade")
+		expect(await wait_for(func() -> bool: return actor.exploration.get("recipe_weapon_sword", 0) == 1),
+			"primeira forja registra a receita no cliente proprietário")
+		session.exp_action(Work.REFINE_WEAPON, 0)
+		expect(await wait_for(func() -> bool:
+			return actor.exploration.has(Work.refinement_key("weapon_sword")) \
+				and actor.bag.count("work_ironbark") == 0 and actor.bag.count("work_ingot") == 0),
+			"cliente recebe o aperfeiçoamento e o débito decidido pelo servidor")
 		session.exp_action(Work.EQUIP, 0)
 		expect(await wait_for(func() -> bool: return actor.equipped_weapon() == "sword"),
 			"espada equipada pelo estado proprietário")
@@ -99,6 +108,7 @@ func _place(session: Session, restore: bool) -> void:
 			actor.position = Work.STATION + Vector3(-.46 if i == 0 else .46,.06,1.14)
 			actor.heading = Vector3.FORWARD
 			if actor.bag.count("work_ingot") == 0:
-				actor.bag.give("work_ingot")
+				actor.bag.give("work_ingot", 3)
 				actor.bag.give("work_wood")
+				actor.bag.give("work_ironbark")
 		i += 1

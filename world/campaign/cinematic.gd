@@ -83,6 +83,7 @@ func play_scene(base: Camera3D, at: Vector3, event: String, subtitle: String = "
 		_gesture.perform(witness, style, int(plan.get("stage", 0)), float(plan.get("speech", 1.12)) / 1.12)
 	var hold: float = data[3] if subtitle.is_empty() or event != "key_person" else 2.4
 	if not plan.is_empty():
+		var finale: Array = plan.get("finale", [])
 		var title := String(plan.title)
 		_show_caption(title if not title.is_empty() else String(data[0]), subtitle)
 		if plan.linger:
@@ -92,6 +93,14 @@ func play_scene(base: Camera3D, at: Vector3, event: String, subtitle: String = "
 		_tween.chain().tween_property(_shot, "global_transform", close, .70)
 		_tween.parallel().tween_property(_shot, "size", float(data[2]) * (.76 if plan.detail else .94), .70)
 		hold = maxf(hold, 2.4) - .70
+		if not finale.is_empty():
+			var pullback: Vector3 = finale[0]
+			var wide_at := at + Vector3.UP * .78
+			var wide := Transform3D(Basis.IDENTITY, wide_at + pullback).looking_at(wide_at)
+			_tween.chain().tween_property(_shot, "global_transform", wide, float(finale[3]))
+			_tween.parallel().tween_property(_shot, "size", float(finale[1]), float(finale[3]))
+			_tween.parallel().tween_property(_light, "light_color", Color(finale[2]), float(finale[3]))
+			_tween.chain().tween_callback(_show_caption.bind(String(finale[4]), "Esc para voltar"))
 	elif hold > 0.0:
 		_show_caption(data[0], subtitle)
 	if hold > 0.0:
@@ -106,6 +115,9 @@ func _return_camera(amount: float) -> void:
 	_shot.size = lerpf(_shot.size, _camera.size, amount)
 
 func _show_caption(title: String, subtitle: String) -> void:
+	if is_instance_valid(_caption_layer):
+		_caption_layer.hide()
+		_caption_layer.queue_free()
 	_caption_layer = CanvasLayer.new()
 	_caption_layer.layer = 6
 	add_child(_caption_layer)

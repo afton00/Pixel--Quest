@@ -24,6 +24,17 @@ var _open_treasure := false
 var _cue_age := 0.0
 var _ambient_phase := 0.0
 var _coil_mask := 0
+const DECK_STOWED := 2.8
+const DECK_OPEN := .23
+const DECK_SIZE := Vector3(1.9, .18, 2.4)
+
+var _wing_stage := 0
+var _decks: Array[AnimatableBody3D] = []
+var _deck_tweens: Dictionary[int, Tween] = {}
+var _deck_tethers: Array[Node3D] = []
+var _torches: Array[MeshInstance3D] = []
+var _guardian_heads: Array[Node3D] = []
+var _displays: Array[Node3D] = []
 var _circuits: Array[MeshInstance3D] = []
 var kind: int
 var scene_label := ""
@@ -72,6 +83,9 @@ func build(mode: int, draw: bool, palette: Color = Color.TRANSPARENT) -> void:
 			gate.add_child(bars)
 			painter.finish(bars, 90.0)
 			_gate_visuals.append(bars)
+	if mode != Plan.TRIAL:
+		for wing in Plan.GATES.size():
+			_build_deck(wing, draw, stone, mineral)
 	if wet:
 		_plumbing(stone, mineral, draw)
 	if not draw:
@@ -88,6 +102,40 @@ func build(mode: int, draw: bool, palette: Color = Color.TRANSPARENT) -> void:
 	_arena_tint = mineral
 	if mode != Plan.TRIAL:
 		_build_arena(mineral)
+
+func _build_deck(wing: int, draw: bool, stone: Color, mineral: Color) -> void:
+	var at := Vector3(6.20, DECK_STOWED, -70.0 if wing == 2 else float(Plan.GATES[wing]) - 5.0)
+	var deck := AnimatableBody3D.new()
+	deck.name = "Passarela%d" % (wing + 1)
+	deck.position = at
+	deck.sync_to_physics = false
+	add_child(deck)
+	var surface := CollisionShape3D.new()
+	var bounds := BoxShape3D.new()
+	bounds.size = DECK_SIZE
+	surface.shape = bounds
+	deck.add_child(surface)
+	_decks.append(deck)
+	if draw:
+		var deck_surface := _g.box(deck, Vector3.ZERO, DECK_SIZE, stone.lightened(.16))
+		deck_surface.material_override = Art.material(stone.lightened(.16), "paving")
+		var tethers := Node3D.new()
+		tethers.position = Vector3(at.x, DECK_STOWED + .28, at.z)
+		add_child(tethers)
+		_deck_tethers.append(tethers)
+		for side: float in [-1, 1]:
+			_g.box(deck, Vector3(side * .82, .11, 0), Vector3(.17, .055, 2.32), mineral)
+			_g.box(tethers, Vector3(side * .78, -.5, 0), Vector3(.045, 1.0, .045), CALCITE.darkened(.15))
+			_g.box(self, tethers.position + Vector3(side * .78, .06, 0), Vector3(.20, .18, .30), CALCITE)
+		_g.box(self, tethers.position + Vector3.UP * .17, Vector3(2.24, .20, .27), stone)
+		tethers.scale.y = .20
+		var marker := Geo.marker(self, Vector3(at.x, 1.05, at.z + 2.40), "Passarela · ala %d" % (wing + 1), mineral)
+		marker.visibility_range_end = 10.0
+	for side: float in [-1, 1]:
+		var ramp := Geo.obstacle(self, Vector3(at.x, .10, at.z + side * 1.86), Vector3(1.90, .12, 1.39))
+		ramp.rotation.x = side * .23
+		if draw:
+			_g.box(ramp, Vector3.ZERO, Vector3(1.90, .12, 1.39), stone)
 
 func _build_arena(tint: Color) -> void:
 	for index in range(4):
@@ -224,6 +272,31 @@ func _objects(tint: Color) -> void:
 		var beam := _g.box(self, Vector3(-6.6 + index * 4.4, .37, -13.2), Vector3(.22, .72, .26), CALCITE)
 		beam.material_override = Art.material(CALCITE, "ore")
 	_geo_secret(tint)
+	for wing in Plan.GATES.size():
+		var z: float = Plan.GATES[wing] + 2.7
+		var at := Vector3(-7.5, 0, z)
+		_g.box(self, at + Vector3.UP * .46, Vector3(.71, .92, .68), WALL)
+		_g.box(self, at + Vector3.UP * 1.06, Vector3(.65, .38, .50), CALCITE)
+		var head := Node3D.new()
+		head.position = at + Vector3.UP * 1.40
+		add_child(head)
+		_g.box(head, Vector3.ZERO, Vector3(.32, .32, .31), CALCITE)
+		_g.box(head, Vector3(.162, .035, 0), Vector3(.033, .052, .169), tint)
+		_guardian_heads.append(head)
+		var display := Node3D.new()
+		display.position = Vector3(7.6, .38, z)
+		add_child(display)
+		_g.cylinder(display, Vector3.ZERO, .52, .18, WALL, 8)
+		var gem := _g.rock(display, Vector3.UP * .25, Vector3(.32, .49, .32), tint)
+		gem.material_override = Art.material(tint, "crystal", false, .4)
+		_displays.append(display)
+		for side: float in [-1.0, 1.0]:
+			var mount := Vector3(side * 8.82, 1.08, z + 1.28)
+			_g.box(self, mount, Vector3(.22, .52, .3), WALL)
+			var flame := _g.rock(self, mount + Vector3.UP * .34, Vector3(.18, .36, .17), AMBER)
+			flame.material_override = Art.material(AMBER, "crystal", false, .85)
+			flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_torches.append(flame)
 
 func _geo_secret(tint: Color) -> void:
 	for index in 4:
@@ -232,11 +305,18 @@ func _geo_secret(tint: Color) -> void:
 	_g.box(self, Vector3(9.13, .09, -7.3), Vector3(.24, .18, 1.55), WALL.darkened(.31))
 
 func state_changed(stage: int, weights: Vector2i, ratio: Vector3i, coils: int, trap: bool) -> void:
+	_wing_stage = stage
 	for index in _gates.size():
 		var opened := stage >= index + 1
 		if _frame_armed[index] == opened:
 			_frame_armed[index] = not opened
 			_gates[index].set_deferred("collision_layer", 0 if opened else 1)
+			if index < _decks.size():
+				if _deck_tweens.has(index):
+					_deck_tweens[index].kill()
+				var motion := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+				motion.tween_property(_decks[index], "position:y", DECK_OPEN if opened else DECK_STOWED, 1.2).set_trans(Tween.TRANS_SINE)
+				_deck_tweens[index] = motion
 			if index < _gate_visuals.size():
 				if _gate_tweens.has(index):
 					_gate_tweens[index].kill()
@@ -267,8 +347,17 @@ func _process(delta: float) -> void:
 	if _room_light == null:
 		return
 	_ambient_phase += delta
+	for index in _deck_tethers.size():
+		var anchors := _deck_tethers[index]
+		anchors.scale.y = maxf(.14, anchors.position.y - _decks[index].position.y - .09)
 	_arena_pulse = move_toward(_arena_pulse, 0.0, delta)
 	var blend := 1.0 - exp(-6.0 * delta)
+	for index in _torches.size():
+		_torches[index].scale.y = 1.0 + .17 * sin(_ambient_phase * 13.0 + index * 1.7)
+	for wing in _guardian_heads.size():
+		var cleared := _wing_stage >= wing + 1
+		_guardian_heads[wing].rotation.y = lerpf(_guardian_heads[wing].rotation.y, -.63 if cleared else .16, blend)
+		_displays[wing].position.y = lerpf(_displays[wing].position.y, .80 if cleared else .38, blend)
 	var charge := .50 if _arena_warded else .24 if _arena_channel else 0.0
 	var glow := 1.20 + charge + (_arena_pulse * .38) + (.44 if _coil_mask > 0 else 0.0)
 	var accent := _arena_tint.lerp(Color("#dfb2f1") if kind == Plan.CISTERN else Color("#f2aa74"), maxf(.0,_arena_phase * .28))

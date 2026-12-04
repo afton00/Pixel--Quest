@@ -102,6 +102,7 @@ func run() -> void:
 				actor.bag.give(id, recipe[id] - actor.bag.count(id))
 		check(session.exp_action(Work.FORGE, index), "receita de " + family)
 		session.workshop.tick(session.players, Work.TIME * 1.1)
+		check(actor.exploration.get("recipe_" + Weapons.item(family), 0) == 1, "primeira produção registra a receita de " + family)
 		check(session.exp_action(Work.EQUIP, index) and actor.equipped_weapon() == family, "equipamento de " + family)
 		var basic := session.advanced._skill_strike(actor, 1, actor.progression.ability("basic_attack"))
 		check(is_equal_approx(basic.reach, float(Weapons.ROWS[family][3]))
@@ -119,6 +120,7 @@ func run() -> void:
 	var reader := Progress.new()
 	reader.repository = Store.new(test_save)
 	reader.restore(slot_key, restored, null)
+	check(restored.exploration.get("recipe_weapon_stellar_bow", 0) == 1, "receita registrada sobrevive à recarga do perfil")
 	check(restored.progression.definition.id == "astral_weaver" and restored.equipped_weapon() == "stellar_bow"
 		and restored.exploration.get("work_engineering") == 1, "restauração conserva dados novos")
 	restored.free()

@@ -21,6 +21,8 @@ const Effect = preload("res://combat/creatures/effect.gd")
 const VFX = preload("res://art/advanced_combat_fx.gd")
 const Ultimate = preload("res://art/hero_ultimate.gd")
 
+const Combat = preload("res://combat/advanced_combat.gd")
+const Ability = preload("res://characters/progression/ability.gd")
 const Classes = preload("res://characters/progression/catalog.tres")
 const MOVES := ["repouso", "caminhada", "corrida", "sprint", "guarda", "recuo", "desequilíbrio"]
 const NPC_POSES := {
@@ -44,6 +46,9 @@ var age := 0.0
 var duration := 0.0
 var cue: Cue
 var attack_index := 0
+var skill: Ability
+var target_fraction := .55
+var _sample_targets: Node3D
 var _fired := false
 var _combo := 1
 
@@ -199,6 +204,7 @@ func tick(delta: float, wind: float, effects: bool) -> void:
 	elif creature != null:
 		creature.animation.advance(delta)
 	elif resident != null:
+		resident.cue_age += delta
 		var pace := 2.6 if chosen == "Corrida" else 1.2 if chosen == "Caminhada" else 0.0
 		resident.work_override = resident.work_actions().find(chosen)
 		resident.move_pose(delta, pace * delta, NPC_POSES.get(chosen, Routine.State.WORK), pace)
@@ -223,6 +229,60 @@ func tick(delta: float, wind: float, effects: bool) -> void:
 		elif effects and chosen in ["ataque", "especial", "golpe", "sismico", "fogo", "gelo", "corrente", "tempestade", "fortaleza"]:
 			Effect.strike(self, attack())
 
+func variant(index: int) -> void:
+	if hero == null:
+		return
+	var values := Appearance.defaults()
+	values[4] = index
+	hero.restore_appearance(values)
+
+func narrative(index: int) -> void:
+	if resident == null:
+		return
+	resident.cue_age = 0.0
+	resident.performance = [
+		{}, {"gesture": "ponder", "mood": "preocupado"},
+		{"gesture": "greet", "mood": "alegre"}, {"gesture": "surprise", "mood": "surpreso"},
+	][index]
+
+func skill_pattern() -> Dictionary:
+	var origin := hero.global_position
+	var direction := hero.heading
+	var reach := hero.progression.ability_value(skill.id, "reach")
+	var radius := hero.progression.ability_value(skill.id, "radius")
+	var pattern := {"at": origin, "heading": direction, "shape": "circle", "reach": radius,
+		"width": 0.0, "element": skill.element}
+	if skill.id == "basic_attack":
+		var path_speed := hero.progression.ability_value(skill.id, "speed")
+		var weapon := Weapons.pattern(hero.weapon_family())
+		var threshold := .81 if weapon in ["thrust", "pike"] else .40
+		pattern.merge({"shape": "line" if path_speed > 0.0 else "cone", "reach": reach,
+			"width": Combat.PROJECTILE_RADIUS if path_speed > 0.0 else acos(threshold)}, true)
+		return pattern
+	match skill.mechanic:
+		"melee", "thrust":
+			var weapon := "thrust" if skill.mechanic == "thrust" else Weapons.pattern(hero.weapon_family())
+			var timing: Vector4 = ArmedMotion.TIMINGS.get(weapon, ArmedMotion.TIMINGS.cut)
+			pattern.merge({"shape": "cone", "reach": reach, "width": acos(timing.z)}, true)
+		"shield", "chain":
+			var threshold := .68 if skill.mechanic == "shield" else .45
+			pattern.merge({"shape": "cone", "reach": reach, "width": acos(threshold)}, true)
+		"projectile", "pierce", "bolt", "elemental_arrow":
+			pattern.merge({"shape": "line", "reach": reach, "width": Combat.PROJECTILE_RADIUS}, true)
+		"turret", "stasis", "volley", "trap", "burst", "wall", "storm":
+			var aimed := skill.mechanic in ["volley", "burst"]
+			pattern.at = origin + direction * reach * (minf(target_fraction, 1.0) if aimed else 1.0)
+			if skill.mechanic == "wall":
+				pattern.merge({"shape": "rect", "reach": .70, "width": radius}, true)
+		"dash_hit":
+			var travel := hero.progression.ability_value(skill.id, "speed") * hero.progression.ability_value(skill.id, "duration")
+			pattern.merge({"shape": "line", "reach": travel, "width": maxf(.40, radius)}, true)
+		"quake", "flurry", "fortress", "barrier", "heal", "haste":
+			pass
+		_:
+			return {}
+	return pattern if float(pattern.reach) > 0.0 else {}
+
 func attack() -> Dictionary:
 	if creature != null and not creature.model.attacks.is_empty():
 		var value: Dictionary = creature.model.attacks[attack_index % creature.model.attacks.size()]
@@ -237,9 +297,55 @@ func attack() -> Dictionary:
 
 func show_hitbox(enabled: bool) -> void:
 	if cue != null:
+		remove_child(cue)
 		cue.queue_free()
 		cue = null
+	if is_instance_valid(_sample_targets):
+		remove_child(_sample_targets)
+		_sample_targets.queue_free()
+		_sample_targets = null
 	if enabled:
+		var pattern := skill_pattern() if hero != null and skill != null else attack()
+		if pattern.is_empty():
+			return
 		cue = Cue.new()
 		add_child(cue)
-		cue.display(attack(), global_position)
+		cue.display(pattern, global_position)
+
+		if skill != null and skill.mechanic in ["chain", "volley", "burst"]:
+			_draw_sample_targets()
+
+func sample_targets() -> PackedVector3Array:
+	var points := PackedVector3Array()
+	if skill == null or skill.mechanic not in ["chain", "volley", "burst"]:
+		return points
+	var reach := hero.progression.ability_value(skill.id, "reach")
+	var jump := hero.progression.ability_value(skill.id, "radius")
+	var count := maxi(1, roundi(hero.progression.ability_value(skill.id, "count")))
+	var direction := hero.heading
+	var side := direction.cross(Vector3.UP)
+	var target := hero.global_position + direction * reach * target_fraction
+	points.append(target)
+	if skill.mechanic == "chain" and target_fraction <= 1.0:
+		for index in range(1, count):
+			target += side * jump * .48 + direction * jump * .30 * (-1.0 if index % 2 == 0 else 1.0)
+			points.append(target)
+	return points
+
+func _draw_sample_targets() -> void:
+	_sample_targets = Node3D.new()
+	add_child(_sample_targets)
+	var points := sample_targets()
+	var radius := hero.progression.ability_value(skill.id, "radius")
+	for index in points.size():
+		var marker := Label3D.new()
+		marker.text = "Alvo %d" % (index + 1) if target_fraction <= 1.0 else "Fora do alcance"
+		marker.modulate = Color("#cbf2ff") if target_fraction <= 1.0 else Color("#ffc38d")
+		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_sample_targets.add_child(marker)
+		marker.global_position = points[index] + Vector3.UP * .33
+		if skill.mechanic == "chain" and index < points.size() - 1:
+			var bounce := Cue.new()
+			_sample_targets.add_child(bounce)
+			bounce.display({"at": points[index], "heading": Vector3.FORWARD, "shape": "circle",
+				"reach": radius, "width": 0.0, "color": "#59badb"}, global_position)

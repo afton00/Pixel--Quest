@@ -1,6 +1,7 @@
 extends Node3D
 
 const Plan = preload("res://world/cities/city_plan.gd")
+const Cart = preload("res://world/cities/cargo_cart.gd")
 const Buildings = preload("res://world/cities/buildings.gd")
 const Geometry = preload("res://world/cities/mesh_builder.gd")
 const Geo = preload("res://world/geometry.gd")
@@ -20,6 +21,11 @@ var _visible_room := -1
 var _doors: Dictionary[int, Node3D] = {}
 var _window_glow: StandardMaterial3D
 var _street_lamps: Array[OmniLight3D] = []
+var _signs: Array[Node3D] = []
+var _chimneys: Array[Node3D] = []
+var _torches: Array[MeshInstance3D] = []
+var _ambient_time := 0.0
+var _cart: Cart
 
 func configure(source: Plan) -> void:
 	plan = source
@@ -36,6 +42,10 @@ func build(draw: bool) -> void:
 		var facade := building.outside(exterior, index, draw)
 		if draw and plan.has_interior(index):
 			_doors[index] = facade.get_node("Porta")
+			_signs.append(facade.get_node("PlacaSuspensa"))
+			var chimney := facade.get_node_or_null("FumacaDaOficina") as Node3D
+			if chimney != null:
+				_chimneys.append(chimney)
 		var at := plan.lot_origin(index)
 		var structure := plan.dimensions(index)
 		if not plan.has_interior(index):
@@ -47,6 +57,9 @@ func build(draw: bool) -> void:
 	local_landmark()
 	if draw:
 		_build_window_lights()
+		_cart = Cart.new()
+		exterior.add_child(_cart)
+		_cart.build(plan.trim, plan.id.hash())
 	_meshes.finish(exterior)
 	make_navigation()
 
@@ -75,15 +88,37 @@ func show_at(at: Vector3) -> void:
 	for key in _rooms:
 		_rooms[key].visible = key == room
 
-func animate_at(at: Vector3, hour: float, profile: int, motion: bool, delta: float) -> void:
+func animate_at(at: Vector3, hour: float, profile: int, motion: bool, delta: float, epoch := -1.0) -> void:
 	if not _drawing or not exterior.visible:
 		return
 	var night := 1.0 - smoothstep(-.21, .15, sin((hour - 6.0) / 24.0 * TAU))
 	_window_glow.emission_energy_multiplier = night * 1.25
 	_window_glow.albedo_color = Color("#ddab68").lerp(Color("#ffdb93"), night)
 	for lamp: OmniLight3D in _street_lamps:
-		lamp.visible = night > .08 and at.distance_squared_to(lamp.global_position) < 84.0
-		lamp.light_energy = night * (.60 if profile > 0 else .36)
+		var brightness := maxf(night, .60 if plan.style == "cave" else 0.0)
+		lamp.visible = brightness > .08 and at.distance_squared_to(lamp.global_position) < 100.0
+		lamp.light_energy = brightness * (.74 if profile > 0 else .38)
+	_ambient_time += delta
+	_cart.place(epoch if epoch >= 0.0 else _ambient_time, motion)
+	_cart.visible = at.distance_squared_to(_cart.global_position) < 32.0 ** 2
+	for index in _torches.size():
+		var flame := _torches[index]
+		flame.visible = night > .06 and at.distance_squared_to(flame.global_position) < 24.0 ** 2
+		flame.scale.y = maxf(.06, night * (1.0 + .15 * sin(_ambient_time * 12.0 + index)) if motion else night)
+	for index in _signs.size():
+		var signboard := _signs[index]
+		if at.distance_squared_to(signboard.global_position) < 19.0 ** 2 or not motion:
+			signboard.rotation.x = .12 * sin(_ambient_time * 1.64 + index * 1.8) if motion else 0.0
+	for chimney in _chimneys:
+		chimney.visible = motion and at.distance_squared_to(chimney.global_position) < 24.0 ** 2
+		if not chimney.visible:
+			continue
+		for index in chimney.get_child_count():
+			var puff := chimney.get_child(index) as Node3D
+			puff.visible = profile > 0 or index % 2 == 0
+			var phase := fposmod(_ambient_time * .67 + index * .25, 1.0)
+			puff.position = Vector3(phase * .45, phase * 1.62, -phase * .31)
+			puff.scale = Vector3.ONE * (.65 + phase) * (1.0 - smoothstep(.72, 1.0, phase))
 	var blend := 1.0 - exp(-10.0 * delta)
 	for index: int in _doors:
 		var opened := motion and plan.near_front(at, index)
@@ -225,11 +260,20 @@ func civic_square() -> void:
 		_meshes.box(bench + Vector3(0, .20, -.19), Vector3(1.53, .35, .10), WOOD, "wood")
 		var at := Vector3(side * 5.06, 0, 2.18)
 		lamp(at)
+		var torch := Vector3(side * 5.6, 0, -2.18)
+		_meshes.box(torch + Vector3.UP * .62, Vector3(.17, 1.24, .17), WOOD, "wood")
+		_meshes.box(torch + Vector3.UP * 1.24, Vector3(.21, .20, .21), plan.roof, "metal")
+		var flame := Geo.new().rock(exterior, torch + Vector3.UP * 1.46, Vector3(.18, .38, .18), WARM)
+		flame.material_override = Art.material(WARM, "crystal", false, .84)
+		flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		flame.hide()
+		_torches.append(flame)
 		var light := OmniLight3D.new()
 		light.position = at + Vector3.UP * 1.78
-		light.light_color = WARM
+		light.light_color = Color("#9ecced") if plan.style == "cave" else WARM
 		light.light_energy = .37
-		light.omni_range = 3.2
+		light.omni_range = 6.20
+		light.omni_attenuation = 1.40
 		exterior.add_child(light)
 		_street_lamps.append(light)
 
@@ -259,7 +303,11 @@ func water(at: Vector3, size: Vector3) -> void:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = at
-	node.material_override = Art.water(plan.center.x, maxf(size.x * .5, 1.0), Color("#294957"), Color("#577f84"))
+	var along_x := size.x > size.z
+	var across := Vector2.DOWN if along_x else Vector2.RIGHT
+	var center := Vector2(plan.center.x + at.x, plan.center.z + at.z).dot(across)
+	var breadth := minf(size.x, size.z) * .5
+	node.material_override = Art.water(center, breadth, Color("#294957"), Color("#577f84"), across)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	exterior.add_child(node)
 
@@ -372,8 +420,8 @@ func tree(at: Vector3, scale: float) -> void:
 	_meshes.drum(at + Vector3.UP * scale, Vector3(.51, 2 * scale, .47), WOOD, "bark", 6)
 	for leaf in 5:
 		var part := Vector3(cos(leaf * TAU / 5) * .63, 2.10 + .16 * leaf, sin(leaf * TAU / 5) * .65)
-		_meshes.drum(at + part * scale, Vector3(2.09, .83, 1.83) * scale, plan.green.lightened(leaf * .029), "leaves", 5)
-	_meshes.drum(at + Vector3.UP * 3.10 * scale, Vector3(1.26, .72, 1.45) * scale, plan.green.lightened(.19), "leaves", 6)
+		_meshes.canopy(at + part * scale, Vector3(2.09, .83, 1.83) * scale, plan.green.lightened(leaf * .029))
+	_meshes.canopy(at + Vector3.UP * 3.10 * scale, Vector3(1.26, .72, 1.45) * scale, plan.green.lightened(.19))
 
 func garden(at: Vector3) -> void:
 	_meshes.box(at + Vector3.UP * .14, Vector3(1.50, .29, 2.10), WOOD, "wood")

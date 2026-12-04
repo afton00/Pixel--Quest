@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 		var displaced := (position - _view_offset).distance_squared_to(followed.global_position) > 64.0
 		_view_offset.y = height_target if displaced else lerpf(_view_offset.y, height_target, 1.0 - exp(-9.0 * delta))
 		_arrival = maxf(0.0, _arrival - delta)
-		_focus_weight = lerpf(_focus_weight, 0.53 if _arrival > 0.0 else 0.0, 1.0 - exp(-5.5 * delta))
+		_focus_weight = lerpf(_focus_weight, 0.53 if _arrival > 0.0 else 0.0, 1.0 - exp(-5.5 * delta)) if motion_effects else 0.0
 		var target := followed.global_position
 		var travel := target - _last_target
 		_last_target = target
@@ -58,12 +58,13 @@ func _process(delta: float) -> void:
 		if is_instance_valid(_subject) and target.distance_squared_to(_subject.global_position) < 65.0:
 			target = target.lerp(_subject.global_position, _focus_weight)
 		focus(target + _lead * (1.0 - _focus_weight), 1.0 if displaced else 1.0 - exp(-8.0 * delta))
-	var framing := maxf(zoom_target, encounter_zoom) + _focus_weight * 1.6
-	size = lerpf(size, framing, 1.0 - exp(-12.0 * delta))
+	var framing := maxf(zoom_target, encounter_zoom) + _focus_weight * 1.6 if motion_effects else zoom_target
+	size = lerpf(size, framing, 1.0 - exp(-12.0 * delta)) if motion_effects else framing
 
 func introduce(subject: Node3D) -> void:
-	_subject = subject
-	_arrival = 1.30
+	if motion_effects:
+		_subject = subject
+		_arrival = 1.30
 
 func dismiss_intro() -> void:
 	_arrival = 0.0
