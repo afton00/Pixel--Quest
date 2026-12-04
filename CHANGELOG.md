@@ -1,5 +1,17 @@
 # Histórico
 
+## Continuação do Prompt 23
+
+- Integra passarelas por ala, carroças em rota e materiais e fachadas da Etapa 08.1.
+- Acrescenta insumos por bioma e aperfeiçoamento autoritativo de armas e Couraça de Calcita.
+- Avança nos encerramentos, na interação da Academia e no laboratório com alvos. [Verificação](docs/PROMPT_23_FECHAMENTO.md)
+
+## Apresentação do Prompt 23
+
+- Acrescenta instrumentos e estudantes às 19 estações, placas e fumaça às cidades e elementos por fase às galerias.
+- Adota a água da revisão 08.1, consolida movimento reduzido e acrescenta motivos visuais aos episódios opcionais.
+- Registra a primeira forja, anima o equipamento de armadura e acrescenta controles de expressão, corpo, habilidade e atlas ao laboratório. [Validação](docs/PROMPT_23_APRESENTACAO.md)
+
 ## Moradores, fauna e chefes do Prompt 23
 
 - Sincroniza gestos, expressões e retrato 3D com falas e escolhas. Acrescenta assentos, despedidas, cargas e ferramentas de rotina.

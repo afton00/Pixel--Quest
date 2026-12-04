@@ -18,6 +18,8 @@
 | Etapa 10/15 · Criaturas e expedições | 112 criaturas, encontros no mundo aberto, duas masmorras instanciadas e raid para 2–4 aventureiros. |
 | Prompt 23 · Movimento, combate e supremas | Dez classes jogáveis, três variantes lendárias, movimento em desníveis, janelas de combate autoritativas e formas supremas temporárias. [Verificação](PROMPT_23_MOVIMENTO_COMBATE.md) |
 | Prompt 23 · Moradores, fauna e chefes | Conversas animadas, fauna ambiente em seis regiões, capítulo replicado de encontro e avisos alinhados ao acerto. [Verificação](PROMPT_23_NPCS_FAUNA_CHEFES.md) |
+| Prompt 23 · Apresentação | Acabamento em cidades, galerias, 19 estações, câmera e laboratório. Integração parcial da água 08.1. [Verificação](PROMPT_23_APRESENTACAO.md) |
+| Prompt 23 · Continuação de apresentação | Passarelas, carroças em rota, insumos, aperfeiçoamento e revisão de finais. [Ensaios](PROMPT_23_FECHAMENTO.md) |
 | Demais etapas · Conteúdo e operação | Testar classes e atividades com jogadores, validar GPU física, medir capacidade e projetar implantação conforme os resultados. |
 
 Os testes atuais cobrem um mundo por processo e até 12 clientes. O próximo marco de capacidade exige métricas de latência, rede e custo de simulação sob carga sustentada. Veja o estado por sistema e os resultados de verificação. [Estado atual](PROJECT_STATUS.md)

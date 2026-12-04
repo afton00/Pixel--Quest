@@ -46,3 +46,9 @@ O atlas `assets/ui/chronicle/expanded_classes.png` contém sete retratos origina
 ## Símbolos de magia e combate
 
 As 16 células em escala de cinza foram criadas com GPT Image Generator para Nexoria. O shader nativo aplica a cor de cada escola, amostra a célula com vizinho mais próximo e dissolve os pixels ao longo do efeito. [Atlas de combate](../assets/effects/school_glyphs.png)
+
+## Acabamento de apresentação do Prompt 23
+
+O storyboard de seis quadros e as oito células do atlas de ofícios foram gerados para Nexoria com GPT Image Generator. O storyboard documenta os planos. O atlas usa regiões de textura e animação nativa de escala, deslocamento e opacidade. [Storyboard](referencias/storyboard-academia-cisterna.png) · [Atlas](../assets/effects/oficios_atlas.png)
+
+A prancha de mecanismos e insumos foi gerada pelo GPT Image Generator para Nexoria Online. Ela registra estudos de forma das carroças, passarelas, forja e seis insumos. [Prancha](referencias/prancha-mecanismos-insumos.png)

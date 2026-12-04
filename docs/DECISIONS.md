@@ -1,5 +1,13 @@
 # Decisões iniciais
 
+## Plataformas e aperfeiçoamento no Prompt 23
+
+As passarelas usam o estágio já replicado, rampas estáticas e colisão nativa de corpo animável. O aperfeiçoamento usa a transação da oficina e uma marca por item no progresso do personagem. O material regional vem da especialidade da estação calculada na sessão. [Integração e verificação](PROMPT_23_FECHAMENTO.md)
+
+## Apresentação regional e inspeção no Prompt 23
+
+Placas, fumaça, estátuas e pedestais usam geometria de apresentação. Os pedestais seguem as fases publicadas pelas instâncias. O atlas recebe eventos de apresentação e o registro da receita pertence à conclusão autoritativa da forja. A integração gráfica 08.1 preserva os catálogos e adota os shaders de água. [Acabamento](PROMPT_23_APRESENTACAO.md)
+
 ## Conversas e encontros no Prompt 23
 
 O servidor registra o gesto junto da fala aceita, preservando o estado de diálogo privado de cada jogador. Um quadro opcional replica apenas o gesto do morador e o transporte de objetos visível aos demais. O retrato usa uma vista do mesmo rig. Para encontros, o servidor publica capítulo e posição do aviso no quadro da criatura. O centro final calculado para o aviso é o que resolve o acerto. Patas, cascos, transformações e câmera pertencem à apresentação. [Moradores, fauna e chefes](PROMPT_23_NPCS_FAUNA_CHEFES.md)

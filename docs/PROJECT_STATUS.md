@@ -1,5 +1,13 @@
 # Estado do projeto
 
+## Continuação do Prompt 23 · 04/12/2026
+
+Passarelas, carroças, aperfeiçoamento, clima regional, alvos do laboratório e quatro planos finais foram acrescentados ao projeto. O relatório apresenta os resultados em solo, modo gráfico e dois clientes locais. [Ensaios](PROMPT_23_FECHAMENTO.md)
+
+## Acabamento de apresentação do Prompt 23
+
+O laboratório separa pose, expressão, variedade de corpo e área inicial das habilidades. A Academia ganhou instrumentos e estudantes nas 19 estações. A água da Etapa 08.1 foi incorporada seletivamente e a primeira forja registra receitas com feedback visual. [Implementação, ensaios e pendências](PROMPT_23_APRESENTACAO.md)
+
 ## Moradores, fauna e chefes · 04/12/2026
 
 Falas e escolhas autorizadas dirigem gestos, expressões e retratos. As rotinas usam ferramentas por etapa, transporte e assentos. A fauna ambiente habita seis regiões, com apoio de patas e aproximação do Cedrilho. Os encontros têm capítulos replicados, formas por fase, condutores e avisos que se movem até a posição real de acerto. [Reprodução e limites](PROMPT_23_NPCS_FAUNA_CHEFES.md)

@@ -19,3 +19,5 @@ Base de conteúdo inspecionada em 03/12/2026, `origin/nexoria-etapa-10` (`3cff43
 | Acabamento | A Etapa 08.1 inclui paleta, atlas, materiais, sinalização e lotes gráficos próprios além de ajustes de chuva e flora. Integração sobre a Etapa 10 exige testes visualmente representativos em ambas as linhas. |
 
 As tabelas e registros deste lote detalham os resultados posteriores. [Rastreabilidade do Prompt 23](PROMPT_23.md) · [Estado do projeto](PROJECT_STATUS.md)
+
+A revisão complementar do Prompt 23 partiu de `9089cad`. A referência `5a258c3` foi comparada durante a implementação dos shaders de água e copa. A busca nos arquivos anexos deste trabalho não localizou o Prompt 22. [Integração e capturas](PROMPT_23_APRESENTACAO.md)
