@@ -1,8 +1,10 @@
 extends Skeleton3D
 
+const Presence = preload("res://characters/animation/class_presence.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const Motion = preload("res://characters/animation/hero_motion.gd")
 const WeaponPoses = preload("res://characters/animation/weapon_poses.gd")
+const Spells = preload("res://characters/animation/spell_motion.gd")
 const AbilityPoses = preload("res://characters/animation/ability_poses.gd")
 const ANKLE_GROUND := .132
 const NEUTRAL := {}
@@ -97,9 +99,9 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 		weight: float, guard: float, visual_class: String = "", action_phase: float = 0.0,
 		combo: int = 1, variant: StringName = &"", travel: Vector3 = Vector3.BACK, turn_error: float = 0.0,
 		pace_change: float = 0.0, wind: float = 0.0, detail: float = 1.0, reaction: float = 0.0,
-		idle_seed: float = 0.0, ground: Vector2 = Vector2.ZERO) -> void:
-	var style: Vector4 = Motion.GAIT.get(visual_class, Motion.GAIT[""])
-	var idle: Dictionary = Motion.IDLE.get(visual_class, NEUTRAL)
+		idle_seed: float = 0.0, ground: Vector2 = Vector2.ZERO, balance: float = .0) -> void:
+	var style: Vector4 = Motion.GAIT.get(visual_class, Presence.WALK.get(visual_class, Motion.GAIT[""]))
+	var idle := Presence.rest(visual_class, Motion.IDLE.get(visual_class, NEUTRAL))
 	var run := smoothstep(.95, 1.29, movement)
 	var moving := smoothstep(.03, .39, movement)
 	var step_length := lerpf(style.x, style.y, run)
@@ -111,13 +113,24 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 	var key := Motion.key_for(action, visual_class, combo)
 	var target: Dictionary = Motion.ACTION.get(key, NEUTRAL)
 	var prepare: Dictionary = Motion.PREPARE.get(key, NEUTRAL)
-	if AbilityPoses.PAIRS.has(variant):
+	if Spells.recognizes(variant):
+		prepare = Spells.pose(variant, false)
+		target = Spells.pose(variant, true)
+	elif AbilityPoses.PAIRS.has(variant):
 		var poses: Array = AbilityPoses.PAIRS[variant]
 		prepare = poses[0]
 		target = poses[1]
 	elif WeaponPoses.accepts(variant):
-		prepare = WeaponPoses.pose(variant, combo, false)
-		target = WeaponPoses.pose(variant, combo, true)
+		var weapon_prepare := WeaponPoses.pose(variant, combo, false)
+		var weapon_target := WeaponPoses.pose(variant, combo, true)
+		if action == &"finalizacao" or (action == &"arco" and combo > 1):
+			for slot: StringName in [&"hips", &"spine", &"head", &"foot_left", &"foot_right"]:
+				if prepare.has(slot):
+					weapon_prepare[slot] = prepare[slot]
+				if target.has(slot):
+					weapon_target[slot] = target[slot]
+		prepare = weapon_prepare
+		target = weapon_target
 	var clip: Vector2 = Motion.CLIPS.get(action, Vector2.ONE)
 	var contact := smoothstep(0.0, clip.y / clip.x, action_phase)
 	var ward := guard * (1.0 - weight)
@@ -125,13 +138,15 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 	var settle := (1.0 - moving * .74) * (1.0 - maxf(weight, ward) * .78)
 
 	var travel_yaw := atan2(travel.x, travel.z)
-	var idle_cycle := fposmod(seconds + idle_seed * 1.71, 7.4 + idle_seed * .18)
-	var fidget := sin(PI * clampf((idle_cycle - 5.5) / 1.45, 0.0, 1.0)) * settle * (1.0 - moving) * detail
+	var habit: Vector4 = Presence.HABITS.get(visual_class, Vector4(8.5, .38, 0, .95))
+	var cycle := habit.x + idle_seed * .11
+	var idle_cycle := fposmod(seconds + idle_seed * 1.71, cycle)
+	var fidget := sin(PI * clampf((idle_cycle - cycle * .73) / 1.45, 0.0, 1.0)) * settle * (1.0 - moving) * detail
 	var lateral := sin(travel_yaw) * moving
 	var reverse := maxf(0.0, -cos(travel_yaw)) * moving
 	var sway := clampf(turn_error, -.9, .9) * moving
 	var bob := sin(_cycle * TAU * 2.0) * .011 * moving + sin(seconds * 3.2) * .009 * (1.0 - moving)
-	var hips_pose := Vector3(lateral * .027, bob + minf(ground.x, ground.y) * .39 - lerpf(.075, .083, run) * moving, 0)
+	var hips_pose := Vector3(lateral * .027 - balance * .034, bob - absf(balance) * .046 + minf(ground.x, ground.y) * .39 - lerpf(.075, .083, run) * moving, 0)
 	hips_pose += Motion.offset(target, prepare, &"hips", contact, weight)
 	hips_pose += Motion.offset(defense, NEUTRAL, &"hips", 1.0, ward)
 	set_bone_pose_position(hips, hips_pose)
@@ -141,7 +156,8 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 	spine_pose += spine_idle * settle + Motion.offset(target, prepare, &"spine", contact, weight)
 	spine_pose += Motion.offset(defense, NEUTRAL, &"spine", 1.0, ward)
 	spine_pose += Vector3(pace_change * .17 - absf(reaction) * .12, fidget * .24, sway * .19 + reaction * .17 + lateral * .12)
-	spine_pose.x -= reverse * .16
+	spine_pose.x -= reverse * .20
+	spine_pose.z += balance * .31
 	turn(spine, Vector3(-spine_pose.x, spine_pose.y, spine_pose.z))
 	var head_idle: Vector3 = idle.get(&"head", Vector3.ZERO)
 	var head_pose := Vector3(-.065 * run + sin(seconds * 2.0) * .019, sin(seconds * 1.37) * .033 * (1.0 - moving), 0)
@@ -150,7 +166,7 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 	head_pose += Vector3(fidget * (.30 if visual_class == "arcanist" else .18), fidget * -.28, -sway * .11)
 	turn(head, Vector3(-head_pose.x, head_pose.y, head_pose.z))
 	var flutter := sin(seconds * 5.0 + idle_seed) * (.05 + wind * .08) * detail
-	var cape_pose := Vector3(-.10 - movement * .28 + flutter - pace_change * .18, wind * .09, sway * .22)
+	var cape_pose := Vector3(-.10 - movement * .28 + flutter * habit.w - pace_change * .18, wind * .09, sway * .22)
 	turn(cape, cape_pose + Motion.offset(target, prepare, &"cape", contact, weight))
 	turn(hair, Vector3(flutter * .32, 0, (sway * .13 + wind * .05) * detail))
 	turn(carry, Vector3((flutter - pace_change * .12) * .42, 0, sway * .10 * detail))
@@ -181,14 +197,15 @@ func locomotion(distance: float, movement: float, seconds: float, action: String
 		var arm_idle: Vector3 = idle.get(arm_key, Vector3.ZERO)
 		var elbow_idle: Vector3 = idle.get(elbow_key, Vector3.ZERO)
 		var side_direction := 1.0 if side == 0 else -1.0
-		var swing_arm := sin(step * TAU) * style.w * moving
+		var swing_arm := sin(step * TAU) * style.w * moving * (1.0 - ward * .84)
 		var arm_pose := Vector3(-swing_arm, 0, side_direction * .07) + arm_idle * settle
 		arm_pose += Motion.offset(target, prepare, arm_key, contact, weight)
 		arm_pose += Motion.offset(defense, NEUTRAL, arm_key, 1.0, ward)
+		arm_pose.z += side_direction * absf(balance) * .36
 		var elbow_pose := Vector3(-.16 - run * .36, 0, 0) + elbow_idle * settle
-		var inspect := (side == 0 and visual_class in ["guardian", "explorer"]) or (side == 1 and visual_class == "arcanist")
+		var inspect := side == int(habit.z)
 		if inspect:
-			arm_pose += Vector3(-.43, .34 * side_direction, .18 * side_direction) * fidget
+			arm_pose += Vector3(-habit.y, .34 * side_direction, .18 * side_direction) * fidget
 			elbow_pose.x -= .46 * fidget
 		elbow_pose += Motion.offset(target, prepare, elbow_key, contact, weight)
 		elbow_pose += Motion.offset(defense, NEUTRAL, elbow_key, 1.0, ward)

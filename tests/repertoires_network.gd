@@ -45,6 +45,10 @@ func run() -> void:
 		quit(1)
 		return
 	var actor := session.own_player()
+	var remote_cut: Array[Dictionary] = []
+	session.combat_visual.connect(func(event: Dictionary) -> void:
+		if event.kind == "actor_pose" and event.get("variant") == &"cut" and session.players.get(event.get("peer")) != actor:
+			remote_cut.append(event))
 	if restore:
 		expect(await wait_for(func() -> bool: return session.owner_combat_view.get("class") == class_id),
 			"classe reaparece após reinício")
@@ -79,6 +83,11 @@ func run() -> void:
 				if other != actor and other.weapon_family() == "sword":
 					return true
 			return false), "equipamento novo aparece no companheiro")
+		session.request_advanced(0)
+		expect(await wait_for(func() -> bool: return remote_cut.size() >= 2), "o outro cliente recebe preparação e contato da espada")
+		expect(remote_cut.size() == 2 and is_equal_approx(float(remote_cut[0].phase), 0.0)
+			and is_equal_approx(float(remote_cut[1].phase), .45) and remote_cut[0].has("tempo") and remote_cut[1].has("tempo"),
+			"a ordem e as velocidades da janela são replicadas")
 	await session.leave_server()
 	print("Repertórios em rede (%s): %d/%d" % [class_id, checks - failures, checks])
 	quit(int(failures > 0))

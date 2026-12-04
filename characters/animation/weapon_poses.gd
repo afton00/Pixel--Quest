@@ -2,6 +2,9 @@ extends RefCounted
 
 # Trunk wind-up/strike, armed shoulder wind-up/strike, hip weight shift and off hand.
 const MOTION := {
+	&"sunrise": [Vector3(.22,-.79,-.33), Vector3(-.31,.95,.24), Vector3(-.74,-.99,-.61), Vector3(-2.15,.71,-.71), .18,1.23],
+	&"undertow": [Vector3(-.24,.67,.14), Vector3(.57,-.12,.15), Vector3(-1.63,.51,-.68), Vector3(-1.45,-.13,-.19), .14,1.02],
+	&"starlight": [Vector3(.12,-.89,-.11), Vector3(-.37,-.68,.18), Vector3(-.95,-.19,.83), Vector3(-1.71,.24,.57), .073,.76],
 	&"cut": [Vector3(.03,-.52,-.09), Vector3(.28,.73,.10), Vector3(.52,-.69,-.54), Vector3(-1.23,.68,-.31), .06, .42],
 	&"heavy": [Vector3(-.32,-.29,-.13), Vector3(.55,.29,.13), Vector3(-2.05,-.38,-.44), Vector3(-1.34,.31,-.21), .14, .74],
 	&"chop": [Vector3(-.17,-.86,-.24), Vector3(.44,.83,.24), Vector3(-1.74,-.69,-.67), Vector3(-1.12,.91,-.34), .11, .62],
@@ -25,6 +28,21 @@ const MOTION := {
 	&"deploy": [Vector3(.37,.06,-.20), Vector3(.62,.19,.02), Vector3(-1.36,.24,-.58), Vector3(-.67,.16,-.26), .147, .78],
 }
 
+# Contact delay, minimum recovery, directional dot and number of targets.
+const TIMINGS := {
+	"sunrise": Vector4(.29,.34,.26,2), "undertow": Vector4(.20,.27,.86,2), "starlight": Vector4(.17,.25,1,1),
+	"cut": Vector4(.145,.19,.48,1), "heavy": Vector4(.27,.30,.33,2),
+	"quick": Vector4(.088,.14,.63,1), "thrust": Vector4(.12,.17,.87,1),
+	"chop": Vector4(.22,.25,.49,2), "slam": Vector4(.26,.30,.57,2),
+	"pike": Vector4(.17,.23,.89,1), "sweep": Vector4(.22,.30,.26,2),
+	"bash": Vector4(.13,.22,.70,1), "dual": Vector4(.11,.14,.47,2),
+	"sigil": Vector4(.20,.24,.50,2),
+	"bow": Vector4(.15,.22,1,1), "brace": Vector4(.22,.37,1,1),
+	"throw": Vector4(.17,.24,1,1), "cast": Vector4(.18,.26,1,1),
+	"toss": Vector4(.16,.24,1,1), "focus": Vector4(.19,.21,1,1),
+	"aim": Vector4(.19,.27,1,1),
+}
+
 const TOOLS := {
 	&"picareta": [&"heavy", .58], &"enxada": [&"chop", .70], &"vara": [&"throw", .76],
 	&"serrote": [&"thrust", .48], &"martelo": [&"heavy", .73], &"alicate": [&"deploy", .69],
@@ -40,7 +58,7 @@ static func pose(key: StringName, combo: int, contact: bool) -> Dictionary:
 	var tool: Array = TOOLS.get(key, [])
 	var effort := 1.0 if tool.is_empty() else float(tool[1])
 	var row: Array = MOTION[key if tool.is_empty() else tool[0]]
-	var left := key in [&"bash", &"bow"] or (key == &"dual" and combo == 2)
+	var left := key in [&"bash", &"bow", &"starlight"] or (key == &"dual" and combo == 2)
 	var main := &"left_arm" if left else &"right_arm"
 	var elbow := &"left_elbow" if left else &"right_elbow"
 	var other := &"right_arm" if left else &"left_arm"

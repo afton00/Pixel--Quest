@@ -90,8 +90,10 @@ func refresh() -> void:
 		var profile: Array = Weapons.ROWS[family]
 		var held: String = _actor.bag.equipped_item("weapon")
 		var carried: bool = _actor.bag.count(Weapons.item(family)) > 0
-		var resources := "Moldura + tecido" if float(profile[6]) > 0.0 else "Lingote + madeira"
-		_description.text = "Alcance %.2f m · Cadência %.2f s\n%s" % [profile[3], profile[4], resources]
+		var recipe := Weapons.materials_for(family)
+		for id: String in recipe:
+			materials.append("%s %d/%d" % [_actor.bag.item_definition(id).title, _actor.bag.count(id), recipe[id]])
+		_description.text = "Alcance %.2f m · Cadência %.2f s\n%s" % [profile[3], profile[4], " · ".join(materials)]
 		_craft.disabled = carried
 		_equip.disabled = not carried
 		_equip.text = "Desequipar" if held == Weapons.item(family) else "Equipar"

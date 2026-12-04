@@ -9,6 +9,7 @@ const Model = preload("res://combat/creatures/rig.gd")
 const Cue = preload("res://combat/creatures/telegraph.gd")
 const Geo = preload("res://world/geometry.gd")
 const Art = preload("res://art/surfaces.gd")
+const ConditionVisual = preload("res://art/condition_visual.gd")
 const Effect = preload("res://combat/creatures/effect.gd")
 
 enum State { PATROL, WATCH, CHASE, WINDUP, STRIKE, RECOVER, GUARD, FLEE, RETURN, STAGGER, DEAD }
@@ -27,6 +28,8 @@ var combat_enabled := true
 var no_loot := false
 var is_replica := false
 var stagger_left := 0.0
+var _conditions: Dictionary[String, float] = {}
+var _condition_visuals: Dictionary[String, ConditionVisual] = {}
 var slow_left := 0.0
 var slow_strength := .25
 var heading := Vector3.BACK
@@ -93,9 +96,11 @@ func _process(delta: float) -> void:
 		return
 	position = position.lerp(_target_position, 1.0 - exp(-14.0 * delta))
 	_flinch = maxf(.0, _flinch - delta)
+	_decay_conditions(delta)
 	_visual(delta)
 
 func update(delta: float, players: Dictionary, peers: Dictionary) -> void:
+	_decay_conditions(delta)
 	if is_replica:
 		return
 	timer -= delta
@@ -183,13 +188,31 @@ func hit_by(peer: int, actor: CharacterBody3D, amount: int) -> int:
 	_refresh_tag()
 	return dealt
 
+func apply_condition_view(key: String, duration: float) -> void:
+	if key in ["freeze", "burn", "slow"] and health > 0:
+		_conditions[key] = maxf(_conditions.get(key, 0.0), duration)
+
+func _decay_conditions(delta: float) -> void:
+	for key: String in _conditions.keys():
+		var remaining := _conditions[key] - delta
+		if remaining <= .0 or health <= 0:
+			_conditions.erase(key)
+		else:
+			_conditions[key] = remaining
+
 func clear_combat_effects() -> void:
+	_conditions.clear()
 	stagger_left = 0.0
 	slow_left = 0.0
 
 func snapshot() -> Dictionary:
 	var frame := {"id": serial, "species": species.id, "at": global_position, "heading": heading,
 		"health": health, "state": state, "phase": phase, "ward": warded, "pattern": pattern, "strike": _strike_index}
+	if not _conditions.is_empty():
+		var visual := {}
+		for key: String in _conditions:
+			visual[key] = ceilf(_conditions[key] * 5.0) / 5.0
+		frame["conditions"] = visual
 	if state in [State.STRIKE, State.RECOVER] and not _release.is_empty():
 		frame["release"] = _release
 	return frame
@@ -209,6 +232,7 @@ func receive_frame(frame: Dictionary) -> void:
 	state = frame.state
 	phase = frame.phase
 	warded = frame.ward
+	_conditions.assign(frame.get("conditions", {}))
 	var before: Dictionary = pattern
 	pattern = frame.pattern
 	if state == State.WINDUP and not pattern.is_empty():
@@ -421,6 +445,21 @@ func _visual(delta: float) -> void:
 	elif not warded and _shield != null:
 		_shield.queue_free()
 		_shield = null
+	for key: String in _condition_visuals.keys():
+		if not _conditions.has(key):
+			_condition_visuals[key].queue_free()
+			_condition_visuals.erase(key)
+	for key: String in _conditions:
+		if not _condition_visuals.has(key):
+			var accent := ConditionVisual.new()
+			add_child(accent)
+			accent.show_condition(key, species.size)
+			_condition_visuals[key] = accent
+		_condition_visuals[key].animate(delta)
+	var frozen := _conditions.has("freeze") and health > 0 and not warded and state != State.RETURN
+	if frozen:
+		pose_name = "atordoamento"
+	_rig.animation.speed_scale = .12 if frozen else .66 if _conditions.has("slow") else 1.0
 	if _last_pose != pose_name:
 		var duration := float(pattern.get("duration", .0)) if state == State.WINDUP else .0
 		var progress := 1.0 - _cue_left / maxf(.01, duration) if state == State.WINDUP else (.29 if state == State.STRIKE else .0)

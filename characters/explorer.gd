@@ -11,6 +11,7 @@ const Appearance = preload("res://characters/appearance.gd")
 const HeroAssets = preload("res://characters/hero_assets.gd")
 const HeroMotion = preload("res://characters/animation/hero_motion.gd")
 const WeaponPoses = preload("res://characters/animation/weapon_poses.gd")
+const Spells = preload("res://characters/animation/spell_motion.gd")
 const AbilityPoses = preload("res://characters/animation/ability_poses.gd")
 const TrailMount = preload("res://characters/trail_mount.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
@@ -80,7 +81,12 @@ var _last_stride_at := Vector3.ZERO
 var _ground_heights := Vector2.ZERO
 var _foot_offsets := Vector2.ZERO
 var _fall_time := 0.0
+var _grounded_once := false
+var _descent := 0.0
+var _off_balance := 0.0
+var _pendulum: Node3D
 var _visual_pause := 0.0
+var _pose_speed := 1.0
 var _trail: WeaponTrail
 var _ranged_motion: Weapons.RangedMotion
 var smoothed_motion: float = 0.0
@@ -203,7 +209,7 @@ func simulate(input: Vector2, delta: float) -> void:
 	energy = minf(max_energy(), energy + progression.attribute("energy_regen", 24.0) * delta)
 	attack_cooldown = maxf(0, attack_cooldown - delta)
 	var direction := Vector3(input.x, 0, input.y)
-	if direction.length_squared() > 0.01 and dash_left <= 0:
+	if direction.length_squared() > 0.01 and dash_left <= 0 and not guarding:
 		heading = direction.normalized()
 	var speed := progression.attribute("speed", SPEED) * combat_move_factor
 	if mounted:
@@ -222,7 +228,13 @@ func simulate(input: Vector2, delta: float) -> void:
 	velocity.z = direction.z * speed
 	velocity.y = -0.5 if is_on_floor() else velocity.y - 24.0 * delta
 	move_and_slide()
+	if is_on_floor():
+		_grounded_once = true
+	_descent = _descent + delta if _grounded_once and not is_on_floor() and velocity.y < -2.8 else 0.0
 	motion = clampf(Vector2(get_real_velocity().x, get_real_velocity().z).length() / SPEED, 0.0, 1.30)
+
+func airborne_strike_available() -> bool:
+	return _descent >= .065 and not mounted and not is_on_floor()
 
 func dash() -> bool:
 	var skill := progression.ability("dash")
@@ -258,7 +270,7 @@ func pause_visual(seconds: float) -> void:
 func show_weapon_trail(tint: Color) -> void:
 	if skeleton == null or mounted or is_instance_valid(_held_tool):
 		return
-	var family := weapon_family()
+	var family := Weapons.base_family(weapon_family())
 	var profile: Array = Weapons.ROWS.get(family, [])
 	if profile.is_empty() or profile[6] > 0.0:
 		return
@@ -288,7 +300,7 @@ func _process(delta: float) -> void:
 		_visual_pause = maxf(0.0, _visual_pause - delta)
 		if _visual_pause > 0.0:
 			return
-		actions.speed_scale = 1.0
+		actions.speed_scale = _pose_speed
 		_last_stride_at = global_position
 	var desired_yaw := atan2(-heading.x, -heading.z)
 	visuals.rotation.y = lerp_angle(visuals.rotation.y, desired_yaw, 1.0 - exp(-19.0 * delta))
@@ -303,6 +315,12 @@ func _process(delta: float) -> void:
 			play_pose(&"pouso")
 		_fall_time = 0.0
 	_foot_offsets = _foot_offsets.lerp(_ground_heights, 1.0 - exp(-22.0 * delta))
+	var slope := clampf((_foot_offsets.y - _foot_offsets.x) * 3.4, -.78, .78)
+	var balance := slope + _pace_change * .23
+	_off_balance = lerpf(_off_balance, balance, 1.0 - exp(-9.0 * delta))
+	if is_instance_valid(_pendulum):
+		_pendulum.rotation.z = sin(idle_time * 7.7) * (.031 + visual_wind * .13) * secondary_motion + _off_balance * .29
+		_pendulum.rotation.x = smoothed_motion * -.23 + sin(idle_time * 8.4) * smoothed_motion * .10
 	var travel := Vector3(offset.x, 0, offset.z)
 	var step := travel.length()
 	if step <= .72:
@@ -335,11 +353,11 @@ func _apply_visual_pose(delta: float) -> void:
 		pose = &"carga"
 		phase = 1.0
 		weight = _charge_fade_weight
-	var style := visual_class if visual_class in Appearance.CLASS_MODELS else str(Weapons.COSTUMES.get(visual_class, [""])[0])
+	var style := model_family()
 	skeleton.locomotion(stride, 0.0 if mounted else smoothed_motion, idle_time, pose,
 		weight, guard_weight, style, phase, pose_combo, pose_variant, _gait_direction,
 		angle_difference(visuals.rotation.y, atan2(-heading.x, -heading.z)), _pace_change, visual_wind,
-		secondary_motion, _reaction * _reaction_side, float(get_instance_id() % 19), _foot_offsets)
+		secondary_motion, _reaction * _reaction_side, float(get_instance_id() % 19), _foot_offsets, _off_balance)
 	if is_instance_valid(_ranged_motion):
 		_ranged_motion.animate(pose, phase, weight, idle_time)
 	_saddle_blend = move_toward(_saddle_blend, 1.0 if mounted else 0.0, delta * 4.2)
@@ -352,10 +370,11 @@ func _apply_visual_pose(delta: float) -> void:
 		mount_model.visible = mounted or seated > 0.0
 
 func projectile_origin(fallback: Vector3) -> Vector3:
-	if skeleton == null or mounted or weapon_family() not in ["bow", "crossbow", "throwing", "staff", "vial", "focus", "device"]:
+	var base := Weapons.base_family(weapon_family())
+	if skeleton == null or mounted or base not in ["bow", "crossbow", "throwing", "staff", "vial", "focus", "device"]:
 		return fallback
 	_apply_visual_pose(0.0)
-	var hand := skeleton.shield_hand if weapon_family() == "bow" else skeleton.sword_hand
+	var hand := skeleton.shield_hand if base == "bow" else skeleton.sword_hand
 	var wrist := skeleton.get_bone_global_pose(hand.bone_idx)
 	var point := skeleton.to_global(wrist * Vector3(0, 0, -.18))
 	if is_instance_valid(_ranged_motion):
@@ -368,7 +387,7 @@ func pose_attack() -> void:
 	play_pose(&"golpe", 0.0, 1, true)
 
 func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: bool = false,
-		variant: StringName = &"", reaction_side: float = 1.0) -> void:
+		variant: StringName = &"", reaction_side: float = 1.0, tempo: float = 1.0) -> void:
 	if actions == null:
 		return
 	if action == &"encerrar_oficio":
@@ -381,6 +400,11 @@ func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: 
 		_clear_tool()
 		_held_tool = WorkTools.new_tool(skeleton.sword_hand, variant)
 		_show_equipped_weapons()
+	if action == &"cancelar_ataque":
+		if actions.current_animation in [&"golpe", &"finalizacao", &"arco", &"selo", &"golpe_aereo", &"suprema", &"interagir"]:
+			actions.stop()
+			pose_weight = 0.0
+		return
 	if action == &"cancelar_carga":
 		if actions.current_animation == &"carga":
 			_charge_fade_weight = clampf(pose_weight, 0.0, 1.0)
@@ -389,6 +413,9 @@ func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: 
 		return
 	if not HeroMotion.CLIPS.has(action):
 		return
+	if action == &"bloqueio":
+		_reaction = .38
+		_reaction_side = clampf(reaction_side, -1.0, 1.0)
 	if action in [&"dano", &"dano_costas"]:
 		_reaction = .74
 		_reaction_side = clampf(reaction_side, -1.0, 1.0)
@@ -396,10 +423,12 @@ func play_pose(action: StringName, phase: float = 0.0, combo: int = 1, contact: 
 		if actions.is_playing() and actions.current_animation not in [&"dano", &"dano_costas", &"gesto", &"interagir", &"pouso"]:
 			return
 	_charge_fade_weight = 0.0
-	pose_variant = variant if AbilityPoses.PAIRS.has(variant) or WeaponPoses.accepts(variant) else &""
+	pose_variant = variant if AbilityPoses.PAIRS.has(variant) or WeaponPoses.accepts(variant) or Spells.recognizes(variant) else &""
 	pose_combo = clampi(combo, 1, 3)
 	var timing: Vector2 = HeroMotion.CLIPS[action]
 	var start := timing.y if contact else timing.x * clampf(phase, 0.0, 0.99)
+	_pose_speed = clampf(tempo, .45, 3.25)
+	actions.speed_scale = _pose_speed if _visual_pause <= 0.0 else 0.0
 	actions.play(action)
 	actions.seek(start, true)
 
@@ -509,7 +538,8 @@ func _refresh_hero_model() -> void:
 	else:
 		HeroAssets.unmount(skeleton.visual_slots)
 	HeroAssets.show_tide_charm(skeleton.visual_slots, _show_tide_charm)
-	var armed: Node3D = skeleton.visual_slots.left_hand if weapon_family() == "bow" else skeleton.visual_slots.right_hand
+	_pendulum = skeleton.visual_slots.carry.get_node_or_null("TrajeDaClasse/Pendente") as Node3D
+	var armed: Node3D = skeleton.visual_slots.left_hand if Weapons.base_family(weapon_family()) == "bow" else skeleton.visual_slots.right_hand
 	_ranged_motion = armed.get_node_or_null("HeroPiece/Mecanismo") as Weapons.RangedMotion
 	_show_equipped_weapons()
 

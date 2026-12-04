@@ -4,6 +4,9 @@ extends RefCounted
 ## A apresentação pode saltar para o acento ao receber um impacto já resolvido.
 const CLIPS := {
 	&"golpe": Vector2(.42, .17),
+	&"golpe_aereo": Vector2(.43, .14),
+	&"finalizacao": Vector2(.59, .24),
+	&"suprema": Vector2(1.02, .40),
 	&"carga": Vector2(.34, .28),
 	&"carregado": Vector2(.56, .23),
 	&"bloqueio": Vector2(.32, .14),
@@ -48,6 +51,15 @@ const IDLE := {
 }
 
 const PREPARE := {
+	&"arco_2": {&"spine": Vector3(.17,-.64,-.20), &"head": Vector3(.04,-.27,0),
+		&"left_arm": Vector3(-1.15,-.22,.60), &"right_arm": Vector3(-.73,.76,-.24), &"right_elbow": Vector3(-1.62,-.37,.1)},
+	&"arco_3": {&"hips": Vector3(0,-.095,.11), &"spine": Vector3(-.22,-.79,.17),
+		&"left_arm": Vector3(-1.09,.22,.70), &"right_arm": Vector3(-1.12,.61,-.67), &"right_elbow": Vector3(-1.55,-.12,.08)},
+	&"golpe_aereo": {&"hips": Vector3(0,-.08,.08), &"spine": Vector3(-.43,-.56,-.18),
+		&"right_arm": Vector3(-2.47,-.37,-.31), &"right_elbow": Vector3(-.89,.09,0),
+		&"left_arm": Vector3(-1.08,.25,.56), &"foot_right": Vector3(0,.18,.21)},
+	&"finalizacao": {&"hips": Vector3(0,-.11,.07), &"spine": Vector3(-.27,-.81,-.22),
+		&"right_arm": Vector3(-1.86,-.86,-.49), &"right_elbow": Vector3(-1.16,-.35,0)},
 	&"golpe": {&"spine": Vector3(.03, -.47, -.12), &"head": Vector3(.08, .18, 0),
 		&"right_arm": Vector3(.57, -.62, -.57), &"right_elbow": Vector3(-.93, -.3, .12)},
 	&"golpe_2": {&"spine": Vector3(.07, .53, -.14),
@@ -75,6 +87,16 @@ const PREPARE := {
 
 # Rotações locais em radianos. Quadril e pés usam deslocamentos em metros.
 const ACTION := {
+	&"arco_2": {&"spine": Vector3(.19,-.55,.11), &"head": Vector3(.05,.21,-.08),
+		&"left_arm": Vector3(-1.36,.21,.37), &"right_arm": Vector3(-.95,-.55,-.65), &"right_elbow": Vector3(-.30,.18,.12)},
+	&"arco_3": {&"hips": Vector3(0,-.09,-.13), &"spine": Vector3(-.27,-.91,.27),
+		&"left_arm": Vector3(-1.77,.49,.48), &"right_arm": Vector3(-.76,-1.02,-.91), &"right_elbow": Vector3(-.42,.22,.15),
+		&"cape": Vector3(-.59,.16,.22), &"foot_right": Vector3(0,.02,.19)},
+	&"golpe_aereo": {&"hips": Vector3(0,-.11,-.05), &"spine": Vector3(.61,-.14,.26), &"head": Vector3(.16,.08,-.08),
+		&"right_arm": Vector3(-1.22,.71,-.36), &"right_elbow": Vector3(-.15,.15,.17),
+		&"left_arm": Vector3(-.52,-.09,.70), &"foot_left": Vector3(0,.19,-.10), &"foot_right": Vector3(0,.13,.17)},
+	&"finalizacao": {&"hips": Vector3(0,-.12,-.15), &"spine": Vector3(.55,.71,.22),
+		&"right_arm": Vector3(-1.70,.83,-.32), &"left_arm": Vector3(-.47,-.44,.56), &"foot_right": Vector3(0,0,-.17)},
 	&"golpe": {&"spine": Vector3(.24, .66, .05), &"head": Vector3(.21, -.37, -.03),
 		&"right_arm": Vector3(-1.12, .65, -.16), &"right_elbow": Vector3(-.19, .17, -.01),
 		&"left_arm": Vector3(-.37, -.13, .09), &"left_elbow": Vector3(-.42, .03, 0),
@@ -169,6 +191,8 @@ const ACTION := {
 }
 
 static func key_for(action: StringName, visual_class: String, combo: int) -> StringName:
+	if action == &"arco" and combo > 1:
+		return &"arco_2" if combo == 2 else &"arco_3"
 	if action == &"carga":
 		if visual_class == "explorer":
 			return &"carga_arco"

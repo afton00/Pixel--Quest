@@ -1,5 +1,9 @@
 # Estado do projeto
 
+## Movimento, combate e supremas · 04/12/2026
+
+As dez classes estão jogáveis com repousos particulares e corpos por perfil. Armas equipadas e técnicas ofensivas usam preparação, contato e recuperação determinados pelo servidor. As supremas têm silhuetas temporárias e reações locais de cenário. O laboratório permite rever as poses, escolas, recuo e desequilíbrio. [Controles, ensaios e limites](PROMPT_23_MOVIMENTO_COMBATE.md)
+
 ## Ensaios prioritários do Prompt 23 · 04/12/2026
 
 Foram medidos os três perfis gráficos em software e o sinal digital de oito sons. Dois perfis de atraso e perda simulados passaram nas 27 verificações em ENet. A sincronização do relógio usa uma medida de ida e volta. A regressão local em WSS passou 63/63. A avaliação humana tem tarefas, gabarito e registro de sessão preparados. [Validação e pendências reais](PROMPT_23_PRIORIDADES.md)

@@ -14,13 +14,13 @@ A expansão foi implementada na base da Etapa 10 e nas animações do Prompt 23.
 | Sentinela | Lança | Estocada longa, barreira, carga, varredura territorial e estandarte. |
 | Tecelão Astral | Catalisador | Fios perfurantes, corrente, véu, cura, estrela cadente e tempestade astral. |
 
-Cada classe acrescentada possui seis habilidades acionáveis, talentos e duas especializações desbloqueáveis. A autoridade valida alcance, recurso, recarga, dano, cura e estados. Cada classe tem retrato próprio. Os modelos jogáveis usam corpos modulares existentes com paletas, acessórios e armas de identidade própria.
+Cada classe acrescentada possui seis habilidades acionáveis, talentos e duas especializações desbloqueáveis. A autoridade valida alcance, recurso, recarga, dano, cura e estados. Cada classe tem retrato próprio. Os sete novos corpos modulares usam o rig comum com geometria de tronco e membros, acessórios, paletas e repousos próprios.
 
 ## Casa dos Ofícios
 
 No Vale, procure a bancada a sudeste do pátio ou escolha **Casa dos Ofícios** na demonstração. Use **E** para abrir as abas **Ofícios** e **Armas**. A bancada oferece os treze ofícios solicitados e coleta de madeira, que abastece a carpintaria e as receitas metálicas. Produzir equipa uma ferramenta 3D para o gesto correspondente. O servidor consome materiais e concede o produto após 1,6 s. Afastamento, dano, morte ou deslocamento especial cancelam o trabalho. As produções concluídas e o equipamento entram no salvamento.
 
-As 18 famílias podem ser fabricadas e equipadas na bancada. Espada, espadão, adaga, florete, machado, martelo, lança, alabarda, escudo, lâminas duplas, relíquia, arco, besta, bumerangue, cajado, ampola, catalisador e dispositivo possuem perfis de ataque básico próprios. Esses perfis modificam alcance, cadência, força, tipo de golpe e velocidade de projétil quando aplicável. As seis habilidades de classe continuam dependentes da classe do personagem.
+As 18 famílias podem ser fabricadas e equipadas na bancada. Espada, espadão, adaga, florete, machado, martelo, lança, alabarda, escudo, lâminas duplas, relíquia, arco, besta, bumerangue, cajado, ampola, catalisador e dispositivo possuem perfis de ataque básico próprios. Esses perfis modificam alcance, cadência, força, tipo de golpe e velocidade de projétil quando aplicável. A bancada também fabrica o Espadão do Sol de Calcita, a Lança das Duas Marés e o Arco dos Sete Astros. Cada variante tem desenho, receita e janela de contato próprios. As seis habilidades ativas dependem da classe do personagem.
 
 Os moradores das famílias agricultor, ferreiro, pescador, comerciante, professor, pesquisador, engenheiro e patrulheiro percorrem 39 etapas de animação ligadas ao estado de trabalho. O laboratório permite selecionar uma etapa para inspeção.
 

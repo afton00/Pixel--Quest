@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Body = preload("res://characters/class_body.gd")
 const Weapons = preload("res://characters/equipment/weapon_families.gd")
 const Kit = preload("res://characters/voxel_kit.gd")
 const SOURCE := "res://assets/heroes/hero_kit.glb"
@@ -71,6 +72,7 @@ static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array,
 			continue
 		_remove_piece(point, PIECE_NODE)
 		_remove_piece(point, "ClassInsignia")
+		_remove_piece(point, Body.NAME)
 		var parts: PackedStringArray = plan.get(key, PackedStringArray())
 		if parts.is_empty():
 			continue
@@ -79,6 +81,7 @@ static func mount(slots: Dictionary, class_id: String, values: PackedInt32Array,
 			item.scale.x = float(FRAME_WIDTHS[form])
 		if item != null:
 			item.set_instance_shader_parameter("class_tint", Weapons.tint(identity))
+	Body.install(slots, identity, form)
 	if custom_kit:
 		Weapons.build(slots, weapon_family, identity)
 		Weapons.costume(slots, identity)
@@ -96,6 +99,7 @@ static func unmount(slots: Dictionary) -> void:
 	for point: Node3D in slots.values():
 		_remove_piece(point, PIECE_NODE)
 		_remove_piece(point, "ClassInsignia")
+		_remove_piece(point, Body.NAME)
 
 static func show_weapons(slots: Dictionary, visible: bool) -> void:
 	for hand: String in HANDS:

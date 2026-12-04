@@ -149,7 +149,8 @@ func all_class_abilities() -> void:
 					player.position = Vector3(0, 0, 0.40)
 				"counter":
 					runtime.call("_incoming", player, dummy, 20)
-			runtime.call("tick", {1: player, 2: ally}, 0.30)
+			for frame in 6:
+				runtime.call("tick", {1: player, 2: ally}, .075)
 			match skill.mechanic:
 				"fortress":
 					check(ally.health > 50 and has_effect("summon", "fortress"), "Fortaleza invoca e cura aliado")
@@ -210,7 +211,9 @@ func expedition_support() -> void:
 	player.reset_vitals()
 	runtime.call("forget", player)
 	expedition.contributors.clear()
-	check(runtime.call("cast", player, 1, 5) and expedition.contributors.has(1) and ally.health > 90,
-		"cura efetiva de outro jogador conta no encontro")
+	check(runtime.call("cast", player, 1, 5) and not expedition.contributors.has(1) and ally.health == 90,
+		"preparação da Fortaleza ainda não cura nem concede contribuição")
+	runtime.call("tick", {1: player, 2: ally}, .30)
+	check(expedition.contributors.has(1) and ally.health > 90, "cura efetiva de outro jogador conta no encontro")
 	runtime.call("forget", ally)
 	ally.free()

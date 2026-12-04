@@ -1,5 +1,9 @@
 # Decisões iniciais
 
+## Movimento e contato no Prompt 23
+
+O personagem pode recuar ou andar de lado durante a guarda, e a física de queda abre a janela de golpe aéreo. Os corpos das classes conservam encaixes e o esqueleto compartilhado. Na preparação de um golpe, o servidor registra a direção e o equipamento e resolve o contato com a posição vigente. Enviar o acento de contato e a velocidade de reprodução no evento existente permite que o cliente acompanhe a janela mesmo quando os quadros oscilam. As formas supremas alteram a silhueta e a luz local sem interferir nas colisões. [Movimento e combate](PROMPT_23_MOVIMENTO_COMBATE.md)
+
 - **Godot Compatibility.** Ambiente e protótipo usam o mesmo renderizador. Avaliar exportações quando os templates e plataformas estiverem disponíveis.
 - **Geometria original em GDScript.** O cenário e o personagem já sustentam testes jogáveis. Recursos artísticos em GLB podem substituir os elementos visuais sem mudar a simulação.
 - **Um ponto de entrada com três modos.** A cena inicia em exploração local. Os argumentos explicitam servidor e cliente. Isso permite validar o jogo e a integração sem dependências externas.

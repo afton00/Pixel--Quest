@@ -33,8 +33,7 @@ func request(peer: int, actor: Explorer, action: int, index: int, at := Catalog.
 			job.append(2)
 	elif action == Catalog.FORGE and index in range(families.size()):
 		var family: String = families[index]
-		var ranged := float(Weapons.ROWS[family][6]) > 0.0
-		var materials := {"work_frame": 1, "work_cloth": 1} if ranged else {"work_ingot": 1, "work_wood": 1}
+		var materials := Weapons.materials_for(family)
 		job = ["smithing", Weapons.ROWS[family][0], "martelo", materials, Weapons.item(family)]
 	else:
 		return false

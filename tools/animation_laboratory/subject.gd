@@ -3,6 +3,7 @@ extends Node3D
 const Hero = preload("res://characters/explorer.gd")
 const Appearance = preload("res://characters/appearance.gd")
 const Motion = preload("res://characters/animation/hero_motion.gd")
+const Spell = preload("res://characters/animation/spell_motion.gd")
 const Abilities = preload("res://characters/animation/ability_poses.gd")
 const ArmedMotion = preload("res://characters/animation/weapon_poses.gd")
 const Weapons = preload("res://characters/equipment/weapon_families.gd")
@@ -17,9 +18,11 @@ const Mount = preload("res://characters/trail_mount.gd")
 const Warden = preload("res://combat/tide_warden.gd")
 const Cue = preload("res://combat/creatures/telegraph.gd")
 const Effect = preload("res://combat/creatures/effect.gd")
+const VFX = preload("res://art/advanced_combat_fx.gd")
+const Ultimate = preload("res://art/hero_ultimate.gd")
 
 const Classes = preload("res://characters/progression/catalog.tres")
-const MOVES := ["repouso", "caminhada", "corrida", "sprint", "guarda"]
+const MOVES := ["repouso", "caminhada", "corrida", "sprint", "guarda", "recuo", "desequilíbrio"]
 const NPC_POSES := {
 	"Ofício": Routine.State.WORK, "Caminhada": Routine.State.WALK, "Corrida": Routine.State.RUN,
 	"Conversa": Routine.State.TALK, "Saudação": Routine.State.GREET, "Estudo": Routine.State.STUDY,
@@ -75,6 +78,7 @@ func build(category: int, item: Variant) -> Array[String]:
 			hero.setup(true)
 			hero.set_class_appearance(item)
 			hero.set_process(false)
+			hero.set_physics_process(false)
 			hero.heading = Vector3(.67, 0, .74).normalized()
 			hero.actions.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 			skeleton = hero.skeleton
@@ -86,6 +90,9 @@ func build(category: int, item: Variant) -> Array[String]:
 				options.append(String(Abilities.BY_MECHANIC[ability]))
 			for name: StringName in ArmedMotion.MOTION:
 				options.append(String(name))
+			for name: StringName in Spell.SCHOOLS:
+				if String(name) not in options:
+					options.append(String(name))
 			return options
 		1:
 			resident = Resident.new()
@@ -133,8 +140,10 @@ func play(label: String, transition: bool = false) -> void:
 	age = 0.0
 	_fired = false
 	if hero != null:
-		hero.motion = float({"caminhada": .61, "corrida": 1.08, "sprint": 1.29}.get(label, 0.0))
-		hero.guarding = label == "guarda"
+		hero.motion = float({"caminhada": .61, "corrida": 1.08, "sprint": 1.29, "recuo": .42, "desequilíbrio": .50}.get(label, 0.0))
+		hero.guarding = label in ["guarda", "recuo"]
+		hero._gait_direction = Vector3.FORWARD if label == "recuo" else Vector3.BACK
+		hero._ground_heights = Vector2(-.10, .14) if label == "desequilíbrio" else Vector2.ZERO
 		if label in MOVES:
 			if not transition:
 				hero.actions.stop()
@@ -148,9 +157,14 @@ func play(label: String, transition: bool = false) -> void:
 		var base := StringName(label)
 		if variant != &"":
 			var weapon: Array = Weapons.ROWS.get(hero.weapon_family(), [null, null, null, null, null, null, 0.0])
-			base = &"arco" if hero.weapon_family() in ["bow", "crossbow"] else &"selo" if float(weapon[6]) > 0.0 else &"golpe"
+			base = &"arco" if Weapons.base_family(hero.weapon_family()) in ["bow", "crossbow"] else &"selo" if float(weapon[6]) > 0.0 else &"golpe"
 			if variant == &"rolar":
 				base = &"esquiva"
+		if label == "suprema":
+			variant = StringName("suprema_" + hero.visual_class)
+		elif Spell.recognizes(StringName(label)):
+			base = &"selo"
+			variant = StringName(label)
 		hero.play_pose(base, 0.0, _combo, false, variant)
 		duration = hero.actions.current_animation_length
 		if not transition:
@@ -201,7 +215,12 @@ func tick(delta: float, wind: float, effects: bool) -> void:
 		cue.set_remaining(maxf(0.0, duration - age), maxf(.01, duration))
 	if not _fired and duration > 0.0 and age >= duration * .43:
 		_fired = true
-		if effects and chosen in ["ataque", "especial", "golpe", "sismico", "fogo", "gelo", "corrente", "tempestade", "fortaleza"]:
+		if effects and chosen == "suprema" and hero != null:
+			var form := Ultimate.new()
+			hero.add_child(form)
+			form.build(hero.visual_class, .85, .75, true)
+			VFX.show(self, {"kind": "suprema", "ultimate": hero.visual_class, "at": hero.global_position, "radius": 1.8}, .75)
+		elif effects and chosen in ["ataque", "especial", "golpe", "sismico", "fogo", "gelo", "corrente", "tempestade", "fortaleza"]:
 			Effect.strike(self, attack())
 
 func attack() -> Dictionary:

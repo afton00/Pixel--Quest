@@ -450,9 +450,10 @@ func request_dash() -> void:
 
 func dash(id: int) -> void:
 	var actor: Explorer = players.get(id)
-	if actor != null and actor.health > 0:
+	if actor != null and actor.health > 0 and advanced.can_dash(actor):
 		actor.set_mounted(false)
 		if actor.dash():
+			advanced.on_dash_started(actor, id)
 			workshop.cancel(id)
 			var advanced_model := actor.progression.definition.id in StageCombat.Catalog.selectable_classes
 			broadcast_pose(id, &"dash" if advanced_model else &"esquiva")
@@ -1208,7 +1209,7 @@ func _receive_hero_pose(event: Dictionary) -> void:
 		var phase := float(event.get("phase", 0.0))
 		var contact := is_equal_approx(phase, 0.45)
 		actor.play_pose(StringName(event.get("pose", "")), phase, int(event.get("combo", 1)), contact,
-			StringName(event.get("variant", &"")), float(event.get("side", 1.0)))
+			StringName(event.get("variant", &"")), float(event.get("side", 1.0)), float(event.get("tempo", 1.0)))
 
 @rpc("authority", "call_remote", "reliable", 2)
 func apply_bag(state: Dictionary) -> void:
@@ -1367,10 +1368,11 @@ func _run_advanced_queue() -> void:
 			continue
 		var buffered := false
 		for code: int in commands[id]:
-			if code == 0 and actor.attack_cooldown > 0.0 and actor.attack_cooldown <= .14:
-				buffered = true
-				continue
 			if code == 0:
+				var remaining := advanced.next_basic_in(actor)
+				if remaining > 0.0 and remaining <= .14:
+					buffered = true
+					continue
 				buffered = false
 			perform_advanced(id, code)
 		if buffered:

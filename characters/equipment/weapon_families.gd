@@ -28,6 +28,14 @@ const ROWS := {
 	"vial": ["Ampola", "vial", "toss", 7.25, .48, .87, 13.0],
 	"focus": ["Catalisador", "focus", "focus", 8.1, .49, .95, 17.0],
 	"device": ["Dispositivo tecnológico", "device", "aim", 8.8, .58, 1.04, 20.0],
+	"sunblade": ["Espadão do Sol de Calcita", "broad", "sunrise", 2.77, .72, 1.44, 0.0],
+	"tide_lance": ["Lança das Duas Marés", "spear", "undertow", 3.18, .57, 1.18, 0.0],
+	"stellar_bow": ["Arco dos Sete Astros", "bow", "starlight", 9.70, .53, 1.04, 20.0],
+}
+const LEGENDARY := {
+	"sunblade": ["greatsword", "#edbb69", {"work_ingot": 2, "work_gear": 1, "work_note": 1}],
+	"tide_lance": ["spear", "#7cd9d2", {"work_wood": 2, "work_ingot": 1, "work_note": 1}],
+	"stellar_bow": ["bow", "#b9a5ff", {"work_frame": 2, "work_cloth": 1, "work_note": 1}],
 }
 
 const COSTUMES := {
@@ -54,20 +62,31 @@ static func family_for_item(id: String) -> String:
 static func pattern(family: String) -> String:
 	return ROWS[family][2] if ROWS.has(family) else "cut"
 
+static func base_family(family: String) -> String:
+	return LEGENDARY[family][0] if LEGENDARY.has(family) else family
+
+static func materials_for(family: String) -> Dictionary:
+	if LEGENDARY.has(family):
+		return LEGENDARY[family][2]
+	return {"work_frame": 1, "work_cloth": 1} if float(ROWS[family][6]) > 0.0 else {"work_ingot": 1, "work_wood": 1}
+
 static func tint(id: String) -> Color:
 	return Color(COSTUMES[id][1]) if COSTUMES.has(id) else Color.WHITE
 
 static func build(slots: Dictionary, family: String, id: String) -> void:
 	if not ROWS.has(family):
 		return
-	var hand: Node3D = slots.left_hand if family in ["bow", "shield"] else slots.right_hand
-	var tone := tint(id)
+	var base := base_family(family)
+	var hand: Node3D = slots.left_hand if base in ["bow", "shield"] else slots.right_hand
+	var tone := Color(LEGENDARY[family][1]) if LEGENDARY.has(family) else tint(id)
 	var item_holder := Node3D.new()
 	item_holder.name = "HeroPiece"
 	hand.add_child(item_holder)
 	_form(item_holder, family, tone)
 	if float(ROWS[family][6]) > 0.0:
-		install_ranged(item_holder, family, tone)
+		install_ranged(item_holder, base, tone)
+	if LEGENDARY.has(family):
+		_signature(item_holder, family, tone)
 	if family == "dual":
 		var second := Node3D.new()
 		second.name = "HeroPiece"
@@ -138,6 +157,21 @@ static func _form(parent: Node3D, family: String, tint_color: Color) -> void:
 				var head := _part(parent, Vector3(.085 if shape == "axe" else 0,.12 + length * .72,0), bounds, tone)
 				head.rotation.z = .70 if shape in ["spear","staff"] else .0
 			parent.rotation = Vector3(-.83, .16, -.30)
+
+static func _signature(holder: Node3D, family: String, tint_color: Color) -> void:
+	if family == "stellar_bow":
+		for side: float in [-1.0, 1.0]:
+			for index in 3:
+				var seal := _part(holder, Vector3(0, side * (.16 + index * .107), -.073),
+					Vector3(.062,.063,.052), tint_color.lightened(index * .075))
+				seal.rotation.x = PI * .25
+	else:
+		for index in 4:
+			var rune := _part(holder, Vector3(.0, .32 + index * .12, -.039), Vector3(.038,.053,.029), tint_color)
+			rune.rotation.z = PI * .25
+		if family == "tide_lance":
+			for side: float in [-1, 1]:
+				_part(holder, Vector3(side * .076, 1.10, 0), Vector3(.078,.22,.073), tint_color).rotation.z = side * -.51
 
 static func install_ranged(holder: Node3D, family: String, pigment: Color) -> void:
 	var mechanism := RangedMotion.new()

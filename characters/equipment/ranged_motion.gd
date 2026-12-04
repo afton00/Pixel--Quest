@@ -68,7 +68,7 @@ func _build_bow(horizontal: bool) -> void:
 
 func animate(pose: StringName, phase: float, weight: float, elapsed: float) -> void:
 	var aiming := pose == &"carga"
-	var firing := pose in [&"arco", &"selo", &"golpe", &"carregado"]
+	var firing := pose in [&"arco", &"selo", &"golpe", &"carregado", &"suprema"]
 	var preparation := smoothstep(.0, .34, phase) if aiming or firing else 0.0
 	var release := (1.0 - smoothstep(.38, .55, phase)) if firing else 1.0
 	var recoil := smoothstep(.38, .48, phase) * (1.0 - smoothstep(.49, .79, phase)) if firing else 0.0

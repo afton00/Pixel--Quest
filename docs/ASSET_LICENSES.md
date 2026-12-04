@@ -42,3 +42,7 @@ A prancha de poses, efeitos, biomas e mecanismos em `docs/referencias` foi produ
 ## Retratos da expansão de repertórios
 
 O atlas `assets/ui/chronicle/expanded_classes.png` contém sete retratos originais criados com GPT Image Generator para o menu, a seleção de classe e a HUD. O Godot exibe as regiões do atlas diretamente. Malhas modulares, acessórios, ferramentas, fauna e enquadramentos são recursos nativos do projeto.
+
+## Símbolos de magia e combate
+
+As 16 células em escala de cinza foram criadas com GPT Image Generator para Nexoria. O shader nativo aplica a cor de cada escola, amostra a célula com vizinho mais próximo e dissolve os pixels ao longo do efeito. [Atlas de combate](../assets/effects/school_glyphs.png)

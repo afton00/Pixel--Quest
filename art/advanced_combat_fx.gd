@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Accent = preload("res://art/spell_accents.gd")
+const Ultimate = preload("res://art/hero_ultimate.gd")
+const Spells = preload("res://characters/animation/spell_motion.gd")
 const PixelFX = preload("res://art/combat_fx.gd")
 const ELEMENTS := {
 	"physical": [&"terra", Color("#e4bc87")],
@@ -49,6 +52,8 @@ static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> voi
 	var radius := clampf(float(event.get("radius", 1.25)), 0.36, 8.0)
 	var amount := int(event.get("amount", 0))
 	var heading := atan2(destination.x - at.x, destination.z - at.z)
+	var school := str(event.get("element", ""))
+	var mechanic := str(event.get("mechanic", ""))
 	var effect := Node3D.new()
 	effect.name = "CombatEffect"
 	parent.add_child(effect, true)
@@ -58,7 +63,9 @@ static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> voi
 	var lifetime := 0.66
 	match kind:
 		"launch":
-			lifetime = launch(effect, effect.to_local(destination), color, float(event.get("speed", 8.0)))
+			var combo := int(event.get("combo", 1))
+			var flight_color := color.lightened(.33) if combo == 2 else color.lerp(Color("#f7e2a7"), .47) if combo == 3 else color
+			lifetime = launch(effect, effect.to_local(destination), flight_color, float(event.get("speed", 8.0)))
 			if identity > 0:
 				var flights: Dictionary = parent.get_meta(&"visible_flights", {})
 				flights[identity] = effect
@@ -71,14 +78,35 @@ static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> voi
 			lifetime = maxf(0.65, duration)
 			ground_mark(effect, radius, color, lifetime)
 			PixelFX.emit_at(effect, Vector3.UP * 0.07, glyph, radius * 2.3, 0.62)
+			Accent.create(effect, school, mechanic, color, radius, density)
+			if density > .35:
+				Accent.glyph(effect, school if Accent.CELLS.has(school) else "area", color, minf(radius * 1.25, 4.8), .63)
 		"dash":
 			dash_pixels(effect, effect.to_local(destination), color)
 			PixelFX.emit_at(effect, Vector3.UP * 0.08, &"rastro", 2.4, 0.42, heading)
 		"swing", "riposte":
 			PixelFX.emit_at(effect, Vector3.UP * 0.14, &"espada", radius * 2.3, 0.37, heading)
+			if density > .60:
+				Accent.glyph(effect, "slash", color, minf(2.1, radius * .94), .36, heading)
 			if kind == "riposte":
 				burst(effect, Color("#ffebac"), 10, radius, 0.37)
 				caption(effect, "CONTRA-ATAQUE", Color("#ffebac"))
+		"preparo_supremo":
+			var spec: Array = Spells.ULTIMATES.get(event.get("ultimate", ""), [])
+			if not spec.is_empty() and density > .42:
+				burst(effect, Color(spec[1]), ceili(9 * density), 1.35, float(spec[3]), true)
+			lifetime = .49
+		"suprema":
+			var id := String(event.get("ultimate", ""))
+			if Spells.ULTIMATES.has(id):
+				var disruption := Ultimate.new()
+				effect.add_child(disruption)
+				disruption.build(id, .68, density, false)
+				var tint := Color(Spells.ULTIMATES[id][1])
+				burst(effect, tint, ceili(8 * density), clampf(radius * .63, 1, 2.6), .62)
+				Accent.glyph(effect, school if Accent.CELLS.has(school) else "area", Color(tint, .52),
+					clampf(radius * .67, 1.4, 3.3), .72, heading)
+			lifetime = .76
 		"charge":
 			lifetime = clampf(duration, 0.5, 2.0)
 			PixelFX.emit_at(effect, Vector3.UP * 0.09, &"energia", radius * 2.1, lifetime)
@@ -116,6 +144,10 @@ static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> voi
 			var remedy := Color("#a1e5ac")
 			PixelFX.emit_at(effect, Vector3.UP * 0.10, &"cura" if kind == "heal" else glyph, radius * 2.0, 0.48)
 			burst(effect, remedy if kind == "heal" else color, ceili(9.0 * density), radius * 0.54, 0.55)
+			Accent.create(effect, school, mechanic, color, radius, density)
+			if density > .35:
+				var seal := "summon" if kind == "summon" else "life" if kind == "heal" else "protection"
+				Accent.glyph(effect, seal, remedy if kind == "heal" else color, clampf(radius, 1.2, 3.2), .63)
 			if kind == "heal" and amount > 0:
 				caption(effect, "+%d" % amount, remedy)
 		"status":
@@ -123,6 +155,9 @@ static func show(parent: Node3D, event: Dictionary, density: float = 1.0) -> voi
 			var label := str(STATUS.get(str(event.get("status", "")), ""))
 			if not label.is_empty():
 				caption(effect, label, color)
+		"dissolve":
+			Accent.glyph(effect, "dissolve", color, clampf(radius, 1, 2.8), .62)
+			burst(effect, color, ceili(7 * density), radius * .60, .48)
 		_:
 			effect.queue_free()
 			return

@@ -123,6 +123,9 @@ func projectiles_and_fields() -> void:
 	check(combat.cast(actor, PEER, 2) and matches("arco", .0), "Chuva de Flechas prepara o disparo inicial")
 	events.clear()
 	combat.tick({PEER: actor}, .8)
+	check(matches("arco", .45), "Chuva de Flechas tem uma única pose de soltura")
+	events.clear()
+	combat.tick({PEER: actor}, .8)
 	check(cues().is_empty(), "salvas de um campo não repetem a animação do ator")
 	select_class("explorer")
 	check(combat.cast(actor, PEER, 4) and matches("esquiva", .0), "Salto Evasivo tem pose de esquiva")
@@ -136,9 +139,16 @@ func class_signatures() -> void:
 	combat._incoming(actor, dummy, 20)
 	check(matches("contra", .45), "contra-ataque confirmado preserva pose sobre dano")
 	select_class("arcanist")
-	check(combat.cast(actor, PEER, 0) and matches("selo", .45), "projétil arcano usa conjuração")
+	check(combat.cast(actor, PEER, 0) and matches("selo", .0), "projétil arcano prepara a conjuração")
+	events.clear()
+	combat.tick({PEER: actor}, .15)
+	check(matches("selo", .45), "projétil arcano recebe o acento de soltura")
 	select_class("arcanist")
-	check(combat.cast(actor, PEER, 1) and matches("selo", .45), "explosão instantânea casa o contato da magia")
+	check(combat.cast(actor, PEER, 1) and matches("selo", .0) and dummy.health == Dummy.MAX_HEALTH,
+		"explosão prepara o selo antes do dano")
+	events.clear()
+	combat.tick({PEER: actor}, .16)
+	check(matches("selo", .45) and dummy.health < Dummy.MAX_HEALTH, "explosão casa o contato da magia")
 
 func matches(pose: String, phase: float, combo: int = 1) -> bool:
 	var rendered := cues()

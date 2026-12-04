@@ -25,6 +25,9 @@ const CameraRig = preload("res://client/follow_camera.gd")
 const Irrigation = preload("res://education/irrigation.gd")
 const PixelRender = preload("res://art/pixel_render.gd")
 const AudioFX = preload("res://art/combat_audio.gd")
+const HeroUltimate = preload("res://art/hero_ultimate.gd")
+const ConditionFX = preload("res://art/condition_visual.gd")
+const SpellMotion = preload("res://characters/animation/spell_motion.gd")
 const AdvancedFX = preload("res://art/advanced_combat_fx.gd")
 const StageCombat = preload("res://networking/stage_combat.gd")
 const World = preload("res://world/exploration.gd")
@@ -790,6 +793,17 @@ func show_advanced_effect(event: Dictionary) -> void:
 	var own := session.own_player()
 	var vivid := bool(hud.preferences.combat_fx)
 	var density := float([.44, .75, 1.0][pixel_render.profile]) if vivid else .30
+	if kind == "suprema" and source != null and SpellMotion.ULTIMATES.has(String(event.get("ultimate", ""))):
+		var previous := source.get_node_or_null("FormaSuprema")
+		if previous != null:
+			source.remove_child(previous)
+			previous.queue_free()
+		var temporary := HeroUltimate.new()
+		temporary.name = "FormaSuprema"
+		source.add_child(temporary)
+		temporary.build(String(event.ultimate), float(event.get("duration", .80)), density, true)
+	if kind == "status" and event.has("target"):
+		_show_condition(event)
 	if source != null and vivid and pixel_render.profile > 0 and kind in ["swing", "riposte"]:
 		var palette: Array = AdvancedFX.ELEMENTS.get(event.get("element", "physical"), AdvancedFX.ELEMENTS.physical)
 		source.show_weapon_trail(palette[1])
@@ -816,6 +830,38 @@ func show_advanced_effect(event: Dictionary) -> void:
 				actor.play_pose(&"selo")
 		"buff", "summon":
 			actor.play_pose(&"selo")
+
+func _show_condition(event: Dictionary) -> void:
+	var condition: String = event.get("status", "")
+	if not ConditionFX.COLORS.has(condition):
+		return
+	var receiver := String(event.target)
+	var enemy: Node3D
+	var size := 1.0
+	var duration := maxf(.20, float(event.duration))
+	match receiver:
+		"dummy": enemy = session.dummy
+		"sentinel":
+			enemy = session.sentinel
+			size = 1.20
+		"warden":
+			enemy = session.expedition.boss
+			size = 1.75
+			if condition == "freeze":
+				duration *= .42
+		_:
+			var index := receiver.trim_prefix("guard_")
+			if receiver.begins_with("guard_") and index.is_valid_int() and int(index) >= 0 and int(index) < session.expedition.guards.size():
+				enemy = session.expedition.guards[int(index)]
+	if enemy == null:
+		return
+	var node_name := "Condicao_" + condition
+	var accent := enemy.get_node_or_null(node_name) as ConditionFX
+	if accent == null:
+		accent = ConditionFX.new()
+		accent.name = node_name
+		enemy.add_child(accent)
+	accent.sustain(condition, size, duration)
 
 func show_pose_effect(id: int, action: StringName) -> void:
 	var actor: Node3D = session.players.get(id)

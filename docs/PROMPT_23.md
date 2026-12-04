@@ -1,6 +1,6 @@
 # Prompt Super Mestre 23 · prestação de contas
 
-**Estado do Prompt 23 integral — parcial.** A entrega validada inclui as dez classes, 18 famílias de armas, oficinas regionais, nove animais adicionais, onze experimentos, 20 clipes em 112 criaturas, objetos de cena da campanha e os 20 comparativos. A validação em GPU física e em rede externa e os acabamentos individuais indicados na matriz seguem pendentes. [Validação e reprodução](PROMPT_23_VALIDACAO.md)
+**Estado do Prompt 23 integral — parcial.** A entrega inclui dez classes, 18 famílias de armas e três variantes lendárias, oficinas, fauna, Academia, criaturas, cinemáticas e comparativos. A matriz registra o trabalho de acabamento e os ensaios externos que continuam abertos. [Movimento, combate e supremas](PROMPT_23_MOVIMENTO_COMBATE.md) · [Validação geral](PROMPT_23_VALIDACAO.md)
 
 A demonstração em solo, o laboratório e as melhorias descritas nesta página executam no Godot 4.7.2. A cobertura dos 60 requisitos está abaixo. O documento de auditoria registra a base `3cff433`, os limites do histórico e a revisão gráfica divergente. [Auditoria inicial](ANIMATION_AUDIT.md)
 
@@ -8,22 +8,22 @@ A demonstração em solo, o laboratório e as melhorias descritas nesta página 
 | --- | --- | --- |
 | 1 · Ferramentas | Godot 4, GDScript tipado, shaders nativos, Git, scripts locais e GPT Image Generator para a prancha. Os modelos e animações são executados em 3D. | Produzir atlas novos de efeitos a partir das referências da prancha. |
 | 2 · Auditoria | Quatro branches, três GLBs, rigs, catálogo, rotinas, encontros, clima, interfaces e fronteiras de rede analisados. Auditoria escrita antes da implementação. | Consultar o texto do Prompt 22 quando estiver disponível. Integrar e comparar a linha visual 08.1. |
-| 3 · Princípios | Antecipação, contato, recuperação, arcos, aceleração, ações secundárias, postura de classe e passadas por distância. Chefes exibem mudanças de volume e silhueta. | Revisão artística quadro a quadro de expressividade, squash e encenação por anatomia. |
+| 3 · Princípios | Antecipação, contato, recuperação, contrapeso em desníveis, gestos secundários e dez personalidades de locomoção. | Revisão artística quadro a quadro das criaturas e dos chefes. |
 | 4 · Arquitetura | Biblioteca compartilhada por rig, estados visuais derivados da simulação, IK e pistas nativas, áudio, VFX e cenas independentes. | Registrar retargeting para esqueletos futuros e adicionar blending por camada se as próximas famílias o exigirem. |
-| 5 · Movimento | Repouso, caminhada, corrida, sprint, esquiva, dash, apoio de pés por distância e altura de piso, pouso local após queda e inclinação por direção de deslocamento. | Validar em todos os desníveis e produzir os gestos específicos de desequilíbrio e recuo sustentado. |
-| 6 · Secundárias | Cabelo, acessórios, capa e equipamentos nos encaixes móveis. Vento, aceleração e curva afetam o rig. | Correntes, vestes e armaduras com subpeças próprias. Cabelo, bolsas e aljavas personalizados por modelo. |
-| 7 · Personalidade | Guardião, Explorador e Arcanista variam postura e inspeção em tempos diferentes. Moradores usam assinatura visual. | Mais repousos específicos de cada personagem importante e durante inatividade longa. |
-| 8 · Combate | Ataques básicos, sequência, carga, defesa, aparo, riposta, evasão e poses de habilidades. | Golpes aéreos, finalizações estilizadas e preparação autoritativa para golpes cujo contato ainda é imediato. |
-| 9 · Armas | 18 famílias fabricáveis e equipáveis, com um padrão de preparo, contato e recuperação por família. As sete de disparo e arremesso usam partes animadas e ponto de emissão na arma. | Acabamento individual para variantes lendárias. |
-| 10 · Combos | Buffer de ataque básico na parte final da recarga. A execução continua pelas regras autoritativas e os três golpes de espada têm arcos distintos. | Repertórios dedicados de combos à distância, janelas por arma, cancelamentos autorizados e testes de interrupção por ação. |
-| 11 · Impacto | Partículas, números, mistura de áudio procedural, pausa breve no rig local em acertos críticos e aparos e rastro amostrado nas armas brancas. | Aferir áudio e resposta percebida em dispositivo real e calibrar cada arma. |
-| 12 · Defesa | Guarda, escudada, aparo, riposta, quebra por energia insuficiente, recuperação, reação traseira e acento de impacto. O servidor decide os resultados. | Ajustar tempo de recuperação por equipamento e reforçar variantes laterais específicas. |
-| 13 · À distância | Corda, flexão, soltura e reposição no arco e na besta. Corrediça e bateria no dispositivo, entrega no arremesso e carga nos catalisadores e cajado. O efeito usa o ponto da arma e a autoridade informa o fim do projétil. | Revisão artística das variantes de disparo e aferição dos acentos com tráfego externo. |
-| 14 · Magia | Orbe arcano, fogo, parede de gelo, corrente elétrica, tempestade e barreira com gestos próprios. | Categorias de água, terra, vento, astral, temporal, cura e invocação precisam de elenco de habilidades e poses adicionais. |
-| 15 · Supremas | Fortaleza, Tempestade e Flecha Elemental receberam poses identificáveis. | Transformações temporárias, resposta ambiental específica e apresentação de supremas das classes futuras. |
-| 16 · Classes | Dez classes selecionáveis no jogo e no laboratório. As sete acrescentadas têm 42 habilidades, talentos, 14 especializações e retratos originais. | Modelos corporais integrais e inspeção artística individual de todas as animações. |
-| 17 · Reação a dano | Dano frontal e traseiro, leve, pesado, atordoamento, guarda quebrada, derrota e repouso após impacto. | Acrescentar poses sustentadas para congelamento, queimadura e lentidão em todos os rigs. |
-| 18 · Hitboxes | As áreas de risco usam os dados autoritativos. Disparo e fim do projétil compartilham um ID. Gestos de contato imediato preservam o passo de resolução existente. | Revisar ativação/desativação de hitboxes por habilidade, janela ativa de golpes em movimento e tolerância com latência. |
+| 5 · Movimento | Oito direções, guarda com recuo sustentado, apoio dos pés, desequilíbrio em inclinação e pouso. Colisões verificadas em rampa e borda. | Inspeção artística de todas as passagens do mapa. |
+| 6 · Secundárias | Cabelo, capa e vestes com respostas a vento e curva. Peças articuladas do traje, aljava, correntes e talismãs móveis. | Revisão artística de todas as combinações de personalização. |
+| 7 · Personalidade | Dez repousos de classe com cadências, posturas e gestos alternativos. Moradores usam assinatura visual de estado e ofício. | Revisão dos repousos de cada personagem narrativo importante. |
+| 8 · Combate | Ataques e habilidades em preparação, contato e recuperação. Ataque aéreo em queda real e finalizadores de terceiro golpe. | Revisão artística de variações por contexto de encontro. |
+| 9 · Armas | 18 famílias fabricáveis e três lendárias com receitas, formas, cadências e perfis de contato próprios. | Inspeção artística de todas as combinações de arma e classe. |
+| 10 · Combos | Três passos à distância, finalização corpo a corpo, buffer na recuperação e cancelamento permitido por esquiva ou interrupção real. | Aferir tolerância dos controles em rede externa. |
+| 11 · Impacto | Rastros, faíscas, sons espaciais, números, ondas, materiais de impacto e pausa só visual. Ajustes acessíveis nas preferências. | Aferir áudio e resposta percebida em dispositivo físico. |
+| 12 · Defesa | Reação frontal e lateral, guarda, aparo, riposta, quebra e recuperação conforme equipamento. | Aferir percepção das diferenças com jogadores. |
+| 13 · À distância | Mecanismos animados, soltura na arma, três fases de combo e identificação do encerramento pelo servidor. | Aferir os acentos com tráfego externo. |
+| 14 · Magia | 14 assinaturas com torso, braços, apoios, capa e soltura próprios. Efeitos de escola usam um atlas de 16 símbolos. | Inspeção artística de cada variante em diferentes arenas. |
+| 15 · Supremas | Dez preparações e formas temporárias, luz próxima ao personagem, ondas e marcas ambientais próprias. Contato e recuperação do servidor. | Aferir legibilidade junto de outros efeitos em arenas cheias. |
+| 16 · Classes | Dez classes selecionáveis. Os sete novos corpos modulares têm tronco e membros próprios, além de habilidades, especializações e retratos. | Inspeção artística de todas as combinações de aparência. |
+| 17 · Reação a dano | Dano leve mantém ações em curso. Dano pesado interrompe, e a reação visual responde à direção. Congelamento, queimadura e lentidão persistem e são replicados. | Aferir leitura em arenas cheias. |
+| 18 · Hitboxes | A autoridade controla contato e recuperação por arma, conjuração e suprema. Os projéteis têm emissão visual, colisão e término identificados. Comandos reativos mantêm janelas imediatas. | Validar tolerância com latência, perda e redes externas independentes. |
 | 19 · NPCs | Ocupação, locomoção, saudação, conversa, cabeça, olhos e boca apoiados em rotinas reais dos 51 moradores. | Sentar e levantar próprios, transportar, despedir e reações narrativas únicas de cada NPC. |
 | 20 · Ofícios dos NPCs | Oito famílias de ocupação com 39 etapas animadas durante trabalho. Etapas disponíveis no laboratório. | Mais objetos e sequências sincronizadas a ambientes específicos por NPC. |
 | 21 · Diálogo | Gestos, orientação pré-existente, piscar, boca e posturas durante estados de conversa. | Sincronização com texto e escolhas específicas, expressões emocionais e variantes de retrato. |
@@ -39,7 +39,7 @@ A demonstração em solo, o laboratório e as melhorias descritas nesta página 
 | 31 · Coro | Colunas, âncoras e coletor com repertório próprio. Condutores aquáticos e luz da arena reagem à proteção e às fases. | Efeitos minerais e aquáticos específicos para cada canalização e cena autoral de derrota. |
 | 32 · Transformação | Prismas, colunas, âncoras e condutores mudam com fases confirmadas pelo servidor. A iluminação da arena reage à fase, proteção e canalização. | Separação de armadura e formas adicionais por chefe. |
 | 33 · Avisos | Círculo, cone, linha, anel, retângulo e cruz, preenchimento temporal e textura; armadilha de túnel ganhou indicação pulsante. | Setores/zonas móveis adicionais e testes com usuários de acessibilidade e arenas lotadas. |
-| 34 · VFX | Impacto por superfície, rastro, guarda quebrada, chegada após teletransporte, itens por raridade, efeitos elementais, canalização, áudio e fim de projétil. | Atlas de texturas por elemento, dissolução autoral e acentos particulares de cada escola de magia. |
+| 34 · VFX | Atlas original de 16 símbolos em shader pixelado, efeitos de escola, marcas ambientais de supremas e dissolução. Inclui os rastros, impactos, partículas, áudio e avisos já integrados. | Aferir carga e legibilidade em GPU física e jogo em grupo. |
 | 35 · Ambiente | Vegetação, partículas e relógio regional, água e objetos de cidade e masmorra com movimentos nativos. | Inspeção dos efeitos na totalidade dos acontecimentos da campanha. |
 | 36 · Vegetação | Dez grupos de vegetação com base fixa e variação de inclinação, além do vento da vegetação que já estava no mundo. | Inspecionar cada grupo em todos os biomas e finalizar malhas específicas de cipós e árvores. |
 | 37 · Partículas naturais | Quinze tipos de partículas por região e clima. Inclui areia, névoa, cinza, vapor, gotas, espuma e nuvens, com densidade por perfil. | Validar distribuição localizada, contrastes e frequência dos eventos raros em hardware físico. |
@@ -89,7 +89,7 @@ A fundação e a demo foram realizadas na linha Etapa 10. As ondas de movimento,
 
 A rodada prioritária mediu os três perfis gráficos, oito sons e dois perfis de rede com atraso e perdas. Inclui um roteiro pronto para jogadores e turma. [Ensaios prioritários](PROMPT_23_PRIORIDADES.md)
 
-Os testes gráficos usaram renderização por software. Os ensaios de multiplayer usaram loopback. GPU física, áudio em dispositivo, rede externa, perda de pacotes e inspeção artística exaustiva seguem por validar.
+Os testes gráficos usaram renderização por software. Os ensaios de multiplayer usaram loopback, inclusive sob perda simulada. GPU física, áudio em dispositivo, redes externas independentes e inspeção artística exaustiva seguem por validar.
 
 ## Contagem da primeira rodada
 

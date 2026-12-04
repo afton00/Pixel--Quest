@@ -64,7 +64,8 @@ func run() -> void:
 				and not session.perform_advanced(1, 100 + slot), "recarga impede repetição de %s" % skills.active_abilities[slot].id)
 			check(actor.energy < actor.max_energy() or actor.mana < actor.max_mana(), "habilidade consome recurso real")
 			check(not cue_history.is_empty() and cue_history[0].kind == "actor_pose", "ação publica pose")
-			session.advanced.tick(session.players, .18)
+			session.advanced.tick(session.players, .37)
+			session.advanced.tick(session.players, .42)
 		session.advanced.cancel_owned(actor)
 		for spec in skills.specializations:
 			check(actor.progression.learn(spec.required_talent, actor.missions, actor.experience), "talento de " + spec.id)
@@ -95,10 +96,10 @@ func run() -> void:
 	actor.position = Work.STATION + Vector3(0,.05,1.0)
 	for index in Weapons.ROWS.size():
 		var family: String = Weapons.ROWS.keys()[index]
-		var recipe: Array = ["work_frame", "work_cloth"] if Weapons.ROWS[family][6] > 0.0 else ["work_ingot", "work_wood"]
+		var recipe := Weapons.materials_for(family)
 		for id: String in recipe:
-			if actor.bag.count(id) == 0:
-				actor.bag.give(id)
+			if actor.bag.count(id) < recipe[id]:
+				actor.bag.give(id, recipe[id] - actor.bag.count(id))
 		check(session.exp_action(Work.FORGE, index), "receita de " + family)
 		session.workshop.tick(session.players, Work.TIME * 1.1)
 		check(session.exp_action(Work.EQUIP, index) and actor.equipped_weapon() == family, "equipamento de " + family)
@@ -118,7 +119,7 @@ func run() -> void:
 	var reader := Progress.new()
 	reader.repository = Store.new(test_save)
 	reader.restore(slot_key, restored, null)
-	check(restored.progression.definition.id == "astral_weaver" and restored.equipped_weapon() == "device"
+	check(restored.progression.definition.id == "astral_weaver" and restored.equipped_weapon() == "stellar_bow"
 		and restored.exploration.get("work_engineering") == 1, "restauração conserva dados novos")
 	restored.free()
 	var habitat := Habitat.new()

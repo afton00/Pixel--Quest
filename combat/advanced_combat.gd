@@ -6,6 +6,9 @@ signal training_event(peer: int, event: String, measure: float)
 
 const InstanceEnemy = preload("res://combat/creatures/enemy.gd")
 const Explorer = preload("res://characters/explorer.gd")
+const WeaponMotion = preload("res://characters/animation/weapon_poses.gd")
+const SpellMotion = preload("res://characters/animation/spell_motion.gd")
+const HeroMotion = preload("res://characters/animation/hero_motion.gd")
 const Poses = preload("res://characters/animation/ability_poses.gd")
 const Ability = preload("res://characters/progression/ability.gd")
 const Weapons = preload("res://characters/equipment/weapon_families.gd")
@@ -24,6 +27,14 @@ const MAX_CHARGE := 1.40
 const IMPACT_HEIGHT := .86
 const PROJECTILE_RADIUS := .075
 const CONTACT_PHASE := .45
+const SKILL_WINDOWS := {
+	"projectile": Vector2(.125, .14), "pierce": Vector2(.155, .17), "bolt": Vector2(.13, .13),
+	"quake": Vector2(.19, .20), "burst": Vector2(.15, .15), "wall": Vector2(.18, .18),
+	"chain": Vector2(.16, .14), "trap": Vector2(.15, .15), "stasis": Vector2(.19, .16),
+	"turret": Vector2(.18, .16), "flurry": Vector2(.11, .14), "volley": Vector2(.19, .15),
+	"heal": Vector2(.16, .17), "haste": Vector2(.13, .15),
+}
+const GUARD_RECOVERY := {"shield": .34, "greatsword": .53, "hammer": .56, "halberd": .50}
 
 class Fighter:
 	var cooldowns: Dictionary[String, float] = {}
@@ -46,6 +57,9 @@ class Fighter:
 	var haste: float = 0.0
 	var dash_attack: Strike
 	var dash_origin: Vector3
+	var queued: AttackWindow
+	var recovery_until := 0.0
+	var evade_cancel_at := 0.0
 
 class Strike:
 	var actor: Explorer
@@ -62,6 +76,22 @@ class Strike:
 	var speed: float
 	var count: int = 1
 	var guaranteed_crit: bool
+	var ultimate := ""
+	var combo := 1
+	var direction := Vector3.ZERO
+
+class AttackWindow:
+	var strike: Strike
+	var opens: float
+	var recovery: float
+	var heading: Vector3
+	var pose: String
+	var variant: StringName
+	var combo: int
+	var weapon: String
+	var dot: float
+	var limit: int
+	var skill: bool
 
 class Projectile:
 	var serial: int
@@ -69,6 +99,7 @@ class Projectile:
 	var position: Vector3
 	var direction: Vector3
 	var remaining: float
+	var launched_at: float
 	var traveled: float = 0.0
 	var contacts: Array[Node3D] = []
 	var practice: bool
@@ -125,6 +156,7 @@ func tick(players: Dictionary, delta: float) -> void:
 		var haste := 1.0 + state.haste if state.haste_until > _clock else 1.0
 		actor.combat_move_factor = haste * (.6 if state.charge_start >= 0.0 else 1.0)
 		_update_dash(actor, state)
+		_resolve_window(actor, state)
 	for shot in _projectiles.duplicate():
 		if not _advance_projectile(shot, delta):
 			_projectiles.erase(shot)
@@ -152,6 +184,9 @@ func cancel_owned(actor: Explorer) -> void:
 	if state != null:
 		state.charge_start = -1.0
 		state.dash_attack = null
+		state.queued = null
+		state.recovery_until = 0.0
+		state.evade_cancel_at = 0.0
 		state.combo = 0
 		state.combo_until = 0.0
 		state.parry_until = 0.0
@@ -204,9 +239,39 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 	var state := _fighter(actor)
 	state.cooldowns[ability.id] = _clock + actor.progression.ability_value(ability.id, "cooldown")
 	var strike := _skill_strike(actor, peer, ability)
+	if slot == 5 and SpellMotion.ULTIMATES.has(actor.progression.definition.id):
+		strike.ultimate = actor.progression.definition.id
+		var profile: Array = SpellMotion.ULTIMATES[strike.ultimate]
+		_prepare_window(strike, state, "suprema", StringName("suprema_" + strike.ultimate),
+			Vector4(float(profile[3]), .38, .45, 1), true)
+		_show("preparo_supremo", strike, actor.global_position)
+	elif strike.mechanic in ["melee", "thrust"]:
+		var variant := &"thrust" if strike.mechanic == "thrust" else _weapon_pose(actor)
+		var timing: Vector4 = WeaponMotion.TIMINGS.get(String(variant), WeaponMotion.TIMINGS.cut)
+		_prepare_window(strike, state, "golpe", variant, timing, true)
+	elif SKILL_WINDOWS.has(strike.mechanic):
+		var timing: Vector2 = SKILL_WINDOWS[strike.mechanic]
+		var pose := "selo"
+		match strike.mechanic:
+			"projectile", "pierce", "bolt", "volley": pose = _projectile_pose(actor)
+			"trap": pose = "interagir"
+		var variant := SpellMotion.choose(strike.element, strike.mechanic)
+		if variant == &"":
+			variant = _weapon_pose(actor)
+			if strike.mechanic in ["flurry", "quake"]:
+				pose = "golpe"
+		_prepare_window(strike, state, pose, variant, Vector4(timing.x, timing.y, .45, 1), true)
+	else:
+		_cast_pose(strike)
+		_release_skill(strike, state)
+	return true
+
+func _release_skill(strike: Strike, state: Fighter) -> void:
+	var actor := strike.actor
 	var origin := actor.global_position
-	var heading := actor.heading
-	_cast_pose(strike)
+	var heading := strike.direction if not strike.direction.is_zero_approx() else actor.heading
+	if not strike.ultimate.is_empty():
+		_show("suprema", strike, origin, origin + heading * maxf(.8, strike.radius))
 	match strike.mechanic:
 		"melee", "thrust":
 			_swing(strike, .86 if strike.mechanic == "thrust" else .30, 1 if strike.mechanic == "thrust" else 2)
@@ -218,7 +283,7 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 			_show("zone", strike, origin)
 			_field(strike, origin, strike.duration / strike.count, strike.count, .03)
 		"turret", "stasis":
-			var placement := _aim_point(actor, strike.reach)
+			var placement := _aim_point(actor, strike.reach, heading)
 			_show("summon" if strike.mechanic == "turret" else "zone", strike, placement)
 			_field(strike, placement, strike.duration / strike.count, strike.count, .10)
 		"shield":
@@ -257,11 +322,11 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 			_launch(strike, heading)
 		"volley":
 			var target := _first_target(strike, .55)
-			var center := target.global_position if target != null else _aim_point(actor, strike.reach)
+			var center := target.global_position if target != null else _aim_point(actor, strike.reach, heading)
 			_show("zone", strike, center)
 			_field(strike, center, strike.duration / maxi(1, strike.count), strike.count, .15)
 		"trap":
-			var trap_at := _aim_point(actor, strike.reach)
+			var trap_at := _aim_point(actor, strike.reach, heading)
 			_show("zone", strike, trap_at)
 			_field(strike, trap_at, .0, 1, .0)
 		"evade":
@@ -269,11 +334,11 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 			_dash(strike, -heading)
 		"burst":
 			var target := _first_target(strike, .55)
-			var center := target.global_position if target != null else _aim_point(actor, strike.reach)
+			var center := target.global_position if target != null else _aim_point(actor, strike.reach, heading)
 			_show("zone", strike, center)
 			_area(strike, center, strike.radius)
 		"wall":
-			var wall_at := _aim_point(actor, strike.reach)
+			var wall_at := _aim_point(actor, strike.reach, heading)
 			_show("zone", strike, wall_at, wall_at + heading.cross(Vector3.UP) * strike.radius)
 			_field(strike, wall_at, .7, floori(strike.duration / .7) + 1, .0)
 		"chain":
@@ -282,10 +347,9 @@ func cast(actor: Explorer, peer: int, slot: int) -> bool:
 			_protect_party(strike, origin, false)
 			_show("buff", strike, origin)
 		"storm":
-			var storm_at := _aim_point(actor, strike.reach)
+			var storm_at := _aim_point(actor, strike.reach, heading)
 			_show("zone", strike, storm_at)
 			_field(strike, storm_at, strike.duration / maxi(1, strike.count), strike.count, .0)
-	return true
 
 func basic(actor: Explorer, peer: int) -> bool:
 	if not _alive(actor) or not _advanced(actor) or actor.attack_cooldown > 0.0 or not _can_act(actor):
@@ -304,20 +368,115 @@ func basic(actor: Explorer, peer: int) -> bool:
 	strike.guaranteed_crit = riposte or step == 3
 	strike.mechanic = "riposte" if riposte else "basic"
 	var basic_pose := "golpe"
+	strike.combo = step
+	var pattern := Weapons.pattern(_combat_weapon(actor))
+	if actor.airborne_strike_available() and strike.speed <= 0.0 and not riposte:
+		basic_pose = "golpe_aereo"
+		_prepare_window(strike, state, basic_pose, &"", Vector4(.10, .26, .63, 1), false)
+		return true
 	if strike.speed > 0.0:
 		basic_pose = _projectile_pose(actor)
+		_range_combo(strike, step)
+	if not profile.is_empty() and not riposte:
+		var timing: Vector4 = WeaponMotion.TIMINGS.get(pattern, WeaponMotion.TIMINGS.cut)
+		if step == 3:
+			timing.x *= 1.15
+			timing.y *= 1.18
+			if strike.speed <= 0.0:
+				basic_pose = "finalizacao"
+		_prepare_window(strike, state, basic_pose, _weapon_pose(actor), timing, false)
+		return true
 	_pose(actor, peer, "contra" if riposte else basic_pose, CONTACT_PHASE, step, _weapon_pose(actor) if not riposte else &"")
 	if strike.speed > 0.0:
 		state.combo = step
 		state.combo_until = _clock + 1.4
 		_launch(strike, actor.heading)
 		return true
-	var pattern := Weapons.pattern(_combat_weapon(actor))
 	var hit := _swing(strike, .81 if pattern in ["thrust", "pike"] else .40, 2 if pattern in ["heavy", "chop", "dual", "slam", "sweep"] else 1)
 	if hit:
 		state.combo = step
 		state.combo_until = _clock + 1.4
 	return hit
+
+func _range_combo(strike: Strike, step: int) -> void:
+	match step:
+		2:
+			strike.speed *= 1.15
+			strike.reach *= .92
+		3:
+			strike.speed *= .93
+			strike.reach *= 1.14
+
+func _prepare_window(strike: Strike, state: Fighter, pose: String, variant: StringName, timing: Vector4, skill: bool) -> void:
+	var window := AttackWindow.new()
+	window.strike = strike
+	window.opens = _clock + timing.x
+	window.recovery = timing.y
+	window.heading = strike.actor.heading
+	window.pose = pose
+	window.variant = variant
+	window.combo = strike.combo
+	window.weapon = strike.actor.equipped_weapon()
+	var tempo: float = HeroMotion.CLIPS[StringName(pose)].y / timing.x
+	window.dot = timing.z
+	window.limit = roundi(timing.w)
+	window.skill = skill
+	state.queued = window
+	if not skill:
+		strike.actor.attack_cooldown = maxf(strike.actor.attack_cooldown, timing.x + timing.y)
+	_pose(strike.actor, strike.peer, pose, .0, window.combo, variant, 1.0, tempo)
+
+func _resolve_window(actor: Explorer, state: Fighter) -> void:
+	var window := state.queued
+	if window == null or _clock < window.opens:
+		return
+	state.queued = null
+	state.recovery_until = _clock + window.recovery
+	state.evade_cancel_at = _clock + window.recovery * .56
+	var strike := window.strike
+	if actor.mounted or actor.dash_left > .0 or actor.equipped_weapon() != window.weapon:
+		_pose(actor, strike.peer, "cancelar_ataque")
+		return
+	strike.direction = window.heading
+	var clip: Vector2 = HeroMotion.CLIPS[StringName(window.pose)]
+	var tempo := (clip.x - clip.y) / window.recovery
+	_pose(actor, strike.peer, window.pose, CONTACT_PHASE, window.combo, window.variant, 1.0, tempo)
+	if window.skill:
+		if strike.mechanic in ["melee", "thrust"] and strike.ultimate.is_empty():
+			_swing(strike, window.dot, window.limit)
+			return
+		_release_skill(strike, state)
+		return
+	var hit := true
+	if strike.speed > .0:
+		_launch(strike, strike.direction)
+	else:
+		hit = _swing(strike, window.dot, window.limit)
+	if hit:
+		state.combo = window.combo
+		state.combo_until = _clock + 1.4
+
+func can_dash(actor: Explorer) -> bool:
+	var state: Fighter = _fighters.get(actor)
+	return state == null or (state.queued == null and _clock >= state.evade_cancel_at)
+
+func next_basic_in(actor: Explorer) -> float:
+	var state: Fighter = _fighters.get(actor)
+	if state == null:
+		return actor.attack_cooldown
+	var ready := state.recovery_until
+	if state.queued != null:
+		ready = state.queued.opens + state.queued.recovery
+	return maxf(actor.attack_cooldown, ready - _clock)
+
+func on_dash_started(actor: Explorer, peer: int) -> void:
+	var state: Fighter = _fighters.get(actor)
+	if state != null:
+		state.recovery_until = 0.0
+		state.combo_until = 0.0
+		if state.charge_start >= 0.0:
+			state.charge_start = -1.0
+			_pose(actor, peer, "cancelar_carga")
 
 func begin_charge(actor: Explorer, peer: int) -> bool:
 	if not _alive(actor) or not _advanced(actor) or actor.attack_cooldown > 0.0 or not _can_act(actor):
@@ -401,7 +560,8 @@ func _advanced(actor: Explorer) -> bool:
 	return actor.progression.active_ability(0) != null
 
 func _can_act(actor: Explorer) -> bool:
-	return _fighter(actor).charge_start < 0.0
+	var state := _fighter(actor)
+	return state.charge_start < 0.0 and state.queued == null and _clock >= state.recovery_until
 
 func _alive(actor: Explorer) -> bool:
 	return is_instance_valid(actor) and actor.health > 0
@@ -444,7 +604,7 @@ func _combat_weapon(actor: Explorer) -> String:
 	return actor.progression.definition.default_weapon if equipped.is_empty() else equipped
 
 func _projectile_pose(actor: Explorer) -> String:
-	return "arco" if _combat_weapon(actor) in ["bow", "crossbow"] else "selo"
+	return "arco" if Weapons.base_family(_combat_weapon(actor)) in ["bow", "crossbow"] else "selo"
 
 func _weapon_pose(actor: Explorer) -> StringName:
 	if actor.equipped_weapon().is_empty() and not Weapons.COSTUMES.has(actor.progression.definition.id):
@@ -486,30 +646,41 @@ func _cast_pose(strike: Strike) -> void:
 		"melee", "projectile", "pierce", "bolt":
 			if Weapons.COSTUMES.has(strike.actor.progression.definition.id):
 				variant = _weapon_pose(strike.actor)
+	var school := SpellMotion.choose(strike.element, strike.mechanic)
+	if school != &"" and strike.mechanic not in ["dash_hit", "evade", "melee", "thrust", "counter"]:
+		variant = school
 	_pose(strike.actor, strike.peer, pose, phase, 1, variant)
 
 func _pose(actor: Explorer, peer: int, pose: String, phase: float = .0, combo: int = 1,
-		variant: StringName = &"", reaction_side: float = 1.0) -> void:
+		variant: StringName = &"", reaction_side: float = 1.0, tempo: float = 1.0) -> void:
 	if peer > 0:
 		var cue := {"kind": "actor_pose", "peer": peer, "at": actor.global_position,
 			"pose": pose, "phase": phase, "combo": combo}
 		if variant != &"":
 			cue["variant"] = variant
-		if pose in ["dano", "dano_costas"]:
+		if not is_equal_approx(tempo, 1.0):
+			cue["tempo"] = tempo
+		if pose in ["dano", "dano_costas", "bloqueio"]:
 			cue["side"] = reaction_side
 		effect.emit(cue)
 
 func _show(kind: String, strike: Strike, at: Vector3, to: Vector3 = Vector3.INF, amount: int = 0,
-		flight: int = 0, surface: String = "") -> void:
+		flight: int = 0, surface: String = "", target: String = "") -> void:
 	var event := {"kind": kind, "at": at, "element": strike.element, "mechanic": strike.mechanic,
 		"peer": strike.peer, "amount": amount, "status": strike.status, "duration": strike.duration,
 		"radius": strike.radius, "speed": strike.speed}
+	if not strike.ultimate.is_empty():
+		event["ultimate"] = strike.ultimate
+	if strike.combo > 1:
+		event["combo"] = strike.combo
 	if to.is_finite():
 		event["to"] = to
 	if flight > 0:
 		event["flight"] = flight
 	if not surface.is_empty():
 		event["surface"] = surface
+	if not target.is_empty():
+		event["target"] = target
 	effect.emit(event)
 
 func _targets(at: Vector3) -> Array[Node3D]:
@@ -551,11 +722,12 @@ func _sight(a: Vector3, b: Vector3) -> bool:
 
 func _cone(strike: Strike, dot: float) -> Array[Node3D]:
 	var origin := strike.actor.global_position
+	var heading := strike.direction if not strike.direction.is_zero_approx() else strike.actor.heading
 	var targets: Array[Node3D] = []
 	for target in _targets(origin):
 		var offset := _flat(target.global_position - origin)
 		if _reaches(origin, target, strike.reach + (.28 if target is Warden else 0.0)) \
-				and (offset.is_zero_approx() or strike.actor.heading.dot(offset.normalized()) >= dot) and _sight(origin, target.global_position):
+				and (offset.is_zero_approx() or heading.dot(offset.normalized()) >= dot) and _sight(origin, target.global_position):
 			targets.append(target)
 	targets.sort_custom(func(a: Node3D, b: Node3D) -> bool:
 		return origin.distance_squared_to(a.global_position) < origin.distance_squared_to(b.global_position))
@@ -568,7 +740,8 @@ func _first_target(strike: Strike, dot: float) -> Node3D:
 func _swing(strike: Strike, dot: float, limit: int) -> bool:
 	var origin := strike.actor.global_position
 	var targets := _cone(strike, dot)
-	_show("riposte" if strike.mechanic == "riposte" else "swing", strike, origin, origin + strike.actor.heading * strike.reach)
+	var heading := strike.direction if not strike.direction.is_zero_approx() else strike.actor.heading
+	_show("riposte" if strike.mechanic == "riposte" else "swing", strike, origin, origin + heading * strike.reach)
 	var hit := false
 	for target: Node3D in targets.slice(0, limit):
 		if _damage(strike, target) > 0:
@@ -586,13 +759,13 @@ func _area(strike: Strike, origin: Vector3, radius: float) -> bool:
 			hit = _damage(strike, target) > 0 or hit
 	return hit
 
-func _aim_point(actor: Explorer, reach: float) -> Vector3:
+func _aim_point(actor: Explorer, reach: float, heading: Vector3) -> Vector3:
 	var start := actor.global_position + Vector3.UP * IMPACT_HEIGHT
-	var destination := start + actor.heading * reach
+	var destination := start + heading * reach
 	var ray := PhysicsRayQueryParameters3D.create(start, destination, 1)
 	var collision := get_world_3d().direct_space_state.intersect_ray(ray)
 	if not collision.is_empty():
-		destination = collision.position - actor.heading * .20
+		destination = collision.position - heading * .20
 	return destination - Vector3.UP * IMPACT_HEIGHT
 
 func _damage(strike: Strike, target: Node3D, periodic: bool = false) -> int:
@@ -623,6 +796,8 @@ func _damage(strike: Strike, target: Node3D, periodic: bool = false) -> int:
 		surface = "metal" if target.species.body in ["mole", "automaton", "guardian"] else (
 			"crystal" if target.species.body in ["resonator", "chorus", "astral", "arcane", "elemental"] else "stone")
 	_show("critical" if critical else "impact", strike, target.global_position, Vector3.INF, dealt, 0, surface)
+	if target.health <= 0 and target != dummy:
+		_show("dissolve", strike, target.global_position, Vector3.INF, 0, 0, surface)
 	if critical and target == dummy and not periodic:
 		training_event.emit(strike.peer, "critical", dealt)
 		training_sample.emit(strike.peer, "critical", base, base_critical)
@@ -649,6 +824,8 @@ func _apply_status(strike: Strike, target: Node3D) -> void:
 	if strike.status.is_empty():
 		return
 	var duration := maxf(.2, strike.duration)
+	if target is InstanceEnemy:
+		target.apply_condition_view(strike.status, duration)
 	if strike.status == "burn":
 		for old in _burns.duplicate():
 			if old.target == target and old.strike.actor == strike.actor:
@@ -676,7 +853,18 @@ func _apply_status(strike: Strike, target: Node3D) -> void:
 			_dummy_ready = _clock + duration
 	if target == dummy:
 		training_event.emit(strike.peer, "status", 1.0)
-	_show("status", strike, target.global_position)
+	var receiver := ""
+	if target == dummy:
+		receiver = "dummy"
+	elif target == sentinel:
+		receiver = "sentinel"
+	elif target == expedition.boss:
+		receiver = "warden"
+	else:
+		var guard := expedition.guards.find(target)
+		if guard >= 0:
+			receiver = "guard_%d" % guard
+	_show("status", strike, target.global_position, Vector3.INF, 0, 0, "", receiver)
 
 func _update_burn(burn: Burn) -> bool:
 	if not is_instance_valid(burn.target) or burn.target.health <= 0 or not _alive(burn.strike.actor):
@@ -695,6 +883,7 @@ func _launch(strike: Strike, direction: Vector3, practice: bool = false) -> void
 	shot.position = strike.actor.global_position
 	shot.direction = _flat(direction).normalized()
 	shot.remaining = strike.reach
+	shot.launched_at = _clock
 	shot.practice = practice
 	_projectiles.append(shot)
 	var drawn_at := shot.position + Vector3.UP * IMPACT_HEIGHT
@@ -705,7 +894,10 @@ func _advance_projectile(shot: Projectile, delta: float) -> bool:
 	if not _alive(strike.actor):
 		_stop_projectile(shot, shot.position)
 		return false
-	var distance := minf(shot.remaining, strike.speed * delta)
+	var flight_time := minf(delta, _clock - shot.launched_at)
+	if flight_time <= 0.0:
+		return true
+	var distance := minf(shot.remaining, strike.speed * flight_time)
 	var world_limit := _world_sweep(shot.position, shot.direction * distance)
 	var step_limit := world_limit * distance
 	var contacts: Array[Dictionary] = []
@@ -806,7 +998,7 @@ func _field(strike: Strike, center: Vector3, interval: float, pulses: int, delay
 	var field := Field.new()
 	field.strike = strike
 	field.origin = center
-	field.heading = strike.actor.heading
+	field.heading = strike.direction if not strike.direction.is_zero_approx() else strike.actor.heading
 	field.expires = _clock + strike.duration
 	field.next_pulse = _clock + delay
 	field.interval = interval
@@ -1001,22 +1193,31 @@ func _incoming(actor: Explorer, source: Node3D, raw_damage: int) -> void:
 	var attempted := front and (actor.guarding or shield) and _clock >= state.guard_broken_until
 	var guarded := attempted and _spend(actor, "energy", 6.0 if shield else 10.0)
 	var broken := attempted and not guarded
+	var guard_recovery: float = GUARD_RECOVERY.get(Weapons.base_family(_combat_weapon(actor)), .46)
 	if broken:
-		state.guard_broken_until = _clock + .46
+		state.guard_broken_until = _clock + guard_recovery
+		state.recovery_until = maxf(state.recovery_until, state.guard_broken_until)
+		state.evade_cancel_at = maxf(state.evade_cancel_at, state.guard_broken_until)
 		_show("guard_break", attack, actor.global_position, source.global_position)
 	if guarded:
 		damage *= (1.0 - clampf(actor.progression.attribute("block_strength", .70), 0.0, .95)) * (.7 if shield else 1.0)
 		_show("block", attack, actor.global_position, source.global_position)
 	var applied := maxi(1, floori(damage))
 	actor.take_damage(applied, false)
+	if state.queued != null and (applied >= 26 or broken or actor.health <= 0):
+		state.queued = null
+		state.recovery_until = _clock + (guard_recovery if broken else .46)
+		state.evade_cancel_at = state.recovery_until
+		_pose(actor, peer, "cancelar_ataque")
 	if actor.health <= 0:
 		_pose(actor, peer, "derrota")
 	elif countered:
 		_pose(actor, peer, "contra", CONTACT_PHASE)
 	elif guarded:
-		_pose(actor, peer, "bloqueio", CONTACT_PHASE)
+		var side := actor.heading.cross(Vector3.UP).dot(offset.normalized())
+		_pose(actor, peer, "bloqueio", CONTACT_PHASE, 1, &"", side, .46 / guard_recovery)
 	elif broken:
-		_pose(actor, peer, "guarda_quebrada", CONTACT_PHASE)
+		_pose(actor, peer, "guarda_quebrada", CONTACT_PHASE, 1, &"", 0, .46 / guard_recovery)
 	else:
 		_hit_pose(actor, peer, before, source)
 	if source == dummy:

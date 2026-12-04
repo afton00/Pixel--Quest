@@ -40,7 +40,7 @@ func verify_session(session: Session) -> void:
 	var before := session.dummy.health
 	check(session.call("perform_advanced", 1, 100), "Corte Ascendente é aceito com recursos e personagem válidos")
 	check(not session.call("perform_advanced", 1, 100), "servidor rejeita recarga imediata")
-	await create_timer(0.35).timeout
+	await create_timer(0.44).timeout
 	check(session.dummy.health < before, "Corte Ascendente causa dano ao alvo real")
 	var snapshot: Dictionary = session.call("advanced_view", 1)
 	check(snapshot.get("abilities", []).size() == 6, "o jogador recebe as seis habilidades para a interface")

@@ -1,5 +1,12 @@
 # Histórico
 
+## Movimento, combate e supremas do Prompt 23
+
+- Dá às dez classes cadências e repousos próprios, completa sete corpos modulares e integra os acessórios à marcha, ao vento e ao desequilíbrio.
+- Implementa recuo sustentado em guarda, golpe aéreo durante queda, finalizadores, três passos de disparo e três armas lendárias fabricáveis.
+- Sincroniza preparação, contato, cancelamento e recuperação pelo servidor. Congelamento, queimadura e lentidão ganham efeitos que acompanham o alvo.
+- Acrescenta 14 assinaturas de conjuração, dez formas supremas temporárias e um atlas de 16 símbolos. [Controles e verificação](docs/PROMPT_23_MOVIMENTO_COMBATE.md)
+
 ## Ensaios prioritários do Prompt 23
 
 - Mede o percurso em três perfis gráficos e captura as zonas de perigo sobrepostas.
